@@ -1,0 +1,11 @@
+*.jsonl
+*.json
+*.npy
+*.index
+*pycache*
+*.html
+*.pt
+*.csv
+
+bge-m3/
+isaac_sim_docs/
