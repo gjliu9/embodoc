@@ -1,0 +1,285 @@
+ID: q10
+Question: How to access robot.data.mass for getting link or total robot mass?
+
+Answer:
+The provided documentation does not specifically mention how to access `robot.data.mass` to get the link or total robot mass. The available documents discuss various aspects of robot configuration, such as obtaining joint and body indices, updating robot states, and parsing mass from URDF files, but do not provide direct guidance on accessing mass data from `robot.data`.
+
+If you are working within a specific robotics framework or simulation environment like IsaacSim, you might need to refer to the API documentation or source code specific to that environment to find the method or attribute to access mass information.
+
+In general, accessing such data typically involves:
+
+1. **Accessing Robot Properties**: Ensure that the robot's mass properties are loaded into the simulation environment. This might be through a URDF file or another form of input.
+
+2. **Using API Methods**: Look for API methods or attributes that provide mass properties. For example, functions related to `Articulation` or similar classes might provide methods to retrieve mass or inertia matrices.
+
+3. **Inspecting Data Structures**: Check if the `robot` object has a `data` attribute that might include mass information. This might be in the form of a mass matrix or a list of masses for each link.
+
+Unfortunately, without more specific documentation or context, I can't provide a detailed code example or precise method for accessing this information. You might want to consult additional resources or documentation specific to the robotics framework you are using.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Function  Urdf Parser 8H 1A7Cc193334Fef7970B1C2001C8Cf67C64 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7629672884941101)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [2] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7547731995582581)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Updating the states of the robot #
+The OSC implementation is a computation-only class. Thus, it expects the user to provide the necessary information
+about the robot. This includes the robotâs Jacobian matrix, mass/inertia matrix, end-effector pose, velocity, contact
+force (all in the root frame), and finally, the joint positions and velocities. Moreover, the user should provide
+gravity compensation vector and null-space joint position targets if required.
+```
+# Update robot states
+def update_states(
+    sim: sim_utils.SimulationContext,
+    scene: InteractiveScene,
+    robot: Articulation,
+    ee_frame_idx: int,
+    arm_joint_ids: list[int],
+    contact_forces,
+):
+    """Update the robot states.
+
+    Args:
+        sim: (SimulationContext) Simulation context.
+        scene: (InteractiveScene) Interactive scene.
+        robot: (Articulation) Robot articulation.
+        ee_frame_idx: (int) End-effector frame index.
+        arm_joint_ids: (list[int]) Arm joint indices.
+        contact_forces: (ContactSensor) Contact sensor.
+
+    Returns:
+        jacobian_b (torch.tensor): Jacobian in the body frame.
+        mass_matrix (torch.tensor): Mass matrix.
+        gravity (torch.tensor): Gravity vector.
+        ee_pose_b (torch.tensor): End-effector pose in the body frame.
+        ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+        root_pose_w (torch.tensor): Root pose in the world frame.
+        ee_pose_w (torch.tensor): End-effector pose in the world frame.
+        ee_force_b (torch.tensor): End-effector force in the body frame.
+        joint_pos (torch.tensor): The joint positions.
+        joint_vel (torch.tensor): The joint velocities.
+
+    Raises:
+        ValueError: Undefined target_type.
+    """
+    # obtain dynamics related quantities from simulation
+    ee_jacobi_idx = ee_frame_idx - 1
+    jacobian_w = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, arm_joint_ids]
+    mass_matrix = robot.root_physx_view.get_generalized_mass_matrices()[:, arm_joint_ids, :][:, :, arm_joint_ids]
+    gravity = robot.root_physx_view.get_gravity_compensation_forces()[:, arm_joint_ids]
+    # Convert the Jacobian from world to root frame
+    jacobian_b = jacobian_w.clone()
+    root_rot_matrix = matrix_from_quat(quat_inv(robot.data.root_quat_w))
+    jacobian_b[:, :3, :] = torch.bmm(root_rot_matrix, jacobian_b[:, :3, :])
+    jacobian_b[:, 3:, :] = torch.bmm(root_rot_matrix, jacobian_b[:, 3:, :])
+
+    # Compute current pose of the end-effector
+    root_pos_w = robot.data.root_pos_w
+    root_quat_w = robot.data.root_quat_w
+    ee_pos_w = robot.data.body_pos_w[:, ee_frame_idx]
+    ee_quat_w = robot.data.body_quat_w[:, ee_frame_idx]
+    ee_pos_b, ee_quat_b = subtract_frame_transforms(root_pos_w, root_quat_w, ee_pos_w, ee_quat_w)
+    root_pose_w = torch.cat([root_pos_w, root_quat_w], dim=-1)
+    ee_pose_w = torch.cat([ee_pos_w, ee_quat_w], dim=-1)
+    ee_pose_b = torch.cat([ee_pos_b, ee_quat_b], dim=-1)
+
+    # Compute the current velocity of the end-effector
+    ee_vel_w = robot.data.body_vel_w[:, ee_frame_idx, :]  # Extract end-effector velocity in the world frame
+    root_vel_w = robot.data.root_vel_w  # Extract root velocity in the world frame
+    relative_vel_w = ee_vel_w - root_vel_w  # Compute the relative velocity in the world frame
+    ee_lin_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 0:3])  # From world to root frame
+    ee_ang_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 3:6])
+    ee_vel_b = torch.cat([ee_lin_vel_b, ee_ang_vel_b], dim=-1)
+
+    # Calculate the contact force
+    ee_force_w = torch.zeros(scene.num_envs, 3, device=sim.device)
+    sim_dt = sim.get_physics_dt()
+    contact_forces.update(sim_dt)  # update contact sensor
+    # Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+    # taking the max of three surfaces as only one should be the contact of interest
+    ee_force_w, _ = torch.max(torch.mean(contact_forces.data.net_forces_w_history, dim=1), dim=1)
+
+    # This is a simplification, only for the sake of testing.
+    ee_force_b = ee_force_w
+
+    # Get joint positions and velocities
+    joint_pos = robot.data.joint_pos[:, arm_joint_ids]
+    joint_vel = robot.data.joint_vel[:, arm_joint_ids]
+
+    return (
+        jacobian_b,
+        mass_matrix,
+        gravity,
+        ee_pose_b,
+        ee_vel_b,
+        root_pose_w,
+        ee_pose_w,
+        ee_force_b,
+        joint_pos,
+        joint_vel,
+    )
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7537863850593567)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added configuration for the Humanoid-28 robot.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7490637302398682)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added the CollisionPropertiesCfg to rigid/articulated object and robot base classes.
+Added the PhysicsMaterialCfg to the SingleArm class for tool sites.
+- [5] [merged] Function  Urdf Parser 8H 1A7Cc193334Fef7970B1C2001C8Cf67C64 [rag_isaacsim_api_e5] (type=api, rel=0.7781969904899597)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__urdf_parser_8h_1a7cc193334fef7970b1c2001c8cf67c64.html
+  Content:
+parseMass #
+Fully qualified name: isaacsim::asset::importer::urdf::parseMass
+isaacsim::asset::importer::urdf:: parseMass
+- [6] [merged] Ognholonomicrobotusdsetup [rag_isaacsim_api_e5] (type=reference, rel=0.77520751953125)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicRobotUsdSetup.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Com Prim ( inputs:comPrim )
+target
+prim for the center of mass xform
+None
+Com Prim Path ( inputs:comPrimPath )
+token
+prim path to the robotâs center of mass xform
+Robot Prim ( inputs:robotPrim )
+target
+prim for the robotâs articulation root
+None
+Robot Prim Path ( inputs:robotPrimPath )
+token
+prim path to the robotâs articulation root link when usdPath is true
+Use Path ( inputs:usePath )
+bool
+use prim path instead of prim target
+False
+- [7] [merged] Function  Urdf Parser 8H 1A278286Ef81C5D0C00202Fd6588E482Bc [rag_isaacsim_api_e5] (type=api, rel=0.7631952166557312)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__urdf_parser_8h_1a278286ef81c5d0c00202fd6588e482bc.html
+  Content:
+findRootLink #
+Fully qualified name: isaacsim::asset::importer::urdf::findRootLink
+isaacsim::asset::importer::urdf:: findRootLink
+- [8] [merged] Enum Robot  Schema 8H 1A95B32Af2D8Eec3F0D4Aeaa0Fb1887550 [rag_isaacsim_api_e5] (type=api, rel=0.7611647248268127)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum_robot__schema_8h_1a95b32af2d8eec3f0d4aeaa0fb1887550.html
+  Content:
+Relations #
+Fully qualified name: isaacsim::robot::schema::Relations
+isaacsim::robot::schema:: Relations
+Values:
+ROBOT_LINKS
+ROBOT_JOINTS
+ATTACHMENT_POINTS
+GRIPPED_OBJECTS
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7784580588340759)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Tips and Deep Dives #
+Robot Simulation Tips
+Useful Links
+- [10] [merged] Robot Wizard Tutorials [rag_isaacsim_e5] (type=reference, rel=0.7736518383026123)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/robot_wizard_tutorials.html
+  Content:
+Next Steps #
+Gain Tuner Extension
+Robot Assembler
+Tutorial: Export URDF
+- [11] [merged] Robot Schema [rag_isaacsim_e5] (type=reference, rel=0.7710820436477661)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Example #
+on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage.
+On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant.
+Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree )
+```
+from pxr import Usd, UsdGeom
+import omni.usd
+#For Legacy reasons, we need to import the schema from the usd.schema.isaac package
+from usd.schema.isaac import robot_schema
+
+
+stage = omni.usd.get_context().get_stage()
+prim = stage.GetPrimAtPath("/World/ur10e")
+
+
+robot_tree = robot_schema.utils.GenerateRobotLinkTree(stage, prim)
+
+robot_schema.utils.PrintRobotTree(robot_tree)
+```
+On the console, you should see the following output:
+```
+base_link
+   shoulder_link
+      upper_arm_link
+         forearm_link
+            wrist_1_link
+               wrist_2_link
+                  wrist_3_link
+                     robotiq_base_link
+                        left_outer_knuckle
+                           left_outer_finger
+                           left_inner_finger
+                              left_inner_knuckle
+                        right_outer_knuckle
+                           right_outer_finger
+                           right_inner_finger
+                              right_inner_knuckle
+```
+Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link
+- [12] [merged] Tutorial Ros2 Turtlebot [rag_isaacsim_e5] (type=tutorial, rel=0.7641269564628601)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_turtlebot.html
+  Content:
+Further Learning #
+More details URDF Importer Extension .
+More details on world building Tutorial 3: Articulate a Basic Robot .
+More details about Gain Tuner Extension and Physics Inspector .

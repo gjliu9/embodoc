@@ -1,0 +1,329 @@
+ID: q38
+Question: How to read proprioceptive sensor data from robot joints?
+
+Answer:
+To read proprioceptive sensor data from robot joints, you can use the APIs provided in Isaac Sim for accessing articulation joint sensor data. Here are the steps and methods you can use:
+
+### Using Articulation and ArticulationView APIs
+
+1. **Get Applied Joint Efforts**:
+   - Use the `get_applied_joint_efforts` API to return a tensor specifying the efforts set by the user through `set_joint_efforts`.
+
+2. **Get Measured Joint Forces**:
+   - Use the `get_measured_joint_forces` API to return a tensor specifying 6-dimensional spatial forces per joint for all articulations. This can be useful for mimicking force-torque sensors, particularly to retrieve forces from a fixed joint.
+
+3. **Get Measured Joint Efforts**:
+   - Use the `get_measured_joint_efforts` API to return a tensor specifying the active components (the projection of the joint forces on the motion direction) of the joint forces for all joints and articulations.
+
+### Example Usage
+
+Here is a conceptual example of how you might use these APIs to read joint sensor data:
+
+```python
+from isaacsim.sensors.physics import ArticulationView
+
+# Assume `articulation` is an instance of an ArticulationView for your robot
+applied_efforts = articulation.get_applied_joint_efforts()
+measured_forces = articulation.get_measured_joint_forces()
+measured_efforts = articulation.get_measured_joint_efforts()
+
+print("Applied Efforts:", applied_efforts)
+print("Measured Forces:", measured_forces)
+print("Measured Efforts:", measured_efforts)
+```
+
+### Important Considerations
+
+- Ensure that you have correctly set up the articulation and joints in your simulation environment.
+- You might need to resolve indices for specific joints using tools like the `SceneEntityCfg` class if you are dealing with complex robot configurations.
+- The APIs provide data in tensor format, so you should be familiar with handling tensors in Python.
+
+This approach allows you to access various aspects of the joint's sensor data, providing insight into both user-set efforts and forces measured during simulation.
+
+Sources:
+  - Bibliography (reference) [rag_isaaclab3]
+  - Using a task-space controller (tutorial) [rag_isaaclab3]
+  - Actuators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Ognisaacreadimu (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Bibliography [rag_isaaclab3] (type=reference, rel=0.6882332563400269)
+  URL: http://localhost:8090/source/refs/bibliography.html
+  Content:
+Bibliography #
+Arthur Allshire, Mayank Mittal, Varun Lodaya, Viktor Makoviychuk, Denys Makoviichuk, Felix Widmaier, Manuel WÃ¼thrich, Stefan Bauer, Ankur Handa, and Animesh Garg. Transferring dexterous manipulation from gpu simulation to a remote real-world trifinger. In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , 11802â11809. IEEE, 2022.
+Samuel Buss. Introduction to inverse kinematics with jacobian transpose, pseudoinverse and damped least squares methods. IEEE Transactions in Robotics and Automation , 17:, 2004.
+Ching-An Cheng, Mustafa Mukadam, Jan Issac, Stan Birchfield, Dieter Fox, Byron Boots, and Nathan Ratliff. Rmpflow: a geometric framework for generation of multitask motion policies. IEEE Transactions on Automation Science and Engineering , 18(3):968â987, 2021. doi:10.1109/TASE.2021.3053422 .
+Ankur Handa, Arthur Allshire, Viktor Makoviychuk, Aleksei Petrenko, Ritvik Singh, Jingzhou Liu, Denys Makoviichuk, Karl VanÂ Wyk, Alexander Zhurkevich, Balakumar Sundaralingam, Yashraj Narang, Jean-Francois Lafleche, Dieter Fox, and Gavriel State. Dextreme: transfer of agile in-hand manipulation from simulation to reality. arXiv preprint arXiv:2210.13702 , 2022.
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE conference on computer vision and pattern recognition , 770â778. 2016.
+Jemin Hwangbo, Joonho Lee, Alexey Dosovitskiy, Dario Bellicoso, Vassilios Tsounis, Vladlen Koltun, and Marco Hutter. Learning agile and dynamic motor skills for legged robots. Science Robotics , 4(26):eaau5872, 2019.
+O.Â Khatib. A unified approach for motion and force control of robot manipulators: the operational space formulation. IEEE Journal on Robotics and Automation , 3(1):43â53, 1987. doi:10.1109/JRA.1987.1087068 .
+Viktor Makoviychuk, Lukasz Wawrzyniak, Yunrong Guo, Michelle Lu, Kier Storey, Miles Macklin, David Hoeller, Nikita Rudin, Arthur Allshire, Ankur Handa, and Gavriel State. Isaac gym: high performance gpu-based physics simulation for robot learning. arXiv preprint arXiv:2108.10470 , 2021.
+Mayank Mittal, David Hoeller, Farbod Farshidian, Marco Hutter, and Animesh Garg. Articulated object interaction in unknown scenes with whole-body mobile manipulation. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , 2022.
+Mayank Mittal, Nikita Rudin, Victor Klemm, Arthur Allshire, and Marco Hutter. Symmetry considerations for learning task symmetric robot policies. In 2024 IEEE International Conference on Robotics and Automation (ICRA) , 7433â7439. 2024. doi:10.1109/ICRA57147.2024.10611493 .
+Mayank Mittal, Calvin Yu, Qinxi Yu, Jingzhou Liu, Nikita Rudin, David Hoeller, JiaÂ Lin Yuan, Ritvik Singh, Yunrong Guo, Hammad Mazhar, Ajay Mandlekar, Buck Babich, Gavriel State, Marco Hutter, and Animesh Garg. Orbit: a unified simulation framework for interactive robot learning environments. IEEE Robotics and Automation Letters , 8(6):3740â3747, 2023. doi:10.1109/LRA.2023.3270034 .
+Yashraj Narang, Kier Storey, Iretiayo Akinola, Miles Macklin, Philipp Reist, Lukasz Wawrzyniak, Yunrong Guo, Adam Moravanszky, Gavriel State, Michelle Lu, Ankur Handa, and Dieter Fox. Factory: fast contact for robotic assembly. arXiv preprint arXiv:2205.03532 , 2022.
+Nikita Rudin, David Hoeller, Marko Bjelonic, and Marco Hutter. Advanced skills by learning locomotion and local navigation end-to-end. In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , volume, 2497â2503. 2022. doi:10.1109/IROS47612.2022.9981198 .
+Nikita Rudin, David Hoeller, Philipp Reist, and Marco Hutter. Learning to walk in minutes using massively parallel deep reinforcement learning. In Conference on Robot Learning , 91â100. PMLR, 2022.
+Clemens Schwarke, Victor Klemm, Matthijs vanÂ der Boon, Marko Bjelonic, and Marco Hutter. Curiosity-driven learning of joint locomotion and manipulation tasks. In Proceedings of The 7th Conference on Robot Learning , volume 229 of Proceedings of Machine Learning Research, 2594â2610. PMLR, 2023. URL: https://proceedings.mlr.press/v229/schwarke23a.html .
+Jinghuan Shang, Karl Schmeckpeper, BrandonÂ B May, MariaÂ Vittoria Minniti, Tarik Kelestemur, David Watkins, and Laura Herlant. Theia: distilling diverse vision foundation models for robot learning. arXiv preprint arXiv:2407.20179 , 2024.
+Bruno Siciliano, Lorenzo Sciavicco, Luigi Villani, and Giuseppe Oriolo. Force control . Springer, 2009.
+- [2] [merged] Using a task-space controller [rag_isaaclab3] (type=tutorial, rel=0.6846820116043091)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [3] [merged] Actuators [rag_isaaclab3] (type=reference, rel=0.6810244917869568)
+  URL: http://localhost:8090/source/overview/core-concepts/actuators.html
+  Content:
+Actuators #
+An articulated system comprises of actuated joints, also called the degrees of freedom (DOF).
+In a physical system, the actuation typically happens either through active components, such as
+electric or hydraulic motors, or passive components, such as springs. These components can introduce
+certain non-linear characteristics which includes delays or maximum producible velocity or torque.
+In simulation, the joints are either position, velocity, or torque-controlled. For position and velocity
+control, the physics engine internally implements a spring-damp (PD) controller which computes the torques
+applied on the actuated joints. In torque-control, the commands are set directly as the joint efforts.
+While this mimics an ideal behavior of the joint mechanism, it does not truly model how the drives work
+in the physical world. Thus, we provide a mechanism to inject external models to compute the
+joint commands that would represent the physical robotâs behavior.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.670216977596283)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [5] [merged] Ognisaacreadimu [rag_isaacsim_api3] (type=reference, rel=0.6908639669418335)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [6] [merged] Namespace Isaacsim  Robot  Wheeled  Robots [rag_isaacsim_api3] (type=api, rel=0.6725085377693176)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__robot__wheeled__robots.html
+  Content:
+Structs #
+Interface for wheeled robot control functionality.
+- [7] [merged] Structs [rag_isaacsim_api3] (type=api, rel=0.6585718393325806)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structs.html
+  Content:
+Structs #
+Axis-aligned bounding box representation using lower and upper corner points.
+OBJ-style material definition with PBR properties.
+Defines which triangles and indices use a specific material.
+2x2 matrix representation with column-major storage.
+3x3 matrix representation with column-major storage.
+Core mesh data structure with geometry and material information.
+Container for texture image data and metadata.
+3D transformation represented by position and rotation.
+USD-compatible mesh data structure.
+UV texture coordinate information for mesh surfaces.
+Interface for the OmniIsaacConveyor plugin.
+Interface for occupancy map generation.
+A node in the contact graph representing collision relationships.
+Configuration settings for importing MJCF files.
+Equality constraint that connects two bodies at a fixed relative position.
+Information about a mesh used in the MJCF model.
+Interface for MJCF file import functionality.
+Configuration parameters for URDF import operations.
+Interface for URDF parsing and import operations.
+Joint axis definition for URDF joints.
+Camera sensor configuration extending base sensor.
+Collision element definition for URDF links.
+RGBA color specification for URDF materials.
+Contact sensor configuration.
+Joint dynamics properties for URDF joints.
+Force sensor configuration.
+Geometric shape definition for URDF visual and collision elements.
+GPS sensor configuration.
+Inertial measurement unit sensor configuration.
+Inertia tensor components for a rigid body.
+Inertial properties of a URDF link.
+Joint definition connecting two links in URDF robot model.
+Joint drive configuration for actuated joints.
+Joint mimic configuration for coupled joint motion.
+Joint motion limits for URDF joints.
+Link definition in URDF robot model.
+Loop joint definition for closed kinematic chains.
+Magnetometer sensor configuration.
+Material definition for URDF visual elements.
+Noise characteristics for sensor measurements.
+Ray-based sensor configuration for lidar/laser scanners.
+Ray dimension configuration for lidar sensors.
+RFID reader sensor configuration.
+RFID tag sensor configuration.
+Complete URDF robot model definition.
+Base sensor definition for URDF sensors.
+Sonar sensor configuration.
+Visual element definition for URDF links.
+Interface for managing simulation state and callbacks.
+Hash function object for enum types.
+Queued PhysX action to be executed serially by the manager.
+Interface for controlling surface gripper functionality.
+Queued USD action to be executed serially by the manager.
+Interface for wheeled robot control functionality.
+Structure that encapsulates a dynamic message field.
+ROS 2 QoS Profile configuration.
+ROS 2 QoS time representation.
+Structure that encapsulates geometry_msgs/msg/TransformStamped data.
+Represents a pair of bodies in contact.
+Properties configuration for a contact sensor.
+Raw contact data from the physics simulation.
+Contact sensor reading data structure.
+Properties configuration for an IMU sensor.
+Raw IMU data from the physics simulation.
+IMU sensor reading data structure.
+Minimal interface.
+Represents an articulation in the physics simulation.
+Properties of an articulation.
+Represents an attractor in the physics simulation.
+Properties to set up a pose attractor.
+Represents a D6 joint in the physics simulation.
+Properties to set up a D6 Joint.
+Represents a degree of freedom in the physics simulation.
+Properties of a degree-of-freedom.
+State of a degree of freedom.
+Represents a joint in the physics simulation.
+Result of a Raycast.
+Represents a rigid body in the physics simulation.
+Properties of a rigid body.
+State of a rigid body.
+Shape descriptor for tensors.
+Transform .
+Velocity.
+Interface for controlling physics objects in Isaac Sim.
+Interface for controlling the run loop execution.
+- [8] [merged] Ognisaacreadeffortsensor [rag_isaacsim_api3] (type=reference, rel=0.6556882858276367)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadEffortSensor.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Enabled ( inputs:enabled )
+bool
+True to enable sensor, False to disable the sensor
+True
+Exec In ( inputs:execIn )
+execution
+The input execution port
+None
+Prim Path ( inputs:prim )
+target
+Path to the joint getting measured
+None
+Sensor Period ( inputs:sensorPeriod )
+float
+Downtime between sensor readings
+0
+Use Latest Data ( inputs:useLatestData )
+bool
+True to use the latest data from the physics step, False to use the data measured by the sensor
+False
+- [9] [merged] Isaacsim Sensors Physics Articulation Force [rag_isaacsim3] (type=reference, rel=0.7042850255966187)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_articulation_force.html
+  Content:
+Articulation Joint Sensors #
+Articulation sensors allow reading the active and passive components of the joint forces. To read articulation joint forces you can use Articulation or ArticulationView APIs.
+See Robot Simulation Snippets for more details about the Articulation and the ArticulationView classes. Specifically,
+get_applied_joint_efforts API will return a tensor that specifies the efforts set by the user through the set_joint_efforts .
+get_measured_joint_forces API will return a tensor that specifies 6-dimensional spatial forces per joints for all articulations (total overall joint forces). To mimic force-torque sensors, this API can be used to retrieve forces from a fixed joint.
+get_measured_joint_efforts API will return a tensor which specifies the active components (the projection of the joint forces on the motion direction) of the joint forces for all the joints and articulations.
+- [10] [merged] Isaacsim Sensors Physics Contact [rag_isaacsim3] (type=reference, rel=0.6817764639854431)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_contact.html
+  Content:
+Reading Sensor Output #
+The contact sensors are created dynamically on Play . Moving the sensor prim while the simulation is running invalidates the sensor. If you need to make hierarchical changes to the contact sensor like changing its rigid body parent, stop the simulator, make the changes, and then restart the simulation.
+There are also three methods for reading the sensor output:
+using get_sensor_reading() in the sensor interface (recommended)
+get_current_frame() in the contact sensor Python class
+the OmniGraph node Isaac Read Contact Sensor
+The following snippets assume you have created a /World/Cube prim and contact sensor prim using one of the two snippets above .
+get_sensor_reading(sensor_path, use_latest_data = False)
+The get sensor reading function takes in two parameters, the prim_path to any contact sensor prim and it uses the latest data flag (optional) for retrieving the data point from the current physics step if the sensor is running at a slower rate than physics rate.
+The function returns an CsSensorReading object, which contains is_valid , time , value , and in_contact .
+Sample usage to get the reading from the current frame:
+```
+1from isaacsim.sensors.physics import _sensor
+2
+3_contact_sensor_interface = _sensor.acquire_contact_sensor_interface()
+4_contact_sensor_interface.get_sensor_reading("/World/Cube/Contact_Sensor", use_latest_data = True)
+```
+get_current_frame()
+The get_current_frame() function is a wrapper around get_sensor_reading(path_to_current_sensor) function and get_contact_sensor_raw_data , and it is also a member function of the ContactSensor class. This function returns a dictionary with in_contact , force , number_of_contacts , time , body0 , body1 , position , normal , impulse , contacts , and physics_step as keys for the IMU measurement.
+The get_current_frame() function uses the default parameters of get_sensor_reading , so it gives you the sensor measurement at reading time.
+Sample usage:
+```
+ 1from isaacsim.sensors.physics import ContactSensor
+ 2import numpy as np
+ 3
+ 4sensor = ContactSensor(
+ 5    prim_path="/World/Cube/Contact_Sensor",
+ 6    name="Contact_Sensor",
+ 7    frequency=60,
+ 8    translation=np.array([0, 0, 0]),
+ 9    min_threshold=0,
+10    max_threshold=10000000,
+11    radius=-1
+12)
+13
+14value = sensor.get_current_frame()
+15print(value)
+```
+get_contact_sensor_raw_data()
+The contact sensor raw data will output a list of raw contact API data CsRawData , which contains time , dt , body0 , body1 , position , normal , and impulse . The raw data disregards sensor thresholds. Contacts with the parent body below the force threshold appear here even though they are discarded in the processed sensor reading CsSensorReading .
+```
+1from isaacsim.sensors.physics import _sensor
+2
+3_contact_sensor_interface = _sensor.acquire_contact_sensor_interface()
+4raw_data = _contact_sensor_interface.get_contact_sensor_raw_data("/World/Cube/Contact_Sensor")
+5print(str(raw_data))
+```
+- [11] [merged] Rig Mobile Robot [rag_isaacsim3] (type=reference, rel=0.6726264953613281)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_mobile_robot.html
+  Content:
+Identify the Joints #
+Before making any modifications to the asset, the first step of rigging a robot is to identify the joints on the robot, both actuated and unactuated ones. The joints govern how all the mesh components are organized, and identifying the type and their degrees of freedom (DOF) are key in making sure the robot moves as expected once rigged.
+For the forklift, there are seven DOF in total:
+There are four smaller roller wheels at the front. They have unactuated, revolute joints, and each has one degree of freedom for rotation about a single axis.
+The fork has linear motion relative to the main body of the forklift as it moves up and down to pick up objects stacked on the pellet, which means there is one actuated, prismatic joint between the fork and the body.
+The bigger wheel at the rear end is responsible for propelling the forklift and turning it. There are two actuated joints related to this wheel: A revolute joint that spins the wheel around its central axis to provide the forward and backward movement. A revolute joint between the rear wheelbase and the forklift body that provides the pivot to turn the forklift.
+A revolute joint that spins the wheel around its central axis to provide the forward and backward movement.
+A revolute joint between the rear wheelbase and the forklift body that provides the pivot to turn the forklift.
+- [12] [merged] Manipulators Lula Kinematics [rag_isaacsim3] (type=reference, rel=0.6672732830047607)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_kinematics.html
+  Content:
+Summary #
+This tutorial reviews how to load the LulaKinematicsSolver class and use it alongside the ArticulationKinematicsSolver helper class to compute forward and inverse kinematics at any frame specified in the robot URDF file.

@@ -1,0 +1,81 @@
+ID: q56
+Question: How to implement custom reset distributions for randomization?
+
+Answer:
+The provided documentation offers some insights into implementing custom reset distributions for randomization using the IsaacLab framework. Here's a breakdown of the relevant information:
+
+### Key Concepts
+
+1. **Randomization in MDPs**: It seems that randomization can be applied to certain elements of the environment, such as actuator gains, by using a function like `mdp.randomize_actuator_gains` with the mode set to `"reset"`. This suggests that randomization can be triggered during the reset phase of an environment.
+
+2. **Physics View Randomization**: Another approach mentioned involves using a physics view to step randomization with specific indices. This is done using `dr.physics_view.step_randomization(reset_inds)`, where `reset_inds` is an array of indices indicating which environments should be randomized.
+
+### Implementation Steps
+
+1. **Define Reset Indices**:
+   - You would typically create an array of indices corresponding to the environments you want to reset and apply randomization to. For example:
+     ```python
+     reset_inds = np.arange(num_envs)
+     ```
+
+2. **Apply Randomization on Reset**:
+   - You can apply randomization to your environments during the reset phase by calling the appropriate randomization function. For example:
+     ```python
+     mdp.randomize_actuator_gains(mode="reset")
+     ```
+     - Ensure that this function is part of your MDP (Markov Decision Process) setup.
+
+3. **Physics View Randomization**:
+   - If you're using a physics view, you can step through randomization as follows:
+     ```python
+     dr.physics_view.step_randomization(reset_inds)
+     ```
+   - This will apply randomization based on the indices specified in `reset_inds`.
+
+### Conclusion
+
+The documentation provides a starting point for implementing custom reset distributions by utilizing functions designed for randomization within the environment's reset phase. Adjust these examples to fit the specific randomization goals and environment configuration you are working with. If more specific instructions or examples are needed, additional documentation or source code may be required to fill in the gaps.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7851508259773254)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+func
+=
+mdp.
+randomize_actuator_gains, mode
+=
+"reset"
+,
+- [2] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab2] (type=tutorial, rel=0.7851508259773254)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+func
+=
+mdp.
+randomize_actuator_gains, mode
+=
+"reset"
+,
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7683807015419006)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+reset_inds
+ 
+=
+ 
+np.
+arange(
+num_envs
+)
+
+dr.
+physics_view.
+step_randomization(
+reset_inds
+)

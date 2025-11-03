@@ -1,0 +1,162 @@
+ID: q28
+Question: How to enable or disable self-collision detection?
+
+Answer:
+To enable or disable self-collision detection for an articulation in IsaacLab, you can follow the instructions provided in the documentation. Here is how you can manage self-collision detection:
+
+### Enabling/Disabling Self-Collision Detection
+
+1. **Select the Articulation:**
+   - Navigate to the specific articulation you are interested in within your scene. For example, if you are working with a robotic hand, find the articulation in the scene hierarchy.
+
+2. **Access Articulation Root Options:**
+   - Locate the articulation root options for your selected articulation. This is typically found in the properties panel when you have the articulation selected.
+
+3. **Modify Self-Collision Setting:**
+   - Look for an option labeled "Self-Collision Enabled" within the articulation root options.
+   - **To Enable Self-Collision:** Check the "Self-Collision Enabled" option. This will allow the parts of the articulation, such as fingers in a robotic hand, to collide with each other.
+   - **To Disable Self-Collision:** Uncheck the "Self-Collision Enabled" option. This will prevent the parts of the articulation from colliding with each other, which is often the default behavior when importing models.
+
+### Example
+
+If you are working with a Robotiq 2F85 gripper, the process might look like this:
+
+- **Select:** `/World/Robotiq_2F85`
+- **Check/Uncheck:** "Self-Collision Enabled" in the Articulation Root Options.
+
+This setting allows you to control whether self-collision is considered during simulation, which can be important for accurately modeling interactions within complex articulated structures.
+
+Unfortunately, the documentation does not provide a programmatic example or specific API calls for toggling this setting, so the process is described in a more general, interface-based manner. If you need to automate this process, you might need to explore further into the API or scripting capabilities of the platform.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Spawning Multiple Assets (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Ognisaacreadlidarpointcloud (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7811617851257324)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed collision filtering logic for CPU simulation. The automatic collision filtering feature
+currently has limitations for CPU simulation. Collision filtering needs to be manually enabled when using
+CPU simulation.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7766643762588501)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added isaaclab.scene.InteractiveSceneCfg.filter_collisions to allow specifying whether collision masking across environments is desired.
+- [3] [merged] Spawning Multiple Assets [rag_isaaclab_e5] (type=reference, rel=0.7746398448944092)
+  URL: http://localhost:8090/source/how-to/multi_asset_spawning.html
+  Content:
+Disabling physics replication in interactive scene #
+By default, the flag scene.InteractiveScene.replicate_physics is set to True. This flag informs the physics
+engine that the simulation environments are copies of one another so it just needs to parse the first environment
+to understand the entire simulation scene. This helps speed up the simulation scene parsing.
+However, in the case of spawning different assets in different environments, this assumption does not hold
+anymore. Hence the flag scene.InteractiveScene.replicate_physics must be disabled.
+```
+# Set main camera
+sim.set_camera_view([2.5, 0.0, 4.0], [0.0, 0.0, 2.0])
+
+# Design scene
+```
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7735371589660645)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Automatic collision filtering now happens as part of the replicate_physics call. When replicate_physics is not enabled, we call the previous filter_collisions API to mask collisions between environments.
+- [5] [merged] Ognisaacreadlidarpointcloud [rag_isaacsim_api_e5] (type=reference, rel=0.7787967324256897)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLidarPointCloud.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [6] [merged] Ognisaacreadlightbeamsensor [rag_isaacsim_api_e5] (type=reference, rel=0.7787967324256897)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLightBeamSensor.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [7] [merged] Ognisaacreadlidarbeams [rag_isaacsim_api_e5] (type=reference, rel=0.7787966132164001)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLidarBeams.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7743978500366211)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.util.physics
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.util.physics" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.util.physics .
+Then, toggle the enable control button if it is not already active.
+- [9] [merged] Rig Closed Loop Structures [rag_isaacsim_e5] (type=reference, rel=0.7977542877197266)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Self-Collision #
+During your tests you may notice that the fingers are not colliding against each other. This is the default behavior when importing from Onshape. To disable that:
+Select /World/Robotiq_2F85 .
+Check Self-Collision Enabled in the Articulation Root Options.
+For more details on how to tune the articulation, refer to Joint Parameter Tuning Example: 2F-85 .
+- [10] [merged] Physics Static Collision [rag_isaacsim_e5] (type=reference, rel=0.7889270186424255)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/physics_static_collision.html
+  Content:
+Configuration Options #
+Apply to children : Recursively create collision on all selected children; otherwise, create collision for just the selected object.
+Visible only : Ensure the prim is visible before creating collision. (Ignores hidden prims)
+Collision Type : Type of collision approximation to use
+Apply Static : Applies collision to the current selection.
+Remove Collision API : Clears the collision from the current selection.
+Remove All Physics APIs : Remove all Physics-related APIs (including collision) from the current selection.
+- [11] [merged] Environment Setup [rag_isaacsim_e5] (type=reference, rel=0.7869052290916443)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html
+  Content:
+Enable Physics And Collision For a Mesh #
+The script below assumes there is a physics scene in the stage.
+```
+ 1import omni
+ 2from omni.physx.scripts import utils
+ 3
+ 4# Create a cube mesh in the stage
+ 5stage = omni.usd.get_context().get_stage()
+ 6result, path = omni.kit.commands.execute("CreateMeshPrimCommand", prim_type="Cube")
+ 7# Get the prim
+ 8cube_prim = stage.GetPrimAtPath(path)
+ 9# Enable physics on prim
+10# If a tighter collision approximation is desired use convexDecomposition instead of convexHull
+11utils.setRigidBody(cube_prim, "convexHull", False)
+```
+If a tighter collision approximation is desired use convexDecomposition
+```
+ 1import omni
+ 2from omni.physx.scripts import utils
+ 3
+ 4# Create a cube mesh in the stage
+ 5stage = omni.usd.get_context().get_stage()
+ 6result, path = omni.kit.commands.execute("CreateMeshPrimCommand", prim_type="Cube")
+ 7# Get the prim
+ 8cube_prim = stage.GetPrimAtPath(path)
+ 9# Enable physics on prim
+10# If a tighter collision approximation is desired use convexDecomposition instead of convexHull
+11utils.setRigidBody(cube_prim, "convexDecomposition", False)
+```
+To verify that collision meshes have been successfully enabled, click the âeyeâ icon > âShow By Typeâ >
+âPhysics Meshâ > âAllâ. This will show the collision meshes as pink outlines on the objects.
+- [12] [merged] Physics Static Collision [rag_isaacsim_e5] (type=reference, rel=0.7847838401794434)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/physics_static_collision.html
+  Content:
+Enable Visualization #
+To visualize collision in any viewport:
+Select : the eye icon.
+Select : Show by type.
+Select : Physics Mesh.
+Check : All.

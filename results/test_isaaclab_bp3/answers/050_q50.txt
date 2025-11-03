@@ -1,0 +1,82 @@
+ID: q50
+Question: How to compute success rate and sparse success rewards?
+
+Answer:
+The provided documentation does not directly address how to compute success rate and sparse success rewards in the IsaacLab robotics learning framework. However, I can offer general guidance on how these concepts are typically handled in reinforcement learning environments.
+
+### Success Rate
+The success rate is usually calculated as the ratio of successful episodes to the total number of episodes. Here is a general approach to compute it:
+
+1. **Initialize Counters:**
+   - `successful_episodes = 0`
+   - `total_episodes = 0`
+
+2. **During Each Episode:**
+   - At the end of each episode, check if the task was successful.
+   - Increment `successful_episodes` if the task was successful.
+   - Increment `total_episodes`.
+
+3. **Compute Success Rate:**
+   - Success Rate = `successful_episodes / total_episodes`
+
+### Sparse Success Rewards
+Sparse success rewards are given only when a task is completed successfully, rather than providing feedback at every step. Here’s how you might implement sparse success rewards:
+
+1. **Define Success Conditions:**
+   - Specify what constitutes a successful completion of the task.
+
+2. **Reward Structure:**
+   - Provide a reward (e.g., a fixed value like `reward = 1`) only when the task is successfully completed.
+
+3. **Compute Rewards:**
+   - During each step, check if the success condition is met.
+   - If met, assign the sparse reward; otherwise, assign zero or no reward.
+
+If you're implementing these in a specific framework like IsaacGym or OmniIsaacGymEnvs, you would typically define these calculations within the `compute_rewards` function of your task environment. Unfortunately, without specific snippets from the documentation, further details can't be provided.
+
+If you have access to the actual task scripts or environment setup, you might find specific methods or attributes related to success conditions and reward calculations that can be customized for your needs.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Task Design Workflows (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8253546953201294)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+def
+ 
+compute_rewards(
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8253546953201294)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+def
+ 
+compute_rewards(
+- [3] [merged] Task Design Workflows [rag_isaaclab2] (type=reference, rel=0.8253546953201294)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html
+  Content:
+def
+ 
+compute_rewards(
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6983931064605713)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6983931064605713)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}

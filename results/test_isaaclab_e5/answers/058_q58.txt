@@ -1,0 +1,586 @@
+ID: q58
+Question: How to implement domain randomization for robustness?
+
+Answer:
+To implement domain randomization for robustness in the IsaacLab robotics learning framework, you can follow the approach described in the documentation. Domain randomization involves varying certain parameters of the simulation environment to improve the robustness of policies trained in simulation. Here's a step-by-step guide based on the provided documentation:
+
+### 1. Define a Configuration Class for Domain Randomization
+
+First, you need to define a configuration class using the `configclass` module that specifies the randomization parameters.
+
+```python
+@configclass
+class EventCfg:
+    robot_physics_material = EventTerm(
+        func=mdp.randomize_rigid_body_material,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+            "static_friction_range": (0.7, 1.3),
+            "dynamic_friction_range": (1.0, 1.0),
+            "restitution_range": (1.0, 1.0),
+            "num_buckets": 250,
+        },
+    )
+    robot_joint_stiffness_and_damping = EventTerm(
+        func=mdp.randomize_actuator_gains,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
+            "stiffness_distribution_params": (0.75, 1.5),
+            "damping_distribution_params": (0.3, 3.0),
+            "operation": "scale",
+            "distribution": "log_uniform",
+        },
+    )
+    reset_gravity = EventTerm(
+        func=mdp.randomize_physics_scene_gravity,
+        mode="interval",
+        is_global_time=True,
+        interval_range_s=(36.0, 36.0),
+        params={
+            "gravity_distribution_params": ([0.0, 0.0, 0.0], [0.0, 0.0, 0.4]),
+            "operation": "add",
+            "distribution": "gaussian",
+        },
+    )
+```
+
+### 2. Integrate the Configuration Class into the Task Configuration
+
+Once the configuration class is set up, integrate it into your task configuration by assigning it to the `events` variable in your task's base config class.
+
+```python
+@configclass
+class MyTaskConfig:
+    events: EventCfg = EventCfg()
+```
+
+### 3. Understand the Parameters
+
+- **EventTerm Objects**: These specify the randomization function, mode (e.g., `reset`, `interval`), and parameters.
+- **Randomization Functions**: Functions such as `mdp.randomize_rigid_body_material` and `mdp.randomize_physics_scene_gravity` perform the actual randomization.
+- **Parameters**: These include ranges for friction, stiffness, damping, gravity, etc., and determine the extent of randomization.
+
+### 4. Implementing Randomization in Simulation
+
+For reinforcement learning, randomization can be applied to various aspects like joint properties, rigid body materials, and gravity. The randomization can be set to occur on startup, reset, or at regular intervals.
+
+### 5. Additional Considerations
+
+- **Interval Randomization**: When using `interval` mode, specify the `interval_range_s` to determine when randomization occurs.
+- **Environment Configurations**: Ensure that the entities and joints to be randomized are correctly specified using regular expressions in the `asset_cfg`.
+
+By following these steps, you can implement domain randomization to make your reinforcement learning policies more robust against variations in the real world.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Training &amp; Deploying HOVER Policy (reference) [rag_isaaclab_e5]
+  - Augmented Imitation Learning (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7856457829475403)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Domain Randomization #
+In the direct workflow, domain randomization configuration uses the configclass module
+to specify a configuration class consisting of EventTermCfg variables.
+Below is an example of a configuration class for domain randomization:
+```
+@configclass
+class EventCfg:
+  robot_physics_material = EventTerm(
+      func=mdp.randomize_rigid_body_material,
+      mode="reset",
+      params={
+          "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+          "static_friction_range": (0.7, 1.3),
+          "dynamic_friction_range": (1.0, 1.0),
+          "restitution_range": (1.0, 1.0),
+          "num_buckets": 250,
+      },
+  )
+  robot_joint_stiffness_and_damping = EventTerm(
+      func=mdp.randomize_actuator_gains,
+      mode="reset",
+      params={
+          "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
+          "stiffness_distribution_params": (0.75, 1.5),
+          "damping_distribution_params": (0.3, 3.0),
+          "operation": "scale",
+          "distribution": "log_uniform",
+      },
+  )
+  reset_gravity = EventTerm(
+      func=mdp.randomize_physics_scene_gravity,
+      mode="interval",
+      is_global_time=True,
+      interval_range_s=(36.0, 36.0),  # time_s = num_steps * (decimation * dt)
+      params={
+          "gravity_distribution_params": ([0.0, 0.0, 0.0], [0.0, 0.0, 0.4]),
+          "operation": "add",
+          "distribution": "gaussian",
+      },
+  )
+```
+Each EventTerm object is of the EventTermCfg class and takes in a func parameter
+for specifying the function to call during randomization, a mode parameter, which can be startup , reset or interval . THe params dictionary should provide the necessary arguments to the
+function that is specified in the func parameter.
+Functions specified as func for the EventTerm can be found in the events module.
+Note that as part of the "asset_cfg": SceneEntityCfg("robot", body_names=".*") parameter, the name of
+the actor "robot" is provided, along with the body or joint names specified as a regex expression,
+which will be the actors and bodies/joints that will have randomization applied.
+Once the configclass for the randomization terms have been set up, the class must be added
+to the base config class for the task and be assigned to the variable events .
+```
+@configclass
+class MyTaskConfig:
+  events: EventCfg = EventCfg()
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.77754145860672)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Domain Randomization #
+In OmniIsaacGymEnvs, domain randomization was specified through the task .yaml config file.
+In Isaac Lab, the domain randomization configuration uses the configclass module
+to specify a configuration class consisting of EventTermCfg variables.
+Below is an example of a configuration class for domain randomization:
+```
+@configclass
+class EventCfg:
+  robot_physics_material = EventTerm(
+      func=mdp.randomize_rigid_body_material,
+      mode="reset",
+      params={
+          "asset_cfg": SceneEntityCfg("robot", body_names=".*"),
+          "static_friction_range": (0.7, 1.3),
+          "dynamic_friction_range": (1.0, 1.0),
+          "restitution_range": (1.0, 1.0),
+          "num_buckets": 250,
+      },
+  )
+  robot_joint_stiffness_and_damping = EventTerm(
+      func=mdp.randomize_actuator_gains,
+      mode="reset",
+      params={
+          "asset_cfg": SceneEntityCfg("robot", joint_names=".*"),
+          "stiffness_distribution_params": (0.75, 1.5),
+          "damping_distribution_params": (0.3, 3.0),
+          "operation": "scale",
+          "distribution": "log_uniform",
+      },
+  )
+  reset_gravity = EventTerm(
+      func=mdp.randomize_physics_scene_gravity,
+      mode="interval",
+      is_global_time=True,
+      interval_range_s=(36.0, 36.0),  # time_s = num_steps * (decimation * dt)
+      params={
+          "gravity_distribution_params": ([0.0, 0.0, 0.0], [0.0, 0.0, 0.4]),
+          "operation": "add",
+          "distribution": "gaussian",
+      },
+  )
+```
+Each EventTerm object is of the EventTermCfg class and takes in a func parameter
+for specifying the function to call during randomization, a mode parameter, which can be startup , reset or interval . THe params dictionary should provide the necessary arguments to the
+function that is specified in the func parameter.
+Functions specified as func for the EventTerm can be found in the events module.
+Note that as part of the "asset_cfg": SceneEntityCfg("robot", body_names=".*") parameter, the name of
+the actor "robot" is provided, along with the body or joint names specified as a regex expression,
+which will be the actors and bodies/joints that will have randomization applied.
+One difference with OmniIsaacGymEnvs is that interval randomization is now specified as seconds instead of
+steps. When mode="interval" , the interval_range_s parameter must also be provided, which specifies
+the range of seconds for which randomization should be applied. This range will then be randomized to
+determine a specific time in seconds when the next randomization will occur for the term.
+To convert between steps to seconds, use the equation time_s = num_steps * (decimation * dt) .
+Similar to OmniIsaacGymEnvs, randomization APIs are available for randomizing articulation properties,
+such as joint stiffness and damping, joint limits, rigid body materials, fixed tendon properties,
+as well as rigid body properties, such as mass and rigid body materials. Randomization of the
+physics scene gravity is also supported. Note that randomization of scale is current not supported
+in Isaac Lab. To randomize scale, please set up the scene in a way where each environment holds the actor
+at a different scale.
+Once the configclass for the randomization terms have been set up, the class must be added
+to the base config class for the task and be assigned to the variable events .
+```
+@configclass
+class MyTaskConfig:
+  events: EventCfg = EventCfg()
+```
+- [3] [merged] Training &amp; Deploying HOVER Policy [rag_isaaclab_e5] (type=reference, rel=0.7428805828094482)
+  URL: http://localhost:8090/source/policy_deployment/00_hover/hover_policy.html
+  Content:
+Validation of the policy #
+The trained policy in Isaac Lab can be validated in another simulation environment or on the real robot.
+Stable Wave - Mujoco (left) & Real Robot (right) #
+- [4] [merged] Augmented Imitation Learning [rag_isaaclab_e5] (type=reference, rel=0.740224301815033)
+  URL: http://localhost:8090/source/overview/imitation-learning/augmented_imitation.html
+  Content:
+Evaluation #
+The robust_eval.py script evaluates trained visuomotor policies in simulation. This evaluation helps assess how well the policy generalizes to different visual variations and whether the visually augmented data has improved the policyâs robustness.
+Below is an explanation of the different settings used for evaluation:
+Evaluation Settings
+Vanilla
+Exact same setting as that used during Mimic data generation.
+Light Intensity
+Light intensity/brightness is varied, all other aspects remain the same.
+Light Color
+Light color is varied, all other aspects remain the same.
+Light Texture (Background)
+Light texture/background is varied, all other aspects remain the same.
+Table Texture
+Tableâs visual texture is varied, all other aspects remain the same.
+Robot Arm Texture
+Robot armâs visual texture is varied, all other aspects remain the same.
+Required Arguments
+--task
+Name of the environment.
+--input_dir
+Directory containing the model checkpoints to evaluate.
+Optional Arguments
+--start_epoch
+Epoch of the checkpoint to start the evaluation from. (default: 100)
+--horizon
+Step horizon of each rollout. (default: 400)
+--num_rollouts
+Number of rollouts per model per setting. (default: 15)
+--num_seeds
+Number of random seeds to evaluate. (default: 3)
+--seeds
+List of specific seeds to use instead of random ones.
+--log_dir
+Directory to write results to. (default: /tmp/policy_evaluation_results)
+--log_file
+Name of the output file. (default: results)
+--norm_factor_min
+Minimum value of the action space normalization factor.
+--norm_factor_max
+Maximum value of the action space normalization factor.
+--disable_fabric
+Whether to disable fabric and use USD I/O operations.
+--enable_pinocchio
+Whether to enable Pinocchio for IK controllers.
+Example usage for the cube stacking task:
+```
+./isaaclab.sh -p scripts/imitation_learning/robomimic/robust_eval.py \
+--task Isaac-Stack-Cube-Franka-IK-Rel-Visuomotor-Cosmos-v0 \
+--input_dir logs/robomimic/Isaac-Stack-Cube-Franka-IK-Rel-Visuomotor-Cosmos-v0/bc_rnn_image_franka_stack_mimic_cosmos/*/models \
+--log_dir robust_results/bc_rnn_image_franka_stack_mimic_cosmos \
+--log_file result \
+--enable_cameras \
+--seeds 0 \
+--num_rollouts 15 \
+--rendering_mode performance
+```
+We use the above script to compare models trained with 1000 Mimic-generated demonstrations, 2000 Mimic-generated demonstrations and 2000 Cosmos-Mimic-generated demonstrations (1000 original mimic + 1000 Cosmos augmented) respectively. We use the same seeds (0, 1000 and 5000) for all three models and provide the metrics (averaged across best checkpoints for each seed) below:
+Model Comparison
+Evaluation Setting
+Mimic 1k Baseline
+Mimic 2k Baseline
+Cosmos-Mimic 2k
+Vanilla
+62%
+96.6%
+86.6%
+Light Intensity
+11.1%
+20%
+62.2%
+Light Color
+24.6%
+30%
+77.7%
+Light Texture (Background)
+16.6%
+20%
+68.8%
+Table Texture
+0%
+20%
+Robot Arm Texture
+0%
+4.4%
+The above trained modelsâ checkpoints can be accessed here in case you wish to use the models directly.
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7865577340126038)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7854678630828857)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+Reinforcement Learning Domain Randomization #
+The following methods provide randomization functionalities of various parameters
+pertaining to isaacsim.core.prims.RigidPrim , isaacsim.core.prims.Articulation ,
+and isaacsim.core.api.SimulationContext . These methods are designed to perform randomizations in
+simulations where update to USD is disabled for faster simulation speed. These methods directly
+set randomized values to PhysX as opposed to existing methods in omni.replicator.core,
+such as omni.replicator.core.modify.pose or omni.replicator.core.physics.physics_material , which
+utilizes USD APIs to set values and hence cannot be used when update to USD is disabled.
+Therefore, the following methods provided in isaacsim.replicator.domain_randomization are particularly useful
+for domain randomization in Reinforcement Learning (RL) as RL use cases benefit immensely from
+disabling update to USD to achieve faster simulation speed.
+The following is a simple demo that showcases the workflow and the various features of isaacsim.replicator for domain randomization. This demo script can be launched as
+a standalone example, which can be found by going to Isaac Simâs root directory and
+go to standalone_examples/api/isaacsim.replicator.domain_randomization/randomization_demo.py .
+The isaacsim.replicator extension for domain randomization functions by constructing
+an OmniGraph action graph, which consists of nodes that generate random values, regulate
+frequency intervals of various randomization properties, and write the random values to PhysX.
+This action graph gets executed according to the way in which the triggers are set up. Note
+that it is necessary to register the views to be randomized before constructing this action graph.
+The first step is to create an entry point of the action graph using with dr.trigger.on_rl_frame(num_envs=num_envs): .
+It is worth noting that all views to be used with this extension must have the same number of
+encapsulated prims, equaling num_envs that is passed as an argument to the on_rl_frame trigger.
+After creating this entry point, there are two types of gates that determine when the nodes can write
+to PhysX: on_interval(interval) and on_env_reset() ; these gates work in conjunction with isaacsim.replicator.physics_view.step_randomization(reset_inds) . There exists an internal
+step counter for every environment in the views. Every time the step_randomization method is called,
+it resets the counter to zero for every environment listed in the reset_inds argument while
+incrementing the counter for every other environment. The on_interval(interval) gate then ensures
+the nodes to write to PhysX whenever the counter for an environment is a multiple of the interval argument. The on_env_reset() gate writes to PhysX whenever an environmentâs counter gets reset by
+the reset_inds argument passed in the step_randomization method.
+Within each gate, the following methods can be used to randomize view properties: randomize_simulation_context , randomize_rigid_prim_view and randomize_articulation_view . For each of these methods, there
+exists an operation argument, which can be set to direct , additive , or scaling . direct sets the random values directly to PhysX, while the behavior of additive and scaling depends on
+the gate it is controlled by. Under on_env_reset() , additive adds the random values to the default
+values of a given attribute of the view, and scaling multiplies the random values to the default values.
+Under on_interval(interval) , additive and scaling adds or multiplies the random values to the
+last values set during on_env_reset() . In essence, on_env_reset() randomization should be treated
+as correlated noise that lasts until the next reset, while on_interval(interval) randomization should
+be treated as uncorrelated noise .
+After setting up this action graph, it is necessary to run omni.replicator.core.orchestrator.run() .
+```
+from isaacsim import SimulationApp
+simulation_app = SimulationApp({"headless": False})
+
+import numpy as np
+from isaacsim.core.api import World
+from isaacsim.core.prims import Articulation, RigidPrim
+from isaacsim.core.utils.prims import get_prim_at_path, define_prim
+from isaacsim.core.utils.stage import get_current_stage, add_reference_to_stage
+from isaacsim.storage.native import get_assets_root_path
+from isaacsim.core.api.objects import DynamicSphere
+from isaacsim.core.cloner import GridCloner
+
+# create the world
+world = World(stage_units_in_meters=1.0, physics_prim_path="/physicsScene", backend="numpy")
+world.scene.add_default_ground_plane()
+
+# set up grid cloner
+cloner = GridCloner(spacing=1.5)
+cloner.define_base_env("/World/envs")
+define_prim("/World/envs/env_0")
+
+# set up the first environment
+DynamicSphere(prim_path="/World/envs/env_0/object", radius=0.1, position=np.array([0.75, 0.0, 0.2]))
+add_reference_to_stage(
+    usd_path=get_assets_root_path()+ "/Isaac/Robots/Franka/franka.usd",
+    prim_path="/World/envs/env_0/franka",
+)
+
+# clone environments
+num_envs = 4
+prim_paths = cloner.generate_paths("/World/envs/env", num_envs)
+env_pos = cloner.clone(source_prim_path="/World/envs/env_0", prim_paths=prim_paths)
+
+# creates the views and set up world
+object_view = RigidPrim(prim_paths_expr="/World/envs/*/object", name="object_view")
+franka_view = Articulation(prim_paths_expr="/World/envs/*/franka", name="franka_view")
+world.scene.add(object_view)
+world.scene.add(franka_view)
+world.reset()
+
+num_dof = franka_view.num_dof
+
+# set up randomization with isaacsim.replicator, imported as dr
+import isaacsim.replicator.domain_randomization as dr
+import omni.replicator.core as rep
+
+dr.physics_view.register_simulation_context(world)
+dr.physics_view.register_rigid_prim_view(object_view)
+dr.physics_view.register_articulation_view(franka_view)
+
+with dr.trigger.on_rl_frame(num_envs=num_envs):
+    with dr.gate.on_interval(interval=20):
+        dr.physics_view.randomize_simulation_context(
+            operation="scaling",
+            gravity=rep.distribution.uniform((1, 1, 0.0), (1, 1, 2.0)),
+        )
+    with dr.gate.on_interval(interval=50):
+        dr.physics_view.randomize_rigid_prim_view(
+            view_name=object_view.name,
+            operation="direct",
+            force=rep.distribution.uniform((0, 0, 2.5), (0, 0, 5.0)),
+        )
+    with dr.gate.on_interval(interval=10):
+        dr.physics_view.randomize_articulation_view(
+            view_name=franka_view.name,
+            operation="direct",
+            joint_velocities=rep.distribution.uniform(tuple([-2]*num_dof), tuple([2]*num_dof)),
+        )
+    with dr.gate.on_env_reset():
+        dr.physics_view.randomize_rigid_prim_view(
+            view_name=object_view.name,
+            operation="additive",
+            position=rep.distribution.normal((0.0, 0.0, 0.0), (0.2, 0.2, 0.0)),
+            velocity=[0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+        )
+        dr.physics_view.randomize_articulation_view(
+            view_name=franka_view.name,
+            operation="additive",
+            joint_positions=rep.distribution.uniform(tuple([-0.5]*num_dof), tuple([0.5]*num_dof)),
+            position=rep.distribution.normal((0.0, 0.0, 0.0), (0.2, 0.2, 0.0)),
+        )
+rep.orchestrator.run()
+
+
+frame_idx = 0
+while simulation_app.is_running():
+    if world.is_playing():
+        reset_inds = list()
+        if frame_idx % 200 == 0:
+            # triggers reset every 200 steps
+            reset_inds = np.arange(num_envs)
+        dr.physics_view.step_randomization(reset_inds)
+        world.step(render=True)
+        frame_idx += 1
+```
+- [7] [merged] Ognintervalfiltering [rag_isaacsim_api_e5] (type=reference, rel=0.7854040861129761)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnIntervalFiltering.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [8] [merged] Ognwritephysicsrigidprimview [rag_isaacsim_api_e5] (type=reference, rel=0.7854040265083313)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnWritePhysicsRigidPrimView.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [9] [merged] Tutorial Replicator Pose Estimation [rag_isaacsim_e5] (type=tutorial, rel=0.7994838356971741)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_pose_estimation.html
+  Content:
+Domain Randomization #
+Define the following functions for domain randomization:
+```
+ 1def randomize_sphere_lights():
+ 2    lights = rep.create.light(
+ 3        light_type="Sphere",
+ 4        color=rep.distribution.uniform((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)),
+ 5        intensity=rep.distribution.uniform(100000, 3000000),
+ 6        position=rep.distribution.uniform((-250, -250, -250), (250, 250, 100)),
+ 7        scale=rep.distribution.uniform(1, 20),
+ 8        count=NUM_LIGHTS,
+ 9    )
+10    return lights.node
+```
+Randomize the color, intensity, position, and size of the sphere lights in lines 4-7 , to generate scenes under different lighting scenarios for the MESH and DOME datasets.
+```
+1def randomize_domelight(texture_paths):
+2    lights = rep.create.light(
+3        light_type="Dome",
+4        rotation=rep.distribution.uniform((0, 0, 0), (360, 360, 360)),
+5        texture=rep.distribution.choice(texture_paths)
+6    )
+7
+8    return lights.node
+```
+The rotation and texture of the Dome Light is randomized on lines 4-5 . This allows the samples similar to the DOME dataset to have a randomly selected background with realistic lighting conditions.
+```
+ 1def randomize_colors(prim_path_regex):
+ 2    prims = rep.get.prims(path_pattern=prim_path_regex)
+ 3
+ 4    mats = rep.create.material_omnipbr(
+ 5        metallic=rep.distribution.uniform(0.0, 1.0),
+ 6        roughness=rep.distribution.uniform(0.0, 1.0),
+ 7        diffuse=rep.distribution.uniform((0, 0, 0), (1, 1, 1)),
+ 8        count=100,
+ 9    )
+10    with prims:
+11        rep.randomizer.materials(mats)
+12    return prims.node
+```
+To call the domain randomization, you must register these functions with rep.randomizer . For more examples on using omni.replicator.core.randomizer , see this page .
+```
+1rep.randomizer.register(randomize_sphere_lights, override=True)
+2rep.randomizer.register(randomize_colors, override=True)
+3
+4with rep.trigger.on_frame():
+5    rep.randomizer.randomize_sphere_lights()
+6    rep.randomizer.randomize_colors("(?=.*shape)(?=.*nonglass).*")
+```
+randomize_domelight() is only registered in the __next__ function so that the Dome lights can be randomized when generating images for the MESH dataset.
+```
+1rep.randomizer.register(randomize_domelight, override=True)
+2
+3dome_texture_paths = [self.dome_texture_path + dome_texture + ".hdr" for dome_texture in DOME_TEXTURES]
+4
+5with rep.trigger.on_frame(interval=self.dome_interval):
+6    rep.randomizer.randomize_domelight(dome_texture_paths)
+```
+randomize_movement_in_view() is another custom method defined to randomize the pose of the object of interest, while keeping it in view of the camera.
+```
+ 1def randomize_movement_in_view(self, prim):
+ 2    """Randomly move and rotate prim such that it stays in view of camera"""
+ 3
+ 4    translation, orientation = get_random_world_pose_in_view(
+ 5        self.camera_path,
+ 6        MIN_DISTANCE,
+ 7        MAX_DISTANCE,
+ 8        self.fov_x,
+ 9        self.fov_y,
+10        FRACTION_TO_SCREEN_EDGE,
+11        self.rig.prim_path,
+12        MIN_ROTATION_RANGE,
+13        MAX_ROTATION_RANGE,
+14    )
+15    prim.set_world_pose(translation, orientation)
+```
+While get_random_world_pose_in_view() is a randomized version of how the pose of the collision box was determined, the set_world_pose() function is worth highlighting, as it provides a convenient way to set USD transform properties.
+Because the object of interest is wrapped with RigidPrim , you can use RigidPrim âs set_world_pose() method.
+If you want to manipulate the pose of an object that doesnât have rigid body attributes, use XFormPrim .
+- [10] [merged] Tutorial Replicator Infinigen Sdg [rag_isaacsim_e5] (type=tutorial, rel=0.7958323955535889)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_infinigen_sdg.html
+  Content:
+Domain Randomization #
+To enhance the diversity of the dataset, we apply domain randomization to various elements in the scene:
+Randomizing Object Poses : Positions, orientations, and scales of assets are randomized within specified ranges.
+Randomizing Lights : Scene lights are randomized in terms of position, intensity, and color.
+Randomizing Dome Light : The environment dome light is randomized to simulate different lighting conditions.
+Randomizing Shape Distractor Colors : Colors of shape distractors are randomized to increase visual diversity.
+```
+# Randomize positions and properties of assets
+infinigen_sdg_utils.randomize_poses(
+    assets=assets_to_randomize,
+    working_area_loc=working_area_loc
+)
+
+# Create and randomize scene lights
+num_scene_lights = config.get("capture", {}).get("num_scene_lights", 3)
+scene_lights = infinigen_sdg_utils.create_scene_lights(
+    num_lights=num_scene_lights,
+    working_area_loc=working_area_loc
+)
+infinigen_sdg_utils.randomize_lights(scene_lights, working_area_loc)
+
+# Register replicator randomizers
+infinigen_sdg_utils.register_dome_light_randomizer()
+infinigen_sdg_utils.register_shape_distractors_color_randomizer(shape_distractors)
+
+# Trigger randomizations
+rep.orchestrator.register_trigger(rep.trigger.OnFrameEvent(1), infinigen_sdg_utils.randomize_dome_lights)
+rep.orchestrator.register_trigger(rep.trigger.OnFrameEvent(1), infinigen_sdg_utils.randomize_shape_distractor_colors)
+```
+Explanation:
+Asset Randomization : We randomize the poses of assets using the randomize_poses utility function.
+Scene Lights : Additional lights are created and their properties are randomized.
+Randomizers Registration : We register custom randomizers for dome lights and shape distractor colors.
+Randomizations Triggering : The randomizations are manually triggered at specific intervals using Replicator triggers.
+- [11] [merged] Tutorial Replicator Augmentation [rag_isaacsim_e5] (type=tutorial, rel=0.7708282470703125)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_augmentation.html
+  Content:
+Data Augmentation #
+Example of using Isaac Sim and Replicator to capture augmented synthetic data.
+- [12] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7679530382156372)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim

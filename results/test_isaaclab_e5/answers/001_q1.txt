@@ -1,0 +1,378 @@
+ID: q1
+Question: How to access robot.data.dof_pos to get joint positions?
+
+Answer:
+To access joint positions in IsaacLab, you can use the `robot.data.joint_pos` attribute. This attribute provides the joint positions of the robot. If you are interested in the specific degrees of freedom (DOFs) positions, you should use the indexing mechanism to access the necessary joints.
+
+Here's a step-by-step guide to access the joint positions:
+
+### Step 1: Initialize and Configure the Robot
+First, ensure that your robot is properly initialized and configured. This typically involves setting up the robot and resolving its configuration with methods like `SceneEntityCfg`.
+
+### Step 2: Access the Joint Positions
+You can access the joint positions using the `robot.data.joint_pos` attribute. If you only need specific joints, you can index into this array using the joint indices.
+
+### Code Example
+Here's an example of how you can access joint positions:
+
+```python
+# Assuming 'robot' is your articulated robot object
+# and 'robot_entity_cfg' is configured with your robot's joint indices
+
+# Access all joint positions
+all_joint_positions = robot.data.joint_pos
+
+# Access specific joint positions using the joint indices
+arm_joint_positions = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+
+# Print the joint positions
+print("All Joint Positions:", all_joint_positions)
+print("Arm Joint Positions:", arm_joint_positions)
+```
+
+### Important Considerations
+- Ensure that your robot is correctly initialized in the simulation context.
+- Use the `SceneEntityCfg` to resolve and index the joints you are interested in.
+- The `robot.data.joint_pos` provides joint positions as a tensor, and you may need to index or slice it according to your specific needs.
+
+If you need further customization or have a specific robot configuration, make sure to adjust the indices and configuration accordingly.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Ognisaacgrippercontroller (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7997623085975647)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [2] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7994933724403381)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7798056602478027)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Accessing States from Simulation #
+APIs for accessing physics states in Isaac Lab require the creation of an Articulation or RigidObject object. Multiple objects can be initialized for different articulations or rigid bodies
+in the scene by defining corresponding ArticulationCfg or RigidObjectCfg config,
+as outlined in the section above. This replaces the previously used ArticulationView and omni.isaac.core.prims.RigidPrimView classes used in OmniIsaacGymEnvs.
+However, functionality between the classes are similar:
+OmniIsaacGymEnvs
+Isaac Lab
+```
+dof_pos = self._cartpoles.get_joint_positions(clone=False)
+dof_vel = self._cartpoles.get_joint_velocities(clone=False)
+```
+```
+self.joint_pos = self._robot.data.joint_pos
+self.joint_vel = self._robot.data.joint_vel
+```
+In Isaac Lab, Articulation and RigidObject classes both have a data class.
+The data classes ( ArticulationData and RigidObjectData ) contain
+buffers that hold the states for the articulation and rigid objects and provide
+a more performant way of retrieving states from the actors.
+Apart from some renamings of APIs, setting states for actors can also be performed similarly between OmniIsaacGymEnvs and Isaac Lab.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+indices = env_ids.to(dtype=torch.int32)
+self._cartpoles.set_joint_positions(dof_pos, indices=indices)
+self._cartpoles.set_joint_velocities(dof_vel, indices=indices)
+```
+```
+self._robot.write_joint_state_to_sim(joint_pos, joint_vel,
+                                 joint_ids, env_ids)
+```
+In Isaac Lab, root_pose and root_velocity have been combined into single buffers and no longer split between root_position , root_orientation , root_linear_velocity and root_angular_velocity .
+- [4] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7789513468742371)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Updating the states of the robot #
+The OSC implementation is a computation-only class. Thus, it expects the user to provide the necessary information
+about the robot. This includes the robotâs Jacobian matrix, mass/inertia matrix, end-effector pose, velocity, contact
+force (all in the root frame), and finally, the joint positions and velocities. Moreover, the user should provide
+gravity compensation vector and null-space joint position targets if required.
+```
+# Update robot states
+def update_states(
+    sim: sim_utils.SimulationContext,
+    scene: InteractiveScene,
+    robot: Articulation,
+    ee_frame_idx: int,
+    arm_joint_ids: list[int],
+    contact_forces,
+):
+    """Update the robot states.
+
+    Args:
+        sim: (SimulationContext) Simulation context.
+        scene: (InteractiveScene) Interactive scene.
+        robot: (Articulation) Robot articulation.
+        ee_frame_idx: (int) End-effector frame index.
+        arm_joint_ids: (list[int]) Arm joint indices.
+        contact_forces: (ContactSensor) Contact sensor.
+
+    Returns:
+        jacobian_b (torch.tensor): Jacobian in the body frame.
+        mass_matrix (torch.tensor): Mass matrix.
+        gravity (torch.tensor): Gravity vector.
+        ee_pose_b (torch.tensor): End-effector pose in the body frame.
+        ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+        root_pose_w (torch.tensor): Root pose in the world frame.
+        ee_pose_w (torch.tensor): End-effector pose in the world frame.
+        ee_force_b (torch.tensor): End-effector force in the body frame.
+        joint_pos (torch.tensor): The joint positions.
+        joint_vel (torch.tensor): The joint velocities.
+
+    Raises:
+        ValueError: Undefined target_type.
+    """
+    # obtain dynamics related quantities from simulation
+    ee_jacobi_idx = ee_frame_idx - 1
+    jacobian_w = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, arm_joint_ids]
+    mass_matrix = robot.root_physx_view.get_generalized_mass_matrices()[:, arm_joint_ids, :][:, :, arm_joint_ids]
+    gravity = robot.root_physx_view.get_gravity_compensation_forces()[:, arm_joint_ids]
+    # Convert the Jacobian from world to root frame
+    jacobian_b = jacobian_w.clone()
+    root_rot_matrix = matrix_from_quat(quat_inv(robot.data.root_quat_w))
+    jacobian_b[:, :3, :] = torch.bmm(root_rot_matrix, jacobian_b[:, :3, :])
+    jacobian_b[:, 3:, :] = torch.bmm(root_rot_matrix, jacobian_b[:, 3:, :])
+
+    # Compute current pose of the end-effector
+    root_pos_w = robot.data.root_pos_w
+    root_quat_w = robot.data.root_quat_w
+    ee_pos_w = robot.data.body_pos_w[:, ee_frame_idx]
+    ee_quat_w = robot.data.body_quat_w[:, ee_frame_idx]
+    ee_pos_b, ee_quat_b = subtract_frame_transforms(root_pos_w, root_quat_w, ee_pos_w, ee_quat_w)
+    root_pose_w = torch.cat([root_pos_w, root_quat_w], dim=-1)
+    ee_pose_w = torch.cat([ee_pos_w, ee_quat_w], dim=-1)
+    ee_pose_b = torch.cat([ee_pos_b, ee_quat_b], dim=-1)
+
+    # Compute the current velocity of the end-effector
+    ee_vel_w = robot.data.body_vel_w[:, ee_frame_idx, :]  # Extract end-effector velocity in the world frame
+    root_vel_w = robot.data.root_vel_w  # Extract root velocity in the world frame
+    relative_vel_w = ee_vel_w - root_vel_w  # Compute the relative velocity in the world frame
+    ee_lin_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 0:3])  # From world to root frame
+    ee_ang_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 3:6])
+    ee_vel_b = torch.cat([ee_lin_vel_b, ee_ang_vel_b], dim=-1)
+
+    # Calculate the contact force
+    ee_force_w = torch.zeros(scene.num_envs, 3, device=sim.device)
+    sim_dt = sim.get_physics_dt()
+    contact_forces.update(sim_dt)  # update contact sensor
+    # Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+    # taking the max of three surfaces as only one should be the contact of interest
+    ee_force_w, _ = torch.max(torch.mean(contact_forces.data.net_forces_w_history, dim=1), dim=1)
+
+    # This is a simplification, only for the sake of testing.
+    ee_force_b = ee_force_w
+
+    # Get joint positions and velocities
+    joint_pos = robot.data.joint_pos[:, arm_joint_ids]
+    joint_vel = robot.data.joint_vel[:, arm_joint_ids]
+
+    return (
+        jacobian_b,
+        mass_matrix,
+        gravity,
+        ee_pose_b,
+        ee_vel_b,
+        root_pose_w,
+        ee_pose_w,
+        ee_force_b,
+        joint_pos,
+        joint_vel,
+    )
+```
+- [5] [merged] Ognisaacgrippercontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7825803160667419)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/ogn/OgnIsaacGripperController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Names ( outputs:jointNames )
+token[]
+gripper joint names
+None
+Position Commands ( outputs:positionCommands )
+double[]
+joint commands to the articulation controller
+None
+- [6] [merged] Ognisaacarticulationstate [rag_isaacsim_api_e5] (type=reference, rel=0.7823625802993774)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [7] [merged] Ognros2Subscribejointstate [rag_isaacsim_api_e5] (type=reference, rel=0.7776378989219666)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2SubscribeJointState.html
+  Content:
+ROS2 Subscribe Joint State #
+This node subscribes to a joint state command of a robot in a ROS2 JointState message
+- [8] [merged] Ognros2Publishjointstate [rag_isaacsim_api_e5] (type=reference, rel=0.777431309223175)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2PublishJointState.html
+  Content:
+ROS2 Publish Joint State #
+This node publishes joint states of a robot in ROS2 JointState message
+- [9] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8311284184455872)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Read Joint State #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Print the state of each degree of freedom in the articulation
+ 5art = dc.get_articulation("/Franka")
+ 6dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+ 7print(dof_states)
+ 8
+ 9# Get state for a specific degree of freedom
+10dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+11dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+12# print position for the degree of freedom
+13print(dof_state.pos)
+```
+- [10] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.802507221698761)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Setting initial robot position
+Setting joint configuration
+Verifying joint configuration
+- [11] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.798118531703949)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Single DOF Position Control #
+```
+1from omni.isaac.dynamic_control import _dynamic_control
+2import numpy as np
+3dc = _dynamic_control.acquire_dynamic_control_interface()
+4articulation = dc.get_articulation("/Franka")
+5dc.wake_up_articulation(articulation)
+6dof_ptr = dc.find_articulation_dof(articulation, "panda_joint2")
+7dc.set_dof_position_target(dof_ptr, -1.5)
+```
+- [12] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.797516405582428)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Query Articulation #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Get a handle to the Franka articulation
+ 5# This handle will automatically update if simulation is stopped and restarted
+ 6art = dc.get_articulation("/Franka")
+ 7
+ 8# Get information about the structure of the articulation
+ 9num_joints = dc.get_articulation_joint_count(art)
+10num_dofs = dc.get_articulation_dof_count(art)
+11num_bodies = dc.get_articulation_body_count(art)
+12
+13# Get a specific degree of freedom on an articulation
+14dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+15
+16# print the information
+17print("Articulation:", art)
+18print("Joint count:", num_joints)
+19print("DOF count:", num_dofs)
+20print("Body count:", num_bodies)
+21print("DOF pointer for panda_joint2:", dof_ptr)
+```

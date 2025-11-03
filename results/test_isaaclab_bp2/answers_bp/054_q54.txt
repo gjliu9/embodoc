@@ -1,0 +1,656 @@
+ID: q54
+Question: How to get and use observation dictionary from environment?
+
+Answer:
+In reinforcement learning environments, observations provide the agent with information about the current state of the environment. These observations are often structured as dictionaries, which can be particularly useful when dealing with complex environments that have multiple observation components. Here's how you can obtain and utilize an observation dictionary from an environment.
+
+### Getting the Observation Dictionary
+
+1. **Access Observations via the Environment**:
+   - Most RL environments have a method to retrieve observations. Typically, this is part of the `step()` and `reset()` methods, which return observations after an action is taken or the environment is reset.
+
+2. **Use Structured Observation Dictionaries**:
+   - The observation dictionary can include multiple components or sensors, each providing different aspects of the environment's state. This structure allows for flexible and organized access to the data.
+
+### Example Implementation
+
+Here's a generic example to demonstrate how to get and use an observation dictionary from an environment:
+
+```python
+import gym  # Using OpenAI Gym for demonstration
+
+# Initialize the environment
+env = gym.make('CartPole-v1')
+
+# Function to step through the environment and get observations
+def step_environment(env, action):
+    observation, reward, done, info = env.step(action)
+    return observation, reward, done, info
+
+# Function to reset the environment and get initial observations
+def reset_environment(env):
+    initial_observation = env.reset()
+    return initial_observation
+
+# Example usage
+initial_observation = reset_environment(env)
+print("Initial Observation:", initial_observation)
+
+# Perform an action in the environment
+action = env.action_space.sample()  # Example action
+observation, reward, done, info = step_environment(env, action)
+print("Observation after action:", observation)
+```
+
+### Explanation
+
+- **Environment Initialization**: The environment is created using `gym.make()`, which prepares it for interaction. This example uses OpenAI Gym, but other frameworks (like IsaacLab) may have similar initialization methods.
+
+- **Observation Retrieval**:
+  - **Reset**: The `reset()` method initializes the environment and returns the initial observation.
+  - **Step**: The `step(action)` method takes an action in the environment, advancing it by one step, and returns the resulting observation along with reward, done, and info flags.
+
+- **Observation Structure**: The returned observation can be a dictionary containing various state components. In environments like CartPole, observations are usually flat arrays, but in more complex environments, they can be structured dictionaries.
+
+### Using the Observation Dictionary
+
+1. **Access Specific Data**:
+   - Use keys to access specific components of the observation dictionary. This is particularly useful when observations are structured with multiple parts (e.g., different sensors or state variables).
+
+2. **Preprocess Observations**:
+   - Depending on the requirements of your agent, preprocess observations to normalize, scale, or extract features.
+
+### Example with a Structured Observation Dictionary
+
+Consider an environment where observations are structured dictionaries:
+
+```python
+# Hypothetical environment with structured observations
+class CustomEnv:
+    def reset(self):
+        return {"sensor_1": [0.5, 0.7], "sensor_2": [1.0, 0.2]}
+
+    def step(self, action):
+        # Example step logic
+        observation = {"sensor_1": [0.6, 0.8], "sensor_2": [1.1, 0.3]}
+        reward = 1.0
+        done = False
+        info = {}
+        return observation, reward, done, info
+
+# Example usage
+env = CustomEnv()
+initial_observation = env.reset()
+print("Initial Observation:", initial_observation)
+
+# Access specific observation components
+sensor_1_data = initial_observation["sensor_1"]
+print("Sensor 1 Data:", sensor_1_data)
+```
+
+### Conclusion
+
+Accessing and using the observation dictionary from an environment is a critical step in the reinforcement learning process. By organizing observations into structured dictionaries, you can efficiently manage and utilize complex data, enabling your agent to make informed decisions based on diverse aspects of the environment's state.
+
+Sources:
+  - Creating a Manager-Based Base Environment (tutorial) [rag_isaaclab]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based Base Environment [rag_isaaclab] (type=tutorial, rel=0.6302800178527832)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_base_env.html#defining-observations
+  Content:
+While the scene defines the state of the environment, the observations define the states
+that are observable by the agent. These observations are used by the agent to make decisions
+on what actions to take. In Isaac Lab, the observations are computed by the managers.ObservationManager class.
+Similar to the action manager, the observation manager can comprise of multiple observation terms.
+These are further grouped into observation groups which are used to define different observation
+spaces for the environment. For instance, for hierarchical control, we may want to define
+two observation groups â one for the low level controller and the other for the high level
+controller. It is assumed that all the observation terms in a group have the same dimensions.
+For this tutorial, we will only define one observation group named "policy" . While not completely
+prescriptive, this group is a necessary requirement for various wrappers in Isaac Lab.
+We define a group by inheriting from the managers.ObservationGroupCfg class. This class
+collects different observation terms and help define common properties for the group, such
+as enabling noise corruption or concatenating the observations into a single tensor.
+The individual terms are defined by inheriting from the managers.ObservationTermCfg class.
+This class takes in the managers.ObservationTermCfg.func that specifies the function or
+callable class that computes the observation for that term. It includes other parameters for
+defining the noise model, clipping, scaling, etc. However, we leave these parameters to their
+default values for this tutorial.
+@configclass class ObservationsCfg : """Observation specifications for the environment.""" @configclass class PolicyCfg ( ObsGroup ): """Observations for policy group.""" # observation terms (order preserved) joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) def __post_init__ ( self ) -> None : self . enable_corruption = False self . concatenate_terms = True # observation groups policy : PolicyCfg = PolicyCfg ()
+@configclass class ObservationsCfg : """Observation specifications for the environment.""" @configclass class PolicyCfg ( ObsGroup ): """Observations for policy group.""" # observation terms (order preserved) joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) def __post_init__ ( self ) -> None : self . enable_corruption = False self . concatenate_terms = True # observation groups policy : PolicyCfg = PolicyCfg ()
+
+```
+@configclass
+
+class
+ 
+ObservationsCfg
+:
+
+"""Observation specifications for the environment."""
+
+@configclass
+
+class
+ 
+PolicyCfg
+(
+ObsGroup
+):
+
+"""Observations for policy group."""
+
+# observation terms (order preserved)
+
+joint_pos_rel
+ 
+=
+ 
+ObsTerm
+(
+func
+=
+mdp
+.
+joint_pos_rel
+)
+
+joint_vel_rel
+ 
+=
+ 
+ObsTerm
+(
+func
+=
+mdp
+.
+joint_vel_rel
+)
+
+def
+ 
+__post_init__
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+enable_corruption
+ 
+=
+ 
+False
+
+self
+.
+concatenate_terms
+ 
+=
+ 
+True
+
+# observation groups
+
+policy
+:
+ 
+PolicyCfg
+ 
+=
+ 
+PolicyCfg
+()
+
+```
+- [2] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab] (type=tutorial, rel=0.6227511167526245)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html#defining-observations
+  Content:
+The observation buffer should be computed in the _get_observations(self) function,
+which constructs the observation buffer for the environment. At the end of this API,
+a dictionary should be returned that contains policy as the key, and the full
+observation buffer as the value. For asymmetric policies, the dictionary should also
+include the key critic and the states buffer as the value.
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_pos [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), ), dim =- 1 , ) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_pos [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), ), dim =- 1 , ) observations = { "policy" : obs } return observations
+
+```
+ 
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+ 
+obs
+ 
+=
+ 
+torch
+.
+cat
+(
+
+ 
+(
+
+ 
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+),
+
+ 
+dim
+=-
+1
+,
+
+ 
+)
+
+ 
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+ 
+return
+ 
+observations
+
+```
+
+Computing Dones and Performing Resets # Populating the dones buffer should be done in the _get_dones(self) method.
+This method is free to implement logic that computes which environments would need to be reset
+and which environments have reached the episode length limit. Both results should be
+returned by the _get_dones(self) function, in the form of a tuple of boolean tensors. def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out Once the indices for environments requiring reset have been computed, the _reset_idx(self, env_ids) function performs the reset operations on those environments. Within this function, new states
+for the environments requiring reset should be set directly into simulation. def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . joint_vel [ env_ids ] = joint_vel self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids )
+- [3] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.6139822006225586)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html#reward-and-observation-tuning
+  Content:
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_vel_w
+
+self
+.
+forwards
+ 
+=
+ 
+math_utils
+.
+quat_apply
+(
+self
+.
+robot
+.
+data
+.
+root_link_quat_w
+,
+ 
+self
+.
+robot
+.
+data
+.
+FORWARD_VEC_B
+)
+
+dot
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+cross
+ 
+=
+ 
+torch
+.
+cross
+(
+self
+.
+forwards
+,
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+)[:,
+-
+1
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+forward_speed
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+obs
+ 
+=
+ 
+torch
+.
+hstack
+((
+dot
+,
+ 
+cross
+,
+ 
+forward_speed
+))
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.6134873628616333)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#observations
+  Content:
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+obs
+ 
+=
+ 
+torch
+.
+cat
+(
+
+(
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]],
+
+),
+
+dim
+=-
+1
+,
+
+)
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```

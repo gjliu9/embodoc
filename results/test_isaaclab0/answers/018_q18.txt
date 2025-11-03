@@ -1,0 +1,1130 @@
+ID: q18
+Question: How to get and set robot root pose directly?
+
+Answer:
+To get and set the robot's root pose directly in the IsaacLab framework, you can use the methods provided for interacting with an articulation. Below are the steps and code examples for setting the root pose.
+
+### Setting the Robot Root Pose
+
+1. **Clone the Default Root State:**
+   - First, obtain a clone of the robot's default root state. This state will be used as the base to modify the robot's position and orientation.
+
+   ```python
+   root_state = robot.data.default_root_state.clone()
+   ```
+
+2. **Modify the Root State:**
+   - Adjust the position by adding an offset if needed. The position is typically the first three elements, and the orientation (quaternion) follows.
+
+   ```python
+   root_state[:, :3] += origins  # Adjust positions as needed
+   ```
+
+3. **Write the Root Pose to the Simulation:**
+   - Use the `write_root_pose_to_sim()` method to set the new root position and orientation (quaternion) to the simulation.
+
+   ```python
+   robot.write_root_pose_to_sim(root_state[:, :7])
+   ```
+
+4. **Write the Root Velocity (Optional):**
+   - If you need to set the root velocity, use the `write_root_velocity_to_sim()` method.
+
+   ```python
+   robot.write_root_velocity_to_sim(root_state[:, 7:])
+   ```
+
+### Getting the Robot Root Pose
+
+To get the current root pose of the robot, you would typically access the robot's data attributes that store the current position and orientation. However, the provided documentation does not include specific methods for directly retrieving the root pose. Generally, you would access the robot state using the data attributes.
+
+If you have access to the robot's data structure, you might find attributes like `robot.data.root_pos_w` and `robot.data.root_quat_w` for position and orientation, respectively.
+
+### Summary
+
+- **To Set Root Pose:** Use `write_root_pose_to_sim()` after cloning and modifying the default root state.
+- **To Get Root Pose:** Access the robot's state data attributes (not specifically detailed in the documentation). 
+
+The documentation provides methods for setting, but not explicitly for getting the root pose. You would typically access the robot's data structure for this information.
+
+Sources:
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Using an operational space controller (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6536051630973816)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#resetting-the-simulation
+  Content:
+Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities.
+To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches.
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+
+```
+ 
+# reset the scene entities
+
+ 
+# root state
+
+ 
+# we offset the root state by the origin since the states are written in simulation world frame
+
+ 
+# if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+
+ 
+root_state
+ 
+=
+ 
+robot
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+robot
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+robot
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# set joint positions with some noise
+
+ 
+joint_pos
+,
+ 
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+default_joint_pos
+.
+clone
+(),
+ 
+robot
+.
+data
+.
+default_joint_vel
+.
+clone
+()
+
+ 
+joint_pos
+ 
++=
+ 
+torch
+.
+rand_like
+(
+joint_pos
+)
+ 
+*
+ 
+0.1
+
+ 
+robot
+.
+write_joint_state_to_sim
+(
+joint_pos
+,
+ 
+joint_vel
+)
+
+ 
+# clear internal buffers
+
+ 
+robot
+.
+reset
+()
+
+```
+
+Stepping the simulation # Applying commands to the articulation involves two steps: Setting the joint targets : This sets the desired joint position, velocity, or effort targets for the articulation. Writing the data to the simulation : Based on the articulationâs configuration, this step handles any actuation conversions and writes the converted values to the PhysX buffer. In this tutorial, we control the articulation using joint effort commands. For this to work, we need to set the
+articulationâs stiffness and damping parameters to zero. This is done a-priori inside the cart-poleâs pre-defined
+configuration object. At every step, we randomly sample joint efforts and set them to the articulation by calling the Articulation.set_joint_effort_target() method. After setting the targets, we call the Articulation.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Apply random action # -- generate random joint efforts efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 # -- apply action to the robot robot . set_joint_effort_target ( efforts ) # -- write data to sim robot . write_data_to_sim ()
+- [2] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6514627933502197)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#resetting-the-simulation-state
+  Content:
+To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it.
+We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer.
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+
+```
+ 
+# reset root state
+
+ 
+root_state
+ 
+=
+ 
+cone_object
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+# sample a random position on a cylinder around the origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+math_utils
+.
+sample_cylinder
+(
+
+ 
+radius
+=
+0.1
+,
+ 
+h_range
+=
+(
+0.25
+,
+ 
+0.5
+),
+ 
+size
+=
+cone_object
+.
+num_instances
+,
+ 
+device
+=
+cone_object
+.
+device
+
+ 
+)
+
+ 
+# write root state to simulation
+
+ 
+cone_object
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+cone_object
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# reset buffers
+
+ 
+cone_object
+.
+reset
+()
+
+```
+
+Stepping the simulation # Before stepping the simulation, we perform the assets.RigidObject.write_data_to_sim() method. This method
+writes other data, such as external forces, into the simulation buffer. In this tutorial, we do not apply any
+external forces to the rigid object, so this method is not necessary. However, it is included for completeness. # apply sim data cone_object . write_data_to_sim ()
+- [3] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6448500156402588)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#running-the-simulation-loop
+  Content:
+Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers.
+Resetting the simulation # Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities. To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches. # reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+- [4] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6179728507995605)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#running-the-simulation-loop
+  Content:
+We modify the simulation loop to interact with the rigid object to include three steps â resetting the
+simulation state at fixed intervals, stepping the simulation, and updating the internal buffers of the
+rigid object. For the convenience of this tutorial, we extract the rigid objectâs entity from the scene
+dictionary and store it in a variable.
+Resetting the simulation state # To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it. We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer. # reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+- [5] [merged] Using an operational space controller [rag_isaaclab] (type=tutorial, rel=0.6043184399604797)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html#updating-the-states-of-the-robot
+  Content:
+```
+# Update robot states
+
+def
+ 
+update_states
+(
+
+sim
+:
+ 
+sim_utils
+.
+SimulationContext
+,
+
+scene
+:
+ 
+InteractiveScene
+,
+
+robot
+:
+ 
+Articulation
+,
+
+ee_frame_idx
+:
+ 
+int
+,
+
+arm_joint_ids
+:
+ 
+list
+[
+int
+],
+
+contact_forces
+,
+
+):
+
+"""Update the robot states.
+
+Args:
+
+sim: (SimulationContext) Simulation context.
+
+scene: (InteractiveScene) Interactive scene.
+
+robot: (Articulation) Robot articulation.
+
+ee_frame_idx: (int) End-effector frame index.
+
+arm_joint_ids: (list[int]) Arm joint indices.
+
+contact_forces: (ContactSensor) Contact sensor.
+
+Returns:
+
+jacobian_b (torch.tensor): Jacobian in the body frame.
+
+mass_matrix (torch.tensor): Mass matrix.
+
+gravity (torch.tensor): Gravity vector.
+
+ee_pose_b (torch.tensor): End-effector pose in the body frame.
+
+ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+
+root_pose_w (torch.tensor): Root pose in the world frame.
+
+ee_pose_w (torch.tensor): End-effector pose in the world frame.
+
+ee_force_b (torch.tensor): End-effector force in the body frame.
+
+joint_pos (torch.tensor): The joint positions.
+
+joint_vel (torch.tensor): The joint velocities.
+
+Raises:
+
+ValueError: Undefined target_type.
+
+"""
+
+# obtain dynamics related quantities from simulation
+
+ee_jacobi_idx
+ 
+=
+ 
+ee_frame_idx
+ 
+-
+ 
+1
+
+jacobian_w
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_jacobians
+()[:,
+ 
+ee_jacobi_idx
+,
+ 
+:,
+ 
+arm_joint_ids
+]
+
+mass_matrix
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_generalized_mass_matrices
+()[:,
+ 
+arm_joint_ids
+,
+ 
+:][:,
+ 
+:,
+ 
+arm_joint_ids
+]
+
+gravity
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_gravity_compensation_forces
+()[:,
+ 
+arm_joint_ids
+]
+
+# Convert the Jacobian from world to root frame
+
+jacobian_b
+ 
+=
+ 
+jacobian_w
+.
+clone
+()
+
+root_rot_matrix
+ 
+=
+ 
+matrix_from_quat
+(
+quat_inv
+(
+robot
+.
+data
+.
+root_quat_w
+))
+
+jacobian_b
+[:,
+ 
+:
+3
+,
+ 
+:]
+ 
+=
+ 
+torch
+.
+bmm
+(
+root_rot_matrix
+,
+ 
+jacobian_b
+[:,
+ 
+:
+3
+,
+ 
+:])
+
+jacobian_b
+[:,
+ 
+3
+:,
+ 
+:]
+ 
+=
+ 
+torch
+.
+bmm
+(
+root_rot_matrix
+,
+ 
+jacobian_b
+[:,
+ 
+3
+:,
+ 
+:])
+
+# Compute current pose of the end-effector
+
+root_pos_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_pos_w
+
+root_quat_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_quat_w
+
+ee_pos_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_pos_w
+[:,
+ 
+ee_frame_idx
+]
+
+ee_quat_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_quat_w
+[:,
+ 
+ee_frame_idx
+]
+
+ee_pos_b
+,
+ 
+ee_quat_b
+ 
+=
+ 
+subtract_frame_transforms
+(
+root_pos_w
+,
+ 
+root_quat_w
+,
+ 
+ee_pos_w
+,
+ 
+ee_quat_w
+)
+
+root_pose_w
+ 
+=
+ 
+torch
+.
+cat
+([
+root_pos_w
+,
+ 
+root_quat_w
+],
+ 
+dim
+=-
+1
+)
+
+ee_pose_w
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_pos_w
+,
+ 
+ee_quat_w
+],
+ 
+dim
+=-
+1
+)
+
+ee_pose_b
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_pos_b
+,
+ 
+ee_quat_b
+],
+ 
+dim
+=-
+1
+)
+
+# Compute the current velocity of the end-effector
+
+ee_vel_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_vel_w
+[:,
+ 
+ee_frame_idx
+,
+ 
+:]
+ 
+# Extract end-effector velocity in the world frame
+
+root_vel_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_vel_w
+ 
+# Extract root velocity in the world frame
+
+relative_vel_w
+ 
+=
+ 
+ee_vel_w
+ 
+-
+ 
+root_vel_w
+ 
+# Compute the relative velocity in the world frame
+
+ee_lin_vel_b
+ 
+=
+ 
+quat_apply_inverse
+(
+robot
+.
+data
+.
+root_quat_w
+,
+ 
+relative_vel_w
+[:,
+ 
+0
+:
+3
+])
+ 
+# From world to root frame
+
+ee_ang_vel_b
+ 
+=
+ 
+quat_apply_inverse
+(
+robot
+.
+data
+.
+root_quat_w
+,
+ 
+relative_vel_w
+[:,
+ 
+3
+:
+6
+])
+
+ee_vel_b
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_lin_vel_b
+,
+ 
+ee_ang_vel_b
+],
+ 
+dim
+=-
+1
+)
+
+# Calculate the contact force
+
+ee_force_w
+ 
+=
+ 
+torch
+.
+zeros
+(
+scene
+.
+num_envs
+,
+ 
+3
+,
+ 
+device
+=
+sim
+.
+device
+)
+
+sim_dt
+ 
+=
+ 
+sim
+.
+get_physics_dt
+()
+
+contact_forces
+.
+update
+(
+sim_dt
+)
+ 
+# update contact sensor
+
+# Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+
+# taking the max of three surfaces as only one should be the contact of interest
+
+ee_force_w
+,
+ 
+_
+ 
+=
+ 
+torch
+.
+max
+(
+torch
+.
+mean
+(
+contact_forces
+.
+data
+.
+net_forces_w_history
+,
+ 
+dim
+=
+1
+),
+ 
+dim
+=
+1
+)
+
+# This is a simplification, only for the sake of testing.
+
+ee_force_b
+ 
+=
+ 
+ee_force_w
+
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot
+.
+data
+.
+joint_pos
+[:,
+ 
+arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+joint_vel
+[:,
+ 
+arm_joint_ids
+]
+
+return
+ 
+(
+
+jacobian_b
+,
+
+mass_matrix
+,
+
+gravity
+,
+
+ee_pose_b
+,
+
+ee_vel_b
+,
+
+root_pose_w
+,
+
+ee_pose_w
+,
+
+ee_force_b
+,
+
+joint_pos
+,
+
+joint_vel
+,
+
+)
+
+```
+- [6] [merged] Tutorial Ros2 Tf [rag_isaacsim] (type=tutorial, rel=0.6586632132530212)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html#tutorial_ros2_tf.html#setting-up-odometry
+  Content:
+To setup odometry for a robot, publish the odometry ROS message and its corresponding transforms.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot. (Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+To setup up the odometry publisher, compose an Action Graph that matches the following image. In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+To setup up the odometry publisher, compose an Action Graph that matches the following image.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the Isaac Compute Odometry Node :
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link .
+Set the childFrameId input field to base_link .
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node:
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link .
+Set the chassisFrameId input field to base_link .
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Note The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+Note
+The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node:
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the targetPrims input field to the following prims:
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/wheel_right_link
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom .
+Set the childFrameId input field to odom .
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Verify that Your final graph is similar to the following:
+Press Play and in a new ROS-sourced terminal run the following command:
+ros2 run tf2_tools view_frames
+ros2 run tf2_tools view_frames
+- [7] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6568766236305237)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#learning-objectives
+  Content:
+In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy.
+Setting initial robot position
+Setting initial robot position
+Setting joint configuration
+Setting joint configuration
+Verifying joint configuration
+Verifying joint configuration
+Note The H1 flat terrain policy environment definition file is available here .
+Note
+The H1 flat terrain policy environment definition file is available here .
+Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again.
+- [8] [merged] Tutorial Gui Simple Robot [rag_isaacsim] (type=tutorial, rel=0.6389743089675903)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_gui_simple_robot.html
+  Content:
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot Tutorial 3: Articulate a Basic Robot # NVIDIA Isaac Simâs GUI interface features are the same ones used in NVIDIA Omniverseâ¢ USD Composer, an application dedicated to world-building. This tutorial focuses on the GUI functions that are most relevant to robotic uses. For more sophisticated general world creation, see Omniverse Composer . You will rig a basic ârobotâ with three links and two revolute joints to introduce the concepts of joints and articulations. You take the objects that were added to the stage in Tutorial 2: Assemble a Simple Robot and turn them into a mock mobile robot with a rectangular body and two cylindrical wheels. This is not needed for robots that are imported from Importing your Onshape Document or URDF Importer Extension , these are important concepts to understand for tuning your robots and assembling objects with articulations. Learning Objectives # This tutorial details how to rig a two-wheel mobile robot and covers how to: Organize stage tree hierarchy Add joints between two rigid bodies Add joint drives and joint properties Add articulations Move the robot via a Articulation Velocity Controller Prerequisites # Complete Tutorial 2: Assemble a Simple Robot . Or load the checkpoint asset provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_no_joints . Do not load it as a reference because you must make permanent modifications to the file. Add Joints # If you are continuing from the GUI Tutorials and have your own mock_robot.usd saved, open it using File > Open . Otherwise, load the asset provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_no_joints . Do not load it as a reference because you must make permanent modifications to the file. For organization, create a Scope to store the joints by right clicking Create > Scope , rename it to Joints . To add a joint between two bodies, you must first select them both. Begin by clicking on the body and wheel parent transforms in the context tree window. For our mock robot, select the the cube object body , then while holding Ctrl , select the cylinder object wheel_left . With both bodies highlighted, right-click and select Create > Physics > Joints > Revolute Joint . RevoluteJoint appears under wheel_left on the stage tree. Rename it to wheel_joint_left . Verify in the Property tab that body0 is /mock_robot/body/body (the cube) and body1 is /mock_robot/wheel_left/wheel_left (the cylinder). Set the X axis of the joint to Local Rotation 0 to 0.0 and Local Rotation 1 to -90.0 to account for the transformation between the body and the cylinder. This is because the cylinder is rotated 90 degrees in the X axis compared to the body. Change the Axis of the joint to Y . Because there is no local rotation 0 for the robot, the joint is in the same pose as the body. For organization, drag the joint you just created into the Joints scope. Repeat the previous five steps with the right wheel joint. Before the joints were added, the three rigid bodies fell to the ground separately after pressing Play . Now that there are joints attached, the bodies fall as if they are connected.
+To see that they move together like they are connected with revolute joints, you can drag the robot around by holding down the Shift key and clicking and dragging on any part of the robot in the viewport. Add a Joint Drive # Adding the joint adds the mechanical connection. To be able to control and drive the joints, you must add a joint drive API.
+Select both joints and click the + Add button in the Property tab, and select Physics > Angular Drive to add drive to both joints simultaneously. Position Control: For position controlled joints, set a high stiffness and relatively low or zero damping. Velocity Control: For velocity controller joints, set a high damping and zero stiffness. For joints on a wheel, it makes more sense to be velocity controlled, so set both wheelsâ Damping to 1e4 and Target Velocity to 200 rad/s .
+If you are working with joints with limited range, those can be set in the Property tab, under the Raw USD Properties > Lower (Upper) Limit .
+Press Play to see the mock mobile robot drive off. Add Articulation # Even though directly driving the joints can move the robot, it is not the most computationally efficient way. Making things into articulations can achieve higher simulation fidelity, fewer joint errors, and can handle larger mass ratios between the jointed bodies. For more information on the physics simulation behind it, see Physics Core: Articulation . To turn a series of connected rigid bodies and joints into articulation, set an articulation root to anchor the articulation tree. According to instructions on defining articulation trees in Physics Core: Articulation : For a fixed-base articulation, add the Articulation Root Component either to: the fixed joint that connects the articulation base to the world. an ancestor of the fixed joint in the USD hierarchy. This allows creating multiple articulations from a single root component added to the scene. Each descendant fixed joint defines an articulation base link. For a floating-base articulation, add the Articulation Root Component to either: the root rigid-body link an ancestor of the root link in the USD hierarchy For this tutorial, add the articulation root to the robot: Select mock_robot on the tree. Open + Add in the Property tab. Add Physics > Articulation Root . Validate that the resulting robot matches the asset that is provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_rigged . Add Controller # After the joints are part of an articulation, you can use tools to test the robotâs movement. Create another scope by right clicking Create > Scope , rename it to Graphs . This will be used to store the ActionGraphs. Drag the Graphs scope under the mock_robot Xform in the stage tree. Go to Tools > Robotics > Omnigraph Controllers > Joint Velocity to add a velocity controller graph to the stage. This graph will allow you to control the robotâs movement by setting the target velocity for each joint. Click the Add button for âRobot Primâ and select the prim with the Articulation Root API, in this case, itâs /mock_robot . For Graph Path, write mock_robot/Graphs/Velocity_Controller to place the ActionGraph in the Graphs scope above. Click OK to create the graph. To move the robot, press Play to start the simulation. If you have any default position or velocity targets set, the robot starts moving towards those targets immediately. To change the joint commands, select the JointCommandArray on the stage tree under /Graphs/velocity_controller , and change the parameters input0 and input1 in the properties window. Note The articulation controllers use radians , the default USD properties you find under Drive API when you select the individual joints on the stage tree are in degrees . For this particular robot, it can also be controlled using a Differential Controller. For more information about Omnigraph Controller shortcuts, go to Commonly Used Omnigraph Shortcuts . Summary # In this tutorial, you learned to connect rigid bodies using joints, add a joint drive to control the joints, turn a chain of joints into an articulation, and control the robot using an Articulation Velocity Controller. By the end of this tutorial, you have a robot with a body and two wheels, similar to the mock_robot_rigged asset, located in the Samples/Rigging/MockRobot folder. Next Steps # Continue on to Tutorial 4: Add Camera and Sensors to a Robot to learn how to add a camera to the car. Further Reading # Physics Core for more details regarding joints and articulations. previous Tutorial 2: Assemble a Simple Robot next Tutorial 4: Add Camera and Sensors to a Robot On this page Learning Objectives Prerequisites Add Joints Add a Joint Drive Add Articulation Add Controller Summary Next Steps Further Reading
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot Tutorial 3: Articulate a Basic Robot # NVIDIA Isaac Simâs GUI interface features are the same ones used in NVIDIA Omniverseâ¢ USD Composer, an application dedicated to world-building. This tutorial focuses on the GUI functions that are most relevant to robotic uses. For more sophisticated general world creation, see Omniverse Composer . You will rig a basic ârobotâ with three links and two revolute joints to introduce the concepts of joints and articulations. You take the objects that were added to the stage in Tutorial 2: Assemble a Simple Robot and turn them into a mock mobile robot with a rectangular body and two cylindrical wheels. This is not needed for robots that are imported from Importing your Onshape Document or URDF Importer Extension , these are important concepts to understand for tuning your robots and assembling objects with articulations. Learning Objectives # This tutorial details how to rig a two-wheel mobile robot and covers how to: Organize stage tree hierarchy Add joints between two rigid bodies Add joint drives and joint properties Add articulations Move the robot via a Articulation Velocity Controller Prerequisites # Complete Tutorial 2: Assemble a Simple Robot . Or load the checkpoint asset provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_no_joints . Do not load it as a reference because you must make permanent modifications to the file. Add Joints # If you are continuing from the GUI Tutorials and have your own mock_robot.usd saved, open it using File > Open . Otherwise, load the asset provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_no_joints . Do not load it as a reference because you must make permanent modifications to the file. For organization, create a Scope to store the joints by right clicking Create > Scope , rename it to Joints . To add a joint between two bodies, you must first select them both. Begin by clicking on the body and wheel parent transforms in the context tree window. For our mock robot, select the the cube object body , then while holding Ctrl , select the cylinder object wheel_left . With both bodies highlighted, right-click and select Create > Physics > Joints > Revolute Joint . RevoluteJoint appears under wheel_left on the stage tree. Rename it to wheel_joint_left . Verify in the Property tab that body0 is /mock_robot/body/body (the cube) and body1 is /mock_robot/wheel_left/wheel_left (the cylinder). Set the X axis of the joint to Local Rotation 0 to 0.0 and Local Rotation 1 to -90.0 to account for the transformation between the body and the cylinder. This is because the cylinder is rotated 90 degrees in the X axis compared to the body. Change the Axis of the joint to Y . Because there is no local rotation 0 for the robot, the joint is in the same pose as the body. For organization, drag the joint you just created into the Joints scope. Repeat the previous five steps with the right wheel joint. Before the joints were added, the three rigid bodies fell to the ground separately after pressing Play . Now that there are joints attached, the bodies fall as if they are connected.
+To see that they move together like they are connected with revolute joints, you can drag the robot around by holding down the Shift key and clicking and dragging on any part of the robot in the viewport. Add a Joint Drive # Adding the joint adds the mechanical connection. To be able to control and drive the joints, you must add a joint drive API.
+Select both joints and click the + Add button in the Property tab, and select Physics > Angular Drive to add drive to both joints simultaneously. Position Control: For position controlled joints, set a high stiffness and relatively low or zero damping. Velocity Control: For velocity controller joints, set a high damping and zero stiffness. For joints on a wheel, it makes more sense to be velocity controlled, so set both wheelsâ Damping to 1e4 and Target Velocity to 200 rad/s .
+If you are working with joints with limited range, those can be set in the Property tab, under the Raw USD Properties > Lower (Upper) Limit .
+Press Play to see the mock mobile robot drive off. Add Articulation # Even though directly driving the joints can move the robot, it is not the most computationally efficient way. Making things into articulations can achieve higher simulation fidelity, fewer joint errors, and can handle larger mass ratios between the jointed bodies. For more information on the physics simulation behind it, see Physics Core: Articulation . To turn a series of connected rigid bodies and joints into articulation, set an articulation root to anchor the articulation tree. According to instructions on defining articulation trees in Physics Core: Articulation : For a fixed-base articulation, add the Articulation Root Component either to: the fixed joint that connects the articulation base to the world. an ancestor of the fixed joint in the USD hierarchy. This allows creating multiple articulations from a single root component added to the scene. Each descendant fixed joint defines an articulation base link. For a floating-base articulation, add the Articulation Root Component to either: the root rigid-body link an ancestor of the root link in the USD hierarchy For this tutorial, add the articulation root to the robot: Select mock_robot on the tree. Open + Add in the Property tab. Add Physics > Articulation Root . Validate that the resulting robot matches the asset that is provided in the Content Browser at Isaac Sim/Samples/Rigging/MockRobot/mock_robot_rigged . Add Controller # After the joints are part of an articulation, you can use tools to test the robotâs movement. Create another scope by right clicking Create > Scope , rename it to Graphs . This will be used to store the ActionGraphs. Drag the Graphs scope under the mock_robot Xform in the stage tree. Go to Tools > Robotics > Omnigraph Controllers > Joint Velocity to add a velocity controller graph to the stage. This graph will allow you to control the robotâs movement by setting the target velocity for each joint. Click the Add button for âRobot Primâ and select the prim with the Articulation Root API, in this case, itâs /mock_robot . For Graph Path, write mock_robot/Graphs/Velocity_Controller to place the ActionGraph in the Graphs scope above. Click OK to create the graph. To move the robot, press Play to start the simulation. If you have any default position or velocity targets set, the robot starts moving towards those targets immediately. To change the joint commands, select the JointCommandArray on the stage tree under /Graphs/velocity_controller , and change the parameters input0 and input1 in the properties window. Note The articulation controllers use radians , the default USD properties you find under Drive API when you select the individual joints on the stage tree are in degrees . For this particular robot, it can also be controlled using a Differential Controller. For more information about Omnigraph Controller shortcuts, go to Commonly Used Omnigraph Shortcuts . Summary # In this tutorial, you learned to connect rigid bodies using joints, add a joint drive to control the joints, turn a chain of joints into an articulation, and control the robot using an Articulation Velocity Controller. By the end of this tutorial, you have a robot with a body and two wheels, similar to the mock_robot_rigged asset, located in the Samples/Rigging/MockRobot folder. Next Steps # Continue on to Tutorial 4: Add Camera and Sensors to a Robot to learn how to add a camera to the car. Further Reading # Physics Core for more details regarding joints and articulations. previous Tutorial 2: Assemble a Simple Robot next Tutorial 4: Add Camera and Sensors to a Robot
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot
+Robot Setup Robot Setup Tutorials Series Tutorial 3: Articulate a Basic Robot
+- [9] [merged] Tutorial Ros2 Tf [rag_isaacsim] (type=tutorial, rel=0.629851222038269)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html#tutorial_ros2_tf.html#articulation-transforms
+  Content:
+To get the transforms of each linkage on an articulated robot, you can add the robotâs articulation root to the targetPrims field in a ROS2 Publish Transform Tree node. All the linkages subsequent to the articulation root will be published automatically.
+Important If you find that the generated transform tree for an articulated robot chose the wrong link as the root link, use the following step to manually select the articulation root link. Select the robotâs root prim on the Stage Tree, in its Raw USD Properties tab, find the Articulation Root Section. Delete it by click on the X on the right upper corner inside the section. Select the desired link on the Stage Tree, inside its Raw USD Properties Tab, click on the +ADD button, and add Physics > Articulation Root . After you change the articulation root, save the file and reload.
+Important
+If you find that the generated transform tree for an articulated robot chose the wrong link as the root link, use the following step to manually select the articulation root link.
+Select the robotâs root prim on the Stage Tree, in its Raw USD Properties tab, find the Articulation Root Section. Delete it by click on the X on the right upper corner inside the section.
+Select the robotâs root prim on the Stage Tree, in its Raw USD Properties tab, find the Articulation Root Section. Delete it by click on the X on the right upper corner inside the section.
+Select the desired link on the Stage Tree, inside its Raw USD Properties Tab, click on the +ADD button, and add Physics > Articulation Root .
+Select the desired link on the Stage Tree, inside its Raw USD Properties Tab, click on the +ADD button, and add Physics > Articulation Root .
+After you change the articulation root, save the file and reload.
+After you change the articulation root, save the file and reload.
+Publish Relative Transforms # By default, the transforms are in reference to the world frame. You can check that the /base_link transform of the Turtlebot is published relative to the /World . If you want to get the transforms relative to something else, such as a camera, make sure to indicate that in the parentPrim field. Add Camera_1 in the parentPrim field, Stop and Play the simulation between property changes, and you can observe that the /base_link transform is now relative to Camera_1 .
+- [10] [merged] Tutorial Gui Camera Sensors [rag_isaacsim] (type=tutorial, rel=0.6288946270942688)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_gui_camera_sensors.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 4: Add Camera and Sensors to a Robot
+Tutorial 4: Add Camera and Sensors to a Robot # Isaac Sim provides a variety of sensors that can be used to sense the environment and robotâs state.
+This tutorial guides you through attaching a camera sensor to a mock robot, a process that can be generalized to other sensors.
+Details regarding the camera and other types of sensors can be found in our Advanced Tutorials and Sensor Extensions. Learning Objectives # This tutorial details how to: Add cameras Attach cameras to geometries Prerequisites # Complete Tutorial 3: Articulate a Basic Robot . Review the introduction to camera frames and axes . Start this tutorial using the Isaac Sim/Samples/Rigging/MockRobot/mock_robot_rigged.usd file provided, to have a standardized setup. Adding a Camera # To add a camera: Go to the Menu Bar and select Create > Camera . A camera appears on the stage tree, and a grey wireframe representing the cameraâs view appears on the stage. You can move and rotate the cameraâs transform just like any other objects on the stage. Note The camera icon is hidden by default in the viewport. To see the camera icon, go to the eye menu on the top edge of the viewport, and select Show By Type > Cameras . The camera icon appears in the viewport. You can also add a camera by moving the current view in the viewport to a view of your choosing, and then go to the Camera button on the upper left hand corner of the viewport display, and select Camera > Create from View .
+A new camera appears on the Stage tree, and the list of cameras that can be selected in the Camera button is provided. Inspect the Camera # Use the Camera Inspector Extension to inspect the camera image and modify the cameraâs states as needed. Select Tools > Robotics > Camera Inspector . Verify that you can see the camera in the dropdown. Click the Refresh button to find new cameras. Select the camera you want to inspect. Create new viewports if necessary, and get and set camera poses as needed. Attach a Camera to Robot # Rename the newly added camera to car_camera . It is easier to place the camera if you can see the desired camera input stream and where it is relative to the robot from an outside camera.
+Open up a second viewport window by going to the Menu Bar and click Window > Viewports > Viewport 2 . A new viewport appears. Dock it wherever youâd like. Keep one of the viewports in Perspective camera view, and change the other one to car_camera view. Find the Cameras menu on the top edge of the viewport, and switch to Camera > car_camera . Validate that you have a view of the onboard camera and an overview of the scene. Attach the camera to the robotâs body by dragging the prim under body . The camera moves together with the body. You may need to switch the camera view for the viewport again. Point the camera slightly down and make it face forward so you can see the car and the ground. Set the camera transform translation to x=-6,y=0,z=2.2 , orientation to x=0,y=-80,z=-90 , and scale to x=1,y=1,z=1 . Verify that you see the viewport showing the onboard camera view splitting the window between the robotâs body and the ground and the relative position and orientation of the camera to the robot in the Perspective camera viewport. Press Play . The camera onboard the robot moves with the robot. A similar strategy is used to apply other onboard sensors. Note If the view of the camera is moved while displaying, it changes the cameraâs properties. Instead, affix a prim to the parent with the correct offset and affix the camera to that new prim. Then, if the camera position is accidentally moved, it can be reset by zeroing all its position and orientation parameters relative to the prim, which cannot be easily changed. Summary # In this tutorial, you learned how to use the Camera Inspector Extension. Additionally, you also learned how to add a camera to the robot. Next Steps # Continue on to Omniverse Script Editor to learn how to run Python APIs inside the GUI. For rigging a more complex robot, go to Tutorial 5: Rig a Mobile Robot .
+Tutorial 4: Add Camera and Sensors to a Robot # Isaac Sim provides a variety of sensors that can be used to sense the environment and robotâs state.
+This tutorial guides you through attaching a camera sensor to a mock robot, a process that can be generalized to other sensors.
+Details regarding the camera and other types of sensors can be found in our Advanced Tutorials and Sensor Extensions. Learning Objectives # This tutorial details how to: Add cameras Attach cameras to geometries Prerequisites # Complete Tutorial 3: Articulate a Basic Robot . Review the introduction to camera frames and axes . Start this tutorial using the Isaac Sim/Samples/Rigging/MockRobot/mock_robot_rigged.usd file provided, to have a standardized setup. Adding a Camera # To add a camera: Go to the Menu Bar and select Create > Camera . A camera appears on the stage tree, and a grey wireframe representing the cameraâs view appears on the stage. You can move and rotate the cameraâs transform just like any other objects on the stage. Note The camera icon is hidden by default in the viewport. To see the camera icon, go to the eye menu on the top edge of the viewport, and select Show By Type > Cameras . The camera icon appears in the viewport. You can also add a camera by moving the current view in the viewport to a view of your choosing, and then go to the Camera button on the upper left hand corner of the viewport display, and select Camera > Create from View .
+A new camera appears on the Stage tree, and the list of cameras that can be selected in the Camera button is provided. Inspect the Camera # Use the Camera Inspector Extension to inspect the camera image and modify the cameraâs states as needed. Select Tools > Robotics > Camera Inspector . Verify that you can see the camera in the dropdown. Click the Refresh button to find new cameras. Select the camera you want to inspect. Create new viewports if necessary, and get and set camera poses as needed. Attach a Camera to Robot # Rename the newly added camera to car_camera . It is easier to place the camera if you can see the desired camera input stream and where it is relative to the robot from an outside camera.
+Open up a second viewport window by going to the Menu Bar and click Window > Viewports > Viewport 2 . A new viewport appears. Dock it wherever youâd like. Keep one of the viewports in Perspective camera view, and change the other one to car_camera view. Find the Cameras menu on the top edge of the viewport, and switch to Camera > car_camera . Validate that you have a view of the onboard camera and an overview of the scene. Attach the camera to the robotâs body by dragging the prim under body . The camera moves together with the body. You may need to switch the camera view for the viewport again. Point the camera slightly down and make it face forward so you can see the car and the ground. Set the camera transform translation to x=-6,y=0,z=2.2 , orientation to x=0,y=-80,z=-90 , and scale to x=1,y=1,z=1 . Verify that you see the viewport showing the onboard camera view splitting the window between the robotâs body and the ground and the relative position and orientation of the camera to the robot in the Perspective camera viewport. Press Play . The camera onboard the robot moves with the robot. A similar strategy is used to apply other onboard sensors. Note If the view of the camera is moved while displaying, it changes the cameraâs properties. Instead, affix a prim to the parent with the correct offset and affix the camera to that new prim. Then, if the camera position is accidentally moved, it can be reset by zeroing all its position and orientation parameters relative to the prim, which cannot be easily changed. Summary # In this tutorial, you learned how to use the Camera Inspector Extension. Additionally, you also learned how to add a camera to the robot. Next Steps # Continue on to Omniverse Script Editor to learn how to run Python APIs inside the GUI. For rigging a more complex robot, go to Tutorial 5: Rig a Mobile Robot .

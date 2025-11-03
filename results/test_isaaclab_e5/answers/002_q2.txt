@@ -1,0 +1,348 @@
+ID: q2
+Question: How to access robot.data.dof_vel to get joint velocities?
+
+Answer:
+The provided documentation does not explicitly mention `robot.data.dof_vel` or how to access it directly. However, it does provide some related information on accessing joint states in a robotics simulation environment. Here are a few relevant points:
+
+1. **Reading Joint States:**
+   - Document 9 provides a method to read the state of each degree of freedom (DOF) in an articulation using the `dynamic_control` interface. Here's an example:
+     ```python
+     from omni.isaac.dynamic_control import _dynamic_control
+     dc = _dynamic_control.acquire_dynamic_control_interface()
+
+     # Get the articulation for a robot, e.g., "Franka"
+     art = dc.get_articulation("/Franka")
+     dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+
+     # Print all DOF states, which includes joint velocities
+     print(dof_states)
+     ```
+
+2. **Accessing Specific DOF State:**
+   - If you need to access the state for a specific joint:
+     ```python
+     dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+     dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+     print(dof_state.vel)  # Access the velocity of the specific DOF
+     ```
+
+3. **Documentation Context:**
+   - The documentation mentions various ways to interact with joint positions and velocities, typically using interfaces like `dynamic_control` or through configuration and commands. However, there is no direct mention of `robot.data.dof_vel`.
+
+If `robot.data.dof_vel` is part of a specific API or framework not covered in the provided documentation, you may need to consult the specific API documentation or source code for additional details. If you have access to the environment where this object is used, you might also inspect it directly to understand its structure and access methods.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Motion Generators (reference) [rag_isaaclab_e5]
+  - Ognholonomiccontroller (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7829517722129822)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [2] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab_e5] (type=tutorial, rel=0.7823808193206787)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+# copy the default root state to the sim for the jetbot's orientation and velocity
+ scene["Jetbot"].write_root_pose_to_sim(root_jetbot_state[:, :7])
+ scene["Jetbot"].write_root_velocity_to_sim(root_jetbot_state[:, 7:])
+ scene["Dofbot"].write_root_pose_to_sim(root_dofbot_state[:, :7])
+ scene["Dofbot"].write_root_velocity_to_sim(root_dofbot_state[:, 7:])
+
+# copy the default joint states to the sim
+ joint_pos, joint_vel = (
+ scene["Jetbot"].data.default_joint_pos.clone(),
+ scene["Jetbot"].data.default_joint_vel.clone(),
+ )
+ scene["Jetbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ joint_pos, joint_vel = (
+ scene["Dofbot"].data.default_joint_pos.clone(),
+ scene["Dofbot"].data.default_joint_vel.clone(),
+ )
+ scene["Dofbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ # clear internal buffers
+ scene.reset()
+ print("[INFO]: Resetting Jetbot and Dofbot state...")
+
+# drive around
+ if count % 100 < 75:
+ # Drive straight by setting equal wheel velocities
+ action = torch.Tensor([[10.0, 10.0]])
+ else:
+ # Turn by applying different velocities
+ action = torch.Tensor([[5.0, -5.0]])
+
+scene["Jetbot"].set_joint_velocity_target(action)
+
+# wave
+ wave_action = scene["Dofbot"].data.default_joint_pos
+ wave_action[:, 0:4] = 0.25 * np.sin(2 * np.pi * 0.5 * sim_time)
+ scene["Dofbot"].set_joint_position_target(wave_action)
+
+scene.write_data_to_sim()
+ sim.step()
+ sim_time += sim_dt
+ count += 1
+ scene.update(sim_dt)
+```
+- [3] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.779952883720398)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [4] [merged] Motion Generators [rag_isaaclab_e5] (type=reference, rel=0.7794789671897888)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Velocity control #
+Action dimensions: "n" (number of joints)
+In velocity control mode, a proportional control law is required to reduce the error between the
+current and desired joint velocities. Based on input actions, the joint torques commands are computed as:
+where \(k_d\) are the gains parsed from configuration.
+This control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "v_abs" or "v_rel" .
+- [5] [merged] Ognholonomiccontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7972913980484009)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Velocity Command ( outputs:jointVelocityCommand )
+double[]
+Velocity commands for the wheels joints
+None
+- [6] [merged] Ogndifferentialcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7913802266120911)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnDifferentialController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Velocity Command ( outputs:velocityCommand )
+double[]
+Velocity commands Units:     linear (m/s)     angular (rad/s)
+[0.0, 0.0]
+- [7] [merged] Ognros2Publishjointstate [rag_isaacsim_api_e5] (type=reference, rel=0.773285984992981)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2PublishJointState.html
+  Content:
+ROS2 Publish Joint State #
+This node publishes joint states of a robot in ROS2 JointState message
+- [8] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7721307277679443)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [9] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8074743747711182)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Read Joint State #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Print the state of each degree of freedom in the articulation
+ 5art = dc.get_articulation("/Franka")
+ 6dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+ 7print(dof_states)
+ 8
+ 9# Get state for a specific degree of freedom
+10dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+11dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+12# print position for the degree of freedom
+13print(dof_state.pos)
+```
+- [10] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8066425919532776)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Single DOF Velocity Control #
+```
+ 1from pxr import UsdPhysics
+ 2stage = omni.usd.get_context().get_stage()
+ 3panda_joint2_drive = UsdPhysics.DriveAPI.Get(stage.GetPrimAtPath("/Franka/panda_link1/panda_joint2"), "angular")
+ 4panda_joint2_drive.GetStiffnessAttr().Set(0)
+ 5from omni.isaac.dynamic_control import _dynamic_control
+ 6import numpy as np
+ 7dc = _dynamic_control.acquire_dynamic_control_interface()
+ 8#Note: getting the articulation has to happen after changing the drive stiffness
+ 9articulation = dc.get_articulation("/Franka")
+10dc.wake_up_articulation(articulation)
+11dof_ptr = dc.find_articulation_dof(articulation, "panda_joint2")
+12dc.set_dof_velocity_target(dof_ptr, 0.2)
+```
+- [11] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8040764331817627)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Velocity Control #
+```
+ 1from pxr import UsdPhysics
+ 2stage = omni.usd.get_context().get_stage()
+ 3for prim in stage.TraverseAll():
+ 4    prim_type = prim.GetTypeName()
+ 5    if prim_type in ["PhysicsRevoluteJoint" , "PhysicsPrismaticJoint"]:
+ 6        if prim_type == "PhysicsRevoluteJoint":
+ 7            drive = UsdPhysics.DriveAPI.Get(prim, "angular")
+ 8        else:
+ 9            drive = UsdPhysics.DriveAPI.Get(prim, "linear")
+10        if drive:
+11            drive.GetStiffnessAttr().Set(0)
+12from omni.isaac.dynamic_control import _dynamic_control
+13import numpy as np
+14dc = _dynamic_control.acquire_dynamic_control_interface()
+15#Note: getting the articulation has to happen after changing the drive stiffness
+16articulation = dc.get_articulation("/Franka")
+17dc.wake_up_articulation(articulation)
+18joint_vels = [-np.random.rand(9)*10]
+19dc.set_articulation_dof_velocity_targets(articulation, joint_vels)
+```
+- [12] [merged] Tutorial Ros2 Manipulation [rag_isaacsim_e5] (type=tutorial, rel=0.793502151966095)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_manipulation.html
+  Content:
+Position and Velocity Control Modes #
+The joint state subscriber supports position and velocity control. Each joint can only be controlled by a single mode at a time, but different joints on the same articulation tree can be controlled by different modes. Make sure each jointâs stiffness and damping parameters are setup appropriately for the desired control mode (position control: stiffness >> damping, velocity control: stiffness = 0).
+The snippet is an example of how to command a robot using both position and velocity controls by grouping joints that use the same mode into one message, and create two different messages for position control joints and velocity controlled joints. Separating them is for organization and potentially sending them at different rates.
+```
+import threading
+
+import rclpy
+from sensor_msgs.msg import JointState
+
+rclpy.init()
+node = rclpy.create_node('position_velocity_publisher')
+pub = node.create_publisher(JointState, 'joint_command', 10)
+
+# Spin in a separate thread
+thread = threading.Thread(target=rclpy.spin, args=(node, ), daemon=True)
+thread.start()
+
+joint_state_position = JointState()
+joint_state_velocity = JointState()
+
+joint_state_position.name = ["joint1", "joint2","joint3"]
+joint_state_velocity.name = ["wheel_left_joint", "wheel_right_joint"]
+joint_state_position.position = [0.2,0.2,0.2]
+joint_state_velocity.velocity = [20.0, -20.0]
+
+rate = node.create_rate(10)
+try:
+    while rclpy.ok():
+        pub.publish(joint_state_position)
+        pub.publish(joint_state_velocity)
+        rate.sleep()
+except KeyboardInterrupt:
+    pass
+rclpy.shutdown()
+thread.join()
+```
+They can be combined into a single message if desired. Use ânanâ for joints that are not being controlled by that control mode.
+```
+joint_state = JointState()
+joint_state.name = ["joint1", "joint2","joint3", "wheel_left_joint", "wheel_right_joint"]
+joint_state.position = [0.2,0.2,0.2, float('nan'), float('nan')]
+joint_state.velocity = [float('nan'), float('nan'), float('nan'), 20.0, -20.0]
+```

@@ -1,0 +1,80 @@
+ID: q51
+Question: How to get current episode step and max episode length?
+
+Answer:
+To get the current episode step and the maximum episode length in the IsaacLab framework, you can follow these steps based on the provided documentation:
+
+### Getting the Current Episode Step
+
+To retrieve the current episode step, you can use the `current_time_step_index` from the simulation context. Here's a basic example of how you might access it in your code:
+
+```python
+# Assuming 'simulation_context' is your simulation context object
+current_episode_step = simulation_context.current_time_step_index
+```
+
+This attribute will give you the index of the current time step in the simulation.
+
+### Getting the Maximum Episode Length
+
+The maximum episode length can be accessed as `max_episode_length` or `_max_episode_length` depending on which environment you are using (IsaacGymEnvs or OmniIsaacGymEnvs). Here's how you can access it:
+
+#### For IsaacGymEnvs
+
+```python
+# Assuming 'env' is your environment object
+max_episode_length = env.max_episode_length
+```
+
+#### For OmniIsaacGymEnvs
+
+```python
+# Assuming 'env' is your environment object
+max_episode_length = env._max_episode_length
+```
+
+In both cases, the value is set to 500 as per the provided documentation.
+
+### Summary
+- Use `simulation_context.current_time_step_index` to get the current episode step.
+- Use `env.max_episode_length` or `env._max_episode_length` to get the maximum episode length, which is typically set to 500. 
+
+Ensure you replace `simulation_context` and `env` with the appropriate instances in your code.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8033372759819031)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+self.
+max_episode_length
+ 
+=
+ 
+500
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8011524677276611)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+self.
+_max_episode_length
+ 
+=
+ 
+500
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6804810762405396)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+>>> 
+simulation_context.
+current_time_step_index
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6804810762405396)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+simulation_context.
+current_time_step_index

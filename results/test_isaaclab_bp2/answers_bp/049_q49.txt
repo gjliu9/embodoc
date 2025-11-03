@@ -1,0 +1,755 @@
+ID: q49
+Question: How to implement curriculum learning by adjusting reward weights?
+
+Answer:
+Curriculum learning can be implemented by dynamically adjusting the weights of different reward components during training. This approach allows you to gradually introduce complexity into the learning process, helping the agent to first master simpler tasks before tackling more complex ones. Here's how you can implement curriculum learning by adjusting reward weights:
+
+### Steps to Implement Curriculum Learning with Reward Weights
+
+1. **Define the Curriculum Schedule**:
+   - Specify how and when the reward weights should change over the course of training. This can be based on the number of steps, episodes, or performance metrics.
+
+2. **Initialize Reward Weights**:
+   - Start with initial weights that emphasize simpler aspects of the task.
+
+3. **Update Reward Weights**:
+   - Adjust the weights according to the curriculum schedule. This might involve increasing the weight of more complex task components over time.
+
+4. **Integrate with the Learning Framework**:
+   - Ensure the learning framework supports dynamic updates to the reward weights. This might involve using a configuration management system or a callback mechanism.
+
+### Example Implementation
+
+Here’s an example using a simple curriculum schedule that adjusts reward weights based on the number of steps:
+
+```python
+import torch
+
+class CurriculumRewardManager:
+    def __init__(self, initial_weights, final_weights, num_steps):
+        self.initial_weights = torch.tensor(initial_weights)
+        self.final_weights = torch.tensor(final_weights)
+        self.num_steps = num_steps
+        self.current_step = 0
+
+    def update_step(self):
+        self.current_step = min(self.current_step + 1, self.num_steps)
+
+    def get_current_weights(self):
+        progress = self.current_step / self.num_steps
+        current_weights = self.initial_weights + (self.final_weights - self.initial_weights) * progress
+        return current_weights
+
+    def compute_reward(self, reward_components):
+        current_weights = self.get_current_weights()
+        total_reward = torch.sum(reward_components * current_weights)
+        return total_reward
+
+# Example usage
+initial_weights = [1.0, 0.5, 0.2]  # Initial weights for different components
+final_weights = [0.5, 1.0, 0.5]    # Final weights for different components
+num_steps = 1000
+
+# Initialize the curriculum reward manager
+curriculum_manager = CurriculumRewardManager(initial_weights, final_weights, num_steps)
+
+# Simulate an episode
+for step in range(num_steps + 10):
+    # Example reward components
+    reward_components = torch.tensor([10.0, 5.0, 2.0])
+
+    # Compute current reward with dynamic weights
+    current_reward = curriculum_manager.compute_reward(reward_components)
+
+    print(f"Step {step}: Current Reward = {current_reward.item()} | Weights = {curriculum_manager.get_current_weights().tolist()}")
+
+    # Update step counter
+    curriculum_manager.update_step()
+```
+
+### Explanation
+
+- **Curriculum Schedule**: The curriculum is defined by a linear interpolation between `initial_weights` and `final_weights` over `num_steps`. This linearly changes the importance of different reward components.
+
+- **Reward Weights Management**: The `CurriculumRewardManager` class handles the dynamic adjustment of reward weights, using the current step to compute the progress through the curriculum.
+
+- **Dynamic Reward Calculation**: The `compute_reward` method calculates the total reward using the current weights, which are adjusted according to the curriculum schedule.
+
+### Considerations
+
+- **Curriculum Design**: The choice of initial and final weights, as well as the schedule for transitioning between them, should be carefully designed based on task complexity and learning objectives.
+
+- **Non-linear Schedules**: You can use non-linear schedules, such as exponential or step functions, depending on the task requirements.
+
+- **Performance-based Adjustments**: Instead of using a fixed number of steps, you might adjust weights based on performance metrics (e.g., success rate) to adaptively control the curriculum.
+
+### Conclusion
+
+Curriculum learning through adjusting reward weights can effectively guide the training process, helping agents learn complex behaviors by mastering simpler tasks first. By designing a thoughtful curriculum schedule and integrating it into the learning framework, you can improve training efficiency and outcomes.
+
+Sources:
+  - Curriculum Utilities (reference) [rag_isaaclab]
+  - Curriculum Utilities (reference) [rag_isaaclab]
+  - isaaclab.envs.mdp (api) [rag_isaaclab]
+  - Curriculum Utilities (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.692362904548645)
+  URL: http://localhost:8090/source/how-to/curriculums.html#modifying-reward-weights
+  Content:
+The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg .
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+
+```
+class
+ 
+modify_reward_weight
+(
+ManagerTermBase
+):
+
+"""Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def
+ 
+__init__
+(
+self
+,
+ 
+cfg
+:
+ 
+CurriculumTermCfg
+,
+ 
+env
+:
+ 
+ManagerBasedRLEnv
+):
+
+super
+()
+.
+__init__
+(
+cfg
+,
+ 
+env
+)
+
+# obtain term configuration
+
+term_name
+ 
+=
+ 
+cfg
+.
+params
+[
+"term_name"
+]
+
+self
+.
+_term_cfg
+ 
+=
+ 
+env
+.
+reward_manager
+.
+get_term_cfg
+(
+term_name
+)
+
+def
+ 
+__call__
+(
+
+self
+,
+
+env
+:
+ 
+ManagerBasedRLEnv
+,
+
+env_ids
+:
+ 
+Sequence
+[
+int
+],
+
+term_name
+:
+ 
+str
+,
+
+weight
+:
+ 
+float
+,
+
+num_steps
+:
+ 
+int
+,
+
+)
+ 
+->
+ 
+float
+:
+
+# update term settings
+
+if
+ 
+env
+.
+common_step_counter
+ 
+>
+ 
+num_steps
+:
+
+self
+.
+_term_cfg
+.
+weight
+ 
+=
+ 
+weight
+
+env
+.
+reward_manager
+.
+set_term_cfg
+(
+term_name
+,
+ 
+self
+.
+_term_cfg
+)
+
+return
+ 
+self
+.
+_term_cfg
+.
+weight
+
+```
+
+Usage example :
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+
+```
+from
+ 
+isaaclab.managers
+ 
+import
+ 
+CurriculumTermCfg
+
+import
+ 
+isaaclab.managers.mdp
+ 
+as
+ 
+mdp
+
+# After 100k steps, set the "sparse_reward" term weight to 0.5
+
+sparse_reward_schedule
+ 
+=
+ 
+CurriculumTermCfg
+(
+
+func
+=
+mdp
+.
+modify_reward_weight
+,
+
+params
+=
+{
+
+"term_name"
+:
+ 
+"sparse_reward"
+,
+
+"weight"
+:
+ 
+0.5
+,
+
+"num_steps"
+:
+ 
+100_000
+,
+
+}
+
+)
+
+```
+- [2] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.6739488244056702)
+  URL: http://localhost:8090/source/how-to/curriculums.html#curriculum-utilities
+  Content:
+```
+# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+
+# All rights reserved.
+
+#
+
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Common functions that can be used to create curriculum for the learning environment.
+
+The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable
+
+the curriculum introduced by the function.
+
+"""
+
+from
+ 
+__future__
+ 
+import
+ 
+annotations
+
+import
+ 
+re
+
+from
+ 
+collections.abc
+ 
+import
+ 
+Sequence
+
+from
+ 
+typing
+ 
+import
+ 
+TYPE_CHECKING
+,
+ 
+ClassVar
+
+from
+ 
+isaaclab.managers
+ 
+import
+ 
+CurriculumTermCfg
+,
+ 
+ManagerTermBase
+
+if
+ 
+TYPE_CHECKING
+:
+
+from
+ 
+isaaclab.envs
+ 
+import
+ 
+ManagerBasedRLEnv
+
+class
+ 
+modify_reward_weight
+(
+ManagerTermBase
+):
+
+"""Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def
+ 
+__init__
+(
+self
+,
+ 
+cfg
+:
+ 
+CurriculumTermCfg
+,
+ 
+env
+:
+ 
+ManagerBasedRLEnv
+):
+
+super
+()
+.
+__init__
+(
+cfg
+,
+ 
+env
+)
+
+# obtain term configuration
+
+term_name
+ 
+=
+ 
+cfg
+.
+params
+[
+"term_name"
+]
+
+self
+.
+_term_cfg
+ 
+=
+ 
+env
+.
+reward_manager
+.
+get_term_cfg
+(
+term_name
+)
+
+def
+ 
+__call__
+(
+
+self
+,
+
+env
+:
+ 
+ManagerBasedRLEnv
+,
+
+env_ids
+:
+ 
+Sequence
+[
+int
+],
+
+term_name
+:
+ 
+str
+,
+
+weight
+:
+ 
+float
+,
+
+num_steps
+:
+ 
+int
+,
+
+)
+ 
+->
+ 
+float
+:
+
+# update term settings
+
+if
+ 
+env
+.
+common_step_counter
+ 
+>
+ 
+num_steps
+:
+
+self
+.
+_term_cfg
+.
+weight
+ 
+=
+ 
+weight
+
+env
+.
+reward_manager
+.
+set_term_cfg
+(
+term_name
+,
+ 
+self
+.
+_term_cfg
+)
+
+return
+ 
+self
+.
+_term_cfg
+.
+weight
+
+class
+ 
+modify_env_param
+(
+ManagerTermBase
+):
+
+"""Curriculum term for modifying an environment parameter at runtime.
+
+This term helps modify an environment parameter (or attribute) at runtime.
+
+This parameter can be any attribute of the environment, such as the physics material properties,
+
+observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+
+The term uses the ``address`` parameter to specify the target attribute as a dotted path string.
+
+For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would
+
+refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material",
+
+which is a tensor of sampled physics material properties.
+
+The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute.
+
+The function should have the signature:
+
+.. code-block:: python
+
+def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE:
+
+...
+
+where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices,
+
+``old_value`` is the current value of the target attribute, and ``modify_params``
+
+are additional parameters that can be passed to the function. The function should return
+
+the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE``
+
+to indicate that the value should not be changed.
+
+At the first call to the term after initialization, it compiles getter and setter functions
+
+for the target attribute specified by the ``address`` parameter. The getter retrieves the
+
+current value, and the setter writes a new value back to the attribute.
+
+This term processes getter/setter accessors for a target attribute in an(specified by
+
+as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation
+
+reads the current value, applies a user-provided `modify_fn`, and writes back
+
+the result. Since None in this case can sometime be desirable value to write, we
+
+use token, NO_CHANGE, as non-modification signal to this class, see usage below.
+
+Usage:
+
+.. code-block:: python
+
+def resample_bucket_range(
+
+env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps
+
+):
+
+if env.common_step_counter > num_steps:
+
+range_list = [static_friction_range, dynamic_friction_range, restitution_range]
+
+ranges = torch.tensor(range_list, device="cpu")
+
+new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu")
+
+return new_buckets
+
+# if the step counter is not reached, return NO_CHANGE to indicate no modification.
+
+# we do this instead of returning None, since None is a valid value to set.
+
+# additionally, returning the input data would not change the value but still lead
+
+# to the setter being called, which may add overhead.
+
+return mdp.modify_env_param.NO_CHANGE
+
+object_physics_material_curriculum = CurrTerm(
+
+func=mdp.modify_env_param,
+
+params={
+
+"address": "event_manager.cfg.object_physics_material.func.material_buckets",
+
+"modify_fn": resample_bucket_range,
+
+"modify_params": {
+- [3] [merged] isaaclab.envs.mdp [rag_isaaclab] (type=api, rel=0.6662493348121643)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html#module-isaaclab.envs.mdp.curriculums
+  Content:
+Common functions that can be used to create curriculum for the learning environment.
+The functions can be passed to the isaaclab.managers.CurriculumTermCfg object to enable
+the curriculum introduced by the function.
+Classes:
+modify_reward_weight Curriculum that modifies the reward weight based on a step-wise schedule. modify_env_param Curriculum term for modifying an environment parameter at runtime. modify_term_cfg Curriculum for modifying a manager term configuration at runtime.
+modify_reward_weight
+Curriculum that modifies the reward weight based on a step-wise schedule.
+modify_env_param
+Curriculum term for modifying an environment parameter at runtime.
+modify_term_cfg
+Curriculum for modifying a manager term configuration at runtime.
+Curriculum that modifies the reward weight based on a step-wise schedule.
+Methods:
+__init__ (cfg,Â env) Initialize the manager term.
+__init__ (cfg,Â env)
+Initialize the manager term.
+Initialize the manager term.
+cfg â The configuration object.
+cfg â The configuration object.
+env â The environment instance.
+env â The environment instance.
+Curriculum term for modifying an environment parameter at runtime.
+This term helps modify an environment parameter (or attribute) at runtime.
+This parameter can be any attribute of the environment, such as the physics material properties,
+observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+The term uses the address parameter to specify the target attribute as a dotted path string.
+For instance, âevent_manager.cfg.object_physics_material.func.material_bucketsâ would
+refer to the attribute material_buckets in the event managerâs event term âobject_physics_materialâ,
+which is a tensor of sampled physics material properties.
+The term uses the modify_fn parameter to specify the function that modifies the value of the target attribute.
+The function should have the signature:
+def modify_fn ( env , env_ids , old_value , ** modify_params ) -> new_value | modify_env_param . NO_CHANGE : ...
+def modify_fn ( env , env_ids , old_value , ** modify_params ) -> new_value | modify_env_param . NO_CHANGE : ...
+
+```
+def
+ 
+modify_fn
+(
+env
+,
+ 
+env_ids
+,
+ 
+old_value
+,
+ 
+**
+modify_params
+)
+ 
+->
+ 
+new_value
+ 
+|
+ 
+modify_env_param
+.
+NO_CHANGE
+:
+
+...
+
+```
+- [4] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.6592632532119751)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Modifying Reward Weights
+Dynamically Modifying Environment Parameters
+Modify Term Configuration
+Curriculum Utilities # This guide walks through the common curriculum helper functions and terms that can be used to create flexible curricula
+for RL environments in Isaac Lab. These utilities can be passed to a CurriculumTermCfg object to enable dynamic modification of reward weights and environment parameters during training. Note We cover three utilities in this guide:
+- The simple function modifies reward modify_reward_weight() - The term modify any environment parameters modify_env_param - The term modify term_cfg modify_term_cfg Full source for curriculum utilities # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). # All rights reserved. # # SPDX-License-Identifier: BSD-3-Clause """Common functions that can be used to create curriculum for the learning environment. The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable the curriculum introduced by the function. """ from __future__ import annotations import re from collections.abc import Sequence from typing import TYPE_CHECKING , ClassVar from isaaclab.managers import CurriculumTermCfg , ManagerTermBase if TYPE_CHECKING : from isaaclab.envs import ManagerBasedRLEnv class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Modifying Reward Weights # The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg . class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight Usage example : from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } ) Dynamically Modifying Environment Parameters # The class modify_env_param is a ManagerTermBase subclass that lets you target any
+dotted attribute path in the environment and apply a user-supplied function to compute a new value at runtime. It
+handles nested attributes, dictionary keys, list or tuple indexing, and respects a NO_CHANGE sentinel if no update
+is desired. class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value Usage example : import torch from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp def resample_friction ( env , env_ids , old_value , low , high , num_steps ): # After num_steps, sample a new friction coefficient uniformly if env . common_step_counter > num_steps : return torch . empty (( len ( env_ids ),), device = "cpu" ) . uniform_ ( low , high ) return mdp . modify_env_param . NO_CHANGE friction_curriculum = CurriculumTermCfg ( func = mdp . modify_env_param , params = { "address" : "event_manager.cfg.object_physics_material.func.material_buckets" , "modify_fn" : resample_friction , "modify_params" : { "low" : 0.3 , "high" : 1.0 , "num_steps" : 120_000 , } } ) Modify Term Configuration # The subclass modify_term_cfg provides a more concise style address syntax, using consistent with hydra config
+syntax. It otherwise behaves identically to modify_env_param . class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Usage example : def override_command_range ( env , env_ids , old_value , value , num_steps ): # Override after num_steps if env . common_step_counter > num_steps : return value return mdp . modify_term_cfg . NO_CHANGE range_override = CurriculumTermCfg ( func = mdp . modify_term_cfg , params = { "address" : "commands.object_pose.ranges.pos_x" , "modify_fn" : override_command_range , "modify_params" : { "value" : ( - 0.75 , - 0.25 ), "num_steps" : 12_000 , } } )
+Curriculum Utilities # This guide walks through the common curriculum helper functions and terms that can be used to create flexible curricula
+for RL environments in Isaac Lab. These utilities can be passed to a CurriculumTermCfg object to enable dynamic modification of reward weights and environment parameters during training. Note We cover three utilities in this guide:
+- The simple function modifies reward modify_reward_weight() - The term modify any environment parameters modify_env_param - The term modify term_cfg modify_term_cfg Full source for curriculum utilities # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). # All rights reserved. # # SPDX-License-Identifier: BSD-3-Clause """Common functions that can be used to create curriculum for the learning environment. The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable the curriculum introduced by the function. """ from __future__ import annotations import re from collections.abc import Sequence from typing import TYPE_CHECKING , ClassVar from isaaclab.managers import CurriculumTermCfg , ManagerTermBase if TYPE_CHECKING : from isaaclab.envs import ManagerBasedRLEnv class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Modifying Reward Weights # The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg . class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight Usage example : from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } ) Dynamically Modifying Environment Parameters # The class modify_env_param is a ManagerTermBase subclass that lets you target any
+dotted attribute path in the environment and apply a user-supplied function to compute a new value at runtime. It
+handles nested attributes, dictionary keys, list or tuple indexing, and respects a NO_CHANGE sentinel if no update
+is desired. class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value Usage example : import torch from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp def resample_friction ( env , env_ids , old_value , low , high , num_steps ): # After num_steps, sample a new friction coefficient uniformly if env . common_step_counter > num_steps : return torch . empty (( len ( env_ids ),), device = "cpu" ) . uniform_ ( low , high ) return mdp . modify_env_param . NO_CHANGE friction_curriculum = CurriculumTermCfg ( func = mdp . modify_env_param , params = { "address" : "event_manager.cfg.object_physics_material.func.material_buckets" , "modify_fn" : resample_friction , "modify_params" : { "low" : 0.3 , "high" : 1.0 , "num_steps" : 120_000 , } } ) Modify Term Configuration # The subclass modify_term_cfg provides a more concise style address syntax, using consistent with hydra config
+syntax. It otherwise behaves identically to modify_env_param . class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Usage example : def override_command_range ( env , env_ids , old_value , value , num_steps ): # Override after num_steps if env . common_step_counter > num_steps : return value return mdp . modify_term_cfg . NO_CHANGE range_override = CurriculumTermCfg ( func = mdp . modify_term_cfg , params = { "address" : "commands.object_pose.ranges.pos_x" , "modify_fn" : override_command_range , "modify_params" : { "value" : ( - 0.75 , - 0.25 ), "num_steps" : 12_000 , } } )

@@ -1,0 +1,1012 @@
+ID: q49
+Question: How to implement curriculum learning by adjusting reward weights?
+
+Answer:
+To implement curriculum learning by adjusting reward weights in the IsaacLab robotics learning framework, you can use the `modify_reward_weight()` function. This function allows you to update the weight of a reward term based on a step-wise schedule, which is a common approach in curriculum learning to gradually increase the complexity of tasks or modify learning objectives over time.
+
+Here's a step-by-step guide on how to do this:
+
+### Step 1: Import Required Modules
+
+First, ensure you have imported the necessary modules from the IsaacLab framework.
+
+```python
+from isaaclab.managers import CurriculumTermCfg
+import isaaclab.managers.mdp as mdp
+```
+
+### Step 2: Define a Curriculum Configuration
+
+Create a `CurriculumTermCfg` object to specify the curriculum schedule. This object will define which reward term you want to modify, the new weight, and after how many simulation steps the change should occur.
+
+```python
+# Example: After 100,000 steps, set the "sparse_reward" term weight to 0.5
+sparse_reward_schedule = CurriculumTermCfg(
+    func=mdp.modify_reward_weight,
+    params={
+        "term_name": "sparse_reward",  # The name of the reward term to modify
+        "weight": 0.5,                 # The new weight for the reward term
+        "num_steps": 100_000           # The number of steps after which to apply the change
+    }
+)
+```
+
+### Step 3: Integrate Curriculum Configuration with the Environment
+
+Once you have defined the curriculum configuration, integrate it into your reinforcement learning environment. This typically involves passing the `sparse_reward_schedule` to the environment setup so that the `modify_reward_weight()` function is called automatically at the specified step count.
+
+### Step 4: Execute the Training
+
+Run your training loop as normal. The curriculum utility will monitor the number of steps and modify the reward term's weight when the specified number of steps has been reached.
+
+### Explanation
+
+- **`term_name`**: This is the identifier for the specific reward term you want to adjust.
+- **`weight`**: The new weight you want to assign to the reward term after the specified number of steps.
+- **`num_steps`**: The threshold number of simulation steps after which the reward term's weight should be updated.
+
+This approach allows you to dynamically adjust the importance of different reward components during training, facilitating a staged learning process that can help improve convergence and learning efficiency.
+
+If you need further customization, you can define additional curriculum configurations for other reward terms or different step schedules as needed.
+
+Sources:
+  - Curriculum Utilities (reference) [rag_isaaclab]
+  - Curriculum Utilities (reference) [rag_isaaclab]
+  - isaaclab.envs.mdp (api) [rag_isaaclab]
+  - Curriculum Utilities (reference) [rag_isaaclab]
+  - Tutorial Ros2 Rl Controller (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.692362904548645)
+  URL: http://localhost:8090/source/how-to/curriculums.html#modifying-reward-weights
+  Content:
+The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg .
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+
+```
+class
+ 
+modify_reward_weight
+(
+ManagerTermBase
+):
+
+"""Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def
+ 
+__init__
+(
+self
+,
+ 
+cfg
+:
+ 
+CurriculumTermCfg
+,
+ 
+env
+:
+ 
+ManagerBasedRLEnv
+):
+
+super
+()
+.
+__init__
+(
+cfg
+,
+ 
+env
+)
+
+# obtain term configuration
+
+term_name
+ 
+=
+ 
+cfg
+.
+params
+[
+"term_name"
+]
+
+self
+.
+_term_cfg
+ 
+=
+ 
+env
+.
+reward_manager
+.
+get_term_cfg
+(
+term_name
+)
+
+def
+ 
+__call__
+(
+
+self
+,
+
+env
+:
+ 
+ManagerBasedRLEnv
+,
+
+env_ids
+:
+ 
+Sequence
+[
+int
+],
+
+term_name
+:
+ 
+str
+,
+
+weight
+:
+ 
+float
+,
+
+num_steps
+:
+ 
+int
+,
+
+)
+ 
+->
+ 
+float
+:
+
+# update term settings
+
+if
+ 
+env
+.
+common_step_counter
+ 
+>
+ 
+num_steps
+:
+
+self
+.
+_term_cfg
+.
+weight
+ 
+=
+ 
+weight
+
+env
+.
+reward_manager
+.
+set_term_cfg
+(
+term_name
+,
+ 
+self
+.
+_term_cfg
+)
+
+return
+ 
+self
+.
+_term_cfg
+.
+weight
+
+```
+
+Usage example :
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+
+```
+from
+ 
+isaaclab.managers
+ 
+import
+ 
+CurriculumTermCfg
+
+import
+ 
+isaaclab.managers.mdp
+ 
+as
+ 
+mdp
+
+# After 100k steps, set the "sparse_reward" term weight to 0.5
+
+sparse_reward_schedule
+ 
+=
+ 
+CurriculumTermCfg
+(
+
+func
+=
+mdp
+.
+modify_reward_weight
+,
+
+params
+=
+{
+
+"term_name"
+:
+ 
+"sparse_reward"
+,
+
+"weight"
+:
+ 
+0.5
+,
+
+"num_steps"
+:
+ 
+100_000
+,
+
+}
+
+)
+
+```
+- [2] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.6739488244056702)
+  URL: http://localhost:8090/source/how-to/curriculums.html#curriculum-utilities
+  Content:
+```
+# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+
+# All rights reserved.
+
+#
+
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Common functions that can be used to create curriculum for the learning environment.
+
+The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable
+
+the curriculum introduced by the function.
+
+"""
+
+from
+ 
+__future__
+ 
+import
+ 
+annotations
+
+import
+ 
+re
+
+from
+ 
+collections.abc
+ 
+import
+ 
+Sequence
+
+from
+ 
+typing
+ 
+import
+ 
+TYPE_CHECKING
+,
+ 
+ClassVar
+
+from
+ 
+isaaclab.managers
+ 
+import
+ 
+CurriculumTermCfg
+,
+ 
+ManagerTermBase
+
+if
+ 
+TYPE_CHECKING
+:
+
+from
+ 
+isaaclab.envs
+ 
+import
+ 
+ManagerBasedRLEnv
+
+class
+ 
+modify_reward_weight
+(
+ManagerTermBase
+):
+
+"""Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def
+ 
+__init__
+(
+self
+,
+ 
+cfg
+:
+ 
+CurriculumTermCfg
+,
+ 
+env
+:
+ 
+ManagerBasedRLEnv
+):
+
+super
+()
+.
+__init__
+(
+cfg
+,
+ 
+env
+)
+
+# obtain term configuration
+
+term_name
+ 
+=
+ 
+cfg
+.
+params
+[
+"term_name"
+]
+
+self
+.
+_term_cfg
+ 
+=
+ 
+env
+.
+reward_manager
+.
+get_term_cfg
+(
+term_name
+)
+
+def
+ 
+__call__
+(
+
+self
+,
+
+env
+:
+ 
+ManagerBasedRLEnv
+,
+
+env_ids
+:
+ 
+Sequence
+[
+int
+],
+
+term_name
+:
+ 
+str
+,
+
+weight
+:
+ 
+float
+,
+
+num_steps
+:
+ 
+int
+,
+
+)
+ 
+->
+ 
+float
+:
+
+# update term settings
+
+if
+ 
+env
+.
+common_step_counter
+ 
+>
+ 
+num_steps
+:
+
+self
+.
+_term_cfg
+.
+weight
+ 
+=
+ 
+weight
+
+env
+.
+reward_manager
+.
+set_term_cfg
+(
+term_name
+,
+ 
+self
+.
+_term_cfg
+)
+
+return
+ 
+self
+.
+_term_cfg
+.
+weight
+
+class
+ 
+modify_env_param
+(
+ManagerTermBase
+):
+
+"""Curriculum term for modifying an environment parameter at runtime.
+
+This term helps modify an environment parameter (or attribute) at runtime.
+
+This parameter can be any attribute of the environment, such as the physics material properties,
+
+observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+
+The term uses the ``address`` parameter to specify the target attribute as a dotted path string.
+
+For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would
+
+refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material",
+
+which is a tensor of sampled physics material properties.
+
+The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute.
+
+The function should have the signature:
+
+.. code-block:: python
+
+def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE:
+
+...
+
+where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices,
+
+``old_value`` is the current value of the target attribute, and ``modify_params``
+
+are additional parameters that can be passed to the function. The function should return
+
+the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE``
+
+to indicate that the value should not be changed.
+
+At the first call to the term after initialization, it compiles getter and setter functions
+
+for the target attribute specified by the ``address`` parameter. The getter retrieves the
+
+current value, and the setter writes a new value back to the attribute.
+
+This term processes getter/setter accessors for a target attribute in an(specified by
+
+as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation
+
+reads the current value, applies a user-provided `modify_fn`, and writes back
+
+the result. Since None in this case can sometime be desirable value to write, we
+
+use token, NO_CHANGE, as non-modification signal to this class, see usage below.
+
+Usage:
+
+.. code-block:: python
+
+def resample_bucket_range(
+
+env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps
+
+):
+
+if env.common_step_counter > num_steps:
+
+range_list = [static_friction_range, dynamic_friction_range, restitution_range]
+
+ranges = torch.tensor(range_list, device="cpu")
+
+new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu")
+
+return new_buckets
+
+# if the step counter is not reached, return NO_CHANGE to indicate no modification.
+
+# we do this instead of returning None, since None is a valid value to set.
+
+# additionally, returning the input data would not change the value but still lead
+
+# to the setter being called, which may add overhead.
+
+return mdp.modify_env_param.NO_CHANGE
+
+object_physics_material_curriculum = CurrTerm(
+
+func=mdp.modify_env_param,
+
+params={
+
+"address": "event_manager.cfg.object_physics_material.func.material_buckets",
+
+"modify_fn": resample_bucket_range,
+
+"modify_params": {
+- [3] [merged] isaaclab.envs.mdp [rag_isaaclab] (type=api, rel=0.6662493348121643)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html#module-isaaclab.envs.mdp.curriculums
+  Content:
+Common functions that can be used to create curriculum for the learning environment.
+The functions can be passed to the isaaclab.managers.CurriculumTermCfg object to enable
+the curriculum introduced by the function.
+Classes:
+modify_reward_weight Curriculum that modifies the reward weight based on a step-wise schedule. modify_env_param Curriculum term for modifying an environment parameter at runtime. modify_term_cfg Curriculum for modifying a manager term configuration at runtime.
+modify_reward_weight
+Curriculum that modifies the reward weight based on a step-wise schedule.
+modify_env_param
+Curriculum term for modifying an environment parameter at runtime.
+modify_term_cfg
+Curriculum for modifying a manager term configuration at runtime.
+Curriculum that modifies the reward weight based on a step-wise schedule.
+Methods:
+__init__ (cfg,Â env) Initialize the manager term.
+__init__ (cfg,Â env)
+Initialize the manager term.
+Initialize the manager term.
+cfg â The configuration object.
+cfg â The configuration object.
+env â The environment instance.
+env â The environment instance.
+Curriculum term for modifying an environment parameter at runtime.
+This term helps modify an environment parameter (or attribute) at runtime.
+This parameter can be any attribute of the environment, such as the physics material properties,
+observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+The term uses the address parameter to specify the target attribute as a dotted path string.
+For instance, âevent_manager.cfg.object_physics_material.func.material_bucketsâ would
+refer to the attribute material_buckets in the event managerâs event term âobject_physics_materialâ,
+which is a tensor of sampled physics material properties.
+The term uses the modify_fn parameter to specify the function that modifies the value of the target attribute.
+The function should have the signature:
+def modify_fn ( env , env_ids , old_value , ** modify_params ) -> new_value | modify_env_param . NO_CHANGE : ...
+def modify_fn ( env , env_ids , old_value , ** modify_params ) -> new_value | modify_env_param . NO_CHANGE : ...
+
+```
+def
+ 
+modify_fn
+(
+env
+,
+ 
+env_ids
+,
+ 
+old_value
+,
+ 
+**
+modify_params
+)
+ 
+->
+ 
+new_value
+ 
+|
+ 
+modify_env_param
+.
+NO_CHANGE
+:
+
+...
+
+```
+- [4] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.6592632532119751)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Modifying Reward Weights
+Dynamically Modifying Environment Parameters
+Modify Term Configuration
+Curriculum Utilities # This guide walks through the common curriculum helper functions and terms that can be used to create flexible curricula
+for RL environments in Isaac Lab. These utilities can be passed to a CurriculumTermCfg object to enable dynamic modification of reward weights and environment parameters during training. Note We cover three utilities in this guide:
+- The simple function modifies reward modify_reward_weight() - The term modify any environment parameters modify_env_param - The term modify term_cfg modify_term_cfg Full source for curriculum utilities # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). # All rights reserved. # # SPDX-License-Identifier: BSD-3-Clause """Common functions that can be used to create curriculum for the learning environment. The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable the curriculum introduced by the function. """ from __future__ import annotations import re from collections.abc import Sequence from typing import TYPE_CHECKING , ClassVar from isaaclab.managers import CurriculumTermCfg , ManagerTermBase if TYPE_CHECKING : from isaaclab.envs import ManagerBasedRLEnv class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Modifying Reward Weights # The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg . class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight Usage example : from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } ) Dynamically Modifying Environment Parameters # The class modify_env_param is a ManagerTermBase subclass that lets you target any
+dotted attribute path in the environment and apply a user-supplied function to compute a new value at runtime. It
+handles nested attributes, dictionary keys, list or tuple indexing, and respects a NO_CHANGE sentinel if no update
+is desired. class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value Usage example : import torch from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp def resample_friction ( env , env_ids , old_value , low , high , num_steps ): # After num_steps, sample a new friction coefficient uniformly if env . common_step_counter > num_steps : return torch . empty (( len ( env_ids ),), device = "cpu" ) . uniform_ ( low , high ) return mdp . modify_env_param . NO_CHANGE friction_curriculum = CurriculumTermCfg ( func = mdp . modify_env_param , params = { "address" : "event_manager.cfg.object_physics_material.func.material_buckets" , "modify_fn" : resample_friction , "modify_params" : { "low" : 0.3 , "high" : 1.0 , "num_steps" : 120_000 , } } ) Modify Term Configuration # The subclass modify_term_cfg provides a more concise style address syntax, using consistent with hydra config
+syntax. It otherwise behaves identically to modify_env_param . class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Usage example : def override_command_range ( env , env_ids , old_value , value , num_steps ): # Override after num_steps if env . common_step_counter > num_steps : return value return mdp . modify_term_cfg . NO_CHANGE range_override = CurriculumTermCfg ( func = mdp . modify_term_cfg , params = { "address" : "commands.object_pose.ranges.pos_x" , "modify_fn" : override_command_range , "modify_params" : { "value" : ( - 0.75 , - 0.25 ), "num_steps" : 12_000 , } } )
+Curriculum Utilities # This guide walks through the common curriculum helper functions and terms that can be used to create flexible curricula
+for RL environments in Isaac Lab. These utilities can be passed to a CurriculumTermCfg object to enable dynamic modification of reward weights and environment parameters during training. Note We cover three utilities in this guide:
+- The simple function modifies reward modify_reward_weight() - The term modify any environment parameters modify_env_param - The term modify term_cfg modify_term_cfg Full source for curriculum utilities # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). # All rights reserved. # # SPDX-License-Identifier: BSD-3-Clause """Common functions that can be used to create curriculum for the learning environment. The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable the curriculum introduced by the function. """ from __future__ import annotations import re from collections.abc import Sequence from typing import TYPE_CHECKING , ClassVar from isaaclab.managers import CurriculumTermCfg , ManagerTermBase if TYPE_CHECKING : from isaaclab.envs import ManagerBasedRLEnv class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Modifying Reward Weights # The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg . class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight Usage example : from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } ) Dynamically Modifying Environment Parameters # The class modify_env_param is a ManagerTermBase subclass that lets you target any
+dotted attribute path in the environment and apply a user-supplied function to compute a new value at runtime. It
+handles nested attributes, dictionary keys, list or tuple indexing, and respects a NO_CHANGE sentinel if no update
+is desired. class modify_env_param ( ManagerTermBase ): """Curriculum term for modifying an environment parameter at runtime. This term helps modify an environment parameter (or attribute) at runtime. This parameter can be any attribute of the environment, such as the physics material properties, observation ranges, or any other configurable parameter that can be accessed via a dotted path. The term uses the ``address`` parameter to specify the target attribute as a dotted path string. For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material", which is a tensor of sampled physics material properties. The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute. The function should have the signature: .. code-block:: python def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE: ... where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices, ``old_value`` is the current value of the target attribute, and ``modify_params`` are additional parameters that can be passed to the function. The function should return the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE`` to indicate that the value should not be changed. At the first call to the term after initialization, it compiles getter and setter functions for the target attribute specified by the ``address`` parameter. The getter retrieves the current value, and the setter writes a new value back to the attribute. This term processes getter/setter accessors for a target attribute in an(specified by as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation reads the current value, applies a user-provided `modify_fn`, and writes back the result. Since None in this case can sometime be desirable value to write, we use token, NO_CHANGE, as non-modification signal to this class, see usage below. Usage: .. code-block:: python def resample_bucket_range( env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps ): if env.common_step_counter > num_steps: range_list = [static_friction_range, dynamic_friction_range, restitution_range] ranges = torch.tensor(range_list, device="cpu") new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu") return new_buckets # if the step counter is not reached, return NO_CHANGE to indicate no modification. # we do this instead of returning None, since None is a valid value to set. # additionally, returning the input data would not change the value but still lead # to the setter being called, which may add overhead. return mdp.modify_env_param.NO_CHANGE object_physics_material_curriculum = CurrTerm( func=mdp.modify_env_param, params={ "address": "event_manager.cfg.object_physics_material.func.material_buckets", "modify_fn": resample_bucket_range, "modify_params": { "static_friction_range": [0.5, 1.0], "dynamic_friction_range": [0.3, 1.0], "restitution_range": [0.0, 0.5], "num_step": 120000 } } ) """ NO_CHANGE : ClassVar = object () """Special token to indicate no change in the value to be set. This token is used to signal that the `modify_fn` did not produce a new value. It can be returned by the `modify_fn` to indicate that the current value should remain unchanged. """ def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # resolve term configuration if "address" not in cfg . params : raise ValueError ( "The 'address' parameter must be specified in the curriculum term configuration." ) # store current address self . _address : str = cfg . params [ "address" ] # store accessor functions self . _get_fn : callable = None self . _set_fn : callable = None def __del__ ( self ): """Destructor to clean up the compiled functions.""" # clear the getter and setter functions self . _get_fn = None self . _set_fn = None self . _container = None self . _last_path = None """ Operations. """ def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], address : str , modify_fn : callable , modify_params : dict | None = None , ): # fetch the getter and setter functions if not already compiled if not self . _get_fn : self . _get_fn , self . _set_fn = self . _process_accessors ( self . _env , self . _address ) # resolve none type modify_params = {} if modify_params is None else modify_params # get the current value of the target attribute data = self . _get_fn () # modify the value using the provided function new_val = modify_fn ( self . _env , env_ids , data , ** modify_params ) # set the modified value back to the target attribute # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn if new_val is not self . NO_CHANGE : self . _set_fn ( new_val ) """ Helper functions. """ def _process_accessors ( self , root : ManagerBasedRLEnv , path : str ) -> tuple [ callable , callable ]: """Process and return the (getter, setter) functions for a dotted attribute path. This function resolves a dotted path string to an attribute in the given root object. The dotted path can include nested attributes, dictionary keys, and sequence indexing. For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This allows accessing attributes in a nested structure, such as a dictionary or a list. Args: root: The main object from which to resolve the attribute. path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz". Returns: A tuple of two functions (getter, setter), where: the getter retrieves the current value of the attribute, and the setter writes a new value back to the attribute. """ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts path_parts : list [ str | tuple [ str , int ]] = [] for part in path . split ( "." ): m = re . compile ( r "^(\w+)\[(\d+)\]$" ) . match ( part ) if m : path_parts . append (( m . group ( 1 ), int ( m . group ( 2 )))) else : path_parts . append ( part ) # Traverse the parts to find the container container = root for container_path in path_parts [: - 1 ]: if isinstance ( container_path , tuple ): # we are accessing a list element name , idx = container_path # find underlying attribute if isinstance ( container_path , dict ): seq = container [ name ] # type: ignore[assignment] else : seq = getattr ( container , name ) # save the container for the next iteration container = seq [ idx ] else : # we are accessing a dictionary key or an attribute if isinstance ( container , dict ): container = container [ container_path ] else : container = getattr ( container , container_path ) # save the container and the last part of the path self . _container = container self . _last_path = path_parts [ - 1 ] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2 # build the getter and setter if isinstance ( self . _container , tuple ): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): tuple_list = list ( self . _container ) tuple_list [ self . _last_path ] = val self . _container = tuple ( tuple_list ) elif isinstance ( self . _container , ( list , dict )): get_value = lambda : self . _container [ self . _last_path ] # noqa: E731 def set_value ( val ): self . _container [ self . _last_path ] = val elif isinstance ( self . _container , object ): get_value = lambda : getattr ( self . _container , self . _last_path ) # noqa: E731 set_value = lambda val : setattr ( self . _container , self . _last_path , val ) # noqa: E731 else : raise TypeError ( f "Unable to build accessors for address ' { path } '. Unknown type found for access variable:" f " ' { type ( self . _container ) } '. Expected a list, dict, or object with attributes." ) return get_value , set_value Usage example : import torch from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp def resample_friction ( env , env_ids , old_value , low , high , num_steps ): # After num_steps, sample a new friction coefficient uniformly if env . common_step_counter > num_steps : return torch . empty (( len ( env_ids ),), device = "cpu" ) . uniform_ ( low , high ) return mdp . modify_env_param . NO_CHANGE friction_curriculum = CurriculumTermCfg ( func = mdp . modify_env_param , params = { "address" : "event_manager.cfg.object_physics_material.func.material_buckets" , "modify_fn" : resample_friction , "modify_params" : { "low" : 0.3 , "high" : 1.0 , "num_steps" : 120_000 , } } ) Modify Term Configuration # The subclass modify_term_cfg provides a more concise style address syntax, using consistent with hydra config
+syntax. It otherwise behaves identically to modify_env_param . class modify_term_cfg ( modify_env_param ): """Curriculum for modifying a manager term configuration at runtime. This class inherits from :class:`modify_env_param` and is specifically designed to modify the configuration of a manager term in the environment. It mainly adds the convenience of using a simplified address style that uses "s." as a prefix to refer to the manager's configuration. For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets", you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration. The same applies to other managers, such as "observations", "commands", "rewards", and "terminations". Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.", thus transforming the simplified address into a full manager path. Usage: .. code-block:: python def override_value(env, env_ids, data, value, num_steps): if env.common_step_counter > num_steps: return value return mdp.modify_term_cfg.NO_CHANGE command_object_pose_xrange_adr = CurrTerm( func=mdp.modify_term_cfg, params={ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted "modify_fn": override_value, "modify_params": {"value": (-.75, -.25), "num_steps": 12000} } ) """ def __init__ ( self , cfg , env ): # initialize the parent super () . __init__ ( cfg , env ) # overwrite the simplified address with the full manager path self . _address = self . _address . replace ( "s." , "_manager.cfg." , 1 ) Usage example : def override_command_range ( env , env_ids , old_value , value , num_steps ): # Override after num_steps if env . common_step_counter > num_steps : return value return mdp . modify_term_cfg . NO_CHANGE range_override = CurriculumTermCfg ( func = mdp . modify_term_cfg , params = { "address" : "commands.object_pose.ranges.pos_x" , "modify_fn" : override_command_range , "modify_params" : { "value" : ( - 0.75 , - 0.25 ), "num_steps" : 12_000 , } } )
+- [5] [merged] Tutorial Ros2 Rl Controller [rag_isaacsim] (type=tutorial, rel=0.5665304660797119)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_rl_controller.html#tutorial_ros2_rl_controller.html#running-a-reinforcement-learning-policy-through-ros-2-and-isaac-sim
+  Content:
+Learning Objectives # In this example, you learn to run a reinforcement learning policy through ROS 2 and Isaac Sim. You will learn to: Setup a ROS 2 node to publish observations and receive actions from Isaac Sim for the H1 flat terrain locomotion policy Setup Isaac Sim environment to run a reinforcement learning policy
+- [6] [merged] Tutorial Core Hello Robot [rag_isaacsim] (type=tutorial, rel=0.5427411198616028)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_hello_robot.html
+  Content:
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot Hello Robot # Learning Objectives # This tutorial details how to add and move a mobile robot in NVIDIA Isaac Sim in an extension application.
+After this tutorial, you will understand how to add a robot to the simulation and apply actions to
+its wheels using Python. 10-15 Minute Tutorial Getting Started # Prerequisites Review Hello World prior to beginning this tutorial. Begin with the source code of the Awesome Example developed in the previous tutorial: Hello World . Adding a Robot # Begin by adding a NVIDIA Jetbot to the scene, which allows you to access the library of NVIDIA Isaac Sim
+robots, sensors, and environments located on a Omniverse Nucleus Server using Python,
+as well as navigate through it using the Content window. Note The server shown in these steps has been connected to in Workstation Setup . Follow these steps first before proceeding. Add the assets by simply dragging them to the stage window or the viewport. Try to do the same thing through Python in the Awesome Example . Create a new stage: File > new > Donât Save Open the extension_examples/user_examples/hello_world.py file by clicking the Open Source Code button in the Awesome Example window. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.core.utils.stage import add_reference_to_stage 4 from isaacsim.core.api.robots import Robot 5 import carb 6 7 8 class HelloWorld ( BaseSample ): 9 def __init__ ( self ) -> None : 10 super () . __init__ () 11 return 12 13 def setup_scene ( self ): 14 world = self . get_world () 15 world . scene . add_default_ground_plane () 16 # you configure a new server with /Isaac folder in it 17 assets_root_path = get_assets_root_path () 18 if assets_root_path is None : 19 # Use carb to log warnings, errors, and infos in your application (shown on terminal) 20 carb . log_error ( "Could not find nucleus server with /Isaac folder" ) 21 asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 22 # This will create a new XFormPrim and point it to the USD file as a reference 23 # Similar to how pointers work in memory 24 add_reference_to_stage ( usd_path = asset_path , prim_path = "/World/Fancy_Robot" ) 25 # Wrap the jetbot prim root under a Robot class and add it to the Scene 26 # to use high level api to set/ get attributes as well as initializing 27 # physics handles needed..etc. 28 # Note: this call doesn't create the Jetbot in the stage window, it was already 29 # created with the add_reference_to_stage 30 jetbot_robot = world . scene . add ( Robot ( prim_path = "/World/Fancy_Robot" , name = "fancy_robot" )) 31 # Note: before a reset is called, we can't access information related to an Articulation 32 # because physics handles are not initialized yet. setup_post_load is called after 33 # the first reset so we can do so there 34 print ( "Num of degrees of freedom before first reset: " + str ( jetbot_robot . num_dof )) # prints None 35 return 36 37 async def setup_post_load ( self ): 38 self . _world = self . get_world () 39 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 40 # Print info about the jetbot after the first reset is called 41 print ( "Num of degrees of freedom after first reset: " + str ( self . _jetbot . num_dof )) # prints 2 42 print ( "Joint Positions after first reset: " + str ( self . _jetbot . get_joint_positions ())) 43 return Press the PLAY button to start simulating the robot. Although it is being simulated, it is not
+moving. The next section walks through how to make the robot move. Move the Robot # In NVIDIA Isaac Sim, Robots are constructed of physically accurate articulated joints. Applying actions
+to these articulations make them move. Next, apply random velocities to the Jetbot articulation controller to get it moving. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.types import ArticulationAction 3 from isaacsim.core.utils.nucleus import get_assets_root_path 4 from isaacsim.core.utils.stage import add_reference_to_stage 5 from isaacsim.core.api.robots import Robot 6 import numpy as np 7 import carb 8 9 10 class HelloWorld ( BaseSample ): 11 def __init__ ( self ) -> None : 12 super () . __init__ () 13 return 14 15 def setup_scene ( self ): 16 world = self . get_world () 17 world . scene . add_default_ground_plane () 18 assets_root_path = get_assets_root_path () 19 if assets_root_path is None : 20 carb . log_error ( "Could not find nucleus server with /Isaac folder" ) 21 asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 22 add_reference_to_stage ( usd_path = asset_path , prim_path = "/World/Fancy_Robot" ) 23 jetbot_robot = world . scene . add ( Robot ( prim_path = "/World/Fancy_Robot" , name = "fancy_robot" )) 24 return 25 26 async def setup_post_load ( self ): 27 self . _world = self . get_world () 28 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 29 # This is an implicit PD controller of the jetbot/ articulation 30 # setting PD gains, applying actions, switching control modes..etc. 31 # can be done through this controller. 32 # Note: should be only called after the first reset happens to the world 33 self . _jetbot_articulation_controller = self . _jetbot . get_articulation_controller () 34 # Adding a physics callback to send the actions to apply actions with every 35 # physics step executed. 36 self . _world . add_physics_callback ( "sending_actions" , callback_fn = self . send_robot_actions ) 37 return 38 39 def send_robot_actions ( self , step_size ): 40 # Every articulation controller has apply_action method 41 # which takes in ArticulationAction with joint_positions, joint_efforts and joint_velocities 42 # as optional args. It accepts numpy arrays of floats OR lists of floats and None 43 # None means that nothing is applied to this dof index in this step 44 # ALTERNATIVELY, same method is called from self._jetbot.apply_action(...) 45 self . _jetbot_articulation_controller . apply_action ( ArticulationAction ( joint_positions = None , 46 joint_efforts = None , 47 joint_velocities = 5 * np . random . rand ( 2 ,))) 48 return Press the PLAY button to start simulating the robot. Note Pressing STOP , then PLAY in this workflow might not reset the world properly. Use
+the RESET button instead. Extra Practice # This example applies random velocities to the Jetbot articulation controller. Try the following
+exercises: Make the Jetbot move backwards. Make the Jetbot turn right. Make the Jetbot stop after 5 seconds. Using the WheeledRobot Class # NVIDIA Isaac Sim also has robot-specific extensions that provide further customized functions and access
+to other controllers and tasks (more on this later). Now youâll re-write the previous code using
+the WheeledRobot class to make it simpler. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 4 from isaacsim.core.utils.types import ArticulationAction 5 import numpy as np 6 7 8 class HelloWorld ( BaseSample ): 9 def __init__ ( self ) -> None : 10 super () . __init__ () 11 return 12 13 def setup_scene ( self ): 14 world = self . get_world () 15 world . scene . add_default_ground_plane () 16 assets_root_path = get_assets_root_path () 17 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 18 self . _jetbot = world . scene . add ( 19 WheeledRobot ( 20 prim_path = "/World/Fancy_Robot" , 21 name = "fancy_robot" , 22 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 23 create_robot = True , 24 usd_path = jetbot_asset_path , 25 ) 26 ) 27 return 28 29 async def setup_post_load ( self ): 30 self . _world = self . get_world () 31 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 32 self . _world . add_physics_callback ( "sending_actions" , callback_fn = self . send_robot_actions ) 33 return 34 35 def send_robot_actions ( self , step_size ): 36 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_positions = None , 37 joint_efforts = None , 38 joint_velocities = 5 * np . random . rand ( 2 ,))) 39 return Summary # This tutorial covered the following topics: Adding NVIDIA Isaac Sim library components from a Nucleus Server Adding a Robot to the World Using a joint-level controller to articulate a Robot Using Robot classes Using Robot specific extensions Next Steps # Continue on to the next tutorial in the Essential Tutorials series, Adding a Controller ,
+to learn how to add a controller to Jetbot. Further Learning # Nucleus Server For an overview of how to best leverage a Nucleus Server, see the Nucleus Overview in NVIDIA Omniverse tutorial. Robot Specific Extensions NVIDIA Isaac Sim provides several robot extensions such as isaacsim.robot.manipulators.examples.franka , isaacsim.robot.manipulators.examples.universal_robots ,
+and many more. To learn more, check out the standalone examples located at standalone_examples/api/isaacsim.robot.manipulators/franka and standalone_examples/api/isaacsim.robot.manipulators/universal_robots/ . previous Hello World next Adding a Controller On this page Learning Objectives Getting Started Adding a Robot Move the Robot Extra Practice Using the WheeledRobot Class Summary Next Steps Further Learning
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot Hello Robot # Learning Objectives # This tutorial details how to add and move a mobile robot in NVIDIA Isaac Sim in an extension application.
+After this tutorial, you will understand how to add a robot to the simulation and apply actions to
+its wheels using Python. 10-15 Minute Tutorial Getting Started # Prerequisites Review Hello World prior to beginning this tutorial. Begin with the source code of the Awesome Example developed in the previous tutorial: Hello World . Adding a Robot # Begin by adding a NVIDIA Jetbot to the scene, which allows you to access the library of NVIDIA Isaac Sim
+robots, sensors, and environments located on a Omniverse Nucleus Server using Python,
+as well as navigate through it using the Content window. Note The server shown in these steps has been connected to in Workstation Setup . Follow these steps first before proceeding. Add the assets by simply dragging them to the stage window or the viewport. Try to do the same thing through Python in the Awesome Example . Create a new stage: File > new > Donât Save Open the extension_examples/user_examples/hello_world.py file by clicking the Open Source Code button in the Awesome Example window. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.core.utils.stage import add_reference_to_stage 4 from isaacsim.core.api.robots import Robot 5 import carb 6 7 8 class HelloWorld ( BaseSample ): 9 def __init__ ( self ) -> None : 10 super () . __init__ () 11 return 12 13 def setup_scene ( self ): 14 world = self . get_world () 15 world . scene . add_default_ground_plane () 16 # you configure a new server with /Isaac folder in it 17 assets_root_path = get_assets_root_path () 18 if assets_root_path is None : 19 # Use carb to log warnings, errors, and infos in your application (shown on terminal) 20 carb . log_error ( "Could not find nucleus server with /Isaac folder" ) 21 asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 22 # This will create a new XFormPrim and point it to the USD file as a reference 23 # Similar to how pointers work in memory 24 add_reference_to_stage ( usd_path = asset_path , prim_path = "/World/Fancy_Robot" ) 25 # Wrap the jetbot prim root under a Robot class and add it to the Scene 26 # to use high level api to set/ get attributes as well as initializing 27 # physics handles needed..etc. 28 # Note: this call doesn't create the Jetbot in the stage window, it was already 29 # created with the add_reference_to_stage 30 jetbot_robot = world . scene . add ( Robot ( prim_path = "/World/Fancy_Robot" , name = "fancy_robot" )) 31 # Note: before a reset is called, we can't access information related to an Articulation 32 # because physics handles are not initialized yet. setup_post_load is called after 33 # the first reset so we can do so there 34 print ( "Num of degrees of freedom before first reset: " + str ( jetbot_robot . num_dof )) # prints None 35 return 36 37 async def setup_post_load ( self ): 38 self . _world = self . get_world () 39 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 40 # Print info about the jetbot after the first reset is called 41 print ( "Num of degrees of freedom after first reset: " + str ( self . _jetbot . num_dof )) # prints 2 42 print ( "Joint Positions after first reset: " + str ( self . _jetbot . get_joint_positions ())) 43 return Press the PLAY button to start simulating the robot. Although it is being simulated, it is not
+moving. The next section walks through how to make the robot move. Move the Robot # In NVIDIA Isaac Sim, Robots are constructed of physically accurate articulated joints. Applying actions
+to these articulations make them move. Next, apply random velocities to the Jetbot articulation controller to get it moving. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.types import ArticulationAction 3 from isaacsim.core.utils.nucleus import get_assets_root_path 4 from isaacsim.core.utils.stage import add_reference_to_stage 5 from isaacsim.core.api.robots import Robot 6 import numpy as np 7 import carb 8 9 10 class HelloWorld ( BaseSample ): 11 def __init__ ( self ) -> None : 12 super () . __init__ () 13 return 14 15 def setup_scene ( self ): 16 world = self . get_world () 17 world . scene . add_default_ground_plane () 18 assets_root_path = get_assets_root_path () 19 if assets_root_path is None : 20 carb . log_error ( "Could not find nucleus server with /Isaac folder" ) 21 asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 22 add_reference_to_stage ( usd_path = asset_path , prim_path = "/World/Fancy_Robot" ) 23 jetbot_robot = world . scene . add ( Robot ( prim_path = "/World/Fancy_Robot" , name = "fancy_robot" )) 24 return 25 26 async def setup_post_load ( self ): 27 self . _world = self . get_world () 28 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 29 # This is an implicit PD controller of the jetbot/ articulation 30 # setting PD gains, applying actions, switching control modes..etc. 31 # can be done through this controller. 32 # Note: should be only called after the first reset happens to the world 33 self . _jetbot_articulation_controller = self . _jetbot . get_articulation_controller () 34 # Adding a physics callback to send the actions to apply actions with every 35 # physics step executed. 36 self . _world . add_physics_callback ( "sending_actions" , callback_fn = self . send_robot_actions ) 37 return 38 39 def send_robot_actions ( self , step_size ): 40 # Every articulation controller has apply_action method 41 # which takes in ArticulationAction with joint_positions, joint_efforts and joint_velocities 42 # as optional args. It accepts numpy arrays of floats OR lists of floats and None 43 # None means that nothing is applied to this dof index in this step 44 # ALTERNATIVELY, same method is called from self._jetbot.apply_action(...) 45 self . _jetbot_articulation_controller . apply_action ( ArticulationAction ( joint_positions = None , 46 joint_efforts = None , 47 joint_velocities = 5 * np . random . rand ( 2 ,))) 48 return Press the PLAY button to start simulating the robot. Note Pressing STOP , then PLAY in this workflow might not reset the world properly. Use
+the RESET button instead. Extra Practice # This example applies random velocities to the Jetbot articulation controller. Try the following
+exercises: Make the Jetbot move backwards. Make the Jetbot turn right. Make the Jetbot stop after 5 seconds. Using the WheeledRobot Class # NVIDIA Isaac Sim also has robot-specific extensions that provide further customized functions and access
+to other controllers and tasks (more on this later). Now youâll re-write the previous code using
+the WheeledRobot class to make it simpler. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 4 from isaacsim.core.utils.types import ArticulationAction 5 import numpy as np 6 7 8 class HelloWorld ( BaseSample ): 9 def __init__ ( self ) -> None : 10 super () . __init__ () 11 return 12 13 def setup_scene ( self ): 14 world = self . get_world () 15 world . scene . add_default_ground_plane () 16 assets_root_path = get_assets_root_path () 17 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 18 self . _jetbot = world . scene . add ( 19 WheeledRobot ( 20 prim_path = "/World/Fancy_Robot" , 21 name = "fancy_robot" , 22 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 23 create_robot = True , 24 usd_path = jetbot_asset_path , 25 ) 26 ) 27 return 28 29 async def setup_post_load ( self ): 30 self . _world = self . get_world () 31 self . _jetbot = self . _world . scene . get_object ( "fancy_robot" ) 32 self . _world . add_physics_callback ( "sending_actions" , callback_fn = self . send_robot_actions ) 33 return 34 35 def send_robot_actions ( self , step_size ): 36 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_positions = None , 37 joint_efforts = None , 38 joint_velocities = 5 * np . random . rand ( 2 ,))) 39 return Summary # This tutorial covered the following topics: Adding NVIDIA Isaac Sim library components from a Nucleus Server Adding a Robot to the World Using a joint-level controller to articulate a Robot Using Robot classes Using Robot specific extensions Next Steps # Continue on to the next tutorial in the Essential Tutorials series, Adding a Controller ,
+to learn how to add a controller to Jetbot. Further Learning # Nucleus Server For an overview of how to best leverage a Nucleus Server, see the Nucleus Overview in NVIDIA Omniverse tutorial. Robot Specific Extensions NVIDIA Isaac Sim provides several robot extensions such as isaacsim.robot.manipulators.examples.franka , isaacsim.robot.manipulators.examples.universal_robots ,
+and many more. To learn more, check out the standalone examples located at standalone_examples/api/isaacsim.robot.manipulators/franka and standalone_examples/api/isaacsim.robot.manipulators/universal_robots/ . previous Hello World next Adding a Controller
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot
+Python Scripting and Tutorials Core API Tutorial Series Hello Robot
+- [7] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.5397571325302124)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#tips
+  Content:
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [8] [merged] Tutorial Core Multiple Tasks [rag_isaacsim] (type=tutorial, rel=0.5379517674446106)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_multiple_tasks.html
+  Content:
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks Multiple Tasks # Learning Objectives # This tutorial describes how to add multiple tasks in NVIDIA Isaac Sim. It explains how to add parameters
+to Tasks to scale your simulations. After this tutorial, you will have more experience building
+multi-task simulations in NVIDIA Isaac Sim. 15-20 Minute Tutorial Getting Started # Prerequisites Review Adding Multiple Robots prior to beginning this tutorial. Begin with the source code open from the previous tutorial, Adding Multiple Robots . Note Pressing STOP , then PLAY in this workflow might not reset the world properly. Use
+the RESET button instead. Parameterizing Tasks # Adding parameters to tasks is a useful method to coordinate complex behaviors across multiple tasks.
+Start by adding an offset parameter to the task. This offset parameter will allow
+you to translate the assets of all tasks by the offset. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.robot.manipulators.examples.franka.tasks import PickPlace 3 from isaacsim.robot.manipulators.examples.franka.controllers import PickPlaceController 4 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 5 from isaacsim.core.utils.nucleus import get_assets_root_path 6 from isaacsim.robot.wheeled_robots.controllers.wheel_base_pose_controller import WheelBasePoseController 7 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController 8 from isaacsim.core.api.tasks import BaseTask 9 from isaacsim.core.utils.types import ArticulationAction 10 # Find a unique string name, to use it for prim paths and scene names 11 from isaacsim.core.utils.string import find_unique_string_name # Creates a unique prim path 12 from isaacsim.core.utils.prims import is_prim_path_valid # Checks if a prim path is valid 13 from isaacsim.core.api.objects.cuboid import VisualCuboid 14 import numpy as np 15 16 17 class RobotsPlaying ( BaseTask ): 18 # Adding offset to move the task objects with and the targets..etc 19 def __init__ ( self , name , offset = None ): 20 super () . __init__ ( name = name , offset = offset ) 21 self . _task_event = 0 22 self . _jetbot_goal_position = np . array ([ 1.3 , 0.3 , 0 ]) + self . _offset #defined in the base task 23 self . _pick_place_task = PickPlace ( cube_initial_position = np . array ([ 0.1 , 0.3 , 0.05 ]), 24 target_position = np . array ([ 0.7 , - 0.3 , 0.0515 / 2.0 ]), 25 offset = offset ) 26 return 27 28 def set_up_scene ( self , scene ): 29 super () . set_up_scene ( scene ) 30 #This will already translate the pick and place assets by the offset 31 self . _pick_place_task . set_up_scene ( scene ) 32 # Find a unique scene name 33 jetbot_name = find_unique_string_name ( 34 initial_name = "fancy_jetbot" , is_unique_fn = lambda x : not self . scene . object_exists ( x ) 35 ) 36 # Find a unique prim path 37 jetbot_prim_path = find_unique_string_name ( 38 initial_name = "/World/Fancy_Jetbot" , is_unique_fn = lambda x : not is_prim_path_valid ( x ) 39 ) 40 assets_root_path = get_assets_root_path () 41 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 42 self . _jetbot = scene . add ( 43 WheeledRobot ( 44 prim_path = jetbot_prim_path , 45 name = jetbot_name , 46 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 47 create_robot = True , 48 usd_path = jetbot_asset_path , 49 position = np . array ([ 0 , 0.3 , 0 ]), 50 ) 51 ) 52 # Add Jetbot to this task objects 53 self . _task_objects [ self . _jetbot . name ] = self . _jetbot 54 pick_place_params = self . _pick_place_task . get_params () 55 self . _franka = scene . get_object ( pick_place_params [ "robot_name" ][ "value" ]) 56 # translate the franka by 100 in the x direction 57 current_position , _ = self . _franka . get_world_pose () 58 self . _franka . set_world_pose ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 59 self . _franka . set_default_state ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 60 # This will only translate the task_objects by the offset specified (defined in the BaseTask) 61 # Note: PickPlace task objects were already translated when setting up its scene 62 self . _move_task_objects_to_their_frame () 63 return 64 65 def get_observations ( self ): 66 current_jetbot_position , current_jetbot_orientation = self . _jetbot . get_world_pose () 67 observations = { 68 "task_event" : self . _task_event , 69 self . _jetbot . name : { 70 "position" : current_jetbot_position , 71 "orientation" : current_jetbot_orientation , 72 "goal_position" : self . _jetbot_goal_position 73 } 74 } 75 observations . update ( self . _pick_place_task . get_observations ()) 76 return observations 77 78 def get_params ( self ): 79 pick_place_params = self . _pick_place_task . get_params () 80 params_representation = pick_place_params 81 params_representation [ "jetbot_name" ] = { "value" : self . _jetbot . name , "modifiable" : False } 82 params_representation [ "franka_name" ] = pick_place_params [ "robot_name" ] 83 return params_representation 84 85 def pre_step ( self , control_index , simulation_time ): 86 if self . _task_event == 0 : 87 current_jetbot_position , _ = self . _jetbot . get_world_pose () 88 if np . mean ( np . abs ( current_jetbot_position [: 2 ] - self . _jetbot_goal_position [: 2 ])) < 0.04 : 89 self . _task_event += 1 90 self . _cube_arrive_step_index = control_index 91 elif self . _task_event == 1 : 92 if control_index - self . _cube_arrive_step_index == 200 : 93 self . _task_event += 1 94 return 95 96 def post_reset ( self ): 97 self . _franka . gripper . set_joint_positions ( self . _franka . gripper . joint_opened_positions ) 98 self . _task_event = 0 99 return 100 101 102 class HelloWorld ( BaseSample ): 103 def __init__ ( self ) -> None : 104 super () . __init__ () 105 return 106 107 def setup_scene ( self ): 108 world = self . get_world () 109 world . add_task ( RobotsPlaying ( name = "awesome_task" , offset = np . array ([ 0 , - 1.0 , 0 ]))) 110 # For visualization purposes only, so we don't need to add it to the scene 111 # Its there to only see where Franka was supposed to be vs after adding the offset 112 VisualCuboid ( prim_path = "/new_cube_1" , 113 name = "visual_cube" , 114 position = np . array ([ 1.0 , 0 , 0.05 ]), 115 scale = np . array ([ 0.1 , 0.1 , 0.1 ])) 116 return 117 118 async def setup_post_load ( self ): 119 self . _world = self . get_world () 120 task_params = self . _world . get_task ( "awesome_task" ) . get_params () 121 self . _franka = self . _world . scene . get_object ( task_params [ "franka_name" ][ "value" ]) 122 self . _jetbot = self . _world . scene . get_object ( task_params [ "jetbot_name" ][ "value" ]) 123 self . _cube_name = task_params [ "cube_name" ][ "value" ] 124 self . _franka_controller = PickPlaceController ( name = "pick_place_controller" , 125 gripper = self . _franka . gripper , 126 robot_articulation = self . _franka ) 127 self . _jetbot_controller = WheelBasePoseController ( name = "cool_controller" , 128 open_loop_wheel_controller = 129 DifferentialController ( name = "simple_control" , 130 wheel_radius = 0.03 , wheel_base = 0.1125 )) 131 self . _world . add_physics_callback ( "sim_step" , callback_fn = self . physics_step ) 132 await self . _world . play_async () 133 return 134 135 async def setup_post_reset ( self ): 136 self . _franka_controller . reset () 137 self . _jetbot_controller . reset () 138 await self . _world . play_async () 139 return 140 141 def physics_step ( self , step_size ): 142 current_observations = self . _world . get_observations () 143 if current_observations [ "task_event" ] == 0 : 144 self . _jetbot . apply_wheel_actions ( 145 self . _jetbot_controller . forward ( 146 start_position = current_observations [ self . _jetbot . name ][ "position" ], 147 start_orientation = current_observations [ self . _jetbot . name ][ "orientation" ], 148 goal_position = current_observations [ self . _jetbot . name ][ "goal_position" ])) 149 elif current_observations [ "task_event" ] == 1 : 150 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ - 8.0 , - 8.0 ])) 151 elif current_observations [ "task_event" ] == 2 : 152 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ 0.0 , 0.0 ])) 153 actions = self . _franka_controller . forward ( 154 picking_position = current_observations [ self . _cube_name ][ "position" ], 155 placing_position = current_observations [ self . _cube_name ][ "target_position" ], 156 current_joint_positions = current_observations [ self . _franka . name ][ "joint_positions" ]) 157 self . _franka . apply_action ( actions ) 158 if self . _franka_controller . is_done (): 159 self . _world . pause () 160 return Scaling to Many Tasks # To scale to many tasks, you can add the same or different tasks in the world and decide where they
+operate in the world using the offset parameter. Each task will have its own controller. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.robot.manipulators.examples.franka.tasks import PickPlace 4 from isaacsim.robot.manipulators.examples.franka.controllers import PickPlaceController 5 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 6 from isaacsim.robot.wheeled_robots.controllers.wheel_base_pose_controller import WheelBasePoseController 7 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController 8 from isaacsim.core.api.tasks import BaseTask 9 from isaacsim.core.utils.types import ArticulationAction 10 from isaacsim.core.utils.string import find_unique_string_name 11 from isaacsim.core.utils.prims import is_prim_path_valid 12 import numpy as np 13 14 15 class RobotsPlaying ( BaseTask ): 16 def __init__ ( self , name , offset = None ): 17 super () . __init__ ( name = name , offset = offset ) 18 self . _task_event = 0 19 # Randomize the task a bit 20 self . _jetbot_goal_position = np . array ([ np . random . uniform ( 1.2 , 1.6 ), 0.3 , 0 ]) + self . _offset 21 self . _pick_place_task = PickPlace ( cube_initial_position = np . array ([ 0.1 , 0.3 , 0.05 ]), 22 target_position = np . array ([ 0.7 , - 0.3 , 0.0515 / 2.0 ]), 23 offset = offset ) 24 return 25 26 def set_up_scene ( self , scene ): 27 super () . set_up_scene ( scene ) 28 self . _pick_place_task . set_up_scene ( scene ) 29 jetbot_name = find_unique_string_name ( 30 initial_name = "fancy_jetbot" , is_unique_fn = lambda x : not self . scene . object_exists ( x ) 31 ) 32 jetbot_prim_path = find_unique_string_name ( 33 initial_name = "/World/Fancy_Jetbot" , is_unique_fn = lambda x : not is_prim_path_valid ( x ) 34 ) 35 assets_root_path = get_assets_root_path () 36 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 37 self . _jetbot = scene . add ( 38 WheeledRobot ( 39 prim_path = jetbot_prim_path , 40 name = jetbot_name , 41 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 42 create_robot = True , 43 usd_path = jetbot_asset_path , 44 position = np . array ([ 0 , 0.3 , 0 ]), 45 ) 46 ) 47 self . _task_objects [ self . _jetbot . name ] = self . _jetbot 48 pick_place_params = self . _pick_place_task . get_params () 49 self . _franka = scene . get_object ( pick_place_params [ "robot_name" ][ "value" ]) 50 current_position , _ = self . _franka . get_world_pose () 51 self . _franka . set_world_pose ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 52 self . _franka . set_default_state ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 53 self . _move_task_objects_to_their_frame () 54 return 55 56 def get_observations ( self ): 57 current_jetbot_position , current_jetbot_orientation = self . _jetbot . get_world_pose () 58 observations = { 59 self . name + "_event" : self . _task_event , #change task event to make it unique 60 self . _jetbot . name : { 61 "position" : current_jetbot_position , 62 "orientation" : current_jetbot_orientation , 63 "goal_position" : self . _jetbot_goal_position 64 } 65 } 66 observations . update ( self . _pick_place_task . get_observations ()) 67 return observations 68 69 def get_params ( self ): 70 pick_place_params = self . _pick_place_task . get_params () 71 params_representation = pick_place_params 72 params_representation [ "jetbot_name" ] = { "value" : self . _jetbot . name , "modifiable" : False } 73 params_representation [ "franka_name" ] = pick_place_params [ "robot_name" ] 74 return params_representation 75 76 def pre_step ( self , control_index , simulation_time ): 77 if self . _task_event == 0 : 78 current_jetbot_position , _ = self . _jetbot . get_world_pose () 79 if np . mean ( np . abs ( current_jetbot_position [: 2 ] - self . _jetbot_goal_position [: 2 ])) < 0.04 : 80 self . _task_event += 1 81 self . _cube_arrive_step_index = control_index 82 elif self . _task_event == 1 : 83 if control_index - self . _cube_arrive_step_index == 200 : 84 self . _task_event += 1 85 return 86 87 def post_reset ( self ): 88 self . _franka . gripper . set_joint_positions ( self . _franka . gripper . joint_opened_positions ) 89 self . _task_event = 0 90 return 91 92 93 class HelloWorld ( BaseSample ): 94 def __init__ ( self ) -> None : 95 super () . __init__ () 96 # Add lists for tasks, 97 self . _tasks = [] 98 self . _num_of_tasks = 3 99 # Add lists for controllers 100 self . _franka_controllers = [] 101 self . _jetbot_controllers = [] 102 # Add lists for variables needed for control 103 self . _jetbots = [] 104 self . _frankas = [] 105 self . _cube_names = [] 106 return 107 108 def setup_scene ( self ): 109 world = self . get_world () 110 for i in range ( self . _num_of_tasks ): 111 world . add_task ( RobotsPlaying ( name = "my_awesome_task_" + str ( i ), offset = np . array ([ 0 , ( i * 2 ) - 3 , 0 ]))) 112 return 113 114 async def setup_post_load ( self ): 115 self . _world = self . get_world () 116 for i in range ( self . _num_of_tasks ): 117 self . _tasks . append ( self . _world . get_task ( name = "my_awesome_task_" + str ( i ))) 118 # Get variables needed for control 119 task_params = self . _tasks [ i ] . get_params () 120 self . _frankas . append ( self . _world . scene . get_object ( task_params [ "franka_name" ][ "value" ])) 121 self . _jetbots . append ( self . _world . scene . get_object ( task_params [ "jetbot_name" ][ "value" ])) 122 self . _cube_names . append ( task_params [ "cube_name" ][ "value" ]) 123 # Define controllers 124 self . _franka_controllers . append ( PickPlaceController ( name = "pick_place_controller" , 125 gripper = self . _frankas [ i ] . gripper , 126 robot_articulation = self . _frankas [ i ], 127 # Change the default events dt of the 128 # pick and place controller to slow down some of the transitions 129 # to pick up further blocks 130 # Note: this is a simple pick and place state machine 131 # based on events dt and not event success 132 # check the different events description in the api 133 # documentation 134 events_dt = [ 0.008 , 0.002 , 0.5 , 0.1 , 0.05 , 0.05 , 0.0025 , 1 , 0.008 , 0.08 ])) 135 self . _jetbot_controllers . append ( WheelBasePoseController ( name = "cool_controller" , 136 open_loop_wheel_controller = 137 DifferentialController ( name = "simple_control" , 138 wheel_radius = 0.03 , wheel_base = 0.1125 ))) 139 self . _world . add_physics_callback ( "sim_step" , callback_fn = self . physics_step ) 140 await self . _world . play_async () 141 return 142 143 async def setup_post_reset ( self ): 144 for i in range ( len ( self . _tasks )): 145 # Reset all controllers 146 self . _franka_controllers [ i ] . reset () 147 self . _jetbot_controllers [ i ] . reset () 148 await self . _world . play_async () 149 return 150 151 def physics_step ( self , step_size ): 152 current_observations = self . _world . get_observations () 153 for i in range ( len ( self . _tasks )): 154 # Apply actions for each task 155 if current_observations [ self . _tasks [ i ] . name + "_event" ] == 0 : 156 self . _jetbots [ i ] . apply_wheel_actions ( 157 self . _jetbot_controllers [ i ] . forward ( 158 start_position = current_observations [ self . _jetbots [ i ] . name ][ "position" ], 159 start_orientation = current_observations [ self . _jetbots [ i ] . name ][ "orientation" ], 160 goal_position = current_observations [ self . _jetbots [ i ] . name ][ "goal_position" ])) 161 elif current_observations [ self . _tasks [ i ] . name + "_event" ] == 1 : 162 self . _jetbots [ i ] . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ - 8.0 , - 8.0 ])) 163 elif current_observations [ self . _tasks [ i ] . name + "_event" ] == 2 : 164 self . _jetbots [ i ] . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ 0.0 , 0.0 ])) 165 actions = self . _franka_controllers [ i ] . forward ( 166 picking_position = current_observations [ self . _cube_names [ i ]][ "position" ], 167 placing_position = current_observations [ self . _cube_names [ i ]][ "target_position" ], 168 current_joint_positions = current_observations [ self . _frankas [ i ] . name ][ "joint_positions" ]) 169 self . _frankas [ i ] . apply_action ( actions ) 170 return 171 172 # This function is called after a hot reload or a clear 173 # to delete the variables defined in this extension application 174 def world_cleanup ( self ): 175 self . _tasks = [] 176 self . _franka_controllers = [] 177 self . _jetbot_controllers = [] 178 self . _jetbots = [] 179 self . _frankas = [] 180 self . _cube_names = [] 181 return Summary # This tutorial covered the following topics: Parameterizing Tasks Changing event velocities of the PickPlace controller Using world_cleanup to clear the extension application properly while hot reloading and
+creating a new stage. Choosing valid prim paths and scene names. Further Learning # See the standalone application at standalone_examples/api/isaacsim.robot.manipulators/universal_robots/multiple_tasks.py for adding different tasks. previous Adding Multiple Robots next Adding Props On this page Learning Objectives Getting Started Parameterizing Tasks Scaling to Many Tasks Summary Further Learning
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks Multiple Tasks # Learning Objectives # This tutorial describes how to add multiple tasks in NVIDIA Isaac Sim. It explains how to add parameters
+to Tasks to scale your simulations. After this tutorial, you will have more experience building
+multi-task simulations in NVIDIA Isaac Sim. 15-20 Minute Tutorial Getting Started # Prerequisites Review Adding Multiple Robots prior to beginning this tutorial. Begin with the source code open from the previous tutorial, Adding Multiple Robots . Note Pressing STOP , then PLAY in this workflow might not reset the world properly. Use
+the RESET button instead. Parameterizing Tasks # Adding parameters to tasks is a useful method to coordinate complex behaviors across multiple tasks.
+Start by adding an offset parameter to the task. This offset parameter will allow
+you to translate the assets of all tasks by the offset. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.robot.manipulators.examples.franka.tasks import PickPlace 3 from isaacsim.robot.manipulators.examples.franka.controllers import PickPlaceController 4 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 5 from isaacsim.core.utils.nucleus import get_assets_root_path 6 from isaacsim.robot.wheeled_robots.controllers.wheel_base_pose_controller import WheelBasePoseController 7 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController 8 from isaacsim.core.api.tasks import BaseTask 9 from isaacsim.core.utils.types import ArticulationAction 10 # Find a unique string name, to use it for prim paths and scene names 11 from isaacsim.core.utils.string import find_unique_string_name # Creates a unique prim path 12 from isaacsim.core.utils.prims import is_prim_path_valid # Checks if a prim path is valid 13 from isaacsim.core.api.objects.cuboid import VisualCuboid 14 import numpy as np 15 16 17 class RobotsPlaying ( BaseTask ): 18 # Adding offset to move the task objects with and the targets..etc 19 def __init__ ( self , name , offset = None ): 20 super () . __init__ ( name = name , offset = offset ) 21 self . _task_event = 0 22 self . _jetbot_goal_position = np . array ([ 1.3 , 0.3 , 0 ]) + self . _offset #defined in the base task 23 self . _pick_place_task = PickPlace ( cube_initial_position = np . array ([ 0.1 , 0.3 , 0.05 ]), 24 target_position = np . array ([ 0.7 , - 0.3 , 0.0515 / 2.0 ]), 25 offset = offset ) 26 return 27 28 def set_up_scene ( self , scene ): 29 super () . set_up_scene ( scene ) 30 #This will already translate the pick and place assets by the offset 31 self . _pick_place_task . set_up_scene ( scene ) 32 # Find a unique scene name 33 jetbot_name = find_unique_string_name ( 34 initial_name = "fancy_jetbot" , is_unique_fn = lambda x : not self . scene . object_exists ( x ) 35 ) 36 # Find a unique prim path 37 jetbot_prim_path = find_unique_string_name ( 38 initial_name = "/World/Fancy_Jetbot" , is_unique_fn = lambda x : not is_prim_path_valid ( x ) 39 ) 40 assets_root_path = get_assets_root_path () 41 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 42 self . _jetbot = scene . add ( 43 WheeledRobot ( 44 prim_path = jetbot_prim_path , 45 name = jetbot_name , 46 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 47 create_robot = True , 48 usd_path = jetbot_asset_path , 49 position = np . array ([ 0 , 0.3 , 0 ]), 50 ) 51 ) 52 # Add Jetbot to this task objects 53 self . _task_objects [ self . _jetbot . name ] = self . _jetbot 54 pick_place_params = self . _pick_place_task . get_params () 55 self . _franka = scene . get_object ( pick_place_params [ "robot_name" ][ "value" ]) 56 # translate the franka by 100 in the x direction 57 current_position , _ = self . _franka . get_world_pose () 58 self . _franka . set_world_pose ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 59 self . _franka . set_default_state ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 60 # This will only translate the task_objects by the offset specified (defined in the BaseTask) 61 # Note: PickPlace task objects were already translated when setting up its scene 62 self . _move_task_objects_to_their_frame () 63 return 64 65 def get_observations ( self ): 66 current_jetbot_position , current_jetbot_orientation = self . _jetbot . get_world_pose () 67 observations = { 68 "task_event" : self . _task_event , 69 self . _jetbot . name : { 70 "position" : current_jetbot_position , 71 "orientation" : current_jetbot_orientation , 72 "goal_position" : self . _jetbot_goal_position 73 } 74 } 75 observations . update ( self . _pick_place_task . get_observations ()) 76 return observations 77 78 def get_params ( self ): 79 pick_place_params = self . _pick_place_task . get_params () 80 params_representation = pick_place_params 81 params_representation [ "jetbot_name" ] = { "value" : self . _jetbot . name , "modifiable" : False } 82 params_representation [ "franka_name" ] = pick_place_params [ "robot_name" ] 83 return params_representation 84 85 def pre_step ( self , control_index , simulation_time ): 86 if self . _task_event == 0 : 87 current_jetbot_position , _ = self . _jetbot . get_world_pose () 88 if np . mean ( np . abs ( current_jetbot_position [: 2 ] - self . _jetbot_goal_position [: 2 ])) < 0.04 : 89 self . _task_event += 1 90 self . _cube_arrive_step_index = control_index 91 elif self . _task_event == 1 : 92 if control_index - self . _cube_arrive_step_index == 200 : 93 self . _task_event += 1 94 return 95 96 def post_reset ( self ): 97 self . _franka . gripper . set_joint_positions ( self . _franka . gripper . joint_opened_positions ) 98 self . _task_event = 0 99 return 100 101 102 class HelloWorld ( BaseSample ): 103 def __init__ ( self ) -> None : 104 super () . __init__ () 105 return 106 107 def setup_scene ( self ): 108 world = self . get_world () 109 world . add_task ( RobotsPlaying ( name = "awesome_task" , offset = np . array ([ 0 , - 1.0 , 0 ]))) 110 # For visualization purposes only, so we don't need to add it to the scene 111 # Its there to only see where Franka was supposed to be vs after adding the offset 112 VisualCuboid ( prim_path = "/new_cube_1" , 113 name = "visual_cube" , 114 position = np . array ([ 1.0 , 0 , 0.05 ]), 115 scale = np . array ([ 0.1 , 0.1 , 0.1 ])) 116 return 117 118 async def setup_post_load ( self ): 119 self . _world = self . get_world () 120 task_params = self . _world . get_task ( "awesome_task" ) . get_params () 121 self . _franka = self . _world . scene . get_object ( task_params [ "franka_name" ][ "value" ]) 122 self . _jetbot = self . _world . scene . get_object ( task_params [ "jetbot_name" ][ "value" ]) 123 self . _cube_name = task_params [ "cube_name" ][ "value" ] 124 self . _franka_controller = PickPlaceController ( name = "pick_place_controller" , 125 gripper = self . _franka . gripper , 126 robot_articulation = self . _franka ) 127 self . _jetbot_controller = WheelBasePoseController ( name = "cool_controller" , 128 open_loop_wheel_controller = 129 DifferentialController ( name = "simple_control" , 130 wheel_radius = 0.03 , wheel_base = 0.1125 )) 131 self . _world . add_physics_callback ( "sim_step" , callback_fn = self . physics_step ) 132 await self . _world . play_async () 133 return 134 135 async def setup_post_reset ( self ): 136 self . _franka_controller . reset () 137 self . _jetbot_controller . reset () 138 await self . _world . play_async () 139 return 140 141 def physics_step ( self , step_size ): 142 current_observations = self . _world . get_observations () 143 if current_observations [ "task_event" ] == 0 : 144 self . _jetbot . apply_wheel_actions ( 145 self . _jetbot_controller . forward ( 146 start_position = current_observations [ self . _jetbot . name ][ "position" ], 147 start_orientation = current_observations [ self . _jetbot . name ][ "orientation" ], 148 goal_position = current_observations [ self . _jetbot . name ][ "goal_position" ])) 149 elif current_observations [ "task_event" ] == 1 : 150 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ - 8.0 , - 8.0 ])) 151 elif current_observations [ "task_event" ] == 2 : 152 self . _jetbot . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ 0.0 , 0.0 ])) 153 actions = self . _franka_controller . forward ( 154 picking_position = current_observations [ self . _cube_name ][ "position" ], 155 placing_position = current_observations [ self . _cube_name ][ "target_position" ], 156 current_joint_positions = current_observations [ self . _franka . name ][ "joint_positions" ]) 157 self . _franka . apply_action ( actions ) 158 if self . _franka_controller . is_done (): 159 self . _world . pause () 160 return Scaling to Many Tasks # To scale to many tasks, you can add the same or different tasks in the world and decide where they
+operate in the world using the offset parameter. Each task will have its own controller. 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.nucleus import get_assets_root_path 3 from isaacsim.robot.manipulators.examples.franka.tasks import PickPlace 4 from isaacsim.robot.manipulators.examples.franka.controllers import PickPlaceController 5 from isaacsim.robot.wheeled_robots.robots import WheeledRobot 6 from isaacsim.robot.wheeled_robots.controllers.wheel_base_pose_controller import WheelBasePoseController 7 from isaacsim.robot.wheeled_robots.controllers.differential_controller import DifferentialController 8 from isaacsim.core.api.tasks import BaseTask 9 from isaacsim.core.utils.types import ArticulationAction 10 from isaacsim.core.utils.string import find_unique_string_name 11 from isaacsim.core.utils.prims import is_prim_path_valid 12 import numpy as np 13 14 15 class RobotsPlaying ( BaseTask ): 16 def __init__ ( self , name , offset = None ): 17 super () . __init__ ( name = name , offset = offset ) 18 self . _task_event = 0 19 # Randomize the task a bit 20 self . _jetbot_goal_position = np . array ([ np . random . uniform ( 1.2 , 1.6 ), 0.3 , 0 ]) + self . _offset 21 self . _pick_place_task = PickPlace ( cube_initial_position = np . array ([ 0.1 , 0.3 , 0.05 ]), 22 target_position = np . array ([ 0.7 , - 0.3 , 0.0515 / 2.0 ]), 23 offset = offset ) 24 return 25 26 def set_up_scene ( self , scene ): 27 super () . set_up_scene ( scene ) 28 self . _pick_place_task . set_up_scene ( scene ) 29 jetbot_name = find_unique_string_name ( 30 initial_name = "fancy_jetbot" , is_unique_fn = lambda x : not self . scene . object_exists ( x ) 31 ) 32 jetbot_prim_path = find_unique_string_name ( 33 initial_name = "/World/Fancy_Jetbot" , is_unique_fn = lambda x : not is_prim_path_valid ( x ) 34 ) 35 assets_root_path = get_assets_root_path () 36 jetbot_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Jetbot/jetbot.usd" 37 self . _jetbot = scene . add ( 38 WheeledRobot ( 39 prim_path = jetbot_prim_path , 40 name = jetbot_name , 41 wheel_dof_names = [ "left_wheel_joint" , "right_wheel_joint" ], 42 create_robot = True , 43 usd_path = jetbot_asset_path , 44 position = np . array ([ 0 , 0.3 , 0 ]), 45 ) 46 ) 47 self . _task_objects [ self . _jetbot . name ] = self . _jetbot 48 pick_place_params = self . _pick_place_task . get_params () 49 self . _franka = scene . get_object ( pick_place_params [ "robot_name" ][ "value" ]) 50 current_position , _ = self . _franka . get_world_pose () 51 self . _franka . set_world_pose ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 52 self . _franka . set_default_state ( position = current_position + np . array ([ 1.0 , 0 , 0 ])) 53 self . _move_task_objects_to_their_frame () 54 return 55 56 def get_observations ( self ): 57 current_jetbot_position , current_jetbot_orientation = self . _jetbot . get_world_pose () 58 observations = { 59 self . name + "_event" : self . _task_event , #change task event to make it unique 60 self . _jetbot . name : { 61 "position" : current_jetbot_position , 62 "orientation" : current_jetbot_orientation , 63 "goal_position" : self . _jetbot_goal_position 64 } 65 } 66 observations . update ( self . _pick_place_task . get_observations ()) 67 return observations 68 69 def get_params ( self ): 70 pick_place_params = self . _pick_place_task . get_params () 71 params_representation = pick_place_params 72 params_representation [ "jetbot_name" ] = { "value" : self . _jetbot . name , "modifiable" : False } 73 params_representation [ "franka_name" ] = pick_place_params [ "robot_name" ] 74 return params_representation 75 76 def pre_step ( self , control_index , simulation_time ): 77 if self . _task_event == 0 : 78 current_jetbot_position , _ = self . _jetbot . get_world_pose () 79 if np . mean ( np . abs ( current_jetbot_position [: 2 ] - self . _jetbot_goal_position [: 2 ])) < 0.04 : 80 self . _task_event += 1 81 self . _cube_arrive_step_index = control_index 82 elif self . _task_event == 1 : 83 if control_index - self . _cube_arrive_step_index == 200 : 84 self . _task_event += 1 85 return 86 87 def post_reset ( self ): 88 self . _franka . gripper . set_joint_positions ( self . _franka . gripper . joint_opened_positions ) 89 self . _task_event = 0 90 return 91 92 93 class HelloWorld ( BaseSample ): 94 def __init__ ( self ) -> None : 95 super () . __init__ () 96 # Add lists for tasks, 97 self . _tasks = [] 98 self . _num_of_tasks = 3 99 # Add lists for controllers 100 self . _franka_controllers = [] 101 self . _jetbot_controllers = [] 102 # Add lists for variables needed for control 103 self . _jetbots = [] 104 self . _frankas = [] 105 self . _cube_names = [] 106 return 107 108 def setup_scene ( self ): 109 world = self . get_world () 110 for i in range ( self . _num_of_tasks ): 111 world . add_task ( RobotsPlaying ( name = "my_awesome_task_" + str ( i ), offset = np . array ([ 0 , ( i * 2 ) - 3 , 0 ]))) 112 return 113 114 async def setup_post_load ( self ): 115 self . _world = self . get_world () 116 for i in range ( self . _num_of_tasks ): 117 self . _tasks . append ( self . _world . get_task ( name = "my_awesome_task_" + str ( i ))) 118 # Get variables needed for control 119 task_params = self . _tasks [ i ] . get_params () 120 self . _frankas . append ( self . _world . scene . get_object ( task_params [ "franka_name" ][ "value" ])) 121 self . _jetbots . append ( self . _world . scene . get_object ( task_params [ "jetbot_name" ][ "value" ])) 122 self . _cube_names . append ( task_params [ "cube_name" ][ "value" ]) 123 # Define controllers 124 self . _franka_controllers . append ( PickPlaceController ( name = "pick_place_controller" , 125 gripper = self . _frankas [ i ] . gripper , 126 robot_articulation = self . _frankas [ i ], 127 # Change the default events dt of the 128 # pick and place controller to slow down some of the transitions 129 # to pick up further blocks 130 # Note: this is a simple pick and place state machine 131 # based on events dt and not event success 132 # check the different events description in the api 133 # documentation 134 events_dt = [ 0.008 , 0.002 , 0.5 , 0.1 , 0.05 , 0.05 , 0.0025 , 1 , 0.008 , 0.08 ])) 135 self . _jetbot_controllers . append ( WheelBasePoseController ( name = "cool_controller" , 136 open_loop_wheel_controller = 137 DifferentialController ( name = "simple_control" , 138 wheel_radius = 0.03 , wheel_base = 0.1125 ))) 139 self . _world . add_physics_callback ( "sim_step" , callback_fn = self . physics_step ) 140 await self . _world . play_async () 141 return 142 143 async def setup_post_reset ( self ): 144 for i in range ( len ( self . _tasks )): 145 # Reset all controllers 146 self . _franka_controllers [ i ] . reset () 147 self . _jetbot_controllers [ i ] . reset () 148 await self . _world . play_async () 149 return 150 151 def physics_step ( self , step_size ): 152 current_observations = self . _world . get_observations () 153 for i in range ( len ( self . _tasks )): 154 # Apply actions for each task 155 if current_observations [ self . _tasks [ i ] . name + "_event" ] == 0 : 156 self . _jetbots [ i ] . apply_wheel_actions ( 157 self . _jetbot_controllers [ i ] . forward ( 158 start_position = current_observations [ self . _jetbots [ i ] . name ][ "position" ], 159 start_orientation = current_observations [ self . _jetbots [ i ] . name ][ "orientation" ], 160 goal_position = current_observations [ self . _jetbots [ i ] . name ][ "goal_position" ])) 161 elif current_observations [ self . _tasks [ i ] . name + "_event" ] == 1 : 162 self . _jetbots [ i ] . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ - 8.0 , - 8.0 ])) 163 elif current_observations [ self . _tasks [ i ] . name + "_event" ] == 2 : 164 self . _jetbots [ i ] . apply_wheel_actions ( ArticulationAction ( joint_velocities = [ 0.0 , 0.0 ])) 165 actions = self . _franka_controllers [ i ] . forward ( 166 picking_position = current_observations [ self . _cube_names [ i ]][ "position" ], 167 placing_position = current_observations [ self . _cube_names [ i ]][ "target_position" ], 168 current_joint_positions = current_observations [ self . _frankas [ i ] . name ][ "joint_positions" ]) 169 self . _frankas [ i ] . apply_action ( actions ) 170 return 171 172 # This function is called after a hot reload or a clear 173 # to delete the variables defined in this extension application 174 def world_cleanup ( self ): 175 self . _tasks = [] 176 self . _franka_controllers = [] 177 self . _jetbot_controllers = [] 178 self . _jetbots = [] 179 self . _frankas = [] 180 self . _cube_names = [] 181 return Summary # This tutorial covered the following topics: Parameterizing Tasks Changing event velocities of the PickPlace controller Using world_cleanup to clear the extension application properly while hot reloading and
+creating a new stage. Choosing valid prim paths and scene names. Further Learning # See the standalone application at standalone_examples/api/isaacsim.robot.manipulators/universal_robots/multiple_tasks.py for adding different tasks. previous Adding Multiple Robots next Adding Props
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks
+Python Scripting and Tutorials Core API Tutorial Series Multiple Tasks
+- [9] [merged] Tutorial Replicator Training Pose Estimation Model [rag_isaacsim] (type=tutorial, rel=0.5358137488365173)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_training_pose_estimation_model.html#tutorial_replicator_training_pose_estimation_model.html#running-on-ngc
+  Content:
+NGC offers you the ability to scale your training jobs. Because DOPE needs to be trained separately for each class of object,
+NGC is extremely helpful in enabling multiple models to be trained concurrently. Furthermore, it reduces the time that it would take to train models using multi-GPU jobs.
+When creating a job, copy over the command below and use it as your jobâs Run Command on NGC.
+You must replace the parameter values with values for your environment.
+If you would like to run the entire training, inference, and evaluation pipeline in one go, you can refer to the Running the Entire Pipeline in One Command section below.
+# ADD YOUR S3 CREDENTIALS HERE # (see "Adding S3 Credentials to NGC Jobs" section for more details) # Change values below: export endpoint = "https://YOUR_ENDPOINT" export num_gpus = 1 export train_buckets = "BUCKET_1 BUCKET_2" export batchsize = 32 export epochs = 60 export object = "CLASS_OF_OBJECT" export output_bucket = "OUTPUT_BUCKET" export inference_data = "PATH_TO_INFERENCE_DATA" # Run Training python -m torch.distributed.launch --nproc_per_node = $num_gpus \ train.py --use_s3 \ --train_buckets $train_buckets \ --endpoint $endpoint \ --object $object \ --batchsize $batchsize \ --epochs $(( epochs / num_gpus )) # Copy Inference Data Locally mkdir sample_data/inference_data
+s3cmd sync s3:// $inference_data sample_data/inference_data # Run Inference cd inference/
+python inference.py \ --weights ../output/weights \ --data ../sample_data/inference_data \ --object $object # Run Evaluation cd ../evaluate
+python evaluate.py \ --data_prediction ../inference/output \ --data ../sample_data/inference_data \ --outf ../output/ \ --cuboid # Store Training and Evaluation Results cd ../
+s3cmd mb s3:// $output_bucket s3cmd sync output/ s3:// $output_bucket
+# ADD YOUR S3 CREDENTIALS HERE # (see "Adding S3 Credentials to NGC Jobs" section for more details) # Change values below: export endpoint = "https://YOUR_ENDPOINT" export num_gpus = 1 export train_buckets = "BUCKET_1 BUCKET_2" export batchsize = 32 export epochs = 60 export object = "CLASS_OF_OBJECT" export output_bucket = "OUTPUT_BUCKET" export inference_data = "PATH_TO_INFERENCE_DATA" # Run Training python -m torch.distributed.launch --nproc_per_node = $num_gpus \ train.py --use_s3 \ --train_buckets $train_buckets \ --endpoint $endpoint \ --object $object \ --batchsize $batchsize \ --epochs $(( epochs / num_gpus )) # Copy Inference Data Locally mkdir sample_data/inference_data
+s3cmd sync s3:// $inference_data sample_data/inference_data # Run Inference cd inference/
+python inference.py \ --weights ../output/weights \ --data ../sample_data/inference_data \ --object $object # Run Evaluation cd ../evaluate
+python evaluate.py \ --data_prediction ../inference/output \ --data ../sample_data/inference_data \ --outf ../output/ \ --cuboid # Store Training and Evaluation Results cd ../
+s3cmd mb s3:// $output_bucket s3cmd sync output/ s3:// $output_bucket
+
+```
+# ADD YOUR S3 CREDENTIALS HERE
+
+# (see "Adding S3 Credentials to NGC Jobs" section for more details)
+
+# Change values below:
+
+export
+ 
+endpoint
+=
+"https://YOUR_ENDPOINT"
+
+export
+ 
+num_gpus
+=
+1
+
+export
+ 
+train_buckets
+=
+"BUCKET_1 BUCKET_2"
+
+export
+ 
+batchsize
+=
+32
+
+export
+ 
+epochs
+=
+60
+
+export
+ 
+object
+=
+"CLASS_OF_OBJECT"
+
+export
+ 
+output_bucket
+=
+"OUTPUT_BUCKET"
+
+export
+ 
+inference_data
+=
+"PATH_TO_INFERENCE_DATA"
+
+# Run Training
+
+python
+ 
+-m
+ 
+torch.distributed.launch
+ 
+--nproc_per_node
+=
+$num_gpus
+ 
+\
+
+train.py
+ 
+--use_s3
+ 
+\
+
+--train_buckets
+ 
+$train_buckets
+ 
+\
+
+--endpoint
+ 
+$endpoint
+ 
+\
+
+--object
+ 
+$object
+ 
+\
+
+--batchsize
+ 
+$batchsize
+ 
+\
+
+--epochs
+ 
+$((
+epochs
+ 
+/
+ 
+num_gpus
+))
+
+# Copy Inference Data Locally
+
+mkdir
+ 
+sample_data/inference_data
+s3cmd
+ 
+sync
+ 
+s3://
+$inference_data
+ 
+sample_data/inference_data
+
+# Run Inference
+
+cd
+ 
+inference/
+python
+ 
+inference.py
+ 
+\
+
+--weights
+ 
+../output/weights
+ 
+\
+
+--data
+ 
+../sample_data/inference_data
+ 
+\
+
+--object
+ 
+$object
+
+# Run Evaluation
+
+cd
+ 
+../evaluate
+python
+ 
+evaluate.py
+ 
+\
+
+--data_prediction
+ 
+../inference/output
+ 
+\
+
+--data
+ 
+../sample_data/inference_data
+ 
+\
+
+--outf
+ 
+../output/
+ 
+\
+
+--cuboid
+
+# Store Training and Evaluation Results
+
+cd
+ 
+../
+s3cmd
+ 
+mb
+ 
+s3://
+$output_bucket
+
+s3cmd
+ 
+sync
+ 
+output/
+ 
+s3://
+$output_bucket
+
+```

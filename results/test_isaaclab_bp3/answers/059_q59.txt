@@ -1,0 +1,101 @@
+ID: q59
+Question: How to log and record episode statistics and metrics?
+
+Answer:
+The provided documentation offers limited information on logging and recording episode statistics and metrics. However, it does mention some relevant functions related to benchmarks, which could be useful for recording metrics.
+
+### Using Benchmark Functions
+
+1. **Store Measurements:**
+   - You can use the `benchmark.store_measurements()` function to store the current measurements or metrics.
+
+2. **Stopping Benchmark:**
+   - Use `benchmark.stop()` to shut down the benchmark and write the metrics to a file. This ensures that the data is recorded properly before closing the benchmark.
+
+### Example Usage
+
+Here's a conceptual example based on the information provided:
+
+```python
+# Assuming `benchmark` is your benchmark object
+benchmark.store_measurements()  # Store the current metrics
+
+# When you are finished with the episode or task
+benchmark.stop()  # This will shut down the benchmark and save metrics to a file
+```
+
+### Note
+
+- The documentation does not provide specific details about how to set up the benchmark or what metrics are recorded. You may need to refer to additional documentation or resources specific to your framework version for comprehensive instructions on initializing and configuring benchmarks.
+- If you're using a different part of the IsaacLab or IsaacSim frameworks for logging, you might need to look into logging utilities or APIs specific to those frameworks that handle episode statistics and metrics.
+
+If more detailed or specific instructions are needed, please consult the full documentation of your specific framework version or additional resources.
+
+Sources:
+  - isaaclab_rl (api) [rag_isaaclab2]
+  - isaaclab.utils (api) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] isaaclab_rl [rag_isaaclab2] (type=api, rel=0.6899040937423706)
+  URL: http://localhost:8090/source/api/lab_rl/isaaclab_rl.html
+  Content:
+episode_length
+:
+ 
+int
+ 
+=
+ 
+2000
+- [2] [merged] isaaclab.utils [rag_isaaclab2] (type=api, rel=0.689903974533081)
+  URL: http://localhost:8090/source/api/lab/isaaclab.utils.html
+  Content:
+episode_length
+:
+ 
+int
+ 
+=
+ 
+2000
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6587920188903809)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+world.
+get_observations(
+"custom_task"
+)('obs': [0]}
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6587920188903809)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+world.
+get_observations(
+"custom_task"
+)('obs': [0]}
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.656623125076294)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.benchmark.services/docs/api.html
+  Content:
+benchmark.
+store_measurements()
+
+benchmark.
+stop()
+ 
+# Shuts down benchmark, writes metrics to file
+- [6] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.656623125076294)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.benchmark.services/docs/index.html
+  Content:
+benchmark.
+store_measurements()
+
+benchmark.
+stop()
+ 
+# Shuts down benchmark, writes metrics to file

@@ -1,0 +1,934 @@
+ID: q4
+Question: How to access robot.data.body_state_w to get link positions and orientations?
+
+Answer:
+To access link positions and orientations in a robotics framework, you typically query the state of the robot's bodies or links. In the context of the provided documentation, it seems like `robot.data.body_state_w` might store this information, although the exact method to access it is not explicitly mentioned.
+
+Here's a generic approach to accessing link positions and orientations:
+
+### Accessing Link Positions and Orientations
+
+If your framework provides direct access to `robot.data.body_state_w`, you can follow a pattern similar to this:
+
+#### Example Code
+
+```python
+# Assuming 'robot' is an instance with access to body state data
+link_positions_orientations = robot.data.body_state_w
+
+# Iterate over the link states to retrieve positions and orientations
+for link_state in link_positions_orientations:
+    position = link_state['position']
+    orientation = link_state['orientation']
+    print(f"Link Position: {position}, Orientation: {orientation}")
+```
+
+### Considerations
+
+- **Data Structure**: Ensure that you understand the structure of `body_state_w`. It likely contains a list or array of states for each link, with each state holding position and orientation data.
+- **Coordinate Frames**: Positions and orientations are often given in a specific coordinate frame (e.g., the world frame). Make sure you understand the frame in which these are represented.
+- **Framework-Specific Methods**: If `body_state_w` isn't directly accessible or doesn't contain the data in an easy-to-use format, consult your framework's API for methods that return body or link states.
+
+If you need more detailed instructions or if the direct access is not possible, I recommend consulting additional framework-specific documentation or API references, as they might provide methods specifically designed to retrieve this information efficiently.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab]
+  - Manipulators Rmpflow (reference) [rag_isaacsim]
+  - Tutorial Ros2 Simulation Control (tutorial) [rag_isaacsim]
+  - Tutorial Ros2 Tf (tutorial) [rag_isaacsim]
+  - Robot Schema (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab] (type=tutorial, rel=0.6217958927154541)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html#updating-the-states-of-the-robot
+  Content:
+```
+# Update robot states
+
+def
+ 
+update_states
+(
+
+sim
+:
+ 
+sim_utils
+.
+SimulationContext
+,
+
+scene
+:
+ 
+InteractiveScene
+,
+
+robot
+:
+ 
+Articulation
+,
+
+ee_frame_idx
+:
+ 
+int
+,
+
+arm_joint_ids
+:
+ 
+list
+[
+int
+],
+
+contact_forces
+,
+
+):
+
+"""Update the robot states.
+
+Args:
+
+sim: (SimulationContext) Simulation context.
+
+scene: (InteractiveScene) Interactive scene.
+
+robot: (Articulation) Robot articulation.
+
+ee_frame_idx: (int) End-effector frame index.
+
+arm_joint_ids: (list[int]) Arm joint indices.
+
+contact_forces: (ContactSensor) Contact sensor.
+
+Returns:
+
+jacobian_b (torch.tensor): Jacobian in the body frame.
+
+mass_matrix (torch.tensor): Mass matrix.
+
+gravity (torch.tensor): Gravity vector.
+
+ee_pose_b (torch.tensor): End-effector pose in the body frame.
+
+ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+
+root_pose_w (torch.tensor): Root pose in the world frame.
+
+ee_pose_w (torch.tensor): End-effector pose in the world frame.
+
+ee_force_b (torch.tensor): End-effector force in the body frame.
+
+joint_pos (torch.tensor): The joint positions.
+
+joint_vel (torch.tensor): The joint velocities.
+
+Raises:
+
+ValueError: Undefined target_type.
+
+"""
+
+# obtain dynamics related quantities from simulation
+
+ee_jacobi_idx
+ 
+=
+ 
+ee_frame_idx
+ 
+-
+ 
+1
+
+jacobian_w
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_jacobians
+()[:,
+ 
+ee_jacobi_idx
+,
+ 
+:,
+ 
+arm_joint_ids
+]
+
+mass_matrix
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_generalized_mass_matrices
+()[:,
+ 
+arm_joint_ids
+,
+ 
+:][:,
+ 
+:,
+ 
+arm_joint_ids
+]
+
+gravity
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_gravity_compensation_forces
+()[:,
+ 
+arm_joint_ids
+]
+
+# Convert the Jacobian from world to root frame
+
+jacobian_b
+ 
+=
+ 
+jacobian_w
+.
+clone
+()
+
+root_rot_matrix
+ 
+=
+ 
+matrix_from_quat
+(
+quat_inv
+(
+robot
+.
+data
+.
+root_quat_w
+))
+
+jacobian_b
+[:,
+ 
+:
+3
+,
+ 
+:]
+ 
+=
+ 
+torch
+.
+bmm
+(
+root_rot_matrix
+,
+ 
+jacobian_b
+[:,
+ 
+:
+3
+,
+ 
+:])
+
+jacobian_b
+[:,
+ 
+3
+:,
+ 
+:]
+ 
+=
+ 
+torch
+.
+bmm
+(
+root_rot_matrix
+,
+ 
+jacobian_b
+[:,
+ 
+3
+:,
+ 
+:])
+
+# Compute current pose of the end-effector
+
+root_pos_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_pos_w
+
+root_quat_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_quat_w
+
+ee_pos_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_pos_w
+[:,
+ 
+ee_frame_idx
+]
+
+ee_quat_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_quat_w
+[:,
+ 
+ee_frame_idx
+]
+
+ee_pos_b
+,
+ 
+ee_quat_b
+ 
+=
+ 
+subtract_frame_transforms
+(
+root_pos_w
+,
+ 
+root_quat_w
+,
+ 
+ee_pos_w
+,
+ 
+ee_quat_w
+)
+
+root_pose_w
+ 
+=
+ 
+torch
+.
+cat
+([
+root_pos_w
+,
+ 
+root_quat_w
+],
+ 
+dim
+=-
+1
+)
+
+ee_pose_w
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_pos_w
+,
+ 
+ee_quat_w
+],
+ 
+dim
+=-
+1
+)
+
+ee_pose_b
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_pos_b
+,
+ 
+ee_quat_b
+],
+ 
+dim
+=-
+1
+)
+
+# Compute the current velocity of the end-effector
+
+ee_vel_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_vel_w
+[:,
+ 
+ee_frame_idx
+,
+ 
+:]
+ 
+# Extract end-effector velocity in the world frame
+
+root_vel_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_vel_w
+ 
+# Extract root velocity in the world frame
+
+relative_vel_w
+ 
+=
+ 
+ee_vel_w
+ 
+-
+ 
+root_vel_w
+ 
+# Compute the relative velocity in the world frame
+
+ee_lin_vel_b
+ 
+=
+ 
+quat_apply_inverse
+(
+robot
+.
+data
+.
+root_quat_w
+,
+ 
+relative_vel_w
+[:,
+ 
+0
+:
+3
+])
+ 
+# From world to root frame
+
+ee_ang_vel_b
+ 
+=
+ 
+quat_apply_inverse
+(
+robot
+.
+data
+.
+root_quat_w
+,
+ 
+relative_vel_w
+[:,
+ 
+3
+:
+6
+])
+
+ee_vel_b
+ 
+=
+ 
+torch
+.
+cat
+([
+ee_lin_vel_b
+,
+ 
+ee_ang_vel_b
+],
+ 
+dim
+=-
+1
+)
+
+# Calculate the contact force
+
+ee_force_w
+ 
+=
+ 
+torch
+.
+zeros
+(
+scene
+.
+num_envs
+,
+ 
+3
+,
+ 
+device
+=
+sim
+.
+device
+)
+
+sim_dt
+ 
+=
+ 
+sim
+.
+get_physics_dt
+()
+
+contact_forces
+.
+update
+(
+sim_dt
+)
+ 
+# update contact sensor
+
+# Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+
+# taking the max of three surfaces as only one should be the contact of interest
+
+ee_force_w
+,
+ 
+_
+ 
+=
+ 
+torch
+.
+max
+(
+torch
+.
+mean
+(
+contact_forces
+.
+data
+.
+net_forces_w_history
+,
+ 
+dim
+=
+1
+),
+ 
+dim
+=
+1
+)
+
+# This is a simplification, only for the sake of testing.
+
+ee_force_b
+ 
+=
+ 
+ee_force_w
+
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot
+.
+data
+.
+joint_pos
+[:,
+ 
+arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+joint_vel
+[:,
+ 
+arm_joint_ids
+]
+
+return
+ 
+(
+
+jacobian_b
+,
+
+mass_matrix
+,
+
+gravity
+,
+
+ee_pose_b
+,
+
+ee_vel_b
+,
+
+root_pose_w
+,
+
+ee_pose_w
+,
+
+ee_force_b
+,
+
+joint_pos
+,
+
+joint_vel
+,
+
+)
+
+```
+- [2] [merged] Manipulators Rmpflow [rag_isaacsim] (type=reference, rel=0.6137100458145142)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_rmpflow.html#manipulators_rmpflow.html#debugging-features
+  Content:
+82
+ 
+self
+.
+_rmpflow
+.
+set_robot_base_pose
+(
+robot_base_translation
+,
+robot_base_orientation
+)
+
+83
+
+84
+ 
+action
+ 
+=
+ 
+self
+.
+_articulation_rmpflow
+.
+get_next_articulation_action
+(
+step
+)
+
+85
+ 
+self
+.
+_articulation
+.
+apply_action
+(
+action
+)
+
+86
+
+87
+ 
+def
+ 
+reset
+(
+self
+):
+
+88
+ 
+# Rmpflow is stateless unless it is explicitly told not to be
+
+89
+ 
+if
+ 
+self
+.
+_dbg_mode
+:
+
+90
+ 
+# RMPflow was set to roll out robot state internally, assuming that all returned joint targets were hit exactly.
+
+91
+ 
+self
+.
+_rmpflow
+.
+reset
+()
+
+92
+ 
+self
+.
+_rmpflow
+.
+visualize_collision_spheres
+()
+
+93
+
+94
+ 
+self
+.
+_target
+.
+set_world_pose
+(
+np
+.
+array
+([
+.5
+,
+0
+,
+.7
+]),
+euler_angles_to_quats
+([
+0
+,
+np
+.
+pi
+,
+0
+]))
+
+```
+- [3] [merged] Tutorial Ros2 Simulation Control [rag_isaacsim] (type=tutorial, rel=0.611679196357727)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_simulation_control.html#tutorial_ros2_simulation_control.html#setentitystate-service
+  Content:
+Set position, orientation and velocity (for entities with rigid body physics): ros2 service call /set_entity_state simulation_interfaces/srv/SetEntityState "{ entity: '/World/RigidBody', state: { header: {frame_id: 'world'}, pose: { position: {x: 1.0, y: 2.0, z: 3.0}, orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0} }, twist: { linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.1} } } }"
+Set position, orientation and velocity (for entities with rigid body physics):
+ros2 service call /set_entity_state simulation_interfaces/srv/SetEntityState "{ entity: '/World/RigidBody', state: { header: {frame_id: 'world'}, pose: { position: {x: 1.0, y: 2.0, z: 3.0}, orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0} }, twist: { linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.1} } } }"
+ros2 service call /set_entity_state simulation_interfaces/srv/SetEntityState "{ entity: '/World/RigidBody', state: { header: {frame_id: 'world'}, pose: { position: {x: 1.0, y: 2.0, z: 3.0}, orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0} }, twist: { linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.1} } } }"
+
+```
+ros2
+ 
+service
+ 
+call
+ 
+/set_entity_state
+ 
+simulation_interfaces/srv/SetEntityState
+ 
+"{
+
+entity: '/World/RigidBody',
+
+state: {
+
+header: {frame_id: 'world'},
+
+pose: {
+
+position: {x: 1.0, y: 2.0, z: 3.0},
+
+orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0}
+
+},
+
+twist: {
+
+linear: {x: 0.5, y: 0.0, z: 0.0},
+
+angular: {x: 0.0, y: 0.0, z: 0.1}
+
+}
+
+}
+
+}"
+
+```
+- [4] [merged] Tutorial Ros2 Tf [rag_isaacsim] (type=tutorial, rel=0.5952966213226318)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html#tutorial_ros2_tf.html#setting-up-odometry
+  Content:
+To setup odometry for a robot, publish the odometry ROS message and its corresponding transforms.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot. (Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+To setup up the odometry publisher, compose an Action Graph that matches the following image. In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+To setup up the odometry publisher, compose an Action Graph that matches the following image.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the Isaac Compute Odometry Node :
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link .
+Set the childFrameId input field to base_link .
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node:
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link .
+Set the chassisFrameId input field to base_link .
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Note The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+Note
+The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node:
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the targetPrims input field to the following prims:
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/wheel_right_link
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom .
+Set the childFrameId input field to odom .
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Verify that Your final graph is similar to the following:
+Press Play and in a new ROS-sourced terminal run the following command:
+ros2 run tf2_tools view_frames
+ros2 run tf2_tools view_frames
+- [5] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.5929229259490967)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Omniverse and USD Robot Schema Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset. previous USD Tools next Commands On this page Robot Schema Robot API Link API Joint API Reference Point API Composing Robots Applying the Robot Schema Applying the Robot Schema through code Parsing Robot Structure Example Robot Schema Utility Functions Asset Structure
+Omniverse and USD Robot Schema Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset. previous USD Tools next Commands
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema

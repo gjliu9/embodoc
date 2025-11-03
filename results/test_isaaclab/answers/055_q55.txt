@@ -1,0 +1,264 @@
+ID: q55
+Question: How to access action space and observation space properties?
+
+Answer:
+To access the action space and observation space properties in the IsaacLab robotics framework, you should use the new properties `action_space` and `observation_space`, as the older properties `num_actions` and `num_observations` have been deprecated.
+
+### Accessing Action and Observation Spaces
+
+1. **Single-Agent Environment:**
+   - Use `observation_space` to get details about the observation space.
+   - Use `action_space` to get details about the action space.
+
+2. **Multi-Agent Environment:**
+   - Use `observation_spaces` to get details about the observation spaces for each agent.
+   - Use `action_spaces` to get details about the action spaces for each agent.
+
+### Example
+
+While the exact code usage is not provided in the documentation, typically, in a gym-like environment, these properties can be accessed directly from the environment object. Here is a conceptual example:
+
+```python
+# Assuming `env` is your environment object
+
+# For single-agent environments
+obs_space = env.observation_space
+act_space = env.action_space
+
+# For multi-agent environments
+obs_spaces = env.observation_spaces
+act_spaces = env.action_spaces
+
+# To get details about the spaces, you can print or inspect them
+print("Observation Space:", obs_space)
+print("Action Space:", act_space)
+```
+
+### Notes
+
+- The framework has added support for different Gymnasium spaces like `Box`, `Discrete`, `MultiDiscrete`, `Tuple`, and `Dict` to define these spaces. This means you can expect the spaces to be instances of these types, which can be queried for more detailed information about the range, dimensions, etc.
+
+- It is also mentioned that there is a function `sample_space()` available to sample these spaces, where the data containers are torch tensors.
+
+If you need further details about how these spaces are constructed or utilized, you may need to refer to additional documentation or specific examples provided within the IsaacLab framework or its tutorials.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Namespace Physics (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7185468077659607)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Replace deprecated num_observations , num_actions and num_states in single-agent direct tasks
+by observation_space , action_space and state_space respectively.
+Replace deprecated num_observations , num_actions and num_states in multi-agent direct tasks
+by observation_spaces , action_spaces and state_space respectively.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7065477967262268)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added support for different Gymnasium spaces ( Box , Discrete , MultiDiscrete , Tuple and Dict )
+to define observation, action and state spaces in the direct workflow.
+Added sample_space() to environment utils to sample supported spaces where data containers are torch tensors.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7061728239059448)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Mark the num_observations , num_actions and num_states in DirectRLEnvCfg as deprecated
+in favor of observation_space , action_space and state_space respectively.
+Mark the num_observations , num_actions and num_states in DirectMARLEnvCfg as deprecated
+in favor of observation_spaces , action_spaces and state_space respectively.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6936161518096924)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added frozen encoder feature extraction observation space with ResNet and Theia
+- [5] [merged] Namespace Physics [rag_isaacsim_api3] (type=api, rel=0.6630687117576599)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_physics.html
+  Content:
+physics #
+physics
+Namespace containing physics-based sensor implementations.
+- [6] [merged] Namespace Isaacsim  Asset  Gen  Omap [rag_isaacsim_api3] (type=api, rel=0.657457709312439)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__asset__gen__omap.html
+  Content:
+Structs #
+Interface for occupancy map generation.
+- [7] [merged] Namespace Isaacsim  Core  Simulation  Manager [rag_isaacsim_api3] (type=api, rel=0.6537802219390869)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__core__simulation__manager.html
+  Content:
+Structs #
+Interface for managing simulation state and callbacks.
+- [8] [merged] Namespace Isaacsim  Core  Includes  Posetree [rag_isaacsim_api3] (type=api, rel=0.6534404158592224)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__core__includes__posetree.html
+  Content:
+Classes #
+A utility class for managing and traversing hierarchical pose transformations in a scene.
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6967077255249023)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_action #
+This function will compute the action from the observation.
+- [10] [merged] Open Usd [rag_isaacsim3] (type=reference, rel=0.6644783616065979)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/open_usd.html
+  Content:
+Inspecting and Authoring Properties #
+With a basic scene, you can start making modifications to the elements. Start by opening and getting the elements from the scene:
+```
+1from pxr import Usd, Vt
+2stage = Usd.Stage.Open('/path/to/HelloWorld.usda')
+3xform = stage.GetPrimAtPath('/hello')
+4sphere = stage.GetPrimAtPath('/hello/world')
+5print(xform.GetPropertyNames())
+6print(sphere.GetPropertyNames())
+```
+The output for the code above is:
+```
+['proxyPrim', 'purpose', 'visibility', 'xformOpOrder']
+['doubleSided', 'extent', 'orientation', 'primvars:displayColor' 'primvars:displayOpacity', 'proxyPrim', 'purpose', 'radius', 'visibility', 'xformOpOrder']
+```
+USD offers polymorphism. If you review both lists you can see the common attributes. By having a common XFormable ancestor, Xforms and Spheres share a subset of properties, while sphere contains some unique elements that only make sense for its specialization (for example, radius ).
+To update these attributes, you can append the following to the code above:
+```
+radiusAttr = sphere.GetAttribute('radius')
+print(radiusAttr.Get())
+radiusAttr.Set(0.50)
+print(radiusAttr.Get())
+```
+Because the stage was still open from the previous sample, youâll see the sphere reducing from radius 1.0 to 0.5, but it also prints these values in the console.
+To move the sphere to a new position use xformOpOrder , which is common to Xform and Sphere . Many different transforms can be applied to a prim, each from potentially different layers. The xformOpOrder tracks and manages the different transforms, it is like a list of Xform operations, applied in the order specified from first to last.
+Our sphere doesnât have its own, so to create a new one:
+```
+from pxr import Gf
+
+translation = Gf.Vec3d(1,0,0)
+sphere_xformable = UsdGeom.Xformable(sphere)
+move_sphere_op = sphere_xformable.AddTranslateOp(opSuffix="moveSphereOp")
+move_sphere_op.Set(translation)
+```
+Notice that the sphere has jumped to a new position along the X-axis. Alternatively, you could apply the translation to the parent xform instead.
+```
+translation = Gf.Vec3d(0,0,1)
+xform_xformable = UsdGeom.Xformable(xform)
+move_parent_op = xform_xformable.AddTranslateOp(opSuffix='moveParentOp')
+move_parent_op.Set(translation)
+```
+Verify that you see the sphere jump to a new location, which is the composition of both the parent and child transforms.
+A consequence of the universal nature of USD is that when you fetch a prim by path, it is always of type prim and needs to be cast appropriately before performing operations with or on it.
+To create and bind a material to the prim to change its color, first create it:
+```
+from pxr import Sdf, UsdShade
+
+# create the material and shader
+material_path = '/hello/material'
+mat_prim = stage.DefinePrim(Sdf.Path(material_path), "Material")
+material_prim = UsdShade.Material.Get(stage, mat_prim.GetPath())
+
+shader_path = stage.DefinePrim(Sdf.Path("{}/Shader".format(material_path)), "Shader")
+shader_prim = UsdShade.Shader.Get(stage, shader_path.GetPath())
+
+with Sdf.ChangeBlock():
+    # connect up the shader graph
+    shader_out = shader_prim.CreateOutput("out", Sdf.ValueTypeNames.Token)
+    material_prim.CreateSurfaceOutput("mdl").ConnectToSource(shader_out)
+    material_prim.CreateVolumeOutput("mdl").ConnectToSource(shader_out)
+    material_prim.CreateDisplacementOutput("mdl").ConnectToSource(shader_out)
+    shader_prim.GetImplementationSourceAttr().Set(UsdShade.Tokens.sourceAsset)
+    shader_prim.SetSourceAsset(Sdf.AssetPath("OmniPBR.mdl"), "mdl")
+    shader_prim.SetSourceAssetSubIdentifier("OmniPBR", "mdl")
+
+    omni.usd.create_material_input(
+        mat_prim,
+        "diffuse_color_constant",
+        Gf.Vec3f(1,0,0),
+        Sdf.ValueTypeNames.Color3f,
+    )
+    omni.usd.create_material_input(
+        mat_prim,
+        "emissive_color",
+        Gf.Vec3f(1,0,0),
+        Sdf.ValueTypeNames.Color3f,
+    )
+```
+Material color shading is complicated. After creating the prim and appropriate attributes, you must link those attributes and properties together to form a shader graph that is processed to produce the desired material effect.  After itâs created, the material can then be bound to the prim, thus changing its apparent color in the viewport.
+```
+#bind the material
+material = UsdShade.Material(material_prim)
+binding_api = UsdShade.MaterialBindingAPI.Apply(sphere)
+binding_api.Bind(material)
+```
+If you save the stage and examine the USDA file, you can see the material.
+```
+#usda 1.0
+
+def Material "material"
+{
+    token outputs:mdl:displacement.connect = </hello/material/Shader.outputs:out>
+    token outputs:mdl:surface.connect = </hello/material/Shader.outputs:out>
+    token outputs:mdl:volume.connect = </hello/material/Shader.outputs:out>
+
+    def Shader "Shader"
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:mdl:sourceAsset = @OmniPBR.mdl@
+        uniform token info:mdl:sourceAsset:subIdentifier = "OmniPBR"
+        color3f inputs:diffuse_color_constant = (1, 0, 0) (
+            customData = {
+                float3 default = (0.2, 0.2, 0.2)
+            }
+            displayGroup = "Albedo"
+            displayName = "Albedo Color"
+            doc = "This is the albedo base color"
+            hidden = false
+            renderType = "color"
+        )
+        color3f inputs:emissive_color = (1, 0, 0) (
+            customData = {
+                float3 default = (1, 0.1, 0.1)
+            }
+            displayGroup = "Emissive"
+            displayName = "Emissive Color"
+            doc = "The emission color"
+            hidden = false
+            renderType = "color"
+        )
+        token outputs:out
+    }
+}
+```
+and specifically, the diffuse_color_constant attribute type.  To directly modify this attribute to change the color of our sphere:
+```
+new_shader = UsdShade.Shader.Get(stage, "/hello/material/Shader")
+new_shader.GetInput("diffuse_color_constant").Set(Gf.Vec3f(0,0,1))
+```
+Of course, this level of direct manipulation of USD can become tedious. For situations like this, there are a set of predefined commands through the kit API, which dramatically simplifies working with USD in code.  For example, you could have done the following instead:
+```
+import omni.kit.commands
+
+omni.kit.commands.execute('CreateAndBindMdlMaterialFromLibrary',
+    mdl_name='OmniSurface.mdl',
+    mtl_name='OmniSurface',
+    mtl_created_list=['/Looks/OmniSurface'])
+
+new_material = UsdShade.Material.Get(stage, "/Looks/OmniSurface")
+
+binding_api = UsdShade.MaterialBindingAPI.Apply(sphere)
+binding_api.Bind(new_material)
+```
+- [11] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6592644453048706)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/index.html
+  Content:
+Omniverse #
+Commands
+Registered Actions
+- [12] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6578689813613892)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Verify the Observation and Action Tensor #
+Finally, verify the observation and action tensors, and make sure your tensor structures are correct, the data passed in to the tensors are correct, and the correct scale factors are applied to the input and outputs.
+Also, make sure the actions output from the policy matches the expected type of inputs of articulation and are in the correct order to correctly power the robot.

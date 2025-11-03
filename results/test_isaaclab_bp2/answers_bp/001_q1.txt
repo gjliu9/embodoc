@@ -1,0 +1,284 @@
+ID: q1
+Question: How to access robot.data.dof_pos to get joint positions?
+
+Answer:
+The provided documentation does not specifically mention `robot.data.dof_pos` or how to access it to get joint positions directly. However, it does provide some context on working with joint positions in Isaac Sim.
+
+### Accessing Joint Positions
+
+To get joint positions in Isaac Sim, you typically use a method associated with your robot or simulation environment. Here's a general approach based on the provided information:
+
+1. **Using a Method in Your Code**: 
+   - You can use a method like `get_joint_positions()` to retrieve the current joint positions of the robot. Here is an example snippet from the documentation:
+     ```python
+     current_joint_pos = self.get_joint_positions()
+     ```
+
+2. **Setting Initial Joint Positions**:
+   - If you are interested in setting or checking initial joint positions, you can refer to the `init_state:joint_pos` section in your environment's configuration file, as shown in the documentation:
+     ```yaml
+     robot:
+       init_state:
+         joint_pos:
+           .*_hip_yaw: 0.0
+           .*_hip_roll: 0.0
+           .*_hip_pitch: -0.28
+           .*_knee: 0.79
+           .*_ankle: -0.52
+           torso: 0.0
+           .*_shoulder_pitch: 0.28
+           .*_shoulder_roll: 0.0
+           .*_shoulder_yaw: 0.0
+           .*_elbow: 0.52
+     ```
+
+### Verifying Joint Information
+
+- **Debugging**: If you need to verify joint information such as the order or properties, you can initialize the articulation and print the degree of freedom (DOF) names or properties:
+  ```python
+  prim = Articulation(prim_path=<your_robot_prim_path>)
+  prim.initialize()
+  print(str(prim.dof_names))
+  ```
+
+### Conclusion
+
+If `robot.data.dof_pos` is part of a specific API or framework you are using, you would need to consult the specific documentation for that API. The provided documents do not contain explicit instructions or details about `robot.data.dof_pos`. If you need further guidance, please provide more context or refer to additional documentation specific to your framework.
+
+Sources:
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6493597030639648)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-initial-robot-position
+  Content:
+The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard.
+1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0
+1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0
+
+```
+ 1
+robot
+:
+
+2
+ 
+init_state
+:
+
+3
+ 
+joint_pos
+:
+
+4
+ 
+.*_hip_yaw
+:
+ 
+0.0
+
+5
+ 
+.*_hip_roll
+:
+ 
+0.0
+
+6
+ 
+.*_hip_pitch
+:
+ 
+-0.28
+
+7
+ 
+.*_knee
+:
+ 
+0.79
+
+8
+ 
+.*_ankle
+:
+ 
+-0.52
+
+9
+ 
+torso
+:
+ 
+0.0
+
+10
+ 
+.*_shoulder_pitch
+:
+ 
+0.28
+
+11
+ 
+.*_shoulder_roll
+:
+ 
+0.0
+
+12
+ 
+.*_shoulder_yaw
+:
+ 
+0.0
+
+13
+ 
+.*_elbow
+:
+ 
+0.52
+
+14
+ 
+joint_vel
+:
+
+15
+ 
+.*
+:
+ 
+0.0
+
+```
+- [2] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6378506422042847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#run-the-actuator-network
+  Content:
+In the advance function, insert the position outputs from the locomotion policy into the actuator network and apply the torque to the robot using the snippet below:
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+
+```
+current_joint_pos
+ 
+=
+ 
+self
+.
+get_joint_positions
+()
+
+current_joint_vel
+ 
+=
+ 
+self
+.
+get_joint_velocities
+()
+
+joint_torques
+,
+ 
+_
+ 
+=
+ 
+self
+.
+_actuator_network
+.
+compute_torques
+(
+
+ 
+current_joint_pos
+,
+ 
+current_joint_vel
+,
+ 
+self
+.
+_action_scale
+ 
+*
+ 
+self
+.
+action
+
+)
+
+self
+.
+set_joint_efforts
+(
+joint_torques
+)
+
+```
+
+Debugging Tips # If your robot doesnât work right away, you can use the following tips to start debugging: Verify Your Policy # You can start by verifying that your policy is working properly by playing it in Isaac Lab. Remember to use the correct play.py for your workflow and select the correct task. Verify the Robot Joint Properties # Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over. Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ. Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement. Verify the Simulation Environment # If the robot matches exactly and the inference examples are still not working, then itâs time to check the simulation parameters. Physics Scene # Physics scene describes the time stepping with Time Steps Per Second (Hz) , so take the inverse of the dt parameter in the env.yaml and set this correctly.
+Also match the physics scene properties with the physx section of the env.yaml file. For example, in the video below, time step was set to 60Hz, instead of the 500Hz expected by the controller. Verify the Observation and Action Tensor # Finally, verify the observation and action tensors, and make sure your tensor structures are correct, the data passed in to the tensors are correct, and the correct scale factors are applied to the input and outputs. Also, make sure the actions output from the policy matches the expected type of inputs of articulation and are in the correct order to correctly power the robot.
+- [3] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6373709440231323)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#robot-joint-order
+  Content:
+If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions.
+To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function.
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+
+```
+# Open your USD and PLAY the simulation before running this snippet
+
+prim
+ 
+=
+ 
+Articulation
+(
+prim_path
+=<
+your_robot_prim_path
+>
+)
+
+prim
+.
+initialize
+()
+
+print
+(
+str
+(
+prim
+.
+dof_names
+))
+
+```
+
+Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly.
+The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+- [4] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.632446825504303)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#verify-your-policy
+  Content:
+You can start by verifying that your policy is working properly by playing it in Isaac Lab.
+Remember to use the correct play.py for your workflow and select the correct task.
+Verify the Robot Joint Properties # Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over. Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ. Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement.
+- [5] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6313169002532959)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#default-joint-position
+  Content:
+After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position.
+For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement.

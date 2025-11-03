@@ -1,0 +1,76 @@
+ID: q27
+Question: How to adjust physics solver parameters like tolerance and damping?
+
+Answer:
+The provided documentation primarily mentions adjusting stiffness and damping parameters but does not provide specific instructions on adjusting physics solver parameters like tolerance. Here’s how you can handle the available parameters:
+
+### Adjusting Damping
+
+1. **Damping Parameter**: The damping parameter is mentioned in the documentation. You can adjust it by setting the appropriate value in your simulation configuration. Typically, this would look like setting a variable for damping:
+
+   ```python
+   damping = 0.0  # Set this to your desired damping value
+   ```
+
+   You would replace `0.0` with the desired damping value that suits your simulation needs.
+
+### Adjusting Tolerance
+
+The documentation does not provide specific information on adjusting solver tolerance directly. Solver tolerance is typically a parameter in physics engines that controls the precision of the simulation calculations. Since this information isn't available, I recommend checking the specific API documentation for the physics engine you are using within IsaacLab for more detailed instructions.
+
+### General Steps for Adjusting Parameters
+
+If you need to adjust these parameters in a general context:
+
+1. **Identify the Configuration File**: Check your simulation's configuration files or scripts where physics parameters are set.
+2. **Set the Parameters**: Look for parameters related to damping and solver tolerances. They might be part of a larger configuration object or file.
+3. **Consult API Documentation**: If the parameters are not found in the configuration files, consult the API documentation for the physics engine used by your simulation framework.
+
+If more specific information or examples are needed, consulting the full API documentation for your specific version of IsaacLab or the physics engine in use would be necessary.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7728539705276489)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+effort_limit_sim
+=
+400.0, velocity_limit_sim
+=
+100.0, stiffness
+=
+0.0, damping
+=
+0.0
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7577694058418274)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+robot_joint_stiffness_and_damping
+ 
+=
+ 
+EventTerm(
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.798921525478363)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+# set the limit stiffnesses and dampings
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.798921525478363)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+```
+>>> 
+# set the limit stiffnesses and dampings
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.798921525478363)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+# set the limit stiffnesses and dampings

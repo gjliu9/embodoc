@@ -1,0 +1,73 @@
+ID: q21
+Question: How to access contact forces using sensor.get_net_contact_forces()?
+
+Answer:
+To access contact forces using `sensor.get_net_contact_forces()`, you need to ensure that you have correctly configured your sensor to track contact forces. Here is a step-by-step guide based on the provided documentation:
+
+### Step-by-Step Guide
+
+1. **Instantiate the Sensor with Tracking Enabled:**
+   Make sure that when you instantiate your sensor view, you include the parameter `track_contact_forces=True`. This enables the tracking of contact forces, which is necessary for retrieving them later.
+
+   ```python
+   # Example instantiation with contact force tracking
+   prims = MySensorView(track_contact_forces=True)
+   ```
+
+2. **Access the Net Contact Forces:**
+   Once you have your sensor correctly configured, you can access the net contact forces using the method `get_net_contact_forces()`. This function will return the contact forces sensed by the sensor.
+
+   ```python
+   # Retrieve net contact forces
+   net_contact_forces = prims.get_net_contact_forces()
+   ```
+
+### Important Points
+
+- **Configuration:** Ensure that your sensor is correctly set up with `track_contact_forces=True` during instantiation. Without this, you will not be able to track or access the contact forces.
+  
+- **Sensor Type:** The configuration should involve a `ContactSensor` or similar type that supports contact force measurement, as indicated in the documentation snippets.
+
+- **Code Context:** Replace `MySensorView` with the actual class or API you are using that supports this functionality.
+
+If you follow these steps and ensure the correct setup, you should be able to access the contact forces using the `get_net_contact_forces()` method. If you encounter any issues, double-check the sensor configuration and ensure that tracking is enabled.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.875511884689331)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+contact_forces: (ContactSensor) Contact sensor.
+- [2] [merged] Adding sensors on a robot [rag_isaaclab2] (type=tutorial, rel=0.8686999082565308)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+```
+ 
+contact_forces
+ 
+=
+ 
+ContactSensorCfg(
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8321211934089661)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+>>> 
+# For the example the view was instantiated with the extra parameter: track_contact_forces=True
+
+>>> 
+prims.
+get_net_contact_forces()
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8321211934089661)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/api.html
+  Content:
+>>> 
+# For the example the view was instantiated with the extra parameter: track_contact_forces=True
+
+>>> 
+prims.
+get_net_contact_forces()

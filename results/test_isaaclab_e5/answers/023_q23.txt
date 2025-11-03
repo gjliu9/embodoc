@@ -1,0 +1,2112 @@
+ID: q23
+Question: How to get contact normals and frictional forces?
+
+Answer:
+To get contact normals and frictional forces in the IsaacLab framework, you can use the `RigidContactView` object to manage and obtain detailed contact information between specified bodies. Below is a step-by-step guide based on the provided documentation:
+
+### Setting Up the Environment
+First, ensure that you have set up your simulation environment with the necessary objects and materials. You can use the `World` and `RigidPrim` classes to create and manipulate objects in the simulation.
+
+### Example Code
+Here's an example code snippet to create a simulation environment with rigid bodies and obtain contact normals and frictional forces:
+
+```python
+import asyncio
+import numpy as np
+from isaacsim.core.api.world import World
+from isaacsim.core.prims import RigidPrim
+from isaacsim.core.api.objects import DynamicCuboid
+from isaacsim.core.api.materials.physics_material import PhysicsMaterial
+from isaacsim.core.utils.stage import create_new_stage_async, update_stage_async
+
+async def contact_force_example():
+    g = 10
+    await create_new_stage_async()
+    if World.instance():
+        World.instance().clear_instance()
+    world = World()
+    world.scene.add_default_ground_plane()
+    await world.initialize_simulation_context_async()
+    material = PhysicsMaterial(
+        prim_path="/World/PhysicsMaterials",
+        static_friction=0.5,
+        dynamic_friction=0.5,
+    )
+    # Create three rigid cubes with physics material
+    for i in range(3):
+        DynamicCuboid(
+            prim_path=f"/World/Box_{i+1}", size=2, color=np.array([0, 0, 0.5]), mass=1.0
+        ).apply_physics_material(material)
+    
+    # Set up RigidPrim with contact information
+    box_view = RigidPrim(
+        prim_paths_expr="/World/Box_*",
+        positions=np.array([[0, 0, 1.0], [-5.0, 0, 1.0], [5.0, 0, 1.0]]),
+        contact_filter_prim_paths_expr=["/World/defaultGroundPlane/GroundPlane/CollisionPlane"],
+        max_contact_count=30,
+    )
+
+    world.scene.add(box_view)
+    await world.reset_async()
+
+    forces = np.array([[g, 0, 0], [g, 0, 0], [g, 0, 0]])
+    box_view.apply_forces(forces)
+    await update_stage_async()
+
+    # Obtain friction forces and contact normals
+    friction_forces, _, _, _ = box_view.get_friction_data(dt=1 / 60)
+    forces, _, normals, _, _, _ = box_view.get_contact_force_data(dt=1 / 60)
+
+    print("Friction forces: \n", friction_forces)
+    print("Contact normals: \n", normals)
+
+asyncio.ensure_future(contact_force_example())
+```
+
+### Explanation
+
+- **`RigidPrim` Setup**: Use `RigidPrim` to specify which objects you want to track for contact forces. The `prim_paths_expr` defines the objects, and `contact_filter_prim_paths_expr` specifies the filters to track contact with specific objects or surfaces.
+- **`get_friction_data`**: This method retrieves the frictional forces acting on the specified objects.
+- **`get_contact_force_data`**: This method provides detailed contact information, including contact normals and forces.
+- **Simulation Environment**: Make sure that the simulation environment (`World`) is properly initialized, and all rigid bodies (`DynamicCuboid`) are added with appropriate physics materials.
+
+By following these steps, you can effectively retrieve both contact normals and frictional forces for bodies in your simulation setup.
+
+Sources:
+  - Contact Sensor (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Function  Maths 8H 1A1Cffc046693Bcfdd28Adb105E3649D62 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Contact Sensor [rag_isaaclab_e5] (type=reference, rel=0.7555127739906311)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/contact_sensor.html
+  Content:
+Received force matrix of: None
+Received contact force of: tensor([[[9.7227e-06, 0.0000e+00, 7.2364e+01],
+ [2.4322e-05, 0.0000e+00, 1.8102e+02]]], device='cuda:0')
+```
+In this case, the contact sensor has two bodies: the left and right hind feet. When the force matrix is queried, the result is None because this is a many body sensor, and presently Isaac Lab only supports âmany to oneâ contact force filtering. Unlike the single body contact sensor, the reported force tensor has multiple entries, with each ârowâ corresponding to the contact force on a single body of the sensor (matching the ordering at construction).
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""Launch Isaac Sim Simulator first."""
+ 7
+ 8import argparse
+ 9
+ 10from isaaclab.app import AppLauncher
+ 11
+ 12# add argparse arguments
+ 13parser = argparse.ArgumentParser(description="Example on using the contact sensor.")
+ 14parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+ 15# append AppLauncher cli args
+ 16AppLauncher.add_app_launcher_args(parser)
+ 17# parse the arguments
+ 18args_cli = parser.parse_args()
+ 19
+ 20# launch omniverse app
+ 21app_launcher = AppLauncher(args_cli)
+ 22simulation_app = app_launcher.app
+ 23
+ 24"""Rest everything follows."""
+ 25
+ 26import torch
+ 27
+ 28import isaaclab.sim as sim_utils
+ 29from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
+ 30from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+ 31from isaaclab.sensors import ContactSensorCfg
+ 32from isaaclab.utils import configclass
+ 33
+ 34##
+ 35# Pre-defined configs
+ 36##
+ 37from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip
+ 38
+ 39
+ 40@configclass
+ 41class ContactSensorSceneCfg(InteractiveSceneCfg):
+ 42 """Design the scene with sensors on the robot."""
+ 43
+ 44 # ground plane
+ 45 ground = AssetBaseCfg(prim_path="/World/defaultGroundPlane", spawn=sim_utils.GroundPlaneCfg())
+ 46
+ 47 # lights
+ 48 dome_light = AssetBaseCfg(
+ 49 prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ 50 )
+ 51
+ 52 # robot
+ 53 robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+ 54
+ 55 # Rigid Object
+ 56 cube = RigidObjectCfg(
+ 57 prim_path="{ENV_REGEX_NS}/Cube",
+ 58 spawn=sim_utils.CuboidCfg(
+ 59 size=(0.5, 0.5, 0.1),
+ 60 rigid_props=sim_utils.RigidBodyPropertiesCfg(),
+ 61 mass_props=sim_utils.MassPropertiesCfg(mass=100.0),
+ 62 collision_props=sim_utils.CollisionPropertiesCfg(),
+ 63 physics_material=sim_utils.RigidBodyMaterialCfg(static_friction=1.0),
+ 64 visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.0, 1.0, 0.0), metallic=0.2),
+ 65 ),
+ 66 init_state=RigidObjectCfg.InitialStateCfg(pos=(0.5, 0.5, 0.05)),
+ 67 )
+ 68
+ 69 contact_forces_LF = ContactSensorCfg(
+ 70 prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT",
+ 71 update_period=0.0,
+ 72 history_length=6,
+ 73 debug_vis=True,
+ 74 filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ 75 )
+ 76
+ 77 contact_forces_RF = ContactSensorCfg(
+ 78 prim_path="{ENV_REGEX_NS}/Robot/RF_FOOT",
+ 79 update_period=0.0,
+ 80 history_length=6,
+ 81 debug_vis=True,
+ 82 filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ 83 )
+ 84
+ 85 contact_forces_H = ContactSensorCfg(
+ 86 prim_path="{ENV_REGEX_NS}/Robot/.*H_FOOT",
+ 87 update_period=0.0,
+ 88 history_length=6,
+ 89 debug_vis=True,
+ 90 )
+ 91
+ 92
+ 93def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ 94 """Run the simulator."""
+ 95 # Define simulation stepping
+ 96 sim_dt = sim.get_physics_dt()
+ 97 sim_time = 0.0
+ 98 count = 0
+ 99
+100 # Simulate physics
+101 while simulation_app.is_running():
+102
+103 if count % 500 == 0:
+104 # reset counter
+105 count = 0
+106 # reset the scene entities
+107 # root state
+108 # we offset the root state by the origin since the states are written in simulation world frame
+109 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+110 root_state = scene["robot"].data.default_root_state.clone()
+111 root_state[:, :3] += scene.env_origins
+112 scene["robot"].write_root_pose_to_sim(root_state[:, :7])
+113 scene["robot"].write_root_velocity_to_sim(root_state[:, 7:])
+114 # set joint positions with some noise
+115 joint_pos, joint_vel = (
+116 scene["robot"].data.default_joint_pos.clone(),
+117 scene["robot"].data.default_joint_vel.clone(),
+118 )
+119 joint_pos += torch.rand_like(joint_pos) * 0.1
+120 scene["robot"].write_joint_state_to_sim(joint_pos, joint_vel)
+121 # clear internal buffers
+122 scene.reset()
+123 print("[INFO]: Resetting robot state...")
+124 # Apply default actions to the robot
+125 # -- generate actions/commands
+126 targets = scene["robot"].data.default_joint_pos
+127 # -- apply action to the robot
+128 scene["robot"].set_joint_position_target(targets)
+129 # -- write data to sim
+130 scene.write_data_to_sim()
+131 # perform step
+132 sim.step()
+133 # update sim-time
+134 sim_time += sim_dt
+135 count += 1
+136 # update buffers
+137 scene.update(sim_dt)
+138
+139 # print information from the sensors
+140 print("-------------------------------")
+141 print(scene["contact_forces_LF"])
+142 print("Received force matrix of: ", scene["contact_forces_LF"].data.force_matrix_w)
+143 print("Received contact force of: ", scene["contact_forces_LF"].data.net_forces_w)
+144 print("-------------------------------")
+145 print(scene["contact_forces_RF"])
+146 print("Received force matrix of: ", scene["contact_forces_RF"].data.force_matrix_w)
+147 print("Received contact force of: ", scene["contact_forces_RF"].data.net_forces_w)
+148 print("-------------------------------")
+149 print(scene["contact_forces_H"])
+150 print("Received force matrix of: ", scene["contact_forces_H"].data.force_matrix_w)
+151 print("Received contact force of: ", scene["contact_forces_H"].data.net_forces_w)
+152
+153
+154def main():
+155 """Main function."""
+156
+157 # Initialize the simulation context
+158 sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args_cli.device)
+159 sim = sim_utils.SimulationContext(sim_cfg)
+160 # Set main camera
+161 sim.set_camera_view(eye=[3.5, 3.5, 3.5], target=[0.0, 0.0, 0.0])
+162 # design scene
+163 scene_cfg = ContactSensorSceneCfg(num_envs=args_cli.num_envs, env_spacing=2.0)
+164 scene = InteractiveScene(scene_cfg)
+165 # Play the simulator
+166 sim.reset()
+167 # Now we are ready!
+168 print("[INFO]: Setup complete...")
+169 # Run the simulator
+170 run_simulator(sim, scene)
+171
+172
+173if __name__ == "__main__":
+174 # run the main function
+175 main()
+176 # close sim app
+177 simulation_app.close()
+```
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7525785565376282)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the tensor shape of isaaclab.sensors.ContactSensorData.force_matrix_w . Earlier, the reshaping
+led to a mismatch with the data obtained from PhysX.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7489345073699951)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added setting of joint armature and friction quantities to the articulation class.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7472413778305054)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added force_matrix_w_history that tracks the history of the filtered
+contact forces in the world frame.
+- [5] [merged] Function  Maths 8H 1A1Cffc046693Bcfdd28Adb105E3649D62 [rag_isaacsim_api_e5] (type=api, rel=0.7470483779907227)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a1cffc046693bcfdd28adb105e3649d62.html
+  Content:
+NormalizePlane #
+NormalizePlane
+- [6] [merged] Function  Maths 8H 1Ab81C395B4209C194B0D2Ab6B7960Eebd [rag_isaacsim_api_e5] (type=api, rel=0.7446753978729248)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1ab81c395b4209c194b0d2ab6b7960eebd.html
+  Content:
+ExtractFrustumPlanes #
+ExtractFrustumPlanes
+- [7] [merged] Enum  Mesh 8H 1A5Cab9Ae6Eb6E9Ad6Bc1De40E6B5660E7 [rag_isaacsim_api_e5] (type=api, rel=0.7439475655555725)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum__mesh_8h_1a5cab9ae6eb6e9ad6bc1de40e6b5660e7.html
+  Content:
+GymMeshNormalMode #
+GymMeshNormalMode
+Defines how mesh normals should be computed or loaded.
+Used when loading meshes to determine the strategy for handling surface normal vectors for lighting calculations.
+Values:
+eFromAsset
+Load normals from the mesh asset if available.
+eComputePerVertex
+Compute smooth per-vertex normals.
+eComputePerFace
+Compute flat per-face normals.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7414788603782654)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+Robots #
+class Robot
+Bases: SingleArticulation
+Implementation (on SingleArticulation class) to deal with an articulation prim as a robot
+prim_path ( str ) â prim path of the Prim to encapsulate or create.
+name ( str , optional ) â shortname to be used as a key by Scene class.
+Note: needs to be unique if the object is added to the Scene. Defaults to ârobotâ.
+position ( Optional [ Sequence [ float ] ] , optional ) â position in the world frame of the prim. shape is (3, ).
+Defaults to None, which means left unchanged.
+translation ( Optional [ Sequence [ float ] ] , optional ) â translation in the local frame of the prim
+(with respect to its parent prim). shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the world/ local frame of the prim
+(depends if translation or position is specified).
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+scale ( Optional [ Sequence [ float ] ] , optional ) â local scale to be applied to the primâs dimensions. shape is (3, ).
+Defaults to None, which means left unchanged.
+visible ( bool , optional ) â set to false for an invisible prim in the stage while rendering. Defaults to True.
+articulation_controller ( Optional [ ArticulationController ] , optional ) â a custom ArticulationController which
+inherits from it. Defaults to creating the
+basic ArticulationController.
+Example:
+```
+>>> import isaacsim.core.utils.stage as stage_utils
+>>> from isaacsim.core.api.robots import Robot
+>>>
+>>> usd_path = "/home/<user>/Documents/Assets/Robots/FrankaRobotics/FrankaPanda/franka.usd"
+>>> prim_path = "/World/envs/env_0/panda"
+>>>
+>>> # load the Franka Panda robot USD file
+>>> stage_utils.add_reference_to_stage(usd_path, prim_path)
+>>>
+>>> # wrap the prim as a robot (articulation)
+>>> prim = Robot(prim_path=prim_path, name="franka_panda")
+>>> print(prim)
+<isaacsim.core.api.robots.robot.Robot object at 0x7fdd4875a1d0>
+```
+apply_action
+Apply joint positions, velocities and/or efforts to control an articulation
+control_actions ( ArticulationAction ) â actions to be applied for next physics step.
+indices ( Optional [ Union [ list , np.ndarray ] ] , optional ) â degree of freedom indices to apply actions to.
+Defaults to all degrees of freedom.
+Example:
+```
+>>> from isaacsim.core.utils.types import ArticulationAction
+>>>
+>>> # move all the robot joints to the indicated position
+>>> action = ArticulationAction(joint_positions=np.array([0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04]))
+>>> prim.apply_action(action)
+>>>
+>>> # close the robot fingers: panda_finger_joint1 (7) and panda_finger_joint2 (8) to 0.0
+>>> action = ArticulationAction(joint_positions=np.array([0.0, 0.0]), joint_indices=np.array([7, 8]))
+>>> prim.apply_action(action)
+```
+apply_visual_material
+Apply visual material to the held prim and optionally its descendants.
+visual_material ( VisualMaterial ) â visual material to be applied to the held prim. Currently supports
+PreviewSurface, OmniPBR and OmniGlass.
+weaker_than_descendants ( bool , optional ) â True if the material shouldnât override the descendants
+materials, otherwise False. Defaults to False.
+Example:
+```
+>>> from isaacsim.core.api.materials import OmniGlass
+>>>
+>>> # create a dark-red glass visual material
+>>> material = OmniGlass(
+... prim_path="/World/material/glass", # path to the material prim to create
+... ior=1.25,
+... depth=0.001,
+... thin_walled=False,
+... color=np.array([0.5, 0.0, 0.0])
+... )
+>>> prim.apply_visual_material(material)
+```
+disable_gravity
+Keep gravity from affecting the robot
+Example:
+```
+>>> prim.disable_gravity()
+```
+enable_gravity
+Gravity will affect the robot
+Example:
+```
+>>> prim.enable_gravity()
+```
+get_angular_velocity
+Get the angular velocity of the root articulation prim
+3D angular velocity vector. Shape (3,)
+np.ndarray
+Example:
+```
+>>> prim.get_angular_velocity()
+[0. 0. 0.]
+```
+get_applied_action
+Get the last applied action
+last applied action. Note: a dictionary is used as the objectâs string representation
+ArticulationAction
+Example:
+```
+>>> # last applied action: joint_positions -> [0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04]
+>>> prim.get_applied_action()
+{'joint_positions': [0.0, -1.0, 0.0, -2.200000047683716, 0.0, 2.4000000953674316,
+ 0.800000011920929, 0.03999999910593033, 0.03999999910593033],
+ 'joint_velocities': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+ 'joint_efforts': [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]}
+```
+get_applied_joint_efforts
+Get the efforts applied to the joints set by the set_joint_efforts method
+joint_indices ( Optional [ Union [ List , np.ndarray ] ] , optional ) â indices to specify which joints to read.
+Defaults to None (all joints)
+Exception â If the handlers are not initialized
+all or selected articulation joint applied efforts
+np.ndarray
+Example:
+```
+>>> # get all applied joint efforts
+>>> prim.get_applied_joint_efforts()
+[ 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+>>>
+>>> # get finger applied efforts: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> prim.get_applied_joint_efforts(joint_indices=np.array([7, 8]))
+[0. 0.]
+```
+get_applied_visual_material
+Return the current applied visual material in case it was applied using apply_visual_material
+or itâs one of the following materials that was already applied before: PreviewSurface, OmniPBR and OmniGlass.
+the current applied visual material if its type is currently supported.
+VisualMaterial
+Example:
+```
+>>> # given a visual material applied
+>>> prim.get_applied_visual_material()
+<isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f36263106a0>
+```
+get_articulation_body_count
+Get the number of bodies (links) that make up the articulation
+amount of bodies
+int
+Example:
+```
+>>> prim.get_articulation_body_count()
+12
+```
+get_articulation_controller
+Get the articulation controller
+articulation controller
+ArticulationController
+Example:
+```
+>>> prim.get_articulation_controller()
+<isaacsim.core.api.controllers.articulation_controller.ArticulationController object at 0x7f04a0060190>
+```
+get_default_state
+Get the default prim states (spatial position and orientation).
+an object that contains the default state of the prim (position and orientation)
+XFormPrimState
+Example:
+```
+>>> state = prim.get_default_state()
+>>> state
+<isaacsim.core.utils.types.XFormPrimState object at 0x7f33addda650>
+>>>
+>>> state.position
+[-4.5299529e-08 -1.8347054e-09 -2.8610229e-08]
+>>> state.orientation
+[1. 0. 0. 0.]
+```
+get_dof_index
+Get a DOF index given its name
+dof_name ( str ) â name of the DOF
+DOF index
+int
+Example:
+```
+>>> prim.get_dof_index("panda_finger_joint2")
+8
+```
+get_enabled_self_collisions
+Get the enable self collisions flag ( physxArticulation:enabledSelfCollisions )
+self collisions flag (boolean interpreted as int)
+int
+Example:
+```
+>>> prim.get_enabled_self_collisions()
+0
+```
+get_joint_positions
+Get the articulation joint positions
+joint_indices ( Optional [ Union [ List , np.ndarray ] ] , optional ) â indices to specify which joints to read.
+Defaults to None (all joints)
+all or selected articulation joint positions
+np.ndarray
+Example:
+```
+>>> # get all joint positions
+>>> prim.get_joint_positions()
+[ 1.1999920e-02 -5.6962633e-01 1.3480479e-08 -2.8105433e+00 6.8284894e-06
+ 3.0301569e+00 7.3234749e-01 3.9912373e-02 3.9999999e-02]
+>>>
+>>> # get finger positions: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> prim.get_joint_positions(joint_indices=np.array([7, 8]))
+[0.03991237 3.9999999e-02]
+```
+get_joint_velocities
+Get the articulation joint velocities
+joint_indices ( Optional [ Union [ List , np.ndarray ] ] , optional ) â indices to specify which joints to read.
+Defaults to None (all joints)
+all or selected articulation joint velocities
+np.ndarray
+Example:
+```
+>>> # get all joint velocities
+>>> prim.get_joint_velocities()
+[ 1.91603772e-06 -7.67638255e-03 -2.19138826e-07 1.10636465e-02 -4.63412944e-05
+ 3.48245539e-02 8.84692147e-02 5.40335372e-04 1.02849208e-05]
+>>>
+>>> # get finger velocities: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> prim.get_joint_velocities(joint_indices=np.array([7, 8]))
+[5.4033537e-04 1.0284921e-05]
+```
+get_joints_default_state
+Get the default joint states (positions and velocities).
+an object that contains the default joint positions and velocities
+JointsState
+Example:
+```
+>>> state = prim.get_joints_default_state()
+>>> state
+<isaacsim.core.utils.types.JointsState object at 0x7f04a0061240>
+>>>
+>>> state.positions
+[ 0.012 -0.57000005 0. -2.81 0. 3.037 0.785398 0.04 0.04 ]
+>>> state.velocities
+[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+```
+get_joints_state
+Get the current joint states (positions and velocities)
+an object that contains the current joint positions and velocities
+JointsState
+Example:
+```
+>>> state = prim.get_joints_state()
+>>> state
+<isaacsim.core.utils.types.JointsState object at 0x7f02f6df57b0>
+>>>
+>>> state.positions
+[ 1.1999920e-02 -5.6962633e-01 1.3480479e-08 -2.8105433e+00 6.8284894e-06
+ 3.0301569e+00 7.3234749e-01 3.9912373e-02 3.9999999e-02]
+>>> state.velocities
+[ 1.91603772e-06 -7.67638255e-03 -2.19138826e-07 1.10636465e-02 -4.63412944e-05
+ 245539e-02 8.84692147e-02 5.40335372e-04 1.02849208e-05]
+```
+get_linear_velocity
+Get the linear velocity of the root articulation prim
+3D linear velocity vector. Shape (3,)
+np.ndarray
+Example:
+```
+>>> prim.get_linear_velocity()
+[0. 0. 0.]
+```
+get_local_pose
+Get primâs pose with respect to the local frame (the primâs parent frame)
+first index is the position in the local frame (with shape (3, )).
+Second index is quaternion orientation (with shape (4, )) in the local frame
+Tuple[np.ndarray, np.ndarray]
+Example:
+```
+>>> # if the prim is in position (1.0, 0.5, 0.0) with respect to the world frame
+>>> position, orientation = prim.get_local_pose()
+>>> position
+[0. 0. 0.]
+>>> orientation
+[0. 0. 0.]
+```
+get_local_scale
+Get primâs scale with respect to the local frame (the parentâs frame)
+scale applied to the primâs dimensions in the local frame. shape is (3, ).
+np.ndarray
+Example:
+```
+>>> prim.get_local_scale()
+[1. 1. 1.]
+```
+get_measured_joint_efforts
+Returns the efforts computed/measured by the physics solver of the joint forces in the DOF motion direction
+joint_indices ( Optional [ Union [ List , np.ndarray ] ] , optional ) â indices to specify which joints to read.
+Defaults to None (all joints)
+Exception â If the handlers are not initialized
+all or selected articulation joint measured efforts
+np.ndarray
+Example:
+```
+>>> # get all joint efforts
+>>> prim.get_measured_joint_efforts()
+[ 2.7897308e-06 -6.9083519e+00 -3.6398471e-06 1.9158335e+01 -4.3552645e-06
+ 1.1866090e+00 -4.7079347e-06 3.2339853e-04 -3.2044132e-04]
+>>>
+>>> # get finger efforts: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> prim.get_measured_joint_efforts(joint_indices=np.array([7, 8]))
+[ 0.0003234 -0.00032044]
+```
+get_measured_joint_forces
+Get the measured joint reaction forces and torques (link incoming joint forces and torques) to external loads.
+Forces and torques are reported in the local body reference frame (child joint frame of the linkâs incoming joint).
+joint_indices ( Optional [ Union [ List , np.ndarray ] ] , optional ) â indices to specify which joints to read.
+Defaults to None (all joints)
+Exception â If the handlers are not initialized
+measured joint forces and torques. Shape is (num_joint + 1, 6). Row index 0 is the incoming
+joint of the base link. For the last dimension the first 3 values are for forces and the last 3 for torques
+np.ndarray
+Example:
+```
+>>> # get all measured joint forces and torques
+>>> prim.get_measured_joint_forces()
+[[ 0.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00 0.0000000e+00]
+ [ 1.4995076e+02 4.2574748e-06 5.6364370e-04 4.8701895e-05 -6.9072924e+00 3.1881387e-05]
+ [-2.8971717e-05 -1.0677823e+02 -6.8384506e+01 -6.9072924e+00 -5.4927128e-05 6.1222494e-07]
+ [ 8.7120995e+01 -4.3871860e-05 -5.5795174e+01 5.3687054e-05 -2.4538563e+01 1.3333466e-05]
+ [ 5.3519474e-05 -4.8109909e+01 6.0709282e+01 1.9157074e+01 -5.9258469e-05 8.2744418e-07]
+ [-3.1691040e+01 2.3313689e-04 3.9990173e+01 -5.8968733e-05 -1.1863431e+00 2.2335558e-05]
+ [-1.0809851e-04 1.5340537e+01 -1.5458489e+01 1.1863426e+00 6.1094368e-05 -1.5940281e-05]
+ [-7.5418940e+00 -5.0814648e+00 -5.6512990e+00 -5.6385466e-05 3.8859999e-01 -3.4943256e-01]
+ [ 4.7421460e+00 -3.1945827e+00 3.5528181e+00 5.5852943e-05 8.4794536e-03 7.6405057e-03]
+ [ 4.0760727e+00 2.1640673e-01 -4.0513167e+00 -5.9565349e-04 1.1407082e-02 2.1432268e-06]
+ [ 5.1680198e-03 -9.7754575e-02 -9.7093947e-02 -8.4155556e-12 -1.2910691e-12 -1.9347857e-11]
+ [-5.1910793e-03 9.7588278e-02 -9.7106412e-02 8.4155573e-12 1.2910637e-12 -1.9347855e-11]]
+>>>
+>>> # get measured joint force and torque for the fingers
+>>> metadata = prim._articulation_view._metadata
+>>> joint_indices = 1 + np.array([
+... metadata.joint_indices["panda_finger_joint1"],
+... metadata.joint_indices["panda_finger_joint2"],
+... ])
+>>> joint_indices
+[10 11]
+>>> prim.get_measured_joint_forces(joint_indices)
+[[ 5.1680198e-03 -9.7754575e-02 -9.7093947e-02 -8.4155556e-12 -1.2910691e-12 -1.9347857e-11]
+ [-5.1910793e-03 9.7588278e-02 -9.7106412e-02 8.4155573e-12 1.2910637e-12 -1.9347855e-11]]
+```
+get_position_residual
+Get physics solver position residuals for articulations. This is the residual across all joints that are part of articulations.
+The solver residuals are computed according to impulse variation normalized by the effective mass.
+report_max ( Optional [ bool ] ) â whether to report max or RMS residual. Defaults to True, i.e. max criteria
+solver position/velocity max/rms residual.
+float
+get_sleep_threshold
+Get the threshold for articulations to enter a sleep state
+Search for Articulations and Sleeping in PhysX docs for more details
+sleep threshold
+float
+Example:
+```
+>>> prim.get_sleep_threshold()
+0.005
+```
+get_solver_position_iteration_count
+Get the solver (position) iteration count for the articulation
+The solver iteration count determines how accurately contacts, drives, and limits are resolved.
+Search for Solver Iteration Count in PhysX docs for more details.
+position iteration count
+int
+Example:
+```
+>>> prim.get_solver_position_iteration_count()
+32
+```
+get_solver_velocity_iteration_count
+Get the solver (velocity) iteration count for the articulation
+The solver iteration count determines how accurately contacts, drives, and limits are resolved.
+Search for Solver Iteration Count in PhysX docs for more details.
+velocity iteration count
+int
+Example:
+```
+>>> prim.get_solver_velocity_iteration_count()
+32
+```
+get_stabilization_threshold
+Get the mass-normalized kinetic energy below which the articulation may participate in stabilization
+Search for Stabilization Threshold in PhysX docs for more details
+stabilization threshold
+float
+Example:
+```
+>>> prim.get_stabilization_threshold()
+0.0009999999
+```
+get_velocity_residual
+Get physics solver velocity residuals for articulations. This is the residual across all joints that are part of articulations.
+The solver residuals are computed according to impulse variation normalized by the effective mass.
+report_max ( Optional [ bool ] ) â whether to report max or RMS residual. Defaults to True, i.e. max criteria
+solver velocity max/rms residual.
+float
+get_visibility
+true if the prim is visible in stage. false otherwise.
+bool
+Example:
+```
+>>> # get the visible state of an visible prim on the stage
+>>> prim.get_visibility()
+True
+```
+get_world_pose
+Get primâs pose with respect to the worldâs frame
+first index is the position in the world frame (with shape (3, )).
+Second index is quaternion orientation (with shape (4, )) in the world frame
+Tuple[np.ndarray, np.ndarray]
+Example:
+```
+>>> # if the prim is in position (1.0, 0.5, 0.0) with respect to the world frame
+>>> position, orientation = prim.get_world_pose()
+>>> position
+[1. 0.5 0. ]
+>>> orientation
+[1. 0. 0. 0.]
+```
+get_world_scale
+Get primâs scale with respect to the worldâs frame
+scale applied to the primâs dimensions in the world frame. shape is (3, ).
+np.ndarray
+Example:
+```
+>>> prim.get_world_scale()
+[1. 1. 1.]
+```
+get_world_velocity
+Get the articulation root velocity
+current velocity of the the root prim. Shape (3,).
+np.ndarray
+initialize
+Create a physics simulation view if not passed and an articulation view using PhysX tensor API
+physics_sim_view ( omni.physics.tensors.SimulationView , optional ) â current physics simulation view. Defaults to None.
+Example:
+```
+>>> prim.initialize()
+```
+is_valid
+Check if the prim path has a valid USD Prim at it
+True is the current prim path corresponds to a valid prim in stage. False otherwise.
+bool
+Example:
+```
+>>> # given an existing and valid prim
+>>> prims.is_valid()
+True
+```
+is_visual_material_applied
+Check if there is a visual material applied
+True if there is a visual material applied. False otherwise.
+bool
+Example:
+```
+>>> # given a visual material applied
+>>> prim.is_visual_material_applied()
+True
+```
+post_reset
+Reset the robot to its default state
+Example:
+```
+>>> prim.post_reset()
+```
+set_angular_velocity
+Set the angular velocity of the root articulation prim
+velocity ( np.ndarray ) â 3D angular velocity vector. Shape (3,)
+Example:
+```
+>>> prim.set_angular_velocity(np.array([0.1, 0.0, 0.0]))
+```
+set_default_state
+Set the default state of the prim (position and orientation), that will be used after each reset.
+position ( Optional [ Sequence [ float ] ] , optional ) â position in the world frame of the prim. shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the world frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> # configure default state
+>>> prim.set_default_state(position=np.array([1.0, 0.5, 0.0]), orientation=np.array([1, 0, 0, 0]))
+>>>
+>>> # set default states during post-reset
+>>> prim.post_reset()
+```
+set_enabled_self_collisions
+Set the enable self collisions flag ( physxArticulation:enabledSelfCollisions )
+flag ( bool ) â whether to enable self collisions
+Example:
+```
+>>> prim.set_enabled_self_collisions(True)
+```
+set_joint_efforts
+Set the articulation joint efforts
+efforts ( np.ndarray ) â articulation joint efforts
+joint_indices ( Optional [ Union [ list , np.ndarray ] ] , optional ) â indices to specify which joints to manipulate.
+Defaults to None (all joints)
+Example:
+```
+>>> # set all the robot joint efforts to 0.0
+>>> prim.set_joint_efforts(np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+>>>
+>>> # set only the fingers efforts: panda_finger_joint1 (7) and panda_finger_joint2 (8) to 10
+>>> prim.set_joint_efforts(np.array([10, 10]), joint_indices=np.array([7, 8]))
+```
+set_joint_positions
+Set the articulation joint positions
+positions ( np.ndarray ) â articulation joint positions
+joint_indices ( Optional [ Union [ list , np.ndarray ] ] , optional ) â indices to specify which joints to manipulate.
+Defaults to None (all joints)
+Example:
+```
+>>> # set all the robot joints
+>>> prim.set_joint_positions(np.array([0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04]))
+>>>
+>>> # set only the fingers in closed position: panda_finger_joint1 (7) and panda_finger_joint2 (8) to 0.0
+>>> prim.set_joint_positions(np.array([0.04, 0.04]), joint_indices=np.array([7, 8]))
+```
+set_joint_velocities
+Set the articulation joint velocities
+velocities ( np.ndarray ) â articulation joint velocities
+joint_indices ( Optional [ Union [ list , np.ndarray ] ] , optional ) â indices to specify which joints to manipulate.
+Defaults to None (all joints)
+Example:
+```
+>>> # set all the robot joint velocities to 0.0
+>>> prim.set_joint_velocities(np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]))
+>>>
+>>> # set only the fingers velocities: panda_finger_joint1 (7) and panda_finger_joint2 (8) to -0.01
+>>> prim.set_joint_velocities(np.array([-0.01, -0.01]), joint_indices=np.array([7, 8]))
+```
+set_joints_default_state
+Set the joint default states (positions, velocities and/or efforts) to be applied after each reset.
+positions ( Optional [ np.ndarray ] , optional ) â joint positions. Defaults to None.
+velocities ( Optional [ np.ndarray ] , optional ) â joint velocities. Defaults to None.
+efforts ( Optional [ np.ndarray ] , optional ) â joint efforts. Defaults to None.
+Example:
+```
+>>> # configure default joint states
+>>> prim.set_joints_default_state(
+... positions=np.array([0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04]),
+... velocities=np.zeros(shape=(prim.num_dof,)),
+... efforts=np.zeros(shape=(prim.num_dof,))
+... )
+>>>
+>>> # set default states during post-reset
+>>> prim.post_reset()
+```
+set_linear_velocity
+Set the linear velocity of the root articulation prim
+velocity ( np.ndarray ) â 3D linear velocity vector. Shape (3,).
+Example:
+```
+>>> prim.set_linear_velocity(np.array([0.1, 0.0, 0.0]))
+```
+set_local_pose
+Set primâs pose with respect to the local frame (the primâs parent frame).
+translation ( Optional [ Sequence [ float ] ] , optional ) â translation in the local frame of the prim
+(with respect to its parent prim). shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the local frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> prim.set_local_pose(translation=np.array([1.0, 0.5, 0.0]), orientation=np.array([1., 0., 0., 0.]))
+```
+set_local_scale
+Set primâs scale with respect to the local frame (the primâs parent frame).
+scale ( Optional [ Sequence [ float ] ] ) â scale to be applied to the primâs dimensions. shape is (3, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> # scale prim 10 times smaller
+>>> prim.set_local_scale(np.array([0.1, 0.1, 0.1]))
+```
+set_sleep_threshold
+Set the threshold for articulations to enter a sleep state
+Search for Articulations and Sleeping in PhysX docs for more details
+threshold ( float ) â sleep threshold
+Example:
+```
+>>> prim.set_sleep_threshold(0.01)
+```
+set_solver_position_iteration_count
+Set the solver (position) iteration count for the articulation
+The solver iteration count determines how accurately contacts, drives, and limits are resolved.
+Search for Solver Iteration Count in PhysX docs for more details.
+count ( int ) â position iteration count
+Example:
+```
+>>> prim.set_solver_position_iteration_count(64)
+```
+set_solver_velocity_iteration_count
+Set the solver (velocity) iteration count for the articulation
+The solver iteration count determines how accurately contacts, drives, and limits are resolved.
+Search for Solver Iteration Count in PhysX docs for more details.
+count ( int ) â velocity iteration count
+Example:
+```
+>>> prim.set_solver_velocity_iteration_count(64)
+```
+set_stabilization_threshold
+Set the mass-normalized kinetic energy below which the articulation may participate in stabilization
+Search for Stabilization Threshold in PhysX docs for more details
+threshold ( float ) â stabilization threshold
+Example:
+```
+>>> prim.set_stabilization_threshold(0.005)
+```
+set_visibility
+Set the visibility of the prim in stage
+visible ( bool ) â flag to set the visibility of the usd prim in stage.
+Example:
+```
+>>> # make prim not visible in the stage
+>>> prim.set_visibility(visible=False)
+```
+set_world_pose
+Ses primâs pose with respect to the worldâs frame
+position ( Optional [ Sequence [ float ] ] , optional ) â position in the world frame of the prim. shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the world frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> prim.set_world_pose(position=np.array([1.0, 0.5, 0.0]), orientation=np.array([1., 0., 0., 0.]))
+```
+set_world_velocity
+Set the articulation root velocity
+velocity ( np.ndarray ) â linear and angular velocity to set the root prim to. Shape (6,).
+property dof_names
+List of prim names for each DOF.
+prim names
+list(string)
+Example:
+```
+>>> prim.dof_names
+['panda_joint1', 'panda_joint2', 'panda_joint3', 'panda_joint4', 'panda_joint5',
+ 'panda_joint6', 'panda_joint7', 'panda_finger_joint1', 'panda_finger_joint2']
+```
+property dof_properties
+Articulation DOF properties
+Index
+Property name
+Description
+0
+type
+DOF type: invalid/unknown/uninitialized (0), rotation (1), translation (2)
+1
+hasLimits
+Whether the DOF has limits
+2
+lower
+Lower DOF limit (in radians or meters)
+3
+upper
+Upper DOF limit (in radians or meters)
+4
+driveMode
+Drive mode for the DOF: force (1), acceleration (2)
+5
+maxVelocity
+Maximum DOF velocity. In radians/s, or stage_units/s
+6
+maxEffort
+Maximum DOF effort. In N or N*stage_units
+7
+stiffness
+DOF stiffness
+8
+damping
+DOF damping
+named NumPy array of shape (num_dof, 9)
+np.ndarray
+Example:
+```
+>>> # get properties for all DOFs
+>>> prim.dof_properties
+[(1, True, -2.8973, 2.8973, 1, 1.0000000e+01, 5220., 60000., 3000.)
+ (1, True, -1.7628, 1.7628, 1, 1.0000000e+01, 5220., 60000., 3000.)
+ (1, True, -2.8973, 2.8973, 1, 5.9390470e+36, 5220., 60000., 3000.)
+ (1, True, -3.0718, -0.0698, 1, 5.9390470e+36, 5220., 60000., 3000.)
+ (1, True, -2.8973, 2.8973, 1, 5.9390470e+36, 720., 25000., 3000.)
+ (1, True, -0.0175, 3.7525, 1, 5.9390470e+36, 720., 15000., 3000.)
+ (1, True, -2.8973, 2.8973, 1, 1.0000000e+01, 720., 5000., 3000.)
+ (2, True, 0. , 0.04 , 1, 3.4028235e+38, 720., 6000., 1000.)
+ (2, True, 0. , 0.04 , 1, 3.4028235e+38, 720., 6000., 1000.)]
+>>>
+>>> # property names
+>>> prim.dof_properties.dtype.names
+('type', 'hasLimits', 'lower', 'upper', 'driveMode', 'maxVelocity', 'maxEffort', 'stiffness', 'damping')
+>>>
+>>> # get DOF upper limits
+>>> prim.dof_properties["upper"]
+[ 2.8973 1.7628 2.8973 -0.0698 2.8973 3.7525 2.8973 0.04 0.04 ]
+>>>
+>>> # get the last DOF (panda_finger_joint2) upper limit
+>>> prim.dof_properties["upper"][8] # or prim.dof_properties[8][3]
+0.04
+```
+property handles_initialized
+Check if articulation handler is initialized
+whether the handler was initialized
+bool
+Example:
+```
+>>> prim.handles_initialized
+True
+```
+property name
+Returns:
+str: name given to the prim when instantiating it. Otherwise None.
+property non_root_articulation_link
+Used to query if the prim is a non root articulation link
+True if the prim itself is a non root link
+bool
+Example:
+```
+>>> # for a wrapped articulation (where the root prim has the Physics Articulation Root property applied)
+>>> prim.non_root_articulation_link
+False
+```
+property num_bodies
+Number of articulation links
+number of links
+int
+Example:
+```
+>>> prim.num_bodies
+9
+```
+property num_dof
+Number of DOF of the articulation
+amount of DOFs
+int
+Example:
+```
+>>> prim.num_dof
+9
+```
+property prim
+Returns:
+Usd.Prim: USD Prim object that this object holds.
+property prim_path
+Returns:
+str: prim path in the stage
+class RobotView
+Bases: Articulation
+Implementation (on Articulation class) to deal with articulation prims as robots
+This class wraps all matching articulations found at the regex provided at the prim_paths_expr argument
+prim_paths_expr ( str ) â prim paths regex to encapsulate all prims that match it.
+example: â/World/Env[1-5]/Frankaâ will match /World/Env1/Franka,
+/World/Env2/Franka, etc.
+(a non regex prim path can also be used to encapsulate one rigid prim).
+name ( str , optional ) â shortname to be used as a key by Scene class.
+Note: needs to be unique if the object is added to the Scene.
+Defaults to ârigid_prim_viewâ.
+positions ( Optional [ Union [ np.ndarray , torch.Tensor ] ] , optional ) â default positions in the world frame of the prims.
+shape is (N, 3). Defaults to None, which means left unchanged.
+translations ( Optional [ Union [ np.ndarray , torch.Tensor ] ] , optional ) â default translations in the local frame of the prims
+(with respect to its parent prims). shape is (N, 3).
+Defaults to None, which means left unchanged.
+orientations ( Optional [ Union [ np.ndarray , torch.Tensor ] ] , optional ) â default quaternion orientations in the world/ local frame of the prims
+(depends if translation or position is specified).
+quaternion is scalar-first (w, x, y, z). shape is (N, 4).
+scales ( Optional [ Union [ np.ndarray , torch.Tensor ] ] , optional ) â local scales to be applied to
+the primâs dimensions in the view. shape is (N, 3).
+Defaults to None, which means left unchanged.
+visibilities ( Optional [ Union [ np.ndarray , torch.Tensor ] ] , optional ) â set to false for an invisible prim in
+the stage while rendering. shape is (N,).
+Defaults to None.
+Example:
+```
+>>> import isaacsim.core.utils.stage as stage_utils
+>>> from isaacsim.core.cloner import GridCloner
+>>> from isaacsim.core.api.robots import RobotView
+>>> from pxr import UsdGeom
+>>>
+>>> usd_path = "/home/<user>/Documents/Assets/Robots/FrankaRobotics/FrankaPanda/frankas.usd"
+>>> env_zero_path = "/World/envs/env_0"
+>>> num_envs = 5
+>>>
+>>> # load the Franka Panda robot USD file
+>>> stage_utils.add_reference_to_stage(usd_path, prim_path=f"{env_zero_path}/panda") # /World/envs/env_0/panda
+>>>
+>>> # clone the environment (num_envs)
+>>> cloner = GridCloner(spacing=1.5)
+>>> cloner.define_base_env(env_zero_path)
+>>> UsdGeom.Xform.Define(stage_utils.get_current_stage(), env_zero_path)
+>>> cloner.clone(source_prim_path=env_zero_path, prim_paths=cloner.generate_paths("/World/envs/env", num_envs))
+>>>
+>>> # wrap all robots
+>>> prims = RobotView(prim_paths_expr="/World/envs/env.*/panda", name="franka_panda_view")
+>>> print(prims)
+<isaacsim.core.api.robots.robot_view.RobotView object at 0x7f12785a5fc0>
+```
+apply_action
+Apply joint positions (targets), velocities (targets) and/or efforts to control an articulation
+control_actions ( ArticulationActions ) â actions to be applied for next physics step.
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to manipulate. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+Example:
+```
+>>> from isaacsim.core.utils.types import ArticulationActions
+>>>
+>>> # move all the articulation joints to the indicated position.
+>>> # Since there are 5 envs, the joint positions are repeated 5 times
+>>> positions = np.tile(np.array([0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04]), (num_envs, 1))
+>>> action = ArticulationActions(joint_positions=positions)
+>>> prims.apply_action(action)
+>>>
+>>> # close the robot fingers: panda_finger_joint1 (7) and panda_finger_joint2 (8) to 0.0
+>>> # for the first, middle and last of the 5 envs
+>>> positions = np.tile(np.array([0.0, 0.0]), (3, 1))
+>>> action = ArticulationActions(joint_positions=positions, joint_indices=np.array([7, 8]))
+>>> prims.apply_action(action, indices=np.array([0, 2, 4]))
+```
+apply_visual_materials
+Apply visual material to the prims and optionally their prim descendants.
+visual_materials ( Union [ VisualMaterial , List [ VisualMaterial ] ] ) â visual materials to be applied to the prims. Currently supports
+PreviewSurface, OmniPBR and OmniGlass. If a list is provided then
+its size has to be equal the viewâs size or indices size.
+If one material is provided it will be applied to all prims in the view.
+weaker_than_descendants ( Optional [ Union [ bool , List [ bool ] ] ] , optional ) â True if the material shouldnât override the descendants
+materials, otherwise False. Defaults to False.
+If a list of visual materials is provided then a list
+has to be provided with the same size for this arg as well.
+indices ( Optional [ Union [ np.ndarray , list , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to manipulate. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+Exception â length of visual materials != length of prims indexed
+Exception â length of visual materials != length of weaker descendants bools arg
+Example:
+```
+>>> from isaacsim.core.api.materials import OmniGlass
+>>>
+>>> # create a dark-red glass visual material
+>>> material = OmniGlass(
+... prim_path="/World/material/glass", # path to the material prim to create
+... ior=1.25,
+... depth=0.001,
+... thin_walled=False,
+... color=np.array([0.5, 0.0, 0.0])
+... )
+>>> prims.apply_visual_materials(material)
+```
+destroy
+get_angular_velocities
+Get the angular velocities of prims in the view.
+indices ( Optional [ Union [ np.ndarray , list , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view)
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+angular velocities of the prims in the view. shape is (M, 3).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all articulation angular velocities. Returned shape is (5, 3) for the example: 5 envs, angular (3)
+>>> prims.get_angular_velocities()
+[[0. 0. 0.]
+ [0. 0. 0.]
+ [0. 0. 0.]
+ [0. 0. 0.]
+ [0. 0. 0.]]
+>>>
+>>> # get only the articulation angular velocities for the first, middle and last of the 5 envs
+>>> # Returned shape is (5, 3) for the example: 3 envs selected, angular (3)
+>>> prims.get_angular_velocities(indices=np.array([0, 2, 4]))
+[[0. 0. 0.]
+ [0. 0. 0.]
+ [0. 0. 0.]]
+```
+get_applied_actions
+Get the last applied actions
+clone ( bool , optional ) â True to return clones of the internal buffers. Otherwise False. Defaults to True.
+current applied actions (i.e: current position targets and velocity targets)
+ArticulationActions
+Example:
+```
+>>> # last applied action: joint_positions -> [0.0, -1.0, 0.0, -2.2, 0.0, 2.4, 0.8, 0.04, 0.04].
+>>> # Returned shape is (5, 9) for the example: 5 envs, 9 DOFs
+>>> actions = prims.get_applied_actions()
+>>> actions
+<isaacsim.core.utils.types.ArticulationActions object at 0x7f28af31d870>
+>>> actions.joint_positions
+[[ 0. -1. 0. -2.2 0. 2.4 0.8 0.04 0.04]
+ [ 0. -1. 0. -2.2 0. 2.4 0.8 0.04 0.04]
+ [ 0. -1. 0. -2.2 0. 2.4 0.8 0.04 0.04]
+ [ 0. -1. 0. -2.2 0. 2.4 0.8 0.04 0.04]
+ [ 0. -1. 0. -2.2 0. 2.4 0.8 0.04 0.04]]
+>>> actions.joint_velocities
+[[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]]
+>>> actions.joint_efforts
+[[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]]
+```
+get_applied_joint_efforts
+Get the joint efforts of articulations in the view
+This method will return the efforts set by the set_joint_efforts method
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+joint efforts of articulations in the view. Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all applied joint efforts. Returned shape is (5, 9) for the example: 5 envs, 9 DOFs
+>>> prims.get_applied_joint_efforts()
+[[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]]
+>>>
+>>> # get finger applied efforts: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_applied_joint_efforts(indices=np.array([0, 2, 4]), joint_indices=np.array([7, 8]))
+[[0. 0.]
+ [0. 0.]
+ [0. 0.]]
+```
+get_applied_visual_materials
+Get the current applied visual materials
+indices ( Optional [ Union [ np.ndarray , list , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+a list of the current applied visual materials to the prims if its type is currently supported.
+List[ VisualMaterial ]
+Example:
+```
+>>> # get all applied visual materials. Returned size is 5 for the example: 5 envs
+>>> prims.get_applied_visual_materials()
+[<isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>]
+>>>
+>>> # get the applied visual materials for the first, middle and last of the 5 envs. Returned size is 3
+>>> prims.get_applied_visual_materials(indices=np.array([0, 2, 4]))
+[<isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>,
+ <isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f829c165de0>]
+```
+get_armatures
+Get armatures for articulation joints in the view
+Search for âJoint Armatureâ in PhysX docs for more details.
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( Optional [ bool ] ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+joint armatures for articulations in the view. shape (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get joint armatures. Returned shape is (5, 9) for the example: 5 envs, 9 DOFs
+>>> prims.get_armatures()
+[[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]]
+>>>
+>>> # get only the finger joint (panda_finger_joint1 (7) and panda_finger_joint2 (8)) armatures
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_armatures(indices=np.array([0,2,4]), joint_indices=np.array([7,8]))
+[[0. 0.]
+ [0. 0.]
+ [0. 0.]]
+```
+get_articulation_body_count
+Get the number of rigid bodies (links) of the articulations
+maximum number of rigid bodies (links) in the articulation
+int
+Example:
+```
+>>> prims.get_articulation_body_count()
+12
+```
+get_body_coms
+Get rigid body center of mass (COM) of articulations in the view.
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body center of mass positions and orientations
+of articulations in the view. Position shape is (M, K, 3), orientation shape is (M, k, 4).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all body center of mass. Returned shape is (5, 12, 3) for positions and (5, 12, 4) for orientations
+>>> # for the example: 5 envs, 12 rigid bodies
+>>> positions, orientations = prims.get_body_coms()
+>>> positions
+[[[0. 0. 0.]
+ [0. 0. 0.]
+ ...
+ [0. 0. 0.]
+ [0. 0. 0.]]]
+>>> orientations
+[[[1. 0. 0. 0.]
+ [1. 0. 0. 0.]
+ ...
+ [1. 0. 0. 0.]
+ [1. 0. 0. 0.]]]
+>>>
+>>> # get finger body center of mass: panda_leftfinger (10) and panda_rightfinger (11) for the first,
+>>> # middle and last of the 5 envs. Returned shape is (3, 2, 3) for positions and (3, 2, 4) for orientations
+>>> positions, orientations = prims.get_body_coms(indices=np.array([0, 2, 4]), body_indices=np.array([10, 11]))
+>>> positions
+[[[0. 0. 0.]
+ [0. 0. 0.]]
+ [[0. 0. 0.]
+ [0. 0. 0.]]
+ [[0. 0. 0.]
+ [0. 0. 0.]]]
+>>> orientations
+[[[1. 0. 0. 0.]
+ [1. 0. 0. 0.]]
+ [[1. 0. 0. 0.]
+ [1. 0. 0. 0.]]
+ [[1. 0. 0. 0.]
+ [1. 0. 0. 0.]]]
+```
+get_body_disable_gravity
+Get whether the rigid bodies of articulations in the view have gravity disabled or not
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body gravity activation of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+get_body_index
+Get a ridig body (link) index in the articulation view given its name
+body_name ( str ) â name of the ridig body to query
+index of the rigid body in the articulation buffers
+int
+Example:
+```
+>>> # get the index of the left finger: panda_leftfinger
+>>> prims.get_body_index("panda_leftfinger")
+10
+```
+get_body_inertias
+Get rigid body inertias of articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body inertias of articulations in the view. Shape is (M, K, 9).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all body inertias. Returned shape is (5, 12, 9) for the example: 5 envs, 12 rigid bodies
+>>> prims.get_body_inertias()
+[[[1.2988697e-06 0.0 0.0 0.0 1.6535528e-06 0.0 0.0 0.0 2.0331163e-06]
+ [1.8686389e-06 0.0 0.0 0.0 1.4378986e-06 0.0 0.0 0.0 9.0681192e-07]
+ ...
+ [4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]
+ [4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]]]
+>>>
+>>> # get finger body inertias: panda_leftfinger (10) and panda_rightfinger (11)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2, 9)
+>>> prims.get_body_inertias(indices=np.array([0, 2, 4]), body_indices=np.array([10, 11]))
+[[[4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]
+ [4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]]
+ ...
+ [[4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]
+ [4.2041304e-10 0.0 0.0 0.0 3.9026365e-10 0.0 0.0 0.0 1.3347495e-10]]]
+```
+get_body_inv_inertias
+Get rigid body inverse inertias of articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body inverse inertias of articulations in the view.
+Shape is (M, K, 9).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all body inverse inertias. Returned shape is (5, 12, 9) for the example: 5 envs, 12 rigid bodies
+>>> prims.get_body_inv_inertias()
+[[[7.6990012e+05 0.0 0.0 0.0 6.0475844e+05 0.0 0.0 0.0 4.9185578e+05]
+ [5.3514888e+05 0.0 0.0 0.0 6.9545931e+05 0.0 0.0 0.0 1.1027645e+06]
+ ...
+ [2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]
+ [2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]]]
+>>>
+>>> # get finger body inverse inertias: panda_leftfinger (10) and panda_rightfinger (11)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2, 9)
+>>> prims.get_body_inv_inertias(indices=np.array([0, 2, 4]), body_indices=np.array([10, 11]))
+[[[2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]
+ [2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]]
+ ...
+ [[2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]
+ [2.3786132e+09 0.0 0.0 0.0 2.5623703e+09 0.0 0.0 0.0 7.4920422e+09]]]
+```
+get_body_inv_masses
+Get rigid body inverse masses of articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body inverse masses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all body inverse masses. Returned shape is (5, 12) for the example: 5 envs, 12 rigid bodies
+>>> prims.get_body_inv_masses()
+[[ 0.35534042 0.42372888 0.42025304 0.37737525 0.3710848 0.33542618 0.8860687
+ 2.4673615 10. 1.7910539 71.14793 71.14793]
+ [ 0.35534042 0.42372888 0.42025304 0.37737525 0.3710848 0.33542618 0.8860687
+ 2.4673615 10. 1.7910539 71.14793 71.14793]
+ [ 0.35534042 0.42372888 0.42025304 0.37737525 0.3710848 0.33542618 0.8860687
+ 2.4673615 10. 1.7910539 71.14793 71.14793]
+ [ 0.35534042 0.42372888 0.42025304 0.37737525 0.3710848 0.33542618 0.8860687
+ 2.4673615 10. 1.7910539 71.14793 71.14793]
+ [ 0.35534042 0.42372888 0.42025304 0.37737525 0.3710848 0.33542618 0.8860687
+ 2.4673615 10. 1.7910539 71.14793 71.14793]]
+>>>
+>>> # get finger body inverse masses: panda_leftfinger (10) and panda_rightfinger (11)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_body_inv_masses(indices=np.array([0, 2, 4]), body_indices=np.array([10, 11]))
+[[71.14793 71.14793]
+ [71.14793 71.14793]
+ [71.14793 71.14793]]
+```
+get_body_masses
+Get rigid body masses of articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+body_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â body indices to specify which bodies
+to query. Shape (K,).
+Where K <= num of bodies.
+Defaults to None (i.e: all bodies).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+rigid body masses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all body masses. Returned shape is (5, 12) for the example: 5 envs, 12 rigid bodies
+>>> prims.get_body_masses()
+[[2.8142028 2.3599997 2.3795187 2.6498823 2.6948018 2.981282
+ 1.1285807 0.40529126 0.1 0.5583305 0.01405522 0.01405522]
+ [2.8142028 2.3599997 2.3795187 2.6498823 2.6948018 2.981282
+ 1.1285807 0.40529126 0.1 0.5583305 0.01405522 0.01405522]
+ [2.8142028 2.3599997 2.3795187 2.6498823 2.6948018 2.981282
+ 1.1285807 0.40529126 0.1 0.5583305 0.01405522 0.01405522]
+ [2.8142028 2.3599997 2.3795187 2.6498823 2.6948018 2.981282
+ 1.1285807 0.40529126 0.1 0.5583305 0.01405522 0.01405522]
+ [2.8142028 2.3599997 2.3795187 2.6498823 2.6948018 2.981282
+ 1.1285807 0.40529126 0.1 0.5583305 0.01405522 0.01405522]]
+>>>
+>>> # get finger body masses: panda_leftfinger (10) and panda_rightfinger (11)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_body_masses(indices=np.array([0, 2, 4]), body_indices=np.array([10, 11]))
+[[0.01405522 0.01405522]
+ [0.01405522 0.01405522]
+ [0.01405522 0.01405522]]
+```
+get_coriolis_and_centrifugal_forces
+Get the Coriolis and centrifugal forces (joint DOF forces required to counteract Coriolis and
+centrifugal forces for the given articulation state) of articulations in the view
+Search for Coriolis and Centrifugal Forces in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs for fixed-based arituclations and K <= num of dofs + 6 for floating-based articulations.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+Coriolis and centrifugal forces of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all coriolis and centrifugal forces. Returned shape is (5, 9) for the example: 5 envs, 9 DOFs for a fixed-based articulation
+>>> prims.get_coriolis_and_centrifugal_forces()
+[[ 1.6842524e-06 -1.8269569e-04 5.2162073e-07 -9.7677548e-05 3.0365106e-07
+ 6.7375149e-06 6.1105780e-08 -4.6237556e-06 -4.1627968e-06]
+ [ 1.6842524e-06 -1.8269569e-04 5.2162073e-07 -9.7677548e-05 3.0365106e-07
+ 6.7375149e-06 6.1105780e-08 -4.6237556e-06 -4.1627968e-06]
+ [ 1.6842561e-06 -1.8269687e-04 5.2162375e-07 -9.7677454e-05 3.0365084e-07
+ 6.7375931e-06 6.1106007e-08 -4.6237533e-06 -4.1627954e-06]
+ [ 1.6842561e-06 -1.8269687e-04 5.2162375e-07 -9.7677454e-05 3.0365084e-07
+ 6.7375931e-06 6.1106007e-08 -4.6237533e-06 -4.1627954e-06]
+ [ 1.6842524e-06 -1.8269569e-04 5.2162073e-07 -9.7677548e-05 3.0365106e-07
+ 6.7375149e-06 6.1105780e-08 -4.6237556e-06 -4.1627968e-06]]
+>>>
+>>> # get finger joint coriolis and centrifugal forces: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_coriolis_and_centrifugal_forces(indices=np.array([0, 2, 4]), joint_indices=np.array([7, 8]))
+[[-4.6237556e-06 -4.1627968e-06]
+ [-4.6237533e-06 -4.1627954e-06]
+ [-4.6237556e-06 -4.1627968e-06]]
+```
+get_default_state
+Get the default states (positions and orientations) defined with the set_default_state method
+returns the default state of the prims that is used after each reset.
+XFormPrimViewState
+Example:
+```
+>>> state = prims.get_default_state()
+>>> state
+<isaacsim.core.utils.types.XFormPrimViewState object at 0x7f82f73e3070>
+>>> state.positions
+[[ 1.5 -0.75 0. ]
+ [ 1.5 0.75 0. ]
+ [ 0. -0.75 0. ]
+ [ 0. 0.75 0. ]
+ [-1.5 -0.75 0. ]]
+>>> state.orientations
+[[1. 0. 0. 0.]
+ [1. 0. 0. 0.]
+ [1. 0. 0. 0.]
+ [1. 0. 0. 0.]
+ [1. 0. 0. 0.]]
+```
+get_dof_index
+Get a DOF index in the joint buffers given its name
+dof_name ( str ) â name of the joint that corresponds to the degree of freedom to query
+index of the degree of freedom in the joint buffers
+int
+Example:
+```
+>>> # get the index of the left finger joint: panda_finger_joint1
+>>> prims.get_dof_index("panda_finger_joint1")
+7
+```
+get_dof_limits
+Get the articulations DOFs limits (lower and upper)
+degrees of freedom position limits.
+Shape is (N, num_dof, 2). For the last dimension, index 0 corresponds to lower limits and index 1 corresponds to upper limits
+Union[np.ndarray, torch.Tensor, wp.array]
+Example:
+```
+>>> # get DOF limits. Returned shape is (5, 9, 2) for the example: 5 envs, 9 DOFs
+>>> prims.get_dof_limits()
+[[[-2.8973 2.8973]
+ [-1.7628 1.7628]
+ [-2.8973 2.8973]
+ [-3.0718 -0.0698]
+ [-2.8973 2.8973]
+ [-0.0175 3.7525]
+ [-2.8973 2.8973]
+ [ 0. 0.04 ]
+ [ 0. 0.04 ]]
+...
+[[-2.8973 2.8973]
+ [-1.7628 1.7628]
+ [-2.8973 2.8973]
+ [-3.0718 -0.0698]
+ [-2.8973 2.8973]
+ [-0.0175 3.7525]
+ [-2.8973 2.8973]
+ [ 0. 0.04 ]
+ [ 0. 0.04 ]]]
+```
+get_dof_types
+Get the DOF types given the DOF names
+dof_names ( List [ str ] , optional ) â names of the joints that corresponds to the degrees of freedom to query. Defaults to None.
+types of the joints that corresponds to the degrees of freedom. Types can be invalid, translation or rotation.
+List[str]
+Example:
+```
+>>> # get all DOF types
+>>> prims.get_dof_types()
+[<DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>,
+ <DofType.Rotation: 0>, <DofType.Rotation: 0>, <DofType.Rotation: 0>,
+ <DofType.Rotation: 0>, <DofType.Translation: 1>, <DofType.Translation: 1>]
+>>>
+>>> # get only the finger DOF types: panda_finger_joint1 and panda_finger_joint2
+>>> prims.get_dof_types(dof_names=["panda_finger_joint1", "panda_finger_joint2"])
+[<DofType.Translation: 1>, <DofType.Translation: 1>]
+```
+get_drive_types
+Get the articulations DOFs limits (lower and upper)
+degrees of freedom position limits.
+Shape is (N, num_dof). For the last dimension, index 0 corresponds to lower limits and index 1 corresponds to upper limits
+Union[np.ndarray, torch.Tensor, wp.array]
+get_effort_modes
+Get effort modes for articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+Returns a List of size (M, K) indicating the effort modes: acceleration or force
+List
+Example:
+```
+>>> # get the effort mode for all joints
+>>> prims.get_effort_modes()
+[['acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration'],
+ ['acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration'],
+ ['acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration'],
+ ['acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration'],
+ ['acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration', 'acceleration']]
+>>>
+>>> # get only the finger joints effort modes for the first, middle and last of the 5 envs
+>>> prims.get_effort_modes(indices=np.array([0, 2, 4]), joint_indices=np.array([7, 8]))
+[['acceleration', 'acceleration'], ['acceleration', 'acceleration'], ['acceleration', 'acceleration']]
+```
+get_enabled_self_collisions
+Get the enable self collisions flag ( physxArticulation:enabledSelfCollisions ) for all articulations
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+self collisions flags (boolean interpreted as int). shape (M,)
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get all self collisions flags. Returned shape is (5,) for the example: 5 envs
+>>> prims.get_enabled_self_collisions()
+[0 0 0 0 0]
+>>>
+>>> # get the self collisions flags for the first, middle and last of the 5 envs. Returned shape is (3,)
+>>> prims.get_enabled_self_collisions(indices=np.array([0, 2, 4]))
+[0 0 0]
+```
+get_fixed_tendon_dampings
+Get the dampings of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon dampings of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon dampings
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_dampings()
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]
+```
+get_fixed_tendon_limit_stiffnesses
+Get the limit stiffness of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon stiffnesses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon limit stiffnesses
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_limit_stiffnesses()
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]
+```
+get_fixed_tendon_limits
+Get the limits of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon stiffnesses of articulations in the view.
+Shape is (M, K, 2).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon limits
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_limits()
+[[[-0.001 0.001] [-0.001 0.001] [-0.001 0.001] [-0.001 0.001]]
+ [[-0.001 0.001] [-0.001 0.001] [-0.001 0.001] [-0.001 0.001]]
+ [[-0.001 0.001] [-0.001 0.001] [-0.001 0.001] [-0.001 0.001]]
+ [[-0.001 0.001] [-0.001 0.001] [-0.001 0.001] [-0.001 0.001]]
+ [[-0.001 0.001] [-0.001 0.001] [-0.001 0.001] [-0.001 0.001]]]
+```
+get_fixed_tendon_offsets
+Get the offsets of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon stiffnesses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon offsets
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_offsets()
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]
+```
+get_fixed_tendon_rest_lengths
+Get the rest length of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon stiffnesses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon rest lengths
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_rest_lengths()
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]
+```
+get_fixed_tendon_stiffnesses
+Get the stiffness of fixed tendons for articulations in the view
+Search for Fixed Tendon in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+fixed tendon stiffnesses of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get the fixed tendon stiffnesses
+>>> # for the ShadowHand articulation that has 4 fixed tendons (prims.num_fixed_tendons)
+>>> prims.get_fixed_tendon_stiffnesses()
+[[0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]
+ [0. 0. 0. 0.]]
+```
+get_friction_coefficients
+Get the friction coefficients for the articulation joints in the view
+Search for âJoint Friction Coefficientâ in PhysX docs for more details.
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( Optional [ bool ] ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+joint friction coefficients for articulations in the view. shape (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>> # get joint friction coefficients. Returned shape is (5, 9) for the example: 5 envs, 9 DOFs
+>>> prims.get_friction_coefficients()
+[[0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]
+ [0. 0. 0. 0. 0. 0. 0. 0. 0.]]
+>>>
+>>> # get only the finger joint (panda_finger_joint1 (7) and panda_finger_joint2 (8)) friction coefficients
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> prims.get_friction_coefficients(indices=np.array([0,2,4]), joint_indices=np.array([7,8]))
+[[0. 0.]
+ [0. 0.]
+ [0. 0.]]
+```
+get_gains
+Get the implicit Proportional-Derivative (PD) controllerâs Kps (stiffnesses) and Kds (dampings) of articulations in the view
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( bool , optional ) â True to return clones of the internal buffers. Otherwise False. Defaults to True.
+stiffness and damping of articulations in the view respectively. shapes are (M, K).
+Tuple[Union[np.ndarray, torch.Tensor], Union[np.ndarray, torch.Tensor], Union[wp.indexedarray, wp.index]]
+Example:
+```
+>>> # get all joint stiffness and damping. Returned shape is (5, 9) for the example: 5 envs, 9 DOFs
+>>> stiffnesses, dampings = prims.get_gains()
+>>> stiffnesses
+[[60000. 60000. 60000. 60000. 25000. 15000. 5000. 6000. 6000.]
+ [60000. 60000. 60000. 60000. 25000. 15000. 5000. 6000. 6000.]
+ [60000. 60000. 60000. 60000. 25000. 15000. 5000. 6000. 6000.]
+ [60000. 60000. 60000. 60000. 25000. 15000. 5000. 6000. 6000.]
+ [60000. 60000. 60000. 60000. 25000. 15000. 5000. 6000. 6000.]]
+>>> dampings
+[[3000. 3000. 3000. 3000. 3000. 3000. 3000. 1000. 1000.]
+ [3000. 3000. 3000. 3000. 3000. 3000. 3000. 1000. 1000.]
+ [3000. 3000. 3000. 3000. 3000. 3000. 3000. 1000. 1000.]
+ [3000. 3000. 3000. 3000. 3000. 3000. 3000. 1000. 1000.]
+ [3000. 3000. 3000. 3000. 3000. 3000. 3000. 1000. 1000.]]
+>>>
+>>> # get finger joints stiffness and damping: panda_finger_joint1 (7) and panda_finger_joint2 (8)
+>>> # for the first, middle and last of the 5 envs. Returned shape is (3, 2)
+>>> stiffnesses, dampings = prims.get_gains(indices=np.array([0, 2, 4]), joint_indices=np.array([7, 8]))
+>>> stiffnesses
+[[6000. 6000.]
+ [6000. 6000.]
+ [6000. 6000.]]
+>>> dampings
+[[1000. 1000.]
+ [1000. 1000.]
+ [1000. 1000.]]
+```
+get_generalized_gravity_forces
+Get the generalized gravity forces (joint DOF forces required to counteract gravitational
+forces for the given articulation pose) of articulations in the view
+Search for Generalized Gravity Force in PhysX docs for more details
+indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â indices to specify which prims
+to query. Shape (M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None (i.e: all prims in the view).
+joint_indices ( Optional [ Union [ np.ndarray , List , torch.Tensor , wp.array ] ] , optional ) â joint indices to specify which joints
+to query. Shape (K,).
+Where K <= num of dofs for fixed-based arituclations and K <= num of dofs + 6 for floating-based articulations.
+Defaults to None (i.e: all dofs).
+joint_names ( Optional [ List [ str ] ] ) â joint names to specify which joints to manipulate
+(canât be sppecified together with joint_indices). Shape (K,).
+Where K <= num of dofs. Defaults to None (i.e: all dofs).
+clone ( bool , optional ) â True to return a clone of the internal buffer. Otherwise False. Defaults to True.
+generalized gravity forces of articulations in the view.
+Shape is (M, K).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+```
+>>>
+- [9] [merged] Environment Setup [rag_isaacsim_e5] (type=reference, rel=0.791373074054718)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html
+  Content:
+Create RigidContactView #
+There are scenarios where you are interested in net contact forces on each body and contact forces between specific bodies. This can be achieved via the RigidContactView object managed by the RigidPrim
+```
+ 1import asyncio
+ 2import numpy as np
+ 3from isaacsim.core.api.world import World
+ 4from isaacsim.core.prims import RigidPrim
+ 5from isaacsim.core.api.objects import DynamicCuboid
+ 6
+ 7async def example():
+ 8    if World.instance():
+ 9        World.instance().clear_instance()
+10    world = World()
+11    await world.initialize_simulation_context_async()
+12    world.scene.add_default_ground_plane()
+13
+14    # create three rigid cubes sitting on top of three others
+15    for i in range(3):
+16        DynamicCuboid(prim_path=f"/World/bottom_box_{i+1}", size=2, color=np.array([0.5, 0, 0]), mass=1.0)
+17        DynamicCuboid(prim_path=f"/World/top_box_{i+1}", size=2, color=np.array([0, 0, 0.5]), mass=1.0)
+18
+19    # as before, create RigidContactView to manipulate bottom boxes but this time specify top boxes as filters to the view object
+20    # this allows receiving contact forces between the bottom boxes and top boxes
+21    bottom_box = RigidPrim(
+22        prim_paths_expr="/World/bottom_box_*",
+23        name="bottom_box",
+24        positions=np.array([[0, 0, 1.0], [-5.0, 0, 1.0], [5.0, 0, 1.0]]),
+25        contact_filter_prim_paths_expr=["/World/top_box_*"],
+26    )
+27    # create a RigidContactView to manipulate top boxes
+28    top_box = RigidPrim(
+29        prim_paths_expr="/World/top_box_*",
+30        name="top_box",
+31        positions=np.array([[0.0, 0, 3.0], [-5.0, 0, 3.0], [5.0, 0, 3.0]]),
+32        track_contact_forces=True,
+33    )
+34
+35    world.scene.add(top_box)
+36    world.scene.add(bottom_box)
+37    await world.reset_async()
+38
+39    # net contact forces acting on the bottom boxes
+40    print(bottom_box.get_net_contact_forces())
+41    # contact forces between the top and the bottom boxes
+42    print(bottom_box.get_contact_force_matrix())
+43
+44asyncio.ensure_future(example())
+```
+More detailed information about the friction and contact forces can be obtained from the get_friction_data and get_contact_force_data respectively.
+These APIs provide all the contact forces and contact points between pairs of the sensor prims and filter prims. get_contact_force_data API provides the contact distances and contact normal vectors as well.
+In the example below, we add three boxes to the scene and apply a tangential force of magnitude 10 to each. Then we use the aforementioned APIs to receive all the contact information and sum across all the contact points to find the friction/normal forces between the boxes and the ground plane.
+```
+ 1import asyncio
+ 2import numpy as np
+ 3from isaacsim.core.api.world import World
+ 4from isaacsim.core.prims import RigidPrim
+ 5from isaacsim.core.api.objects import DynamicCuboid
+ 6from isaacsim.core.api.materials.physics_material import PhysicsMaterial
+ 7from isaacsim.core.utils.stage import create_new_stage_async, update_stage_async
+ 8
+ 9async def contact_force_example():
+10    g = 10
+11    await create_new_stage_async()
+12    if World.instance():
+13        World.instance().clear_instance()
+14    world = World()
+15    world.scene.add_default_ground_plane()
+16    await world.initialize_simulation_context_async()
+17    material = PhysicsMaterial(
+18        prim_path="/World/PhysicsMaterials",
+19        static_friction=0.5,
+20        dynamic_friction=0.5,
+21    )
+22    # create three rigid cubes sitting on top of three others
+23    for i in range(3):
+24        DynamicCuboid(
+25            prim_path=f"/World/Box_{i+1}", size=2, color=np.array([0, 0, 0.5]), mass=1.0
+26        ).apply_physics_material(material)
+27
+28    # Creating RigidPrim with contact relevant keywords allows receiving contact information
+29    # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane
+30    box_view = RigidPrim(
+31        prim_paths_expr="/World/Box_*",
+32        positions=np.array([[0, 0, 1.0], [-5.0, 0, 1.0], [5.0, 0, 1.0]]),
+33        contact_filter_prim_paths_expr=["/World/defaultGroundPlane/GroundPlane/CollisionPlane"],
+34        max_contact_count=3 * 10,  # we don't expect more than 10 contact points for each box
+35    )
+36
+37    world.scene.add(box_view)
+38    await world.reset_async()
+39
+40    forces = np.array([[g, 0, 0], [g, 0, 0], [g, 0, 0]])
+41    box_view.apply_forces(forces)
+42    await update_stage_async()
+43
+44    # tangential forces
+45    friction_forces, friction_points, friction_pair_contacts_count, friction_pair_contacts_start_indices = box_view.get_friction_data(dt=1 / 60)
+46    # normal forces
+47    forces, points, normals, distances, pair_contacts_count, pair_contacts_start_indices = box_view.get_contact_force_data(dt=1 / 60)
+48    # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters
+49    # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters
+50    # use the following tensors to sum across all the contact points
+51    force_aggregate = np.zeros((box_view._contact_view.num_shapes, box_view._contact_view.num_filters, 3))
+52    friction_force_aggregate = np.zeros((box_view._contact_view.num_shapes, box_view._contact_view.num_filters, 3))
+53
+54    # process contacts for each pair i, j
+55    for i in range(pair_contacts_count.shape[0]):
+56        for j in range(pair_contacts_count.shape[1]):
+57            start_idx = pair_contacts_start_indices[i, j]
+58            friction_start_idx = friction_pair_contacts_start_indices[i, j]
+59            count = pair_contacts_count[i, j]
+60            friction_count = friction_pair_contacts_count[i, j]
+61            # sum/average across all the contact points for each pair
+62            pair_forces = forces[start_idx : start_idx + count]
+63            pair_normals = normals[start_idx : start_idx + count]
+64            force_aggregate[i, j] = np.sum(pair_forces * pair_normals, axis=0)
+65
+66            # sum/average across all the friction pairs
+67            pair_forces = friction_forces[friction_start_idx : friction_start_idx + friction_count]
+68            friction_force_aggregate[i, j] = np.sum(pair_forces, axis=0)
+69
+70    print("friction forces: \n", friction_force_aggregate)
+71    print("contact forces: \n", force_aggregate)
+72    # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above
+73    print("contact force matrix: \n", box_view.get_contact_force_matrix(dt=1 / 60))
+74    # get_net_contact_forces API is the summation of the all forces
+75    # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane)
+76    # the following is similar to the reduction of the contact force matrix above across the filters
+77    print("net contact force: \n", box_view.get_net_contact_forces(dt=1 / 60))
+78
+79
+80asyncio.ensure_future(contact_force_example())
+```
+See the API Documentation for more information about RigidContactView .
+- [10] [merged] Tutorial Configure Manipulator [rag_isaacsim_e5] (type=tutorial, rel=0.7556419372558594)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_configure_manipulator.html
+  Content:
+Add Physics Materials #
+Add physics materials to the robot gripper to make it more realistic and stable for manipulation tasks.
+Open the physics layer from the 2F-140 gripper asset from the last tutorial. It is located in the configuration folder with suffix _physics .
+Right click on the robotiq_arg2f_140_model prim and select Create > Physics > Physics Material , select Rigid Body Material . This will add a physics material attribute to the gripper.
+Drag the physics material to the robotiq_arg2f_140_model/Looks folder.
+In the properties panel, scroll down to the Physics/Rigid Body Material section and set the static friction to 1.0 and dynamic friction to 1.0 . For your robot, match the friction values to the robotâs surface friction coefficients.
+Apply the physics material to the gripper finger tip.
+- Select the colliders/left_inner_finger/mesh_1/box and in the properties panel, scroll down to the Physics/Physics material on selected Material section.
+- Select the Physics Material you just created at /World/robotiq_arg2f_140_model/Looks/finger .
+Repeat the same process for the colliders/right_inner_finger/mesh_1/box prim.
+- [11] [merged] Tutorial Intro Assemble Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7506470084190369)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Adding Contact and Friction Parameters #
+For modifying frictional properties, you must create a different physics material and then assign it to the desired object.
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+To apply the assigned physics material to an object:
+Select the object in the stage tree.
+Find the menu item Materials on Selected Model in the Property tab.
+Select the desired material in the drop-down menu.
+- [12] [merged] Simulation Fundamentals [rag_isaacsim_e5] (type=reference, rel=0.7483948469161987)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Combine Modes #
+Because contacts are an interaction between two bodies, each contact parameter is not enough to describe how this interaction plays out. Just like in the real world, one surface material property may dominate the interaction or they may seamlessly combine into an average value. To replicate that, friction, restitution, and compliant-contact damping have a configurable combine mode field. Because both sides of the contact have this combine mode, the precedence of the combine mode matters:
+The lower in the drop-down, the lower the priority of a mode in a combine mismatch resolution; so average < min < multiply < max .
+For example, if Collider A has a friction combine mode average while Collider B has min , their interaction resolves as the minimum friction between the two. If a body C with combine mode max contacts A and B, the friction between A and C are resolved with max , as well as B and C.

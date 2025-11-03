@@ -1,0 +1,267 @@
+ID: q47
+Question: How to implement time-dependent rewards that change over episode?
+
+Answer:
+To implement time-dependent rewards that change over an episode in the IsaacLab framework, you can utilize the `modify_reward_weight` function from the Curriculum Utilities. This function allows you to update the weight of a reward term after a specified number of simulation steps. Here's how you can implement this:
+
+### Step-by-Step Implementation
+
+1. **Define the Curriculum Term Configuration:**
+   You need to create a `CurriculumTermCfg` which specifies the function `modify_reward_weight` and the parameters for when and how the reward weight should change.
+
+2. **Set Parameters:**
+   Specify the reward term name, the new weight for the term, and the number of steps after which this weight should be applied.
+
+3. **Use in Your Environment:**
+   Integrate this configuration into your environment setup so that the reward weights are adjusted automatically during the simulation.
+
+Here is an example code snippet demonstrating how to set this up:
+
+```python
+from isaaclab.managers import CurriculumTermCfg
+import isaaclab.managers.mdp as mdp
+
+# Define a schedule to update the reward weight after 100,000 steps
+sparse_reward_schedule = CurriculumTermCfg(
+    func=mdp.modify_reward_weight,
+    params={
+        "term_name": "sparse_reward",  # The name of the reward term to modify
+        "weight": 0.5,                 # The new weight for the reward term
+        "num_steps": 100_000,          # Number of steps after which the weight is updated
+    }
+)
+
+# You would typically include this configuration in the setup of your environment or task
+```
+
+### Explanation
+
+- **`modify_reward_weight`:** This function is designed to change the weight of a specific reward term based on the step count in your simulation. It checks if the current step count surpasses the specified number of steps (`num_steps`) and then updates the reward weight accordingly.
+
+- **Parameters:**
+  - **`term_name`:** The name of the reward term whose weight will be modified.
+  - **`weight`:** The new weight value to be applied to the reward term.
+  - **`num_steps`:** The step count threshold after which to apply the new weight.
+
+This approach allows you to create adaptive learning environments where the importance of different reward components can change over time, aiding in the development of more robust and flexible learning agents.
+
+Sources:
+  - Curriculum Utilities (reference) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - Namespace Isaacsim  Core  Simulation  Manager (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Curriculum Utilities [rag_isaaclab3] (type=reference, rel=0.6598736643791199)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Modifying Reward Weights #
+The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg .
+```
+class modify_reward_weight(ManagerTermBase):
+    """Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+    def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+
+        # obtain term configuration
+        term_name = cfg.params["term_name"]
+        self._term_cfg = env.reward_manager.get_term_cfg(term_name)
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        env_ids: Sequence[int],
+        term_name: str,
+        weight: float,
+        num_steps: int,
+    ) -> float:
+        # update term settings
+        if env.common_step_counter > num_steps:
+            self._term_cfg.weight = weight
+            env.reward_manager.set_term_cfg(term_name, self._term_cfg)
+
+        return self._term_cfg.weight
+```
+Usage example :
+```
+from isaaclab.managers import CurriculumTermCfg
+import isaaclab.managers.mdp as mdp
+
+# After 100k steps, set the "sparse_reward" term weight to 0.5
+sparse_reward_schedule = CurriculumTermCfg(
+    func=mdp.modify_reward_weight,
+    params={
+        "term_name": "sparse_reward",
+        "weight": 0.5,
+        "num_steps": 100_000,
+    }
+)
+```
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6581040024757385)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6449325084686279)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Moved initialization of episode_length_buf outside of load_managers() of ManagerBasedRLEnv to make it available for mdp functions.
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6442652344703674)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Task Config #
+Each environment should specify its own config class that holds task specific parameters, such as the dimensions of the
+observation and action buffers. Reward term scaling parameters can also be specified in the config class.
+The following parameters must be set for each environment config:
+```
+decimation = 2
+episode_length_s = 5.0
+action_space = 1
+observation_space = 4
+state_space = 0
+```
+Note that the maximum episode length parameter (now episode_length_s ) is in seconds instead of steps as it was
+in IsaacGymEnvs. To convert between step count to seconds, use the equation: episode_length_s = dt * decimation * num_steps
+- [5] [merged] Namespace Isaacsim  Core  Simulation  Manager [rag_isaacsim_api3] (type=api, rel=0.6168842315673828)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__core__simulation__manager.html
+  Content:
+Classes #
+Listener class for USD object change notifications.
+- [6] [merged] Ognisaactimesplitter [rag_isaacsim_api3] (type=reference, rel=0.611758828163147)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacTimeSplitter.html
+  Content:
+Isaac Time Splitter #
+Spit time values
+- [7] [merged] Ognisaacreadsimulationtimeannotator [rag_isaacsim_api3] (type=reference, rel=0.5992529988288879)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadSimulationTimeAnnotator.html
+  Content:
+Isaac Read Simulation Time Annotator #
+Holds values related to simulation timestamps
+- [8] [merged] Namespace Omni  Kit [rag_isaacsim_api3] (type=api, rel=0.5942707061767578)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_omni__kit.html
+  Content:
+Classes #
+Class for synchronizing multiple run loops.
+- [9] [merged] Intro To Usd [rag_isaacsim3] (type=reference, rel=0.6416762471199036)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/intro_to_usd.html
+  Content:
+Learning Objectives #
+This tutorial covers how to:
+save USD stages
+load and reference existing USD stages
+Organize stage tree hierarchy
+- [10] [merged] Tutorial Cloner [rag_isaacsim3] (type=tutorial, rel=0.6413915753364563)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_cloner.html
+  Content:
+Next Steps #
+Continue on to the next tutorial in our Reinforcement Learning Tutorials series, Instanceable Assets , to learn about instanceable assets for improving memory efficiency.
+- [11] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.6245508193969727)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Custom Event-Based Behavior Scripts #
+While behavior scripts are timeline-based by default, some behaviors need to operate independently of the simulation timeline. Event-based scripting allows behaviors to be triggered by custom events , providing greater control over when and how they execute. This is achieved by skipping the default behavior functions and instead listening to and publishing custom events.
+Custom events are defined and managed within Omniverse using an event bus system, enabling scripts to publish or subscribe to these events and facilitating communication between different components or behaviors.
+Event-based scripting offers flexibility by allowing customization of when behaviors are executed, independent of the simulation timeline. It enhances modularity by decoupling behaviors from the core simulation loop, making them more modular. Additionally, it improves scalability by managing complex workflows through orchestrating multiple behaviors via events.
+For example, the volume_stack_randomizer.py script randomizes the stacking of objects by simulating physics before the simulation starts. By using custom events, behaviors can be triggered before the simulation, execution flow can be controlled by starting, stopping, or resetting behaviors based on specific events rather than timeline updates, and performance can be enhanced by avoiding unnecessary computations during each simulation frame through decoupling certain behaviors.
+- [12] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.6213411688804626)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Learning Objectives #
+After completing this tutorial, you will understand how to:
+Use pre-built behavior scripts for common synthetic data generation tasks, including: Location Randomizer - randomizes prim positions within specified bounds for object placement variety Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets Look At Behavior - makes prims continuously face target locations or other prims for camera tracking Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions Texture Randomizer - applies random textures to materials for increased visual variety Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Location Randomizer - randomizes prim positions within specified bounds for object placement variety
+Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets
+Look At Behavior - makes prims continuously face target locations or other prims for camera tracking
+Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions
+Texture Randomizer - applies random textures to materials for increased visual variety
+Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Understand behavior script architecture - how modular Python scripts attach to prims and can be customized through exposed USD attributes, with configurable parameters like update intervals and randomization ranges
+Control behavior execution - configure behaviors to run on timeline events (start, update, stop) or trigger them independently using custom events for advanced workflows
+Create custom behavior scripts - develop your own behaviors using the provided templates and base classes for specific synthetic data generation needs
+Build complex SDG pipelines - combine multiple behaviors, simulations, and events to create sophisticated data generation workflows, such as physics-based object stacking followed by automated data capture

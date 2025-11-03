@@ -1,0 +1,855 @@
+ID: q56
+Question: How to implement custom reset distributions for randomization?
+
+Answer:
+Implementing custom reset distributions for randomization in a reinforcement learning environment allows for more diverse and robust training scenarios. This involves defining how the environment should be initialized at the start of each episode, potentially randomizing positions, orientations, or other state variables to improve generalization.
+
+Here's a step-by-step guide on how to implement custom reset distributions:
+
+### Steps to Implement Custom Reset Distributions
+
+1. **Define Reset Parameters**:
+   - Identify which parameters of the environment you want to randomize during the reset. This could include positions, velocities, orientations, or even environmental features like lighting or obstacles.
+
+2. **Create Randomization Functions**:
+   - Implement functions that generate random values for these parameters. You can use different statistical distributions (e.g., uniform, normal) based on your requirements.
+
+3. **Integrate Randomization into the Reset Method**:
+   - Modify the environment's `reset()` function to apply these randomizations. Ensure that each episode begins with a different state configuration according to your defined distributions.
+
+### Example Implementation
+
+Here’s a generic example using a custom environment with randomization in the reset method:
+
+```python
+import numpy as np
+
+class CustomEnv:
+    def __init__(self):
+        # Define the range for randomization
+        self.position_range = (-10, 10)
+        self.velocity_range = (-1, 1)
+
+    def reset(self):
+        # Randomize initial position and velocity using a uniform distribution
+        initial_position = np.random.uniform(*self.position_range)
+        initial_velocity = np.random.uniform(*self.velocity_range)
+
+        # Set the initial state
+        self.state = {
+            "position": initial_position,
+            "velocity": initial_velocity
+        }
+
+        return self.state
+
+# Example usage
+env = CustomEnv()
+initial_state = env.reset()
+print("Initial State:", initial_state)
+```
+
+### Explanation
+
+- **Randomization Ranges**: The example uses uniform distributions for position and velocity, specified by `position_range` and `velocity_range`. Adjust these ranges to fit your task's requirements.
+
+- **Reset Method**: The `reset()` method applies the randomization logic each time it's called, ensuring that the environment starts with a different configuration every episode.
+
+### Advanced Randomization Techniques
+
+1. **Custom Distributions**:
+   - Beyond uniform distributions, you can use normal, exponential, or any other statistical distribution to sample initial conditions, depending on the application.
+
+2. **Conditional Randomization**:
+   - Implement logic to randomize based on certain conditions or constraints, ensuring that the random initial states are valid or meet specific criteria.
+
+3. **Complex Initialization**:
+   - For more complex environments, consider randomizing multiple aspects, such as agent configurations, environmental layouts, or external influences like wind or lighting.
+
+### Example with Complex Randomization
+
+```python
+class AdvancedEnv:
+    def __init__(self):
+        self.light_intensity_range = (0.5, 1.5)
+        self.object_count_range = (1, 5)
+
+    def reset(self):
+        # Randomize light intensity
+        light_intensity = np.random.uniform(*self.light_intensity_range)
+
+        # Randomize the number of objects in the environment
+        object_count = np.random.randint(*self.object_count_range)
+
+        # Initialize objects with random properties
+        objects = [{"size": np.random.uniform(0.1, 1.0)} for _ in range(object_count)]
+
+        # Set the initial state
+        self.state = {
+            "light_intensity": light_intensity,
+            "objects": objects
+        }
+
+        return self.state
+
+# Example usage
+env = AdvancedEnv()
+initial_state = env.reset()
+print("Initial State with Complex Randomization:", initial_state)
+```
+
+### Conclusion
+
+Implementing custom reset distributions enhances the training of reinforcement learning agents by exposing them to a wider variety of initial conditions. This approach helps improve generalization and robustness, especially in complex environments. By carefully designing the randomization process, you ensure that the agent can adapt to diverse scenarios, leading to better performance and resilience.
+
+Sources:
+  - Tutorial Replicator Getting Started (tutorial) [rag_isaacsim]
+  - Tutorial Replicator Scene Based Sdg (tutorial) [rag_isaacsim]
+  - Tutorial Replicator Getting Started (tutorial) [rag_isaacsim]
+  - Tutorial Replicator Isaac Randomizers (tutorial) [rag_isaacsim]
+  - Tutorial Replicator Getting Started (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Tutorial Replicator Getting Started [rag_isaacsim] (type=tutorial, rel=0.630815327167511)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_getting_started.html#tutorial_replicator_getting_started.html#dlss-quality-mode-for-sdg
+  Content:
+When using Replicator for synthetic data generation (SDG) workflows, it is recommended to set the DLSS model to Quality mode to avoid rendering artifacts. At lower resolutions (especially below 600x600), the default Performance mode may cause issues such as transparent or incorrectly rendered edges in the generated images.
+import carb.settings # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)) carb . settings . get_settings () . set ( "/rtx/post/dlss/execMode" , 2 )
+import carb.settings # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)) carb . settings . get_settings () . set ( "/rtx/post/dlss/execMode" , 2 )
+
+```
+import
+ 
+carb.settings
+
+# Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto))
+
+carb
+.
+settings
+.
+get_settings
+()
+.
+set
+(
+"/rtx/post/dlss/execMode"
+,
+ 
+2
+)
+
+```
+
+Custom Event Randomizations # To provide flexibility, replicator randomizers can be triggered independently using custom events. This is achieved by registering the randomizer trigger through trigger.on_custom_event and activating it with utils.send_og_event . For instance, the following example creates a randomization graph for a dome light and randomizes its color. The randomization graph is then triggered manually through its custom event name. The step() function does not trigger this randomization graph. # Create a randomization graph for creating a dome light and randomizing its color with rep . trigger . on_custom_event ( event_name = "randomize_dome_light_color" ): rep . create . light ( light_type = "Dome" , color = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) # Trigger the randomization graph using its custom event name rep . utils . send_og_event ( event_name = "randomize_dome_light_color" ) An example snippet for custom events is also available here .
+- [2] [merged] Tutorial Replicator Scene Based Sdg [rag_isaacsim] (type=tutorial, rel=0.621266782283783)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_scene_based_sdg.html#tutorial_replicator_scene_based_sdg.html#domain-randomization
+  Content:
+combined_range_arr
+ 
+=
+ 
+compute_combined_aabb
+(
+bb_cache
+,
+ 
+[
+forklift_prim
+.
+GetPrimPath
+(),
+ 
+pallet_prim
+.
+GetPrimPath
+()])
+
+pos_min
+ 
+=
+ 
+(
+combined_range_arr
+[
+0
+],
+ 
+combined_range_arr
+[
+1
+],
+ 
+6
+)
+
+pos_max
+ 
+=
+ 
+(
+combined_range_arr
+[
+3
+],
+ 
+combined_range_arr
+[
+4
+],
+ 
+7
+)
+
+def
+ 
+randomize_lights
+():
+
+lights
+ 
+=
+ 
+rep
+.
+create
+.
+light
+(
+
+light_type
+=
+"Sphere"
+,
+
+color
+=
+rep
+.
+distribution
+.
+uniform
+((
+0.2
+,
+ 
+0.1
+,
+ 
+0.1
+),
+ 
+(
+0.9
+,
+ 
+0.8
+,
+ 
+0.8
+)),
+
+intensity
+=
+rep
+.
+distribution
+.
+uniform
+(
+500
+,
+ 
+2000
+),
+
+position
+=
+rep
+.
+distribution
+.
+uniform
+(
+pos_min
+,
+ 
+pos_max
+),
+
+scale
+=
+rep
+.
+distribution
+.
+uniform
+(
+5
+,
+ 
+10
+),
+
+count
+=
+3
+,
+
+)
+
+return
+ 
+lights
+.
+node
+
+```
+
+Similar to the above examples, Replicator has support for many other randomizations. For more information, see Replicatorâs randomizer examples tutorials .
+The registered randomizations are setup to be trigger each frame, at every Nth frame (interval), or manually at specific events.
+# Setup the randomizations to be triggered every frame with rep . trigger . on_frame (): rep . randomizer . scatter_boxes () rep . randomizer . randomize_lights () # Randomize the camera position in the given area above the pallet and look at the pallet prim pallet_cam_min = ( pallet_pos_gf [ 0 ] - 2 , pallet_pos_gf [ 1 ] - 2 , 2 ) pallet_cam_max = ( pallet_pos_gf [ 0 ] + 2 , pallet_pos_gf [ 1 ] + 2 , 4 ) with pallet_cam : rep . modify . pose ( position = rep . distribution . uniform ( pallet_cam_min , pallet_cam_max ), look_at = str ( pallet_prim . GetPrimPath ()), ) # Randomize the camera position in the given height above the forklift driver's seat and look at the pallet prim driver_cam_min = ( driver_cam_pos_gf [ 0 ], driver_cam_pos_gf [ 1 ], driver_cam_pos_gf [ 2 ] - 0.25 ) driver_cam_max = ( driver_cam_pos_gf [ 0 ], driver_cam_pos_gf [ 1 ], driver_cam_pos_gf [ 2 ] + 0.25 ) with driver_cam : rep . modify . pose ( position = rep . distribution . uniform ( driver_cam_min , driver_cam_max ), look_at = str ( pallet_prim . GetPrimPath ()), ) # Setup the randomizations to be triggered at every nth frame (interval) with rep . trigger . on_frame ( interval = 4 ): top_view_cam_min = ( foklift_pos_gf [ 0 ], foklift_pos_gf [ 1 ], 9 ) top_view_cam_max = ( foklift_pos_gf [ 0 ], foklift_pos_gf [ 1 ], 11 ) with top_view_cam : rep . modify . pose ( position = rep . distribution . uniform ( top_view_cam_min , top_view_cam_max ), rotation = rep . distribution . uniform (( 0 , - 90 , - 30 ), ( 0 , - 90 , 30 )), ) # Setup the randomizations to be manually triggered at specific times with rep . trigger . on_custom_event ( "randomize_cones" ): rep . randomizer . place_cones ()
+# Setup the randomizations to be triggered every frame with rep . trigger . on_frame (): rep . randomizer . scatter_boxes () rep . randomizer . randomize_lights () # Randomize the camera position in the given area above the pallet and look at the pallet prim pallet_cam_min = ( pallet_pos_gf [ 0 ] - 2 , pallet_pos_gf [ 1 ] - 2 , 2 ) pallet_cam_max = ( pallet_pos_gf [ 0 ] + 2 , pallet_pos_gf [ 1 ] + 2 , 4 ) with pallet_cam : rep . modify . pose ( position = rep . distribution . uniform ( pallet_cam_min , pallet_cam_max ), look_at = str ( pallet_prim . GetPrimPath ()), ) # Randomize the camera position in the given height above the forklift driver's seat and look at the pallet prim driver_cam_min = ( driver_cam_pos_gf [ 0 ], driver_cam_pos_gf [ 1 ], driver_cam_pos_gf [ 2 ] - 0.25 ) driver_cam_max = ( driver_cam_pos_gf [ 0 ], driver_cam_pos_gf [ 1 ], driver_cam_pos_gf [ 2 ] + 0.25 ) with driver_cam : rep . modify . pose ( position = rep . distribution . uniform ( driver_cam_min , driver_cam_max ), look_at = str ( pallet_prim . GetPrimPath ()), ) # Setup the randomizations to be triggered at every nth frame (interval) with rep . trigger . on_frame ( interval = 4 ): top_view_cam_min = ( foklift_pos_gf [ 0 ], foklift_pos_gf [ 1 ], 9 ) top_view_cam_max = ( foklift_pos_gf [ 0 ], foklift_pos_gf [ 1 ], 11 ) with top_view_cam : rep . modify . pose ( position = rep . distribution . uniform ( top_view_cam_min , top_view_cam_max ), rotation = rep . distribution . uniform (( 0 , - 90 , - 30 ), ( 0 , - 90 , 30 )), ) # Setup the randomizations to be manually triggered at specific times with rep . trigger . on_custom_event ( "randomize_cones" ): rep . randomizer . place_cones ()
+
+```
+# Setup the randomizations to be triggered every frame
+
+with
+ 
+rep
+.
+trigger
+.
+on_frame
+():
+- [3] [merged] Tutorial Replicator Getting Started [rag_isaacsim] (type=tutorial, rel=0.620796799659729)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_getting_started.html#tutorial_replicator_getting_started.html#custom-randomizations-replicator-graph-and-usd-api
+  Content:
+```
+import
+ 
+os
+
+import
+ 
+random
+
+from
+ 
+isaacsim
+ 
+import
+ 
+SimulationApp
+
+simulation_app
+ 
+=
+ 
+SimulationApp
+(
+launch_config
+=
+{
+"headless"
+:
+ 
+False
+})
+
+import
+ 
+carb.settings
+
+import
+ 
+omni.replicator.core
+ 
+as
+ 
+rep
+
+import
+ 
+omni.usd
+
+from
+ 
+isaacsim.core.utils.semantics
+ 
+import
+ 
+add_labels
+
+from
+ 
+pxr
+ 
+import
+ 
+UsdGeom
+
+# Custom randomizer function using USD API
+
+def
+ 
+randomize_location
+(
+prim
+):
+
+if
+ 
+not
+ 
+prim
+.
+GetAttribute
+(
+"xformOp:translate"
+):
+
+UsdGeom
+.
+Xformable
+(
+prim
+)
+.
+AddTranslateOp
+()
+
+translate
+ 
+=
+ 
+prim
+.
+GetAttribute
+(
+"xformOp:translate"
+)
+
+translate
+.
+Set
+((
+random
+.
+uniform
+(
+-
+1
+,
+ 
+1
+),
+ 
+random
+.
+uniform
+(
+-
+1
+,
+ 
+1
+),
+ 
+random
+.
+uniform
+(
+-
+1
+,
+ 
+1
+)))
+
+def
+ 
+run_example
+():
+
+# Create a new stage and disable capture on play
+
+omni
+.
+usd
+.
+get_context
+()
+.
+new_stage
+()
+
+rep
+.
+orchestrator
+.
+set_capture_on_play
+(
+False
+)
+
+random
+.
+seed
+(
+42
+)
+
+rep
+.
+set_global_seed
+(
+42
+)
+
+# Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)
+
+carb
+.
+settings
+.
+get_settings
+()
+.
+set
+(
+"rtx/post/dlss/execMode"
+,
+ 
+2
+)
+
+# Setup stage
+
+stage
+ 
+=
+ 
+omni
+.
+usd
+.
+get_context
+()
+.
+get_stage
+()
+
+cube
+ 
+=
+ 
+stage
+.
+DefinePrim
+(
+"/World/Cube"
+,
+ 
+"Cube"
+)
+
+add_labels
+(
+cube
+,
+ 
+labels
+=
+[
+"MyCube"
+],
+ 
+instance_name
+=
+"class"
+)
+
+# Create a replicator randomizer with custom event trigger
+
+with
+ 
+rep
+.
+trigger
+.
+on_custom_event
+(
+event_name
+=
+"randomize_dome_light_color"
+):
+
+rep
+.
+create
+.
+light
+(
+light_type
+=
+"Dome"
+,
+ 
+color
+=
+rep
+.
+distribution
+.
+uniform
+((
+0
+,
+ 
+0
+,
+ 
+0
+),
+ 
+(
+1
+,
+ 
+1
+,
+ 
+1
+)))
+
+# Create a render product using the viewport perspective camera
+
+rp
+ 
+=
+ 
+rep
+.
+create
+.
+render_product
+(
+"/OmniverseKit_Persp"
+,
+ 
+(
+512
+,
+ 
+512
+))
+
+# Write data using the basic writer with the rgb and bounding box annotators
+
+writer
+ 
+=
+ 
+rep
+.
+writers
+.
+get
+(
+"BasicWriter"
+)
+
+out_dir
+ 
+=
+ 
+os
+.
+path
+.
+join
+(
+os
+.
+getcwd
+(),
+ 
+"_out_basic_writer_rand"
+)
+
+print
+(
+f
+"Output directory: 
+{
+out_dir
+}
+"
+)
+
+writer
+.
+initialize
+(
+output_dir
+=
+out_dir
+,
+ 
+rgb
+=
+True
+,
+ 
+semantic_segmentation
+=
+True
+,
+ 
+colorize_semantic_segmentation
+=
+True
+)
+
+writer
+.
+attach
+(
+rp
+)
+
+# Trigger a data capture request (data will be written to disk by the writer)
+
+for
+ 
+i
+ 
+in
+ 
+range
+(
+3
+):
+
+print
+(
+f
+"Step 
+{
+i
+}
+"
+)
+
+# Trigger the custom event randomizer every other step
+
+if
+ 
+i
+ 
+%
+ 
+2
+ 
+==
+ 
+1
+:
+
+rep
+.
+utils
+.
+send_og_event
+(
+event_name
+=
+"randomize_dome_light_color"
+)
+
+# Run the custom USD API location randomizer on the prims
+
+randomize_location
+(
+cube
+)
+
+# Since the replicator randomizer is set to trigger on custom events, step will only trigger the writer
+
+rep
+.
+orchestrator
+.
+step
+(
+rt_subframes
+=
+32
+)
+
+# Destroy the render product to release resources by detaching it from the writer first
+
+writer
+.
+detach
+()
+
+rp
+.
+destroy
+()
+
+# Wait for the data to be written to disk
+
+rep
+.
+orchestrator
+.
+wait_until_complete
+()
+
+# Run the example
+
+run_example
+()
+
+# Let the simulation run until it is manually closed
+
+while
+ 
+simulation_app
+.
+is_running
+():
+
+simulation_app
+.
+update
+()
+
+simulation_app
+.
+close
+()
+
+```
+- [4] [merged] Tutorial Replicator Isaac Randomizers [rag_isaacsim] (type=tutorial, rel=0.6177927255630493)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_randomizers.html#tutorial_replicator_isaac_randomizers.html#randomization-snippets
+  Content:
+Examples of randomization using USD and Isaac Sim APIs. These examples demonstrate how to randomize scenes for synthetic data generation (SDG) in scenarios where default replicator randomizers are not sufficient or applicable.
+The snippets are designed to align with the structure and function names used in the replicator example snippets. In comparison they also have the option to write the data to disk by stetting write_data=True .
+Prerequisites:
+Familiarity with USD .
+Familiarity with USD .
+Ability to execute code from the Script Editor .
+Ability to execute code from the Script Editor .
+Understanding basic replicator concepts, such as subframes .
+Understanding basic replicator concepts, such as subframes .
+Randomizing Light Sources # This snippet sets up a new environment containing a cube and a sphere.
+It then spawns a given number of lights and randomizes selected attributes for these lights over a specified number of frames. Randomizing Light Sources 1 import asyncio 2 import os 3 4 import numpy as np 5 import omni.kit.commands 6 import omni.replicator.core as rep 7 import omni.usd 8 from isaacsim.core.utils.semantics import add_labels 9 from pxr import Gf , Sdf , UsdGeom 10 11 omni . usd . get_context () . new_stage () 12 stage = omni . usd . get_context () . get_stage () 13 14 sphere = stage . DefinePrim ( "/World/Sphere" , "Sphere" ) 15 UsdGeom . Xformable ( sphere ) . AddTranslateOp () . Set (( 0.0 , 1.0 , 1.0 )) 16 add_labels ( sphere , labels = [ "sphere" ], instance_name = "class" ) 17 18 cube = stage . DefinePrim ( "/World/Cube" , "Cube" ) 19 UsdGeom . Xformable ( cube ) . AddTranslateOp () . Set (( 0.0 , - 2.0 , 2.0 )) 20 add_labels ( cube , labels = [ "cube" ], instance_name = "class" ) 21 22 plane_path = "/World/Plane" 23 omni . kit . commands . execute ( "CreateMeshPrimWithDefaultXform" , prim_path = plane_path , prim_type = "Plane" ) 24 plane_prim = stage . GetPrimAtPath ( plane_path ) 25 plane_prim . CreateAttribute ( "xformOp:scale" , Sdf . ValueTypeNames . Double3 , False ) . Set ( Gf . Vec3d ( 10 , 10 , 1 )) 26 27 28 def sphere_lights ( num ): 29 lights = [] 30 for i in range ( num ): 31 # "CylinderLight", "DiskLight", "DistantLight", "DomeLight", "RectLight", "SphereLight" 32 prim_type = "SphereLight" 33 next_free_path = omni . usd . get_stage_next_free_path ( stage , f "/World/ { prim_type } " , False ) 34 light_prim = stage . DefinePrim ( next_free_path , prim_type ) 35 UsdGeom . Xformable ( light_prim ) . AddTranslateOp () . Set (( 0.0 , 0.0 , 0.0 )) 36 UsdGeom . Xformable ( light_prim ) . AddRotateXYZOp () . Set (( 0.0 , 0.0 , 0.0 )) 37 UsdGeom . Xformable ( light_prim ) . AddScaleOp () . Set (( 1.0 , 1.0 , 1.0 )) 38 light_prim . CreateAttribute ( "inputs:enableColorTemperature" , Sdf . ValueTypeNames . Bool ) . Set ( True ) 39 light_prim . CreateAttribute ( "inputs:colorTemperature" , Sdf . ValueTypeNames . Float ) . Set ( 6500.0 ) 40 light_prim . CreateAttribute ( "inputs:radius" , Sdf . ValueTypeNames . Float ) . Set ( 0.5 ) 41 light_prim . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 30000.0 ) 42 light_prim . CreateAttribute ( "inputs:color" , Sdf . ValueTypeNames . Color3f ) . Set (( 1.0 , 1.0 , 1.0 )) 43 light_prim . CreateAttribute ( "inputs:exposure" , Sdf . ValueTypeNames . Float ) . Set ( 0.0 ) 44 light_prim . CreateAttribute ( "inputs:diffuse" , Sdf . ValueTypeNames . Float ) . Set ( 1.0 ) 45 light_prim . CreateAttribute ( "inputs:specular" , Sdf . ValueTypeNames . Float ) . Set ( 1.0 ) 46 lights . append ( light_prim ) 47 return lights 48 49 50 async def run_randomizations_async ( num_frames , lights , write_data = True , delay = 0 ): 51 if write_data : 52 writer = rep . WriterRegistry . get ( "BasicWriter" ) 53 out_dir = os . path . join ( os . getcwd (), "_out_rand_lights" ) 54 print ( f "Writing data to { out_dir } .." ) 55 writer . initialize ( output_dir = out_dir , rgb = True ) 56 rp = rep . create . render_product ( "/OmniverseKit_Persp" , ( 512 , 512 )) 57 writer . attach ( rp ) 58 59 for _ in range ( num_frames ): 60 for light in lights : 61 light . GetAttribute ( "xformOp:translate" ) . Set ( 62 ( np . random . uniform ( - 5 , 5 ), np . random . uniform ( - 5 , 5 ), np . random . uniform ( 4 , 6 )) 63 ) 64 scale_rand = np . random . uniform ( 0.5 , 1.5 ) 65 light . GetAttribute ( "xformOp:scale" ) . Set (( scale_rand , scale_rand , scale_rand )) 66 light . GetAttribute ( "inputs:colorTemperature" ) . Set ( np . random . normal ( 4500 , 1500 )) 67 light . GetAttribute ( "inputs:intensity" ) . Set ( np . random . normal ( 25000 , 5000 )) 68 light . GetAttribute ( "inputs:color" ) . Set ( 69 ( np . random . uniform ( 0.1 , 0.9 ), np . random . uniform ( 0.1 , 0.9 ), np . random . uniform ( 0.1 , 0.9 )) 70 ) 71 72 if write_data : 73 await rep . orchestrator . step_async ( rt_subframes = 16 ) 74 else : 75 await omni . kit . app . get_app () . next_update_async () 76 if delay > 0 : 77 await asyncio . sleep ( delay ) 78 79 80 num_frames = 10 81 lights = sphere_lights ( 10 ) 82 asyncio . ensure_future ( run_randomizations_async ( num_frames = num_frames , lights = lights , delay = 0.2 ))
+- [5] [merged] Tutorial Replicator Getting Started [rag_isaacsim] (type=tutorial, rel=0.6168374419212341)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_getting_started.html#tutorial_replicator_getting_started.html#custom-writer-and-annotators-with-multiple-cameras
+  Content:
+The output directory will contain the captured data, including RGB with the 3D bounding box annotations as overlays together with .json files with the frame data. The annotator and custom writer data is printed to the terminal.
+Custom Randomizations: Replicator Graph and USD API # This example demonstrates creating a custom randomization using Replicatorâs graph-based randomizers triggered by custom events and a custom USD API-based randomization. A dome lightâs color is randomized through custom events, while a cubeâs location is randomized through USD API. Data is captured using the BasicWriter with semantic segmentation. The standalone example can also be run directly (on Windows use python.bat instead of python.sh ): ./python.sh standalone_examples/api/isaacsim.replicator.examples/sdg_getting_started_03.py Script Editor import asyncio import os import random import carb.settings import omni.kit.app import omni.replicator.core as rep import omni.usd from isaacsim.core.utils.semantics import add_labels from pxr import UsdGeom # Custom randomizer function using USD API def randomize_location ( prim ): if not prim . GetAttribute ( "xformOp:translate" ): UsdGeom . Xformable ( prim ) . AddTranslateOp () translate = prim . GetAttribute ( "xformOp:translate" ) translate . Set (( random . uniform ( - 2 , 2 ), random . uniform ( - 2 , 2 ), random . uniform ( - 2 , 2 ))) async def run_example_async (): # Create a new stage and disable capture on play omni . usd . get_context () . new_stage () rep . orchestrator . set_capture_on_play ( False ) random . seed ( 42 ) rep . set_global_seed ( 42 ) # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) # Setup stage stage = omni . usd . get_context () . get_stage () cube = stage . DefinePrim ( "/World/Cube" , "Cube" ) add_labels ( cube , labels = [ "MyCube" ], instance_name = "class" ) # Create a replicator randomizer with custom event trigger with rep . trigger . on_custom_event ( event_name = "randomize_dome_light_color" ): rep . create . light ( light_type = "Dome" , color = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) # Create a render product using the viewport perspective camera rp = rep . create . render_product ( "/OmniverseKit_Persp" , ( 512 , 512 )) # Write data using the basic writer with the rgb and bounding box annotators writer = rep . writers . get ( "BasicWriter" ) out_dir = os . path . join ( os . getcwd (), "_out_basic_writer_rand" ) print ( f "Output directory: { out_dir } " ) writer . initialize ( output_dir = out_dir , rgb = True , semantic_segmentation = True , colorize_semantic_segmentation = True ) writer . attach ( rp ) # Trigger a data capture request (data will be written to disk by the writer) for i in range ( 3 ): print ( f "Step { i } " ) # Trigger the custom event randomizer every other step if i % 2 == 1 : rep . utils . send_og_event ( event_name = "randomize_dome_light_color" ) # Run the custom USD API location randomizer on the prims randomize_location ( cube ) # Since the replicator randomizer is set to trigger on custom events, step will only trigger the writer await rep . orchestrator . step_async ( rt_subframes = 32 ) # Destroy the render product to release resources by detaching it from the writer first writer . detach () rp . destroy () # Wait for the data to be written to disk await rep . orchestrator . wait_until_complete_async () # Run the example asyncio . ensure_future ( run_example_async ()) Standalone Application import os import random from isaacsim import SimulationApp simulation_app = SimulationApp ( launch_config = { "headless" : False }) import carb.settings import omni.replicator.core as rep import omni.usd from isaacsim.core.utils.semantics import add_labels from pxr import UsdGeom # Custom randomizer function using USD API def randomize_location ( prim ): if not prim . GetAttribute ( "xformOp:translate" ): UsdGeom . Xformable ( prim ) . AddTranslateOp () translate = prim . GetAttribute ( "xformOp:translate" ) translate . Set (( random . uniform ( - 1 , 1 ), random . uniform ( - 1 , 1 ), random . uniform ( - 1 , 1 ))) def run_example (): # Create a new stage and disable capture on play omni . usd . get_context () . new_stage () rep . orchestrator . set_capture_on_play ( False ) random . seed ( 42 ) rep . set_global_seed ( 42 ) # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) # Setup stage stage = omni . usd . get_context () . get_stage () cube = stage . DefinePrim ( "/World/Cube" , "Cube" ) add_labels ( cube , labels = [ "MyCube" ], instance_name = "class" ) # Create a replicator randomizer with custom event trigger with rep . trigger . on_custom_event ( event_name = "randomize_dome_light_color" ): rep . create . light ( light_type = "Dome" , color = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) # Create a render product using the viewport perspective camera rp = rep . create . render_product ( "/OmniverseKit_Persp" , ( 512 , 512 )) # Write data using the basic writer with the rgb and bounding box annotators writer = rep . writers . get ( "BasicWriter" ) out_dir = os . path . join ( os . getcwd (), "_out_basic_writer_rand" ) print ( f "Output directory: { out_dir } " ) writer . initialize ( output_dir = out_dir , rgb = True , semantic_segmentation = True , colorize_semantic_segmentation = True ) writer . attach ( rp ) # Trigger a data capture request (data will be written to disk by the writer) for i in range ( 3 ): print ( f "Step { i } " ) # Trigger the custom event randomizer every other step if i % 2 == 1 : rep . utils . send_og_event ( event_name = "randomize_dome_light_color" ) # Run the custom USD API location randomizer on the prims randomize_location ( cube ) # Since the replicator randomizer is set to trigger on custom events, step will only trigger the writer rep . orchestrator . step ( rt_subframes = 32 ) # Destroy the render product to release resources by detaching it from the writer first writer . detach () rp . destroy () # Wait for the data to be written to disk rep . orchestrator . wait_until_complete () # Run the example run_example () # Let the simulation run until it is manually closed while simulation_app . is_running (): simulation_app . update () simulation_app . close () The output directory will contain the RGB and semantic segmentation images with the captured data. The cube is randomized each capture, while the dome light color is randomized every second capture.

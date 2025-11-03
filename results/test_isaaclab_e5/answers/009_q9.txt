@@ -1,0 +1,257 @@
+ID: q9
+Question: How to check if joints are within limits using torch.clamp or comparison operators?
+
+Answer:
+To check if joints are within limits using `torch.clamp` or comparison operators, you can follow these steps:
+
+### Using `torch.clamp`
+
+1. **Define Joint Limits**: You need to specify the minimum and maximum limits for each joint.
+
+2. **Clamp the Joint Values**: Use `torch.clamp` to ensure that each joint value is within the specified limits.
+
+```python
+import torch
+
+# Example joint values
+joint_values = torch.tensor([1.5, -2.0, 0.5, 3.0])
+
+# Define joint limits
+joint_min_limits = torch.tensor([-1.0, -1.5, 0.0, 2.5])
+joint_max_limits = torch.tensor([1.0, 1.5, 1.0, 3.5])
+
+# Clamp the joint values
+clamped_joint_values = torch.clamp(joint_values, min=joint_min_limits, max=joint_max_limits)
+
+print(clamped_joint_values)  # Output will be within the defined limits
+```
+
+### Using Comparison Operators
+
+1. **Compare Joint Values with Limits**: Directly compare each joint value with its respective limit using comparison operators.
+
+2. **Check for Violations**: Determine if any joint values are out of bounds.
+
+```python
+# Example joint values
+joint_values = torch.tensor([1.5, -2.0, 0.5, 3.0])
+
+# Define joint limits
+joint_min_limits = torch.tensor([-1.0, -1.5, 0.0, 2.5])
+joint_max_limits = torch.tensor([1.0, 1.5, 1.0, 3.5])
+
+# Check if joint values are within limits
+within_min_limits = joint_values >= joint_min_limits
+within_max_limits = joint_values <= joint_max_limits
+
+# Determine if any limits are violated
+violations = ~(within_min_limits & within_max_limits)
+
+print(violations)  # Will output a boolean tensor indicating if any limits are violated
+```
+
+### Explanation
+
+- **`torch.clamp`**: This function is used to restrict the values of a tensor within a specified range. It is useful when you want to adjust values to fit within limits automatically.
+
+- **Comparison Operators**: These are used to manually check if each value falls within the specified limits. This method is useful for identifying violations without modifying the original values.
+
+Both methods are effective, but the choice between them depends on whether you want to adjust the values to be within limits (`torch.clamp`) or simply detect violations (comparison operators).
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Function  Common Math 8H 1A8416Fa9143Face9050A37832020C8982 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7635085582733154)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7628375291824341)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Added clamping of joint positions and velocities in event terms for resetting joints. The simulation does not
+throw an error if the set values are out of their range. Hence, users are expected to clamp them before setting.
+Fixed isaaclab.envs.mdp.EMAJointPositionToLimitsActionCfg to smoothen the actions
+at environment frequency instead of simulation frequency.
+Renamed the following functions in isaaclab.envs.mdp() to avoid confusions: Observation: joint_pos_norm() -> joint_pos_limit_normalized() Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction Termination: base_height() -> root_height_below_minimum() Termination: joint_pos_limit() -> joint_pos_out_of_limit() Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit() Termination: joint_vel_limit() -> joint_vel_out_of_limit() Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit() Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Observation: joint_pos_norm() -> joint_pos_limit_normalized()
+Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction
+Termination: base_height() -> root_height_below_minimum()
+Termination: joint_pos_limit() -> joint_pos_out_of_limit()
+Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit()
+Termination: joint_vel_limit() -> joint_vel_out_of_limit()
+Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit()
+Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7614023089408875)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+In isaaclab.assets.Articulation.write_joint_limits_to_sim() , we previously added a check for if default joint positions exceed the
+new limits being set. When this is True, we log a warning message to indicate that the default joint positions will be clipped to be within
+the range of the new limits. However, the warning message can become overly verbose in a randomization setting where this API is called on
+every environment reset. We now default to only writing the message to info level logging if called within randomization, and expose a
+parameter that can be used to choose the logging level desired.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7552800178527832)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed indexing in isaaclab.assets.Articulation.write_joint_limits_to_sim() to correctly process
+non-None env_ids and joint_ids .
+- [5] [merged] Function  Common Math 8H 1A8416Fa9143Face9050A37832020C8982 [rag_isaacsim_api_e5] (type=api, rel=0.7835829854011536)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__common_math_8h_1a8416fa9143face9050a37832020c8982.html
+  Content:
+Clamp #
+T
+Clamps a value between a minimum and maximum range.
+If low > high, the values are swapped before clamping
+T â Type of the values
+a â [in] Value to clamp
+low â [in] Minimum allowed value
+high â [in] Maximum allowed value
+Clamped value in the range [low, high]
+- [6] [merged] Function  Mjcf Usd 8H 1Aa9Fe27C6274335Bb06706933139442E9 [rag_isaacsim_api_e5] (type=api, rel=0.7723487019538879)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__mjcf_usd_8h_1aa9fe27c6274335bb06706933139442e9.html
+  Content:
+applyJointLimits #
+Fully qualified name: isaacsim::asset::importer::mjcf::applyJointLimits
+isaacsim::asset::importer::mjcf:: applyJointLimits
+- [7] [merged] Function  Maths 8H 1Afad1C3D6Ee3B01B74B1415Ef33D11504 [rag_isaacsim_api_e5] (type=api, rel=0.7611182928085327)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1afad1c3d6ee3b01b74b1415ef33d11504.html
+  Content:
+getClosestAxis #
+getClosestAxis
+- [8] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7461290955543518)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [9] [merged] Rig Closed Loop Structures [rag_isaacsim_e5] (type=reference, rel=0.7556338310241699)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Adjusting Joints Post Import #
+Sometimes a limitation with the Onshape Client API causes the joints to become flipped 180 degrees from the drawing. To fix that, select the joints that are flipped, and apply an equal 180 degrees offset in Rotation 0 and Rotation 1 X axis. With the asset you imported, this was the case on the four joints.
+The joints [left, right]_outer_finger_joint require limits [0,180] and [finger_joint, right_outer_knuckle_joint] require limits [0, 75]. Leave all other joints unconstrained.
+Add fingertip physics material to increase the friction contact:
+Open the Menu Create > Physics > Physics Material .
+Select Rigid Body Material .
+Rename the material to fingertip_material .
+Set both friction coefficients to 0.8 (default rubber) and friction Combine Mode Max .
+Select right_inner_finger and left_inner_finger . Scroll down to Physics , in Physics materials on selected models pick the created material.
+- [10] [merged] Rmpflow [rag_isaacsim_e5] (type=reference, rel=0.7507398128509521)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/rmpflow.html
+  Content:
+Joint Limit RMP ( joint_limit_rmp ) #
+Purpose: Avoids joint limits.
+Definition: This is a one-dimensional RMP that depends on a single
+c-space coordinate (joint) and a corresponding upper or lower joint limit as specified in
+the URDF for the robot.  If a robot has \(N\) joints, it follows that a total of \(2N\) joint limit RMPs will be introduced.  The joint limits specified in the URDF can be padded
+(that is, made more conservative) by entering positive padding values in the joint_limit_buffers array in the RMPflow configuration file.  For a given joint, the same padding value is used
+for both upper and lower limits.
+The task space for this RMP consists of a shifted and scaled c-space coordinate, measuring
+the scaled distance to either the upper or lower joint limit.  Without loss of generality,
+we consider a lower joint limit RMP.  If \(q\) is the c-space coordinate for a given
+joint, and \(q_\textrm{upper}\) and \(q_\textrm{lower}\) are the upper and lower
+limits for that joint, respectively, we define:
+The acceleration for that coordinate is then given by:
+The metric (inertia matrix) is a scalar given by:
+Parameters:
+Name
+Symbol
+Units
+Meaning
+metric_scalar
+\(\mu\)
+-
+Overall priority weight relative to other RMPs
+metric_length_scale
+\(\ell_m\)
+-
+Length scale controlling ramp-up of metric as joint limit is approached
+metric_exploder_eps
+\(\epsilon_m\)
+-
+Offset determining \(x\) value at which metric diverges
+metric_velocity_gate_length_scale
+\(v_m\)
+s -1
+Scale determining rate at which metric increases with velocity in direction of barrier
+accel_damper_gain
+\(k_d\)
+s -1
+Damping gain
+accel_potential_gain
+\(k_p\)
+s -2
+Gain multiplying position barrier term
+accel_potential_exploder_length_scale
+\(\ell_p\)
+-
+Length scale controlling steepness of position barrier
+accel_potential_exploder_eps
+\(\epsilon_p\)
+-
+Offset limiting divergence of position barrier strength
+- [11] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7489161491394043)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Verify Joint Configuration #
+To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration.
+Play the simulation.
+Open the script editor by clicking on Window > Script Editor .
+Copy and paste the following snippet into the script editor.
+Run the snippet by clicking on the Run button.
+```
+1from isaacsim.core.prims import SingleArticulation
+2
+3prim_path = "/h1"
+4prim = SingleArticulation(prim_path=prim_path, name="h1")
+5print(prim.dof_names)
+6print(prim.dof_properties)
+```
+Verify that you see the console output like the following:
+```
+['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow']
+[(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -2.86999965, 2.86999965, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -2.86999965, 2.86999965, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027,  4.99619198)
+(0,  True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027,  4.99619198)
+(0,  True, -0.33999997, 3.1099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -3.1099999 , 0.33999997, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -1.29999983, 4.44999933, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -4.44999933, 1.29999983, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -0.86999995, 0.51999992, 1, 100.00003815, 100.,  19.99622726,  4.00000191)
+(0,  True, -0.86999995, 0.51999992, 1, 100.00003815, 100.,  19.99622726,  4.00000191)
+(0,  True, -1.24999988, 2.6099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -1.24999988, 2.6099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)]
+```
+The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file.
+For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 .
+- [12] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.7480143904685974)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Torque Control #
+```
+1from omni.isaac.dynamic_control import _dynamic_control
+2import numpy as np
+3dc = _dynamic_control.acquire_dynamic_control_interface()
+4articulation = dc.get_articulation("/Franka")
+5dc.wake_up_articulation(articulation)
+6joint_efforts = [-np.random.rand(9) * 1000]
+7dc.set_articulation_dof_efforts(articulation, joint_efforts)
+```

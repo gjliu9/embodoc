@@ -1,0 +1,480 @@
+ID: q25
+Question: How to calculate linear and angular momentum of the robot?
+
+Answer:
+The provided documentation does not contain specific information on how to calculate the linear and angular momentum of a robot. 
+
+Generally, to calculate the linear and angular momentum of a robot, you would use the following approaches:
+
+### Linear Momentum
+Linear momentum (\( \mathbf{p} \)) of a robot can be calculated using the formula:
+\[ \mathbf{p} = m \cdot \mathbf{v} \]
+where:
+- \( m \) is the mass of the robot.
+- \( \mathbf{v} \) is the linear velocity vector of the robot's center of mass.
+
+### Angular Momentum
+Angular momentum (\( \mathbf{L} \)) about a point can be calculated using:
+\[ \mathbf{L} = \mathbf{r} \times (m \cdot \mathbf{v}) + \mathbf{I} \cdot \boldsymbol{\omega} \]
+where:
+- \( \mathbf{r} \) is the position vector from the point about which you are calculating the angular momentum to the robot's center of mass.
+- \( m \) is the mass of the robot.
+- \( \mathbf{v} \) is the linear velocity.
+- \( \mathbf{I} \) is the inertia tensor of the robot about its center of mass.
+- \( \boldsymbol{\omega} \) is the angular velocity vector of the robot.
+
+These calculations require specific dynamic properties of the robot, such as mass distribution and velocities, which are typically obtained from the robot's physical model or simulation environment. If you have access to such a model or environment, you can extract these values to perform the calculations.
+
+If you need more specific guidance or examples, please refer to the dynamics and physics simulation documentation related to your robot or simulation environment.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Exploring the RL problem (reference) [rag_isaaclab3]
+  - Ognquinticpathplanner (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.688119649887085)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.assets.RigidObject.set_external_force_and_torque() method to correctly
+deal with the body indices.
+Fixed a bug in the isaaclab.utils.math.wrap_to_pi() method to prevent self-assignment of
+the input tensor.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6564045548439026)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Simplified the physics material application in the rigid object and legged robot classes.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6554327011108398)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added configuration for the Inverted Double Pendulum on a Cart robot.
+- [4] [merged] Exploring the RL problem [rag_isaaclab3] (type=reference, rel=0.6529812812805176)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [5] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.696999728679657)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [6] [merged] Ognstanleycontrolpid [rag_isaacsim_api3] (type=reference, rel=0.69145268201828)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Current Speed ( inputs:currentSpeed )
+vectord[3]
+Current linear velocity of the robot
+[0.0, 0.0, 0.0]
+Draw Path ( inputs:drawPath )
+bool
+Draw the provided path curve onto the stage
+False
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Gains ( inputs:gains )
+double[3]
+control, velocity and steering gains
+[0.5, 0.1, 0.0872665]
+Max Velocity ( inputs:maxVelocity )
+double
+Maximum linear velocity of the robot
+1.5
+Path Arrays ( inputs:pathArrays )
+double[]
+The path v, x, y, and yaw arrays
+[]
+Reached Goal ( inputs:reachedGoal )
+bool[]
+Position and orientation thresholds at target
+[False, False]
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the centers of the front and rear wheels
+0.4132
+- [7] [merged] Ognackermanncontrollerdeprecated [rag_isaacsim_api3] (type=reference, rel=0.6819202303886414)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnAckermannControllerDeprecated.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+DT ( inputs:DT )
+double
+Delta time for the simulation step
+0.0
+Acceleration ( inputs:acceleration )
+double
+Desired forward acceleration for the robot in m/s^2
+1.0
+Current Linear Velocity ( inputs:currentLinearVelocity )
+vectord[3]
+Current linear velocity of the robot in m/s
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Invert Steering Angle ( inputs:invertSteeringAngle )
+bool
+Flips the sign of the steering angle, Set to true for rear wheel steering
+False
+Max Wheel Rotation ( inputs:maxWheelRotation )
+double
+Maximum angle of rotation for the front wheels in radians
+6.28
+Max Wheel Velocity ( inputs:maxWheelVelocity )
+double
+Maximum angular velocity of the robot wheel in rad/s
+100000
+Speed ( inputs:speed )
+double
+Desired forward speed in m/s
+1.0
+Steering Angle ( inputs:steeringAngle )
+double
+Desired virtual angle in radians. Corresponds to the yaw of a virtual wheel located at the center of the front axle. By default it is positive for turning left and negative for turning right for front wheel drive.
+0.0
+Track Width ( inputs:trackWidth )
+double
+Distance between the left and right rear wheels of the robot in meters
+0.0
+Turning Wheel Radius ( inputs:turningWheelRadius )
+double
+Radius of the front wheels of the robot in meters
+0.0
+Use Acceleration ( inputs:useAcceleration )
+bool
+Use acceleration as an input, Set to false to use speed as input instead
+False
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the front and rear axles of the robot in meters
+0.0
+- [8] [merged] Ognackermann [rag_isaacsim_api3] (type=reference, rel=0.6817441582679749)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnAckermann.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+DT ( inputs:DT )
+double
+Delta time for the simulation step
+0.0
+Acceleration ( inputs:acceleration )
+double
+Desired forward acceleration for the robot in m/s^2
+0.0
+Current Linear Velocity ( inputs:currentLinearVelocity )
+vectord[3]
+Current linear velocity of the robot in m/s
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Invert Steering Angle ( inputs:invertSteeringAngle )
+bool
+Flips the sign of the steering angle, Set to true for rear wheel steering
+False
+Max Wheel Rotation ( inputs:maxWheelRotation )
+double
+Maximum angle of rotation for the front wheels in radians
+0.0
+Max Wheel Velocity ( inputs:maxWheelVelocity )
+double
+Maximum angular velocity of the robot wheel in rad/s
+0.0
+Speed ( inputs:speed )
+double
+Desired forward speed in m/s
+0.0
+Steering Angle ( inputs:steeringAngle )
+double
+Desired virtual angle in radians. Corresponds to the yaw of a virtual wheel located at the center of the front axle. By default it is positive for turning left and negative for turning right for front wheel drive.
+0.0
+Track Width ( inputs:trackWidth )
+double
+Distance between the left and right rear wheels of the robot in meters
+0.0
+Turning Wheel Radius ( inputs:turningWheelRadius )
+double
+Radius of the front wheels of the robot in meters
+0.0
+Use Acceleration ( inputs:useAcceleration )
+bool
+Use acceleration as an input, Set to false to use speed as input instead
+True
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the front and rear axles of the robot in meters
+0.0
+- [9] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.6876667737960815)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+where \(\omega\) is the desired angular velocity, \(V\) is the desired linear velocity, \(r\) is the radius of the wheels, and \(l_{tw}\) is the distance between them. \(\omega_R\) is the desired right wheel angular velocity and \(\omega_L\) is the desired left wheel angular velocity.
+- [10] [merged] Manipulators Lula Kinematics [rag_isaacsim3] (type=reference, rel=0.682611346244812)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_kinematics.html
+  Content:
+Summary #
+This tutorial reviews how to load the LulaKinematicsSolver class and use it alongside the ArticulationKinematicsSolver helper class to compute forward and inverse kinematics at any frame specified in the robot URDF file.
+- [11] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.6678546071052551)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+OmniGraph Node #
+Input Commands
+description
+execIn
+Input execution
+acceleration
+Desired forward acceleration for the robot in m/s^2
+speed
+Desired forward speed in m/s
+steeringAngle
+Desired steering angle in radians, by default it is positive for turning left for a front wheel drive
+currentLinearVelocity
+Current linear velocity of the robot in m/s
+wheelBase
+Distance between the front and rear axles of the robot in meters
+trackWidth
+Distance between the left and right rear wheels of the robot in meters
+turningWheelRadius
+Radius of the front wheels of the robot in meters
+maxWheelVelocity
+Maximum angular velocity of the robot wheel in rad/s
+invertSteeringAngle
+Flips the sign of the steering angle, Set to true for rear wheel steering
+useAcceleration
+Use acceleration as an input, Set to false to use speed as input instead
+maxWheelRotation
+Maximum angle of rotation for the front wheels in radians
+dt
+Delta time for the simulation step
+Output Commands
+description
+execOut
+Output execution
+leftWheelAngle
+Angle for the left turning wheel in radians
+rightWheelAngle
+Angle for the right turning wheel in radians
+wheelRotationVelocity
+Angular velocity for the turning wheels in rad/s
+- [12] [merged] Rig Closed Loop Structures [rag_isaacsim3] (type=reference, rel=0.6630159616470337)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Preparing For Tests #
+Because the gripper is not connected to anything to move it and test its physical properties, add a structure to later help us test the stability of the gripper:
+Create two Xforms and add the Rigid Body API to them.
+Add a fixed joint from world to the first Xform.
+Add a Prismatic Joint from the first Xform to the second Xform.
+Add a second prismatic joint from the second Xform to base_link .
+Add a Joint drive to the prismatic joints so that you can lift and move forward with a position command.
+In the drives set the following: In the Advanced properties for the joint, set a maximum joint velocity of 5.0. Set the joint limits to [0, 1]. In the joint drive, set the following: Damping: 10000.0 Stiffness: 10000.0
+In the Advanced properties for the joint, set a maximum joint velocity of 5.0.
+Set the joint limits to [0, 1].
+In the joint drive, set the following: Damping: 10000.0 Stiffness: 10000.0
+Damping: 10000.0
+Stiffness: 10000.0
+Make sure to move all joints that were just created outside of the Robotiq_2f_85 prim.
+To assist in checking the grip:
+Create a Cylinder and scale it to [0.05, 0.05, 0.2] .
+Place the cylinder at X=0.12 .
+Create a ground plane and move it to Z=-0.1 .
+To assist in creating these prims, use the following script. You can run them by opening a Script Editor ( Window > Script Editor ) and pasting the code below.
+```
+ 1from pxr import Usd, UsdGeom, UsdPhysics, PhysxSchema, PhysicsSchemaTools, Gf, Sdf
+ 2import omni.usd
+ 3
+ 4stage = omni.usd.get_context().get_stage()
+ 5
+ 6# Create Xform nodes
+ 7xform = UsdGeom.Xform.Define(stage, "/World/Xform")
+ 8xform_1 = UsdGeom.Xform.Define(stage, "/World/Xform_1")
+ 9
+10# Add Physics Rigid Body API to Xform nodes
+11for node in [xform, xform_1]:
+12    UsdPhysics.RigidBodyAPI.Apply(node.GetPrim())
+13
+14# Create Fixed Joint from Xform to Xform_1
+15fixed_joint = UsdPhysics.FixedJoint.Define(stage,xform.GetPath().AppendChild("fixed_joint"))
+16fixed_joint.CreateBody1Rel().SetTargets([str(xform.GetPath())])
+17
+18# Create Prismatic Joints
+19prismatic_joint_1 = UsdPhysics.PrismaticJoint.Define(stage,"/World/Joint_Z")
+20prismatic_joint_1.CreateAxisAttr("Z")
+21prismatic_joint_1.CreateLowerLimitAttr(0.0)
+22prismatic_joint_1.CreateUpperLimitAttr(1.0)
+23prismatic_joint_1.CreateBody0Rel().SetTargets([str(xform.GetPath())])
+24prismatic_joint_1.CreateBody1Rel().SetTargets([str(xform_1.GetPath())])
+25
+26prismatic_joint_2 = UsdPhysics.PrismaticJoint.Define(stage,"/World/Joint_X")
+27prismatic_joint_2.CreateAxisAttr("X")
+28prismatic_joint_2.CreateLowerLimitAttr(0.0)
+29prismatic_joint_2.CreateUpperLimitAttr(1.0)
+30prismatic_joint_2.CreateBody0Rel().SetTargets([str(xform_1.GetPath())])
+31prismatic_joint_2.CreateBody1Rel().SetTargets(["/World/Robotiq_2F_85/base_link"])       # update this to match your robot's base_link prim path
+32
+33# Add Prismatic Joint Drive with damping and stiffness
+34for joint in [prismatic_joint_1, prismatic_joint_2]:
+35    drive = UsdPhysics.DriveAPI.Apply(joint.GetPrim(), "linear")
+36    drive.CreateDampingAttr(10000)
+37    drive.CreateStiffnessAttr(10000)
+38    px_joint = PhysxSchema.PhysxJointAPI.Get(stage, str(joint.GetPath()))
+39    px_joint.CreateMaxJointVelocityAttr().Set(5.0)
+40
+41# Add Ground Plane
+42PhysicsSchemaTools.addGroundPlane(stage, "/World/groundPlane", "Z", 100, Gf.Vec3f(0, 0, -0.1), Gf.Vec3f(1.0))
+43
+44# Create cylinder mesh
+45result, path = omni.kit.commands.execute("CreateMeshPrimCommand", prim_type="Cylinder")
+46# Get the prim
+47cylinder_prim = stage.GetPrimAtPath(path)
+48cylinder_prim.GetAttribute("xformOp:scale").Set((0.05,0.05,0.2))            # if your gripper is oriented differently, you may need to update the position and orientation of this cylinder or gripper accordingly to align them.  You can also do this post-creation.
+49cylinder_prim.GetAttribute("xformOp:translate").Set(( 0.12,0,0))
+50
+51# Add Rigid Body and Mass API to cylinder
+52cylinder_body = UsdPhysics.RigidBodyAPI.Apply(cylinder_prim)
+53UsdPhysics.CollisionAPI.Apply(cylinder_prim)
+54massAPI = UsdPhysics.MassAPI.Apply(cylinder_body.GetPrim())
+55massAPI.CreateMassAttr(0.20)
+56
+57# Create a Physics Scene
+58scene = UsdPhysics.Scene.Define(stage, Sdf.Path("/physicsScene"))
+59physxSceneAPI = PhysxSchema.PhysxSceneAPI.Apply(scene.GetPrim())
+60# This is a Small test scene, no need for GPU Dynamics
+61physxSceneAPI.CreateEnableGPUDynamicsAttr(False)
+```
+Enable the physics inspector by going to Tools > Physics > Physics Inspector .
+Select the Xform , Xform_1 and Robotiq_2F_85 .
+If it doesnât show on the authoring, Start and Stop simulation, then click the refresh button.
+Drag the Joint_X Drive target slider.
+Verify that you see the fingers ragdoll on the screen. Itâs still necessary to Tune the Joint Drives for the fingers.
+Until this point, if you start simulation you will see the fingers rotate freely, and also you will notice collision clipping between the fingers. This is because the fingers do not have drivers that tell them how to move, and because the finger components are connected with joints, there is a natural collision filter between them. This is normal and expected, and you fix it in the next sections.

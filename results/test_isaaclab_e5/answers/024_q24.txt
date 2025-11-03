@@ -1,0 +1,286 @@
+ID: q24
+Question: How to compute center of mass position and velocity?
+
+Answer:
+The provided documentation does not contain explicit instructions or code examples for directly computing the center of mass position and velocity in the IsaacLab framework. However, it does provide some relevant information about working with rigid body properties, including mass and position attributes, which can be useful in understanding how to work with such properties in a simulation environment.
+
+### Relevant Information from the Documentation
+
+1. **Mass and Inertial Properties**:
+   - Document 6 mentions the `MJCFInertial` class, which defines the mass distribution and inertial properties of a rigid body. This includes the mass, center of mass position (`pos`), and moment of inertia tensor.
+
+2. **Rigid Body Properties**:
+   - Document 7 describes `DcRigidBodyProperties` which includes the local pose of the center of mass (`cMassLocalPose`).
+
+3. **Getting Object Properties**:
+   - Document 11 provides a code snippet for inspecting object properties such as world pose and linear velocity. Although it does not specifically mention the center of mass, it shows how to retrieve a rigid body's position and velocity.
+
+### Steps to Compute Center of Mass Position and Velocity
+
+To compute the center of mass position and velocity in a simulation, you would typically need to do the following:
+
+1. **Access the Rigid Body**:
+   - Retrieve the object representing the rigid body from the simulation environment.
+
+2. **Get Center of Mass Properties**:
+   - Use relevant API functions or properties to get the center of mass position. This might involve accessing attributes like `cMassLocalPose` or similar if available.
+
+3. **Calculate Velocity**:
+   - Obtain the linear velocity of the whole body. If the velocity of the center of mass specifically is required, and differs from the body's velocity, further calculations based on rigid body dynamics might be needed.
+
+### Example Code
+
+Here's an example based on Document 11, which shows how to retrieve the position and velocity of a rigid body:
+
+```python
+from isaacsim.examples.interactive.base_sample import BaseSample
+import numpy as np
+from isaacsim.core.api.objects import DynamicCuboid
+
+class HelloWorld(BaseSample):
+    def __init__(self) -> None:
+        super().__init__()
+
+    def setup_scene(self):
+        world = self.get_world()
+        world.scene.add_default_ground_plane()
+        fancy_cube = world.scene.add(
+            DynamicCuboid(
+                prim_path="/World/random_cube",
+                name="fancy_cube",
+                position=np.array([0, 0, 1.0]),
+                scale=np.array([0.5015, 0.5015, 0.5015]),
+                color=np.array([0, 0, 1.0]),
+            ))
+        return
+
+    async def setup_post_load(self):
+        self._world = self.get_world()
+        self._cube = self._world.scene.get_object("fancy_cube")
+        position, orientation = self._cube.get_world_pose()
+        linear_velocity = self._cube.get_linear_velocity()
+        # Output position and velocity
+        print("Cube position is : " + str(position))
+        print("Cube's orientation is : " + str(orientation))
+        print("Cube's linear velocity is : " + str(linear_velocity))
+        return
+```
+
+### Conclusion
+
+If you need to compute the center of mass specifically, ensure your simulation framework provides access to such properties. You may need to consult additional resources or documentation specific to IsaacLab for in-depth methods related to rigid body dynamics and center of mass calculations.
+
+Sources:
+  - isaaclab.sim.schemas (api) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Release Notes (reference) [rag_isaaclab_e5]
+  - Group   Dc State Flags (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] isaaclab.sim.schemas [rag_isaaclab_e5] (type=api, rel=0.6984847187995911)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.schemas.html
+  Content:
+Mass #
+class isaaclab.sim.schemas. MassPropertiesCfg
+Properties to define explicit mass properties of a rigid body.
+See modify_mass_properties() for more information.
+Attributes:
+mass
+The mass of the rigid body (in kg).
+density
+The density of the rigid body (in kg/m^3).
+:float|None mass
+The mass of the rigid body (in kg).
+:float|None density
+The density of the rigid body (in kg/m^3).
+The density indirectly defines the mass of the rigid body. It is generally computed using the collision
+approximation of the body.
+isaaclab.sim.schemas. define_mass_properties
+Apply the mass schema on the input prim and set its properties.
+See modify_mass_properties() for more details on how the properties are set.
+prim_path â The prim path where to apply the rigid body schema.
+cfg â The configuration for the mass properties.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+ValueError â When the prim path is not valid.
+isaaclab.sim.schemas. modify_mass_properties
+Set properties for the mass of a rigid body prim.
+These properties are based on the UsdPhysics.MassAPI schema. If the mass is not defined, the density is used
+to compute the mass. However, in that case, a collision approximation of the rigid body is used to
+compute the density. For more information on the properties, please refer to the documentation .
+prim_path â The prim path of the rigid body.
+cfg â The configuration for the mass properties.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+True if the properties were successfully set, False otherwise.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.6846213340759277)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added base yaw heading and body acceleration into isaaclab.assets.RigidObjectData class.
+These quantities are computed inside the RigidObject class.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.6840844750404358)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added body_pose_w()
+Added body_projected_gravity_b()
+- [4] [merged] Release Notes [rag_isaaclab_e5] (type=reference, rel=0.6776310205459595)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Refactors pose and velocities to link frame and COM frame APIs by @jtigue-bdai
+- [5] [merged] Group   Dc State Flags [rag_isaacsim_api_e5] (type=api, rel=0.7112908363342285)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/group___dc_state_flags.html
+  Content:
+Variables #
+All states.
+Forces/Torques states.
+No state selected.
+Position states.
+Velocity states.
+- [6] [merged] Classisaacsim 1 1Asset 1 1Importer 1 1Mjcf 1 1 M J C F Inertial [rag_isaacsim_api_e5] (type=api, rel=0.706386923789978)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/classisaacsim_1_1asset_1_1importer_1_1mjcf_1_1_m_j_c_f_inertial.html
+  Content:
+MJCFInertial #
+Fully qualified name: isaacsim::asset::importer::mjcf::MJCFInertial
+MJCFInertial
+Inertial properties of a body in the MJCF model.
+Defines the mass distribution and inertial properties of a rigid body. Contains mass, center of mass position, and moment of inertia tensor information needed for dynamics computation.
+Public Functions
+MJCFInertial
+Public Members
+mass
+Total mass of the body.
+pos
+Position of the center of mass relative to the body frame.
+diaginertia
+Diagonal elements of the inertia tensor.
+principalAxes
+Principal axes orientation as a quaternion.
+hasFullInertia
+Whether the full inertia tensor is specified.
+- [7] [merged] Structomni 1 1Isaac 1 1Dynamic  Control 1 1 Dc Rigid Body Properties [rag_isaacsim_api_e5] (type=api, rel=0.7000784277915955)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structomni_1_1isaac_1_1dynamic__control_1_1_dc_rigid_body_properties.html
+  Content:
+DcRigidBodyProperties #
+Fully qualified name: omni::isaac::dynamic_control::DcRigidBodyProperties
+DcRigidBodyProperties
+Properties of a rigid body.
+Contains settings that control the behavior of a rigid body
+Public Members
+mass
+Mass of the rigid body.
+moment
+Moment of inertia of the rigid body.
+cMassLocalPose
+Local pose of the center of mass.
+maxDepenetrationVelocity
+Maximum velocity used for depenetration.
+maxContactImpulse
+Maximum impulse that can be applied at a contact.
+solverPositionIterationCount
+Number of position iterations for the solver.
+solverVelocityIterationCount
+Number of velocity iterations for the solver.
+- [8] [merged] Ogndifferentialcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.698893129825592)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnDifferentialController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Velocity Command ( outputs:velocityCommand )
+double[]
+Velocity commands Units:     linear (m/s)     angular (rad/s)
+[0.0, 0.0]
+- [9] [merged] Ext Isaacsim Inspect Physics [rag_isaacsim_e5] (type=reference, rel=0.7086803317070007)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/ext_isaacsim_inspect_physics.html
+  Content:
+Conventions #
+The simulation data visualizer provides the following information:
+Position : in Stage units [X, Y, Z]
+Rotation : in degrees [X, Y, Z]
+Linear Velocity : in Stage units/s
+Angular Velocity : in degrees/s
+Linear Acceleration : in Stage units/s^2
+Mass : in Stage mass unit
+Moment of Inertia : in Stage mass unit* Stage units^2
+For velocities, thereâs a fourth plot M , which is the magnitude of the vector.
+Articulations and Physics Scenes have residual error reporting. The available residual information is Position and Velocity RMS and Max in Stage units .
+- [10] [merged] Environment Setup [rag_isaacsim_e5] (type=reference, rel=0.6866682767868042)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html
+  Content:
+Set Mass Properties for a Mesh #
+The snippet below shows how to set the mass of a physics object. Density can also be specified as an alternative
+```
+ 1import omni
+ 2from pxr import UsdPhysics
+ 3from omni.physx.scripts import utils
+ 4
+ 5stage = omni.usd.get_context().get_stage()
+ 6result, path = omni.kit.commands.execute("CreateMeshPrimCommand", prim_type="Cube")
+ 7# Get the prim
+ 8cube_prim = stage.GetPrimAtPath(path)
+ 9# Make it a rigid body
+10utils.setRigidBody(cube_prim, "convexHull", False)
+11
+12mass_api = UsdPhysics.MassAPI.Apply(cube_prim)
+13mass_api.CreateMassAttr(10)
+14### Alternatively set the density
+15mass_api.CreateDensityAttr(1000)
+```
+- [11] [merged] Tutorial Core Hello World [rag_isaacsim_e5] (type=tutorial, rel=0.685077965259552)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_hello_world.html
+  Content:
+Inspecting Object Properties #
+Print the world pose and velocity of the cube. The highlighted lines show how you can get the objects using the name and query their properties.
+```
+ 1from isaacsim.examples.interactive.base_sample import BaseSample
+ 2import numpy as np
+ 3from isaacsim.core.api.objects import DynamicCuboid
+ 4
+ 5class HelloWorld(BaseSample):
+ 6    def __init__(self) -> None:
+ 7        super().__init__()
+ 8        return
+ 9
+10    def setup_scene(self):
+11        world = self.get_world()
+12        world.scene.add_default_ground_plane()
+13        fancy_cube = world.scene.add(
+14            DynamicCuboid(
+15                prim_path="/World/random_cube",
+16                name="fancy_cube",
+17                position=np.array([0, 0, 1.0]),
+18                scale=np.array([0.5015, 0.5015, 0.5015]),
+19                color=np.array([0, 0, 1.0]),
+20            ))
+21        return
+22
+23    # Here we assign the class's variables
+24    # this function is called after load button is pressed
+25    # regardless starting from an empty stage or not
+26    # this is called after setup_scene and after
+27    # one physics time step to propagate appropriate
+28    # physics handles which are needed to retrieve
+29    # many physical properties of the different objects
+30    async def setup_post_load(self):
+31        self._world = self.get_world()
+32        self._cube = self._world.scene.get_object("fancy_cube")
+33        position, orientation = self._cube.get_world_pose()
+34        linear_velocity = self._cube.get_linear_velocity()
+35        # will be shown on terminal
+36        print("Cube position is : " + str(position))
+37        print("Cube's orientation is : " + str(orientation))
+38        print("Cube's linear velocity is : " + str(linear_velocity))
+39        return
+```
+- [12] [merged] Examples [rag_isaacsim_e5] (type=reference, rel=0.6836552023887634)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/introduction/examples.html
+  Content:
+Physics Examples #
+PhysX examples
+Warp examples

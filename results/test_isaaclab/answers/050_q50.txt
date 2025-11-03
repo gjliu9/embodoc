@@ -1,0 +1,289 @@
+ID: q50
+Question: How to compute success rate and sparse success rewards?
+
+Answer:
+The provided documentation does not explicitly cover the computation of success rates and sparse success rewards in detail. However, I can provide a general explanation of these concepts based on typical practices in reinforcement learning:
+
+### Success Rate
+The success rate in a reinforcement learning context usually refers to the percentage of episodes where the agent achieves its defined goal. It is calculated by:
+
+1. **Counting Successful Episodes**: Define what constitutes success in your environment (e.g., reaching a target position, completing a task within a time limit).
+2. **Calculate the Rate**: Divide the number of successful episodes by the total number of episodes.
+   ```python
+   success_rate = number_of_successful_episodes / total_number_of_episodes
+   ```
+
+### Sparse Success Rewards
+Sparse success rewards are typically used when you want to incentivize an agent to reach a goal by providing a reward only when the goal is achieved, rather than at each step. This can be implemented as follows:
+
+1. **Define a Success Condition**: Determine the condition under which a reward is given (e.g., when the agent reaches a target location).
+2. **Assign Rewards**: In your reward function, provide a reward only when the success condition is met.
+   ```python
+   def compute_sparse_success_reward(success_condition: bool) -> float:
+       if success_condition:
+           return 1.0  # or any positive reward value
+       else:
+           return 0.0  # no reward if the condition is not met
+   ```
+
+Since the specific details are not covered in the documentation, you would need to implement the success rate and sparse success rewards logic based on the particular goals and conditions of your environment. If there are other parts of the documentation or specific APIs in IsaacLab related to these topics, you would need to refer to those for more detailed guidance.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab3]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - Population Based Training (reference) [rag_isaaclab3]
+  - Define  Scoped Cuda Device 8H 1A51E230147A77F53420Ca1A2Ed190056F (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab3] (type=tutorial, rel=0.6543871760368347)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.649945080280304)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6407612562179565)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [4] [merged] Population Based Training [rag_isaaclab3] (type=reference, rel=0.638096272945404)
+  URL: http://localhost:8090/source/features/population_based_training.html
+  Content:
+Leader / Underperformer Selection #
+Let o_i be each initialized policyâs objective, with mean Î¼ and std Ï .
+Upper and lower performance cuts are:
+```
+upper_cut = max(Î¼ + threshold_std * Ï, Î¼ + threshold_abs)
+lower_cut = min(Î¼ - threshold_std * Ï, Î¼ - threshold_abs)
+```
+Leaders : o_i > upper_cut
+Underperformers : o_i < lower_cut
+The âNatural-Selectionâ rules:
+Only underperformers are acted on (mutated or replaced).
+If leaders exist, replace an underperformer with a random leader; otherwise, self-mutate.
+- [5] [merged] Define  Scoped Cuda Device 8H 1A51E230147A77F53420Ca1A2Ed190056F [rag_isaacsim_api3] (type=api, rel=0.6230141520500183)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/define__scoped_cuda_device_8h_1a51e230147a77f53420ca1a2ed190056f.html
+  Content:
+CU_SUCCEEDED #
+CU_SUCCEEDED
+- [6] [merged] Function  Maths 8H 1A244Dd72C82Cc57441221Eff58F025Cca [rag_isaacsim_api3] (type=api, rel=0.6026521921157837)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a244dd72c82cc57441221eff58f025cca.html
+  Content:
+RandomUnit #
+RandomUnit
+- [7] [merged] Function  Maths 8H 1Aceaadf1A65778A58D4E070662Ab0D1F0 [rag_isaacsim_api3] (type=api, rel=0.6012046337127686)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1aceaadf1a65778a58d4e070662ab0d1f0.html
+  Content:
+PoissonSampleBox3D #
+PoissonSampleBox3D
+- [8] [merged] Function  Quat 8H 1Adbd323783E58F6Bb24941Ef252D6698E [rag_isaacsim_api3] (type=api, rel=0.5998592376708984)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1adbd323783e58f6bb24941ef252d6698e.html
+  Content:
+EulerFromQuatZYX #
+EulerFromQuatZYX
+- [9] [merged] Index [rag_isaacsim3] (type=reference, rel=0.638492226600647)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/utilities/debugging/index.html
+  Content:
+Profiling #
+Profiling Performance Using Tracy
+- [10] [merged] Tutorial Replicator Augmentation [rag_isaacsim3] (type=tutorial, rel=0.5931366086006165)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_augmentation.html
+  Content:
+Data Augmentation #
+Example of using Isaac Sim and Replicator to capture augmented synthetic data.
+- [11] [merged] Lula Rrt [rag_isaacsim3] (type=reference, rel=0.5923107266426086)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/lula_rrt.html
+  Content:
+Lula RRT #
+We provide a Lula implementation of the classic Randomly-Exploring Random Tree (RRT) algorithm to fulfill the PathPlanner interface.  Specifically, the c-space RRT is using RRT-Connect based on [ 2 ] , and the task-space RRT is using Jacobian transpose RRT based on [ 3 ] .  The RRT implementation does not  support orientation targets.
+- [12] [merged] Index [rag_isaacsim3] (type=reference, rel=0.579684317111969)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim

@@ -1,0 +1,229 @@
+ID: q23
+Question: How to get contact normals and frictional forces?
+
+Answer:
+To obtain contact normals and frictional forces in a simulation environment like IsaacSim, you can utilize the APIs provided for accessing detailed contact information. Here’s how you can do it using the contact sensor or RigidPrim objects:
+
+### Steps to Get Contact Normals and Frictional Forces
+
+1. **Set Up Your Simulation**:
+   - Ensure that your simulation environment is initialized and includes the necessary objects that will interact.
+
+2. **Configure Contact Sensors or Use RigidPrim**:
+   - Define contact sensors or use the RigidPrim object to specify the objects for which you want to monitor contact interactions.
+
+3. **Retrieve Contact Data**:
+   - Use APIs like `get_contact_force_data()` and `get_friction_data()` to retrieve detailed contact information.
+
+### Example Implementation
+
+Here’s an example using a RigidPrim to access contact normals and frictional forces:
+
+```python
+import asyncio
+import numpy as np
+from isaacsim.core.api.world import World
+from isaacsim.core.prims import RigidPrim
+from isaacsim.core.api.objects import DynamicCuboid
+from isaacsim.core.api.materials.physics_material import PhysicsMaterial
+from isaacsim.core.utils.stage import create_new_stage_async, update_stage_async
+
+async def contact_info_example():
+    # Create a new simulation stage
+    await create_new_stage_async()
+    if World.instance():
+        World.instance().clear_instance()
+    
+    world = World()
+    world.scene.add_default_ground_plane()
+    await world.initialize_simulation_context_async()
+
+    # Define a physics material
+    material = PhysicsMaterial(
+        prim_path="/World/PhysicsMaterials",
+        static_friction=0.5,
+        dynamic_friction=0.5,
+    )
+
+    # Create a dynamic cuboid with the physics material
+    box = DynamicCuboid(
+        prim_path="/World/Box",
+        size=2,
+        color=np.array([0, 0, 0.5]),
+        mass=1.0
+    )
+    box.apply_physics_material(material)
+
+    # Setup RigidPrim with contact relevant keywords
+    box_view = RigidPrim(
+        prim_paths_expr="/World/Box",
+        positions=np.array([[0, 0, 1.0]]),
+        contact_filter_prim_paths_expr=["/World/defaultGroundPlane/GroundPlane/CollisionPlane"],
+        max_contact_count=10
+    )
+
+    world.scene.add(box_view)
+    await world.reset_async()
+
+    # Apply forces to the box
+    forces = np.array([[10, 0, 0]])
+    box_view.apply_forces(forces)
+    await update_stage_async()
+
+    # Retrieve frictional forces and contact normals
+    friction_forces, _, _, _ = box_view.get_friction_data(dt=1/60)
+    _, _, normals, _, _, _ = box_view.get_contact_force_data(dt=1/60)
+
+    print("Frictional Forces:\n", friction_forces)
+    print("Contact Normals:\n", normals)
+
+# Run the example
+asyncio.ensure_future(contact_info_example())
+```
+
+### Explanation
+
+- **Physics Material**: Defines the frictional properties of the objects.
+- **RigidPrim Configuration**: This setup allows you to receive detailed contact information by specifying which objects to monitor.
+- **Retrieving Data**:
+  - `get_friction_data()`: Provides frictional forces acting on the contact points.
+  - `get_contact_force_data()`: Provides normal forces, contact normals, and other contact-related details.
+
+### Conclusion
+
+By configuring your simulation to monitor specific objects and using the appropriate APIs, you can access detailed contact information such as contact normals and frictional forces. This information can be critical for tasks involving physical interactions, such as manipulation, force control, and grasping.
+
+Sources:
+  - Environment Setup (reference) [rag_isaacsim]
+  - Environment Setup (reference) [rag_isaacsim]
+  - Using an operational space controller (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Environment Setup [rag_isaacsim] (type=reference, rel=0.734470009803772)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html#environment_setup.html#create-rigidcontactview
+  Content:
+More detailed information about the friction and contact forces can be obtained from the get_friction_data and get_contact_force_data respectively.
+These APIs provide all the contact forces and contact points between pairs of the sensor prims and filter prims. get_contact_force_data API provides the contact distances and contact normal vectors as well.
+In the example below, we add three boxes to the scene and apply a tangential force of magnitude 10 to each. Then we use the aforementioned APIs to receive all the contact information and sum across all the contact points to find the friction/normal forces between the boxes and the ground plane.
+1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.core.api.materials.physics_material import PhysicsMaterial 7 from isaacsim.core.utils.stage import create_new_stage_async , update_stage_async 8 9 async def contact_force_example (): 10 g = 10 11 await create_new_stage_async () 12 if World . instance (): 13 World . instance () . clear_instance () 14 world = World () 15 world . scene . add_default_ground_plane () 16 await world . initialize_simulation_context_async () 17 material = PhysicsMaterial ( 18 prim_path = "/World/PhysicsMaterials" , 19 static_friction = 0.5 , 20 dynamic_friction = 0.5 , 21 ) 22 # create three rigid cubes sitting on top of three others 23 for i in range ( 3 ): 24 DynamicCuboid ( 25 prim_path = f "/World/Box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 26 ) . apply_physics_material ( material ) 27 28 # Creating RigidPrim with contact relevant keywords allows receiving contact information 29 # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane 30 box_view = RigidPrim ( 31 prim_paths_expr = "/World/Box_*" , 32 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 33 contact_filter_prim_paths_expr = [ "/World/defaultGroundPlane/GroundPlane/CollisionPlane" ], 34 max_contact_count = 3 * 10 , # we don't expect more than 10 contact points for each box 35 ) 36 37 world . scene . add ( box_view ) 38 await world . reset_async () 39 40 forces = np . array ([[ g , 0 , 0 ], [ g , 0 , 0 ], [ g , 0 , 0 ]]) 41 box_view . apply_forces ( forces ) 42 await update_stage_async () 43 44 # tangential forces 45 friction_forces , friction_points , friction_pair_contacts_count , friction_pair_contacts_start_indices = box_view . get_friction_data ( dt = 1 / 60 ) 46 # normal forces 47 forces , points , normals , distances , pair_contacts_count , pair_contacts_start_indices = box_view . get_contact_force_data ( dt = 1 / 60 ) 48 # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters 49 # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters 50 # use the following tensors to sum across all the contact points 51 force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 52 friction_force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 53 54 # process contacts for each pair i, j 55 for i in range ( pair_contacts_count . shape [ 0 ]): 56 for j in range ( pair_contacts_count . shape [ 1 ]): 57 start_idx = pair_contacts_start_indices [ i , j ] 58 friction_start_idx = friction_pair_contacts_start_indices [ i , j ] 59 count = pair_contacts_count [ i , j ] 60 friction_count = friction_pair_contacts_count [ i , j ] 61 # sum/average across all the contact points for each pair 62 pair_forces = forces [ start_idx : start_idx + count ] 63 pair_normals = normals [ start_idx : start_idx + count ] 64 force_aggregate [ i , j ] = np . sum ( pair_forces * pair_normals , axis = 0 ) 65 66 # sum/average across all the friction pairs 67 pair_forces = friction_forces [ friction_start_idx : friction_start_idx + friction_count ] 68 friction_force_aggregate [ i , j ] = np . sum ( pair_forces , axis = 0 ) 69 70 print ( "friction forces: \n " , friction_force_aggregate ) 71 print ( "contact forces: \n " , force_aggregate ) 72 # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above 73 print ( "contact force matrix: \n " , box_view . get_contact_force_matrix ( dt = 1 / 60 )) 74 # get_net_contact_forces API is the summation of the all forces 75 # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane) 76 # the following is similar to the reduction of the contact force matrix above across the filters 77 print ( "net contact force: \n " , box_view . get_net_contact_forces ( dt = 1 / 60 )) 78 79 80 asyncio . ensure_future ( contact_force_example ())
+1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.core.api.materials.physics_material import PhysicsMaterial 7 from isaacsim.core.utils.stage import create_new_stage_async , update_stage_async 8 9 async def contact_force_example (): 10 g = 10 11 await create_new_stage_async () 12 if World . instance (): 13 World . instance () . clear_instance () 14 world = World () 15 world . scene . add_default_ground_plane () 16 await world . initialize_simulation_context_async () 17 material = PhysicsMaterial ( 18 prim_path = "/World/PhysicsMaterials" , 19 static_friction = 0.5 , 20 dynamic_friction = 0.5 , 21 ) 22 # create three rigid cubes sitting on top of three others 23 for i in range ( 3 ): 24 DynamicCuboid ( 25 prim_path = f "/World/Box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 26 ) . apply_physics_material ( material ) 27 28 # Creating RigidPrim with contact relevant keywords allows receiving contact information 29 # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane 30 box_view = RigidPrim ( 31 prim_paths_expr = "/World/Box_*" , 32 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 33 contact_filter_prim_paths_expr = [ "/World/defaultGroundPlane/GroundPlane/CollisionPlane" ], 34 max_contact_count = 3 * 10 , # we don't expect more than 10 contact points for each box 35 ) 36 37 world . scene . add ( box_view ) 38 await world . reset_async () 39 40 forces = np . array ([[ g , 0 , 0 ], [ g , 0 , 0 ], [ g , 0 , 0 ]]) 41 box_view . apply_forces ( forces ) 42 await update_stage_async () 43 44 # tangential forces 45 friction_forces , friction_points , friction_pair_contacts_count , friction_pair_contacts_start_indices = box_view . get_friction_data ( dt = 1 / 60 ) 46 # normal forces 47 forces , points , normals , distances , pair_contacts_count , pair_contacts_start_indices = box_view . get_contact_force_data ( dt = 1 / 60 ) 48 # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters 49 # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters 50 # use the following tensors to sum across all the contact points 51 force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 52 friction_force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 53 54 # process contacts for each pair i, j 55 for i in range ( pair_contacts_count . shape [ 0 ]): 56 for j in range ( pair_contacts_count . shape [ 1 ]): 57 start_idx = pair_contacts_start_indices [ i , j ] 58 friction_start_idx = friction_pair_contacts_start_indices [ i , j ] 59 count = pair_contacts_count [ i , j ] 60 friction_count = friction_pair_contacts_count [ i , j ] 61 # sum/average across all the contact points for each pair 62 pair_forces = forces [ start_idx : start_idx + count ] 63 pair_normals = normals [ start_idx : start_idx + count ] 64 force_aggregate [ i , j ] = np . sum ( pair_forces * pair_normals , axis = 0 ) 65 66 # sum/average across all the friction pairs 67 pair_forces = friction_forces [ friction_start_idx : friction_start_idx + friction_count ] 68 friction_force_aggregate [ i , j ] = np . sum ( pair_forces , axis = 0 ) 69 70 print ( "friction forces: \n " , friction_force_aggregate ) 71 print ( "contact forces: \n " , force_aggregate ) 72 # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above 73 print ( "contact force matrix: \n " , box_view . get_contact_force_matrix ( dt = 1 / 60 )) 74 # get_net_contact_forces API is the summation of the all forces 75 # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane) 76 # the following is similar to the reduction of the contact force matrix above across the filters 77 print ( "net contact force: \n " , box_view . get_net_contact_forces ( dt = 1 / 60 )) 78 79 80 asyncio . ensure_future ( contact_force_example ())
+- [2] [merged] Environment Setup [rag_isaacsim] (type=reference, rel=0.6685191988945007)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html#environment_setup.html#create-rigidprim
+  Content:
+See the API Documentation for all the possible operations supported by RigidPrim .
+Create RigidContactView # There are scenarios where you are interested in net contact forces on each body and contact forces between specific bodies. This can be achieved via the RigidContactView object managed by the RigidPrim 1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 7 async def example (): 8 if World . instance (): 9 World . instance () . clear_instance () 10 world = World () 11 await world . initialize_simulation_context_async () 12 world . scene . add_default_ground_plane () 13 14 # create three rigid cubes sitting on top of three others 15 for i in range ( 3 ): 16 DynamicCuboid ( prim_path = f "/World/bottom_box_ { i + 1 } " , size = 2 , color = np . array ([ 0.5 , 0 , 0 ]), mass = 1.0 ) 17 DynamicCuboid ( prim_path = f "/World/top_box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 ) 18 19 # as before, create RigidContactView to manipulate bottom boxes but this time specify top boxes as filters to the view object 20 # this allows receiving contact forces between the bottom boxes and top boxes 21 bottom_box = RigidPrim ( 22 prim_paths_expr = "/World/bottom_box_*" , 23 name = "bottom_box" , 24 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 25 contact_filter_prim_paths_expr = [ "/World/top_box_*" ], 26 ) 27 # create a RigidContactView to manipulate top boxes 28 top_box = RigidPrim ( 29 prim_paths_expr = "/World/top_box_*" , 30 name = "top_box" , 31 positions = np . array ([[ 0.0 , 0 , 3.0 ], [ - 5.0 , 0 , 3.0 ], [ 5.0 , 0 , 3.0 ]]), 32 track_contact_forces = True , 33 ) 34 35 world . scene . add ( top_box ) 36 world . scene . add ( bottom_box ) 37 await world . reset_async () 38 39 # net contact forces acting on the bottom boxes 40 print ( bottom_box . get_net_contact_forces ()) 41 # contact forces between the top and the bottom boxes 42 print ( bottom_box . get_contact_force_matrix ()) 43 44 asyncio . ensure_future ( example ()) More detailed information about the friction and contact forces can be obtained from the get_friction_data and get_contact_force_data respectively.
+These APIs provide all the contact forces and contact points between pairs of the sensor prims and filter prims. get_contact_force_data API provides the contact distances and contact normal vectors as well. In the example below, we add three boxes to the scene and apply a tangential force of magnitude 10 to each. Then we use the aforementioned APIs to receive all the contact information and sum across all the contact points to find the friction/normal forces between the boxes and the ground plane. 1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.core.api.materials.physics_material import PhysicsMaterial 7 from isaacsim.core.utils.stage import create_new_stage_async , update_stage_async 8 9 async def contact_force_example (): 10 g = 10 11 await create_new_stage_async () 12 if World . instance (): 13 World . instance () . clear_instance () 14 world = World () 15 world . scene . add_default_ground_plane () 16 await world . initialize_simulation_context_async () 17 material = PhysicsMaterial ( 18 prim_path = "/World/PhysicsMaterials" , 19 static_friction = 0.5 , 20 dynamic_friction = 0.5 , 21 ) 22 # create three rigid cubes sitting on top of three others 23 for i in range ( 3 ): 24 DynamicCuboid ( 25 prim_path = f "/World/Box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 26 ) . apply_physics_material ( material ) 27 28 # Creating RigidPrim with contact relevant keywords allows receiving contact information 29 # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane 30 box_view = RigidPrim ( 31 prim_paths_expr = "/World/Box_*" , 32 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 33 contact_filter_prim_paths_expr = [ "/World/defaultGroundPlane/GroundPlane/CollisionPlane" ], 34 max_contact_count = 3 * 10 , # we don't expect more than 10 contact points for each box 35 ) 36 37 world . scene . add ( box_view ) 38 await world . reset_async () 39 40 forces = np . array ([[ g , 0 , 0 ], [ g , 0 , 0 ], [ g , 0 , 0 ]]) 41 box_view . apply_forces ( forces ) 42 await update_stage_async () 43 44 # tangential forces 45 friction_forces , friction_points , friction_pair_contacts_count , friction_pair_contacts_start_indices = box_view . get_friction_data ( dt = 1 / 60 ) 46 # normal forces 47 forces , points , normals , distances , pair_contacts_count , pair_contacts_start_indices = box_view . get_contact_force_data ( dt = 1 / 60 ) 48 # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters 49 # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters 50 # use the following tensors to sum across all the contact points 51 force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 52 friction_force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 53 54 # process contacts for each pair i, j 55 for i in range ( pair_contacts_count . shape [ 0 ]): 56 for j in range ( pair_contacts_count . shape [ 1 ]): 57 start_idx = pair_contacts_start_indices [ i , j ] 58 friction_start_idx = friction_pair_contacts_start_indices [ i , j ] 59 count = pair_contacts_count [ i , j ] 60 friction_count = friction_pair_contacts_count [ i , j ] 61 # sum/average across all the contact points for each pair 62 pair_forces = forces [ start_idx : start_idx + count ] 63 pair_normals = normals [ start_idx : start_idx + count ] 64 force_aggregate [ i , j ] = np . sum ( pair_forces * pair_normals , axis = 0 ) 65 66 # sum/average across all the friction pairs 67 pair_forces = friction_forces [ friction_start_idx : friction_start_idx + friction_count ] 68 friction_force_aggregate [ i , j ] = np . sum ( pair_forces , axis = 0 ) 69 70 print ( "friction forces: \n " , friction_force_aggregate ) 71 print ( "contact forces: \n " , force_aggregate ) 72 # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above 73 print ( "contact force matrix: \n " , box_view . get_contact_force_matrix ( dt = 1 / 60 )) 74 # get_net_contact_forces API is the summation of the all forces 75 # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane) 76 # the following is similar to the reduction of the contact force matrix above across the filters 77 print ( "net contact force: \n " , box_view . get_net_contact_forces ( dt = 1 / 60 )) 78 79 80 asyncio . ensure_future ( contact_force_example ()) See the API Documentation for more information about RigidContactView .
+- [3] [merged] Using an operational space controller [rag_isaaclab] (type=tutorial, rel=0.6274473667144775)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html#updating-the-states-of-the-robot
+  Content:
+# Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+
+# taking the max of three surfaces as only one should be the contact of interest
+
+ee_force_w
+,
+ 
+_
+ 
+=
+ 
+torch
+.
+max
+(
+torch
+.
+mean
+(
+contact_forces
+.
+data
+.
+net_forces_w_history
+,
+ 
+dim
+=
+1
+),
+ 
+dim
+=
+1
+)
+
+# This is a simplification, only for the sake of testing.
+
+ee_force_b
+ 
+=
+ 
+ee_force_w
+
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot
+.
+data
+.
+joint_pos
+[:,
+ 
+arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+joint_vel
+[:,
+ 
+arm_joint_ids
+]
+
+return
+ 
+(
+
+jacobian_b
+,
+
+mass_matrix
+,
+
+gravity
+,
+
+ee_pose_b
+,
+
+ee_vel_b
+,
+
+root_pose_w
+,
+
+ee_pose_w
+,
+
+ee_force_b
+,
+
+joint_pos
+,
+
+joint_vel
+,
+
+)
+
+```

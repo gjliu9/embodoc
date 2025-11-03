@@ -1,0 +1,269 @@
+ID: q8
+Question: How to access robot.data.dof_limits_lower and dof_limits_upper for joint limits?
+
+Answer:
+The provided documentation does not contain specific information on how to access `robot.data.dof_limits_lower` and `dof_limits_upper` for joint limits. The available documents mention joint limits in the context of URDF files and configurations but do not detail accessing these properties directly in code.
+
+If your framework or environment is based on Isaac Sim or a similar robotics framework, typically, joint limits might be accessed through attributes of a robot model or simulation environment, possibly involving API calls or querying the robot's configuration. However, the specific method to access these properties would depend on the API or framework in use.
+
+To find the exact method to access these properties, please refer to the documentation specific to the robotics framework or simulation environment you are using, or provide more context so that a more targeted search can be conducted. If you have access to the source code or API documentation, searching for these property names might also provide insights into where and how they are defined or accessed.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Ognisaacarticulationcontroller (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7378308176994324)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed indexing in isaaclab.assets.Articulation.write_joint_limits_to_sim() to correctly process
+non-None env_ids and joint_ids .
+- [2] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.7327033877372742)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Reverts the setting of joint velocity limits for implicit actuators
+Removes disable_contact_processing flag from SimulationContext
+Reverts to old render settings in kit experience files
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7243464589118958)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+In isaaclab.assets.Articulation.write_joint_limits_to_sim() , we previously added a check for if default joint positions exceed the
+new limits being set. When this is True, we log a warning message to indicate that the default joint positions will be clipped to be within
+the range of the new limits. However, the warning message can become overly verbose in a randomization setting where this API is called on
+every environment reset. We now default to only writing the message to info level logging if called within randomization, and expose a
+parameter that can be used to choose the logging level desired.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7171314358711243)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Added clamping of joint positions and velocities in event terms for resetting joints. The simulation does not
+throw an error if the set values are out of their range. Hence, users are expected to clamp them before setting.
+Fixed isaaclab.envs.mdp.EMAJointPositionToLimitsActionCfg to smoothen the actions
+at environment frequency instead of simulation frequency.
+Renamed the following functions in isaaclab.envs.mdp() to avoid confusions: Observation: joint_pos_norm() -> joint_pos_limit_normalized() Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction Termination: base_height() -> root_height_below_minimum() Termination: joint_pos_limit() -> joint_pos_out_of_limit() Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit() Termination: joint_vel_limit() -> joint_vel_out_of_limit() Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit() Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Observation: joint_pos_norm() -> joint_pos_limit_normalized()
+Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction
+Termination: base_height() -> root_height_below_minimum()
+Termination: joint_pos_limit() -> joint_pos_out_of_limit()
+Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit()
+Termination: joint_vel_limit() -> joint_vel_out_of_limit()
+Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit()
+Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+- [5] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.709466278553009)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [6] [merged] Ognisaacgrippercontroller [rag_isaacsim_api3] (type=reference, rel=0.7077849507331848)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/ogn/OgnIsaacGripperController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Articulation Root Prim ( inputs:articulationRootPrim )
+target
+Articulation root prim of the robot
+None
+Close ( inputs:close )
+execution
+close gripper call
+None
+Close Position ( inputs:closePosition )
+double[]
+closing position for the gripper joints, will use the joint limit if not provided
+None
+Exec In ( inputs:execIn )
+execution
+tick
+None
+Gripper Prim ( inputs:gripperPrim )
+target
+The gripperâs root link prim
+None
+Gripper Speed ( inputs:gripperSpeed )
+double[]
+gripper speed (distance per frame)
+[]
+Joint Names ( inputs:jointNames )
+token[]
+gripper joint names
+[]
+Open ( inputs:open )
+execution
+open gripper call
+None
+Open Position ( inputs:openPosition )
+double[]
+maximum opening position for the gripper joints, will use the joint limit if not provided
+None
+Stop ( inputs:stop )
+execution
+stop gripper call
+None
+- [7] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Limit [rag_isaacsim_api3] (type=api, rel=0.7021071910858154)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_limit.html
+  Content:
+UrdfLimit #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfLimit
+UrdfLimit
+Joint motion limits for URDF joints.
+Defines the allowable range of motion, maximum effort, and maximum velocity for joints. Used to constrain joint motion in simulation.
+Public Members
+lower
+Lower joint limit (radians for revolute, meters for prismatic).
+upper
+Upper joint limit (radians for revolute, meters for prismatic).
+effort
+Maximum joint effort (force or torque).
+velocity
+Maximum joint velocity.
+- [8] [merged] Ognisaacarticulationstate [rag_isaacsim_api3] (type=reference, rel=0.6961056590080261)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [9] [merged] Tutorial Configure Manipulator [rag_isaacsim3] (type=tutorial, rel=0.7317155599594116)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_configure_manipulator.html
+  Content:
+Inspect the Robot Articulation #
+Letâs inspect the robot articulation to verify the joint effort limits are applied correctly. Open the top level ur asset that you built in the previous tutorial.
+This asset references the physics layers that you modified, so all the changes you made to the physics layer will be reflected in this asset.
+Open the Physics Inspector through Tools > Physics > Physics Inspector .
+Select the UR articulation in the stage, click on the circular arrow icon to refresh the articulation.
+Try changing the target position with the blue slider and verify that the DOF position reaches the target specified.
+Close the Physics Inspector window/panel (discarding any changes authored by this tool, if prompted).
+- [10] [merged] Omnigraph Shortcuts [rag_isaacsim3] (type=reference, rel=0.7267500162124634)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html
+  Content:
+Use the Gripper Controller #
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+- [11] [merged] Rmpflow [rag_isaacsim3] (type=reference, rel=0.7235626578330994)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/rmpflow.html
+  Content:
+Joint Limit RMP ( joint_limit_rmp ) #
+Purpose: Avoids joint limits.
+Definition: This is a one-dimensional RMP that depends on a single
+c-space coordinate (joint) and a corresponding upper or lower joint limit as specified in
+the URDF for the robot.  If a robot has \(N\) joints, it follows that a total of \(2N\) joint limit RMPs will be introduced.  The joint limits specified in the URDF can be padded
+(that is, made more conservative) by entering positive padding values in the joint_limit_buffers array in the RMPflow configuration file.  For a given joint, the same padding value is used
+for both upper and lower limits.
+The task space for this RMP consists of a shifted and scaled c-space coordinate, measuring
+the scaled distance to either the upper or lower joint limit.  Without loss of generality,
+we consider a lower joint limit RMP.  If \(q\) is the c-space coordinate for a given
+joint, and \(q_\textrm{upper}\) and \(q_\textrm{lower}\) are the upper and lower
+limits for that joint, respectively, we define:
+The acceleration for that coordinate is then given by:
+The metric (inertia matrix) is a scalar given by:
+Parameters:
+Name
+Symbol
+Units
+Meaning
+metric_scalar
+\(\mu\)
+-
+Overall priority weight relative to other RMPs
+metric_length_scale
+\(\ell_m\)
+-
+Length scale controlling ramp-up of metric as joint limit is approached
+metric_exploder_eps
+\(\epsilon_m\)
+-
+Offset determining \(x\) value at which metric diverges
+metric_velocity_gate_length_scale
+\(v_m\)
+s -1
+Scale determining rate at which metric increases with velocity in direction of barrier
+accel_damper_gain
+\(k_d\)
+s -1
+Damping gain
+accel_potential_gain
+\(k_p\)
+s -2
+Gain multiplying position barrier term
+accel_potential_exploder_length_scale
+\(\ell_p\)
+-
+Length scale controlling steepness of position barrier
+accel_potential_exploder_eps
+\(\epsilon_p\)
+-
+Offset limiting divergence of position barrier strength
+- [12] [merged] Robot Schema [rag_isaacsim3] (type=reference, rel=0.7138051390647888)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Joint API #
+The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes:
+Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used.
+DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored.
+All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not.

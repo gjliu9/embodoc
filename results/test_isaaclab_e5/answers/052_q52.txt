@@ -1,0 +1,255 @@
+ID: q52
+Question: How to reset environment and get initial observations?
+
+Answer:
+To reset an environment and retrieve initial observations in the IsaacLab robotics learning framework, you can follow these steps as outlined in the documentation:
+
+### Resetting the Environment
+
+1. **Determine Environments to Reset:**
+   First, you need to determine which environments require a reset. This is done using the `_get_dones()` method, which computes the conditions under which an environment should be reset, such as reaching the maximum episode length or going out of bounds.
+
+    ```python
+    def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
+        self.joint_pos = self.cartpole.data.joint_pos
+        self.joint_vel = self.cartpole.data.joint_vel
+
+        time_out = self.episode_length_buf >= self.max_episode_length - 1
+        out_of_bounds = torch.any(torch.abs(self.joint_pos[:, self._cart_dof_idx]) > self.cfg.max_cart_pos, dim=1)
+        out_of_bounds = out_of_bounds | torch.any(torch.abs(self.joint_pos[:, self._pole_dof_idx]) > math.pi / 2, dim=1)
+        return out_of_bounds, time_out
+    ```
+
+2. **Perform the Reset:**
+   Once you have identified the environments that need to be reset, use the `_reset_idx(self, env_ids)` method to reset them. This method sets new states directly into the simulation for the specified environments.
+
+    ```python
+    def _reset_idx(self, env_ids: Sequence[int] | None):
+        if env_ids is None:
+            env_ids = self.cartpole._ALL_INDICES
+        super()._reset_idx(env_ids)
+
+        joint_pos = self.cartpole.data.default_joint_pos[env_ids]
+        joint_pos[:, self._pole_dof_idx] += sample_uniform(
+            self.cfg.initial_pole_angle_range[0] * math.pi,
+            self.cfg.initial_pole_angle_range[1] * math.pi,
+            joint_pos[:, self._pole_dof_idx].shape,
+            joint_pos.device,
+        )
+        joint_vel = self.cartpole.data.default_joint_vel[env_ids]
+
+        default_root_state = self.cartpole.data.default_root_state[env_ids]
+        default_root_state[:, :3] += self.scene.env_origins[env_ids]
+
+        self.joint_pos[env_ids] = joint_pos
+        self.joint_vel[env_ids] = joint_vel
+
+        self.cartpole.write_root_pose_to_sim(default_root_state[:, :7], env_ids)
+        self.cartpole.write_root_velocity_to_sim(default_root_state[:, 7:], env_ids)
+        self.cartpole.write_joint_state_to_sim(joint_pos, joint_vel, None, env_ids)
+    ```
+
+### Getting Initial Observations
+
+After resetting the environment, you would typically proceed to obtain the initial observations for the reset environments. However, the specific method or process for retrieving these observations is not detailed in the provided documentation. Typically, this involves calling a method that returns the current state of the environment or the data from sensors after the environment has been reset.
+
+### Known Issues
+
+Be aware of a known issue where after resetting the environment, some data fields like poses, sensor readings, and point clouds might not update immediately due to the way PhysX and rendering engines work in Omniverse. This issue affects the initialization and episodic resets, but there is no direct workaround as of now.
+
+### Conclusion
+
+To effectively reset your environment and obtain initial observations, follow the reset process using `_get_dones()` and `_reset_idx()`. Ensure that you handle any potential issues with stale data as documented, and refer to additional resources or documentation for specific methods to fetch initial observations if needed.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - Known Issues (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Ognisaacreadenvvar (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7411027550697327)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Computing Dones and Performing Resets #
+Populating the dones buffer should be done in the _get_dones(self) method.
+This method is free to implement logic that computes which environments would need to be reset
+and which environments have reached the episode length limit. Both results should be
+returned by the _get_dones(self) function, in the form of a tuple of boolean tensors.
+```
+    def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
+        self.joint_pos = self.cartpole.data.joint_pos
+        self.joint_vel = self.cartpole.data.joint_vel
+
+        time_out = self.episode_length_buf >= self.max_episode_length - 1
+        out_of_bounds = torch.any(torch.abs(self.joint_pos[:, self._cart_dof_idx]) > self.cfg.max_cart_pos, dim=1)
+        out_of_bounds = out_of_bounds | torch.any(torch.abs(self.joint_pos[:, self._pole_dof_idx]) > math.pi / 2, dim=1)
+        return out_of_bounds, time_out
+```
+Once the indices for environments requiring reset have been computed, the _reset_idx(self, env_ids) function performs the reset operations on those environments. Within this function, new states
+for the environments requiring reset should be set directly into simulation.
+```
+    def _reset_idx(self, env_ids: Sequence[int] | None):
+        if env_ids is None:
+            env_ids = self.cartpole._ALL_INDICES
+        super()._reset_idx(env_ids)
+
+        joint_pos = self.cartpole.data.default_joint_pos[env_ids]
+        joint_pos[:, self._pole_dof_idx] += sample_uniform(
+            self.cfg.initial_pole_angle_range[0] * math.pi,
+            self.cfg.initial_pole_angle_range[1] * math.pi,
+            joint_pos[:, self._pole_dof_idx].shape,
+            joint_pos.device,
+        )
+        joint_vel = self.cartpole.data.default_joint_vel[env_ids]
+
+        default_root_state = self.cartpole.data.default_root_state[env_ids]
+        default_root_state[:, :3] += self.scene.env_origins[env_ids]
+
+        self.joint_pos[env_ids] = joint_pos
+        self.joint_vel[env_ids] = joint_vel
+
+        self.cartpole.write_root_pose_to_sim(default_root_state[:, :7], env_ids)
+        self.cartpole.write_root_velocity_to_sim(default_root_state[:, 7:], env_ids)
+        self.cartpole.write_joint_state_to_sim(joint_pos, joint_vel, None, env_ids)
+```
+- [2] [merged] Known Issues [rag_isaaclab_e5] (type=reference, rel=0.7382789850234985)
+  URL: http://localhost:8090/source/refs/issues.html
+  Content:
+Stale values after resetting the environment #
+When resetting the environment, some of the data fields of assets and sensors are not updated.
+These include the poses of links in a kinematic chain, the camera images, the contact sensor readings,
+and the lidar point clouds. This is a known issue which has to do with the way the PhysX and
+rendering engines work in Omniverse.
+Many physics engines do a simulation step as a two-level call: forward() and simulate() ,
+where the kinematic and dynamic states are updated, respectively. Unfortunately, PhysX has only a
+single step() call where the two operations are combined. Due to computations through GPU
+kernels, it is not so straightforward for them to split these operations. Thus, at the moment,
+it is not possible to set the root and/or joint states and do a forward call to update the
+kinematic states of links. This affects both initialization as well as episodic resets.
+Similarly for RTX rendering related sensors (such as cameras), the sensor data is not updated
+immediately after setting the state of the sensor. The rendering engine update is bundled with
+the simulatorâs step() call which only gets called when the simulation is stepped forward.
+This means that the sensor data is not updated immediately after a reset and it will hold
+outdated values.
+While the above is erroneous, there is currently no direct workaround for it. From our experience in
+using IsaacGym, the reset values affect the agent learning critically depending on how frequently
+the environment terminates. Eventually if the agent is learning successfully, this number drops
+and does not affect the performance that critically.
+We have made a feature request to the respective Omniverse teams to have complete control
+over stepping different parts of the simulation app. However, at this point, there is no set
+timeline for this feature request.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7308439612388611)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed Imu sensor based observations at first step by updating scene during initialization for ManagerBasedEnv , DirectRLEnv , and DirectMARLEnv
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7271725535392761)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Dones and Resets #
+In Isaac Lab, dones are computed in the _get_dones() method and should return two variables: resets and time_out .
+Tracking of the progress_buf has been moved to the base class and is now automatically incremented and reset by the framework.
+The progress_buf variable has also been renamed to episode_length_buf .
+IsaacGymEnvs
+Isaac Lab
+```
+def reset_idx(self, env_ids):
+    positions = 0.2 * (torch.rand((len(env_ids), self.num_dof),
+        device=self.device) - 0.5)
+    velocities = 0.5 * (torch.rand((len(env_ids), self.num_dof),
+        device=self.device) - 0.5)
+
+    self.dof_pos[env_ids, :] = positions[:]
+    self.dof_vel[env_ids, :] = velocities[:]
+
+    env_ids_int32 = env_ids.to(dtype=torch.int32)
+    self.gym.set_dof_state_tensor_indexed(self.sim,
+        gymtorch.unwrap_tensor(self.dof_state),
+        gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
+    self.reset_buf[env_ids] = 0
+    self.progress_buf[env_ids] = 0
+```
+```
+def _get_dones(self) -> tuple[torch.Tensor, torch.Tensor]:
+    self.joint_pos = self.cartpole.data.joint_pos
+    self.joint_vel = self.cartpole.data.joint_vel
+
+    time_out = self.episode_length_buf >= self.max_episode_length - 1
+    out_of_bounds = torch.any(torch.abs(
+        self.joint_pos[:, self._cart_dof_idx]) > self.cfg.max_cart_pos,
+        dim=1)
+    out_of_bounds = out_of_bounds | torch.any(
+        torch.abs(self.joint_pos[:, self._pole_dof_idx]) > math.pi / 2,
+        dim=1)
+    return out_of_bounds, time_out
+
+def _reset_idx(self, env_ids: Sequence[int] | None):
+    if env_ids is None:
+        env_ids = self.cartpole._ALL_INDICES
+    super()._reset_idx(env_ids)
+
+    joint_pos = self.cartpole.data.default_joint_pos[env_ids]
+    joint_pos[:, self._pole_dof_idx] += sample_uniform(
+        self.cfg.initial_pole_angle_range[0] * math.pi,
+        self.cfg.initial_pole_angle_range[1] * math.pi,
+        joint_pos[:, self._pole_dof_idx].shape,
+        joint_pos.device,
+    )
+    joint_vel = self.cartpole.data.default_joint_vel[env_ids]
+
+    default_root_state = self.cartpole.data.default_root_state[env_ids]
+    default_root_state[:, :3] += self.scene.env_origins[env_ids]
+
+    self.joint_pos[env_ids] = joint_pos
+
+    self.cartpole.write_root_pose_to_sim(
+        default_root_state[:, :7], env_ids)
+    self.cartpole.write_root_velocity_to_sim(
+        default_root_state[:, 7:], env_ids)
+    self.cartpole.write_joint_state_to_sim(
+        joint_pos, joint_vel, None, env_ids)
+```
+- [5] [merged] Ognisaacreadenvvar [rag_isaacsim_api_e5] (type=reference, rel=0.7284263968467712)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadEnvVar.html
+  Content:
+Isaac Read Env Var #
+Loads in environment variable if present
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7114251852035522)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [7] [merged] Ognisaacrunonesimulationframe [rag_isaacsim_api_e5] (type=reference, rel=0.6987971067428589)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacRunOneSimulationFrame.html
+  Content:
+Isaac Run One Simulation Frame #
+Executes an output execution pulse the first time this node is ran
+- [8] [merged] Function  Maths 8H 1A637C72B81B46685F900B012E8D9C0Ac8 [rag_isaacsim_api_e5] (type=api, rel=0.6968544721603394)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a637c72b81b46685f900b012e8d9c0ac8.html
+  Content:
+RandInit #
+RandInit
+- [9] [merged] Tutorial Replicator Pose Estimation [rag_isaacsim_e5] (type=tutorial, rel=0.7413579225540161)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_pose_estimation.html
+  Content:
+Setting Up the Environment #
+Review the _setup_world() function, which populates the stage with assets and sets up the environment prior to dataset generation.
+- [10] [merged] Troubleshooting [rag_isaacsim_e5] (type=reference, rel=0.7233754992485046)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/troubleshooting.html
+  Content:
+Environment Setup Issues #
+If robots fail to initialize, check that the URDF/USD files are correctly specified
+For task initialization failures, ensure your task configuration files are properly formatted
+Make sure reward terms and observations are correctly defined in your environment configurations
+- [11] [merged] Ros2 Reference Architecture [rag_isaacsim_e5] (type=reference, rel=0.7105710506439209)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/ros2_reference_architecture.html
+  Content:
+Next Steps #
+Refer to the ROS Tutorials for getting started.
+- [12] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.708011269569397)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Verify the Simulation Environment #
+If the robot matches exactly and the inference examples are still not working, then itâs time to check the simulation parameters.

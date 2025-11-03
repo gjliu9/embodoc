@@ -1,0 +1,237 @@
+ID: q44
+Question: How to add energy penalty based on joint torques and velocities?
+
+Answer:
+The provided documentation does not explicitly describe a method to add an energy penalty based on joint torques and velocities within the IsaacLab framework. However, I can guide you on a conceptual approach you might consider implementing using the available information on actuators and joint control.
+
+### Conceptual Approach to Adding Energy Penalty
+
+1. **Understand Actuation and Control**:
+   - The documentation indicates that joints can be torque-controlled, where the commands are set directly as joint efforts. This is relevant because you will need to access the torque values applied to the joints.
+
+2. **Calculate Energy**:
+   - Energy consumption in a robotic joint can be estimated using the formula:
+     \[
+     \text{Energy} = \int (\tau \cdot \omega) \, dt
+     \]
+     where \(\tau\) is the torque applied to the joint and \(\omega\) is the angular velocity of the joint.
+
+3. **Access Joint Torques and Velocities**:
+   - You would need to access the torque and velocity data of the joints. This might be done through the `effortCommand` and `velocityCommand` inputs mentioned in the documentation. These inputs allow you to set or read the current effort (torque) and velocity values for the joints.
+
+4. **Implement the Penalty**:
+   - Once you have access to the torque and velocity data, you can calculate the instantaneous power (torque times velocity) and integrate this over time to compute the energy consumption.
+   - Introduce this energy calculation as a cost or penalty in your control algorithm. This can influence the optimization or decision-making process of the controller to minimize energy usage.
+
+### Practical Steps
+
+- **Simulation Setup**: Ensure your simulation provides access to real-time joint state data (torques and velocities).
+- **Data Collection**: Use the simulation's API to periodically collect torque and velocity data during simulation steps.
+- **Energy Calculation**: Implement a function to calculate energy based on the collected data.
+- **Cost Function**: Integrate the energy calculation into your control cost function or reward structure to penalize high energy consumption.
+
+### Example Code Skeleton
+```python
+def calculate_energy_penalty(torques, velocities, time_step):
+    # Calculate instantaneous power for each joint
+    power = [torque * velocity for torque, velocity in zip(torques, velocities)]
+    
+    # Integrate power over time to get energy
+    energy = sum(power) * time_step
+    return energy
+
+# Example usage in a control loop
+torques = get_joint_torques()  # Function to get current joint torques
+velocities = get_joint_velocities()  # Function to get current joint velocities
+time_step = 0.01  # Simulation time step
+
+energy_penalty = calculate_energy_penalty(torques, velocities, time_step)
+```
+
+This approach assumes you have functions to access current joint torques and velocities, which are necessary for calculating the energy penalty. If the framework or API provides built-in functions for accessing these parameters, you should leverage them.
+
+If further implementation details are required, you may need additional information or access to specific API functions not covered in the provided documentation.
+
+Sources:
+  - Actuators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Ognisaacarticulationcontroller (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Actuators [rag_isaaclab3] (type=reference, rel=0.7061421871185303)
+  URL: http://localhost:8090/source/overview/core-concepts/actuators.html
+  Content:
+Actuators #
+An articulated system comprises of actuated joints, also called the degrees of freedom (DOF).
+In a physical system, the actuation typically happens either through active components, such as
+electric or hydraulic motors, or passive components, such as springs. These components can introduce
+certain non-linear characteristics which includes delays or maximum producible velocity or torque.
+In simulation, the joints are either position, velocity, or torque-controlled. For position and velocity
+control, the physics engine internally implements a spring-damp (PD) controller which computes the torques
+applied on the actuated joints. In torque-control, the commands are set directly as the joint efforts.
+While this mimics an ideal behavior of the joint mechanism, it does not truly model how the drives work
+in the physical world. Thus, we provide a mechanism to inject external models to compute the
+joint commands that would represent the physical robotâs behavior.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6939837336540222)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed joint torque computation for implicit actuators. Earlier, the torque was always zero for implicit
+actuators. Now, it is computed approximately by applying the PD law.
+- [3] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.687570333480835)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Position control with fixed impedance #
+Action dimensions: "n" (number of joints)
+In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as:
+where \(k_p\) and \(k_d\) are the gains parsed from configuration.
+In its simplest above form,  the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" .
+However, a more complete formulation which considers the dynamics of the articulation would be:
+where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e.,
+where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) .
+Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6875293850898743)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [5] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.650626003742218)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.6452198624610901)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [7] [merged] Structomni 1 1Isaac 1 1Dynamic  Control 1 1 Dc D6 Joint Properties [rag_isaacsim_api3] (type=api, rel=0.6428821086883545)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structomni_1_1isaac_1_1dynamic__control_1_1_dc_d6_joint_properties.html
+  Content:
+DcD6JointProperties #
+Fully qualified name: omni::isaac::dynamic_control::DcD6JointProperties
+DcD6JointProperties
+Properties to set up a D6 Joint.
+Properties to set up a D6 Joint
+The Joint is used to connect two rigid bodies.
+Public Members
+name
+Name of the joint.
+body0
+Rigid body to set the joint to.
+body1
+Rigid body to set the joint to.
+axes
+Joint Axes, using DcTransformAxesFlags. Multiple axes can be selected using bitwise combination of each axis flag. if axis flag is set to zero, the joint will be disabled and wonât impact in solver computational complexity.
+pose0
+Offset from Rigid Body 0 to Joint.
+pose1
+Offset from Rigid Body 1 to Joint.
+jointType
+Joint type being defined.
+hasLimits
+Flag for determining if joint has limits or is locked.
+softLimit
+Whether joint limits are progressively harder (soft limits) or rigid.
+lowerLimit
+lower joint limit, same for all axes
+upperLimit
+upper joint limit, same for all axes
+limitStiffness
+Joint Stiffness.
+limitDamping
+Joint Damping.
+stiffness
+Joint Stiffness.
+damping
+Joint Damping.
+forceLimit
+Joint Breaking Force.
+torqueLimit
+Joint Breaking torque.
+- [8] [merged] Ognonphysicsstep [rag_isaacsim_api3] (type=reference, rel=0.6410204768180847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnOnPhysicsStep.html
+  Content:
+On Physics Step #
+Executes an output execution pulse for every physics Simulation Step
+- [9] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.7277886867523193)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Velocity Drive #
+For each joint of the robot:
+Start by setting the Stiffness to zero and only tuning the damping.
+Increase the damping until the joint is able to converge near the target velocity.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+- [10] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.7110464572906494)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+The cost funciton is defined as the control input to the robot joints. By minimizing the control inputs, excess acceleration and be reduced.
+The equality constrains are set by the linear and angular target velocity Inputs:
+- [11] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.7046888470649719)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Position Drive #
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+- [12] [merged] Tutorial Gui Simple Robot [rag_isaacsim3] (type=tutorial, rel=0.703593909740448)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_gui_simple_robot.html
+  Content:
+Add a Joint Drive #
+Adding the joint adds the mechanical connection. To be able to control and drive the joints, you must add a joint drive API.
+Select both joints and click the + Add button in the Property tab, and select Physics > Angular Drive to add drive to both joints simultaneously.
+Position Control: For position controlled joints, set a high stiffness and relatively low or zero damping.
+Velocity Control: For velocity controller joints, set a high damping and zero stiffness.
+For joints on a wheel, it makes more sense to be velocity controlled, so set both wheelsâ Damping to 1e4 and Target Velocity to 200 rad/s .
+If you are working with joints with limited range, those can be set in the Property tab, under the Raw USD Properties > Lower (Upper) Limit .
+Press Play to see the mock mobile robot drive off.

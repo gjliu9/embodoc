@@ -1,0 +1,221 @@
+ID: q35
+Question: How to configure sensor update frequency and resolutions?
+
+Answer:
+To configure the sensor update frequency and resolutions in the IsaacLab robotics learning framework, you can follow these steps:
+
+### Configuring Sensor Update Frequency
+
+1. **Update Period Configuration**:
+   - Each sensor in the framework inherits from the `sensors.SensorBase` class.
+   - You can specify the update frequency of a sensor using the `update_period` attribute in the sensor's configuration class (`sensors.SensorBaseCfg`).
+   - The `update_period` is defined in seconds and determines how often the sensor data is updated.
+
+   ```python
+   from sensors import SensorBaseCfg
+
+   sensor_config = SensorBaseCfg()
+   sensor_config.update_period = 0.1  # Update every 0.1 seconds
+   ```
+
+### Configuring Sensor Resolution
+
+The documentation provided does not explicitly mention configuring sensor resolutions. However, it does mention setting the resolution for viewports, which can be related to camera sensors:
+
+1. **Viewport Resolution**:
+   - You can set the resolution on a viewport using the Isaac Sim node named `Isaac Set Viewport Resolution`.
+
+   Unfortunately, the exact method for setting specific sensor resolutions (such as for cameras or LiDARs) is not detailed in the provided documentation. Typically, such settings might be part of the sensor's initialization parameters or config files.
+
+### Summary
+- **Update Frequency**: Configure using `update_period` in the sensor's configuration.
+- **Resolution**: Specific instructions for configuring sensor resolution are not provided in the documentation. For camera sensors, viewport resolution can be configured using the relevant Isaac Sim nodes.
+
+If you have access to more detailed documentation or specific APIs for the sensors you are using, they might provide additional options for configuring sensor resolution.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab3]
+  - Namespace Isaacsim  Sensors  Rtx (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7816954255104065)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added environment config flag rerender_on_reset to allow updating sensor data after a reset.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7269870638847351)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Changed the isaaclab.sensor.SensorBase.update() method to always recompute the buffers if
+the sensor is in visualization mode.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7229028940200806)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed Imu sensor based observations at first step by updating scene during initialization for ManagerBasedEnv , DirectRLEnv , and DirectMARLEnv
+- [4] [merged] Adding sensors on a robot [rag_isaaclab3] (type=tutorial, rel=0.7218932509422302)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+The Code Explained #
+Similar to the previous tutorials, where we added assets to the scene, the sensors are also added
+to the scene using the scene configuration. All sensors inherit from the sensors.SensorBase class
+and are configured through their respective config classes. Each sensor instance can define its own
+update period, which is the frequency at which the sensor is updated. The update period is specified
+in seconds through the sensors.SensorBaseCfg.update_period attribute.
+Depending on the specified path and the sensor type, the sensors are attached to the prims in the scene.
+They may have an associated prim that is created in the scene or they may be attached to an existing prim.
+For instance, the camera sensor has a corresponding prim that is created in the scene, whereas for the
+contact sensor, the activating the contact reporting is a property on a rigid body prim.
+In the following, we introduce the different sensors we use in this tutorial and how they are configured.
+For more description about them, please check the sensors module.
+- [5] [merged] Namespace Isaacsim  Sensors  Rtx [rag_isaacsim_api3] (type=api, rel=0.6935343742370605)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__sensors__rtx.html
+  Content:
+Classes #
+Helper class for managing LiDAR sensor configuration.
+- [6] [merged] Ognisaacsetviewportresolution [rag_isaacsim_api3] (type=reference, rel=0.6791455149650574)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacSetViewportResolution.html
+  Content:
+Isaac Set Viewport Resolution #
+Isaac Sim node that sets the resolution on a viewport
+- [7] [merged] Ognisaaccreatertxlidarscanbuffer [rag_isaacsim_api3] (type=reference, rel=0.6733189821243286)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx/docs/ogn/OgnIsaacCreateRTXLidarScanBuffer.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.rtx in the Extension Manager.
+- [8] [merged] Ognisaaccomputertxlidarflatscan [rag_isaacsim_api3] (type=reference, rel=0.6733189821243286)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx/docs/ogn/OgnIsaacComputeRTXLidarFlatScan.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.rtx in the Extension Manager.
+- [9] [merged] Isaacsim Sensors Physx Generic [rag_isaacsim3] (type=reference, rel=0.654964029788971)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physx_generic.html
+  Content:
+Script Editor #
+The following sections describe how to customize the PhysX SDK generic sensor through the Script Editor , opened from Window > Script Editor .
+Customizing Scanning Pattern
+To customize scanning patterns, these are the parameters that need to be filled or modified:
+streaming: Set to True if streaming data continuously, False if sending a batch of data once in the beginning and repeating it.
+sampling_rate: Number of scans per second.
+batch_size: The number of scans each batch of data contains. The size needs be large enough to run a few rendering frames without running out. For example, if you want to scan at a sampling rate of 2400 scans per second, and your frame rendering rate is at 120 fps, then each frame will render 20 scans. If you send a batch size 12000, you must be able to render 600 frames or five seconds at 120 fps before you run out of data. If batch_size is less than what is needed to satisfy the desired sampling rate (that is, batch_size less than sampling_rate/fps ), then the sensor will scan at a rate that equals the batch_size per frame, which likely means you will be scanning slower than desired.
+sensor_pattern: a Nx2 size NumPy array. N is batch_size , and the columns are [azimuth, zenith] angles of each scanning ray. Azimuth is the rayâs horizontal angle measured from the x-axis, and zenith angle is the vertical angle measured from the z-axis.
+origin_offsets: (Optional) an Nx3 size NumPy array, N is the batch size, and each row is the individual rayâs offset from origin in [x,y,z] coordinates.
+Example Scanning Patterns
+Letâs take a closer look at our example code to see how to produce the zigzag scanning pattern.
+The pattern in the example is generated programmatically inside the same script that runs the example. Click on the Open Source Code icon in the upper right-hand corner of the example window and open the Python source code for this example.
+There are two test patterns in the script, one for testing continuous streaming data mode, the other one for testing a repeating pattern mode.
+Streaming Generated Pattern
+The pattern is sweeping horizontally 10 times for each round of up and down, resulting in the zigzag.
+```
+ 1def _test_streaming_data(self):
+ 2    # custom pattern generation
+ 3    # send data in a batch that are at least large enough to run a few rendering frames without running out of data.
+ 4    # if batch_size > (sampling rate/rendering rate), the sensor will process all of the batches and ask for the next batch right before it runs out.
+ 5    # if batch_size < (sampling rate/rendering_rate), the sensor will scan only the provided rays in a given frame, which means it will be scanning slower than intended
+ 6    batch_size = int(1e6)  # size of each batch of data being processed
+ 7    half_batch = int(batch_size / 2)
+ 8    # example scanning pattern is a zigzag
+ 9    # each ray specified by an azimuth (horizontal angle measured from x-axis) and a zenith angle (vertical angle measured from z-axis)
+10    frequency = 10
+11    N_pts = int(batch_size / frequency / 2)
+12    # azimuth angle zigzag between the limits (frequency) times every batch
+13    azimuth = np.tile(
+14        np.append(np.linspace(-np.pi / 4, np.pi / 4, N_pts), np.linspace(np.pi / 4, -np.pi / 4, N_pts)), frequency
+15    )
+16    # zenith angle goes up and down once every batch
+17    zenith = np.append(
+18        np.linspace(-np.pi / 4, np.pi / 4, half_batch), np.linspace(np.pi / 4, -np.pi / 4, half_batch)
+19    )
+20    # custom pattern must be sent as an array of [azimuth, zenith] angles.
+21    self.sensor_pattern = np.stack((azimuth, zenith))
+```
+Origin offset is optional. For the example, a small random offset was added, as seen below. For no offsets, you can either use an array of zeros or skip setting the origin_offsets parameter.
+```
+1    # individual rays can have an offset at the origin
+2    # adding random offsets to the origin for the example pattern
+3    self.origin_offsets = 5 * np.random.random((batch_size, 3))
+4    # self.origin_offsets = np.zeros((batch_size,3))                  # no offsets
+```
+Streaming Pattern Through File
+If you do not have a programmatic way to generate the scanning pattern from scratch, or if you do not want to disclose the generation method of the scanning pattern, you can also import data from the file. The example below shows importing data from a .csv file and converting it to match the format of the sensor_pattern parameter.
+```
+1## import data from file
+2sensor_pattern = np.loadtxt("filename.csv", delimiter=",")
+3batch_size = np.shape(sensor_pattern)[0]
+4sensor_pattern = np.deg2rad(sensor_pattern).T.copy()        ##  MUST USE .copy()
+```
+Repeating Pattern
+To better visualize the repetitiveness of the pattern, you use a zigzag motion, but this time instead a smooth movement going up and down, it is split into two modes, one set scanning high and the other set scanning low. If correctly executed, verify that it repeats itself without any additional data being pulled in.
+To change the example to run in non-streaming mode, set variable self._streaming = False and save the change. Verify that it then automatically use the following code the generate the pattern. Wait for the example to restart and reload before trying to run it.
+```
+ 1def _test_repeating_data(self):
+ 2
+ 3    batch_size = int(1e6)  # size of each batch of data being processed
+ 4    half_batch = int(batch_size / 2)
+ 5    frequency = 10
+ 6    N_pts = int(batch_size / frequency / 2)
+ 7    azimuth = np.tile(
+ 8        np.append(np.linspace(-np.pi / 4, np.pi / 4, N_pts), np.linspace(np.pi / 4, -np.pi / 4, N_pts)), frequency
+ 9    )
+10    zenith = np.append(-0.5 * np.ones(half_batch), 0.5 * np.ones(half_batch))
+11    sensor_pattern = np.stack((azimuth, zenith))
+12
+13    origin_offsets = 0.05 * np.random.random((batch_size, 3))
+```
+Setting Scanning Pattern
+When the sensor processes each batch of [azimuth, zenith] pairs, just before it is about to run out of data, it will set the variable send_next_batch() to True , at which point, you can send the next batch through set_next_batch_rays(prim_path, sensor_pattern) , plus set_next_batch_offsets(prim_path, sensor_pattern) if there are any origin offsets. Like shown below.
+```
+ 1def _on_editor_step(self, step):
+ 2    if not self._timeline.is_playing():
+ 3        return
+ 4
+ 5    if self._timeline.is_playing():
+ 6        if self._generic:
+ 7            if self._pattern_set:
+ 8                if self._sensor.send_next_batch(
+ 9                    self._genericPath
+10                ):  # send_next_batch will turn True if the sensor is running out data and needs more
+11                    self._sensor.set_next_batch_rays(
+12                        self._genericPath, self.sensor_pattern
+13                    )  # set the next batch data using set_next_batch_rays()
+14                    self._sensor.set_next_batch_offsets(
+15                        self._genericPath, self.origin_offsets
+16                    )  # (Optional) add individual ray offsets if there are any
+```
+- [10] [merged] Camera Calibration [rag_isaacsim3] (type=reference, rel=0.6499086022377014)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/ext_sensors_rtx_placement/camera_calibration.html
+  Content:
+Enable the Extension #
+Enable isaacsim.sensors.rtx.placement extension .
+Activate camera calibration tool panel .
+- [11] [merged] Release Notes [rag_isaacsim3] (type=reference, rel=0.6485708951950073)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/overview/release_notes.html
+  Content:
+Sensors #
+Added support for semantic segmentation (Object ID) using RTX Sensor
+Enabled non-visual materials for RTX Sensor using USD attributes, supported by new APIs
+Enabled device-side data processing for IMU sensor, improving performance
+Replaced OgnIsaacExtractRTXSensorPointCloud with per-frame output option on OgnIsaacCreateRTXLidarScanBuffer
+MotionBVH now disabled for RTX Sensor by default to improve baseline performance
+Performance improved for all RTX Sensor Annotators
+Fixed sensor return timestamp output from OgnIsaacCreateRTXLidarScanBuffer
+Fixed many small bugs in LidarRtx API
+Fixed specifying translation and orientation when creating sensors via command
+imageSize attribute now correctly specified for OpenCV lens distortion when using Camera API
+SingleViewDepthSensorAsset correctly sets translation and orientation when added to stage
+- [12] [merged] Tutorial Ros2 Publish Rate [rag_isaacsim3] (type=tutorial, rel=0.6345376372337341)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_publish_rate.html
+  Content:
+Setting Publish Rates for Nodes Within SDG Pipeline #
+In the previous section, we added in the Isaac Simulation Gate Node in a OmniGraph ROS2 publishing pipeline. For Camera and RTX Lidar sensors, this is configured automatically within the SDG pipeline.
+To modify the publish rates for each individual publisher, the frameSkipCount parameter inside each ROS2 Helper node can be modified.
+Open the Lidar Action Graph /World/turtlebot3_burger/base_scan/ROS_LidarRTX . Select the Ros2RTXLidarHelper node ( /World/turtlebot3_burger/base_scan/ROS_LidarRTX/LaserScanPublish ) and in the property panel set value for frameSkipCount to 11 . This will skip 11 frames between publishing and automatically set the step attribute of the Isaac Simulation Gate node connected within the SDG Pipeline to a value of 11. Skipping 11 frames is equivalent to publishing every 12 frames.
+Because you donât need to publish a point cloud in this tutorial, select the Ros2RTXLidarHelper node for point cloud and disable it by unchecking enabled attribute in /World/turtlebot3_burger/base_scan/ROS_LidarRTX/PointCloudPublish .
+Open the camera Action Graph /World/ActionGraph_camera . Disable the second camera render product by unchecking enabled attribute in /World/ActionGraph_camera/isaac_create_render_product_01 .
+In the property panel of the Camera Helper node setup for RGB images, /World/ActionGraph_camera/ros2_camera_helper , set the value for frameSkipCount to 3 . This will skip 3 frames between publishing and automatically set the step attribute of the Isaac Simulation Gate node connected within the SDG Pipeline to a value of 4 . Skipping three frames is equivalent to publishing every four frames.
+You donât need to publish depth images from Camera1 for this tutorial. Disable the camera helper for depth images by unchecking enabled attribute in /World/ActionGraph_camera/ros2_camera_helper_02 .
+In the property panel of the Camera Info Helper node setup for camera info, /World/ActionGraph_camera/ros2_camera_info_helper , set the value for frameSkipCount to 5 . This will skip five frames between publishing and automatically set the step attribute of the Isaac Simulation Gate node connected within the SDG Pipeline to a value of 6 . Skipping five frames is equivalent to publishing every six frames.

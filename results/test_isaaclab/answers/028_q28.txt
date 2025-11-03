@@ -1,0 +1,567 @@
+ID: q28
+Question: How to enable or disable self-collision detection?
+
+Answer:
+To enable or disable self-collision detection in the IsaacLab or IsaacSim environment, you can follow these steps based on the provided documentation:
+
+### Enabling/Disabling Self-Collision
+
+1. **Using Articulation Root Options**:
+   - To manage self-collision for a specific robot articulation, you can adjust the settings in the articulation root options.
+   - For example, if you are dealing with a robot imported from Onshape, you can:
+     - Select the robot in the simulation environment (e.g., `/World/Robotiq_2F85`).
+     - Check or uncheck the `Self-Collision Enabled` option in the Articulation Root Options to enable or disable self-collision for the robot's components.
+
+2. **Using Import Options**:
+   - When importing models, there might be options available to allow self-collision.
+   - For instance, during the import process, you can choose to `Allow self-collision`, which enables self-collision between adjacent links. Note that enabling this might cause instability if the collision meshes intersect at the joint.
+
+### Considerations
+
+- **Collision Properties Configuration**:
+  - You can configure collision properties through the `CollisionPropertiesCfg` class, which allows you to specify whether collisions are enabled overall. This can be done using the `collision_enabled` attribute.
+
+- **RMPflow Configuration**:
+  - For more advanced setups, especially with industrial robots, you might need to configure body cylinders and body collision controllers to manage self-collisions. This involves setting up collision spheres and capsules that define parts of the robot that should not collide.
+
+By following these options, you can manage self-collision detection based on your specific needs and the configuration of your robotic simulation. If further configuration is needed, refer to the detailed documentation or tutorials specific to the robot you are working with.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - isaaclab.sim.schemas (api) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Index (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7124044299125671)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added isaaclab.scene.InteractiveSceneCfg.filter_collisions to allow specifying whether collision masking across environments is desired.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.703187108039856)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Automatic collision filtering now happens as part of the replicate_physics call. When replicate_physics is not enabled, we call the previous filter_collisions API to mask collisions between environments.
+- [3] [merged] isaaclab.sim.schemas [rag_isaaclab3] (type=api, rel=0.6841404438018799)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.schemas.html
+  Content:
+Collision #
+class isaaclab.sim.schemas. CollisionPropertiesCfg
+Properties to apply to colliders in a rigid body.
+See modify_collision_properties() for more information.
+Attributes:
+collision_enabled
+Whether to enable or disable collisions.
+contact_offset
+Contact offset for the collision shape (in m).
+rest_offset
+Rest offset for the collision shape (in m).
+torsional_patch_radius
+Radius of the contact patch for applying torsional friction (in m).
+min_torsional_patch_radius
+Minimum radius of the contact patch for applying torsional friction (in m).
+:bool|None collision_enabled
+Whether to enable or disable collisions.
+:float|None contact_offset
+Contact offset for the collision shape (in m).
+The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate.
+:float|None rest_offset
+Rest offset for the collision shape (in m).
+The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap.
+:float|None torsional_patch_radius
+Radius of the contact patch for applying torsional friction (in m).
+It is used to approximate rotational friction introduced by the compression of contacting surfaces.
+If the radius is zero, no torsional friction is applied.
+:float|None min_torsional_patch_radius
+Minimum radius of the contact patch for applying torsional friction (in m).
+isaaclab.sim.schemas. define_collision_properties
+Apply the collision schema on the input prim and set its properties.
+See modify_collision_properties() for more details on how the properties are set.
+prim_path â The prim path where to apply the rigid body schema.
+cfg â The configuration for the collider.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+ValueError â When the prim path is not valid.
+isaaclab.sim.schemas. modify_collision_properties
+Modify PhysX properties of collider prim.
+These properties are based on the UsdPhysics.CollisionAPI and PhysxSchema.PhysxCollisionAPI schemas.
+For more information on the properties, please refer to the official documentation.
+Tuning these parameters influence the contact behavior of the rigid body. For more information on
+tune them and their effect on the simulation, please refer to the PhysX documentation .
+prim_path â The prim path of parent.
+cfg â The configuration for the collider.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+True if the properties were successfully set, False otherwise.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.668407142162323)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed collision filtering logic for CPU simulation. The automatic collision filtering feature
+currently has limitations for CPU simulation. Collision filtering needs to be manually enabled when using
+CPU simulation.
+- [5] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.669121265411377)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+[isaacsim.util.physics] Isaac Sim Physics API Editor #
+Version : 1.1.5
+Collision and Physics Utils
+- [6] [merged] Function  Maths 8H 1Afad1C3D6Ee3B01B74B1415Ef33D11504 [rag_isaacsim_api3] (type=api, rel=0.643337070941925)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1afad1c3d6ee3b01b74b1415ef33d11504.html
+  Content:
+getClosestAxis #
+getClosestAxis
+- [7] [merged] Function  Maths 8H 1Aff37748C98420D97Bfe0Ad7Dc2Ea6Af5 [rag_isaacsim_api3] (type=api, rel=0.6363850235939026)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1aff37748c98420d97bfe0ad7dc2ea6af5.html
+  Content:
+IntersectPlaneAABB #
+IntersectPlaneAABB
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6361730098724365)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_motion.motion_generation/docs/index.html
+  Content:
+Motion Policy Interface #
+class MotionPolicy
+Bases: WorldInterface
+Interface for implementing a MotionPolicy: a collision-aware algorithm for dynamically moving a robot to a target. The MotionPolicy interface inherits
+from the WorldInterface class. A MotionPolicy can be passed to an ArticulationMotionPolicy to streamline moving the simulated robot.
+add_capsule
+Add a capsule obstacle.
+capsule ( core.objects.capsule ) â Wrapper object for handling capsule Usd Prims.
+static ( bool , optional ) â If True, indicate that capsule will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_capsule()
+bool
+add_cone
+Add a cone obstacle.
+cone ( core.objects.cone ) â Wrapper object for handling cone Usd Prims.
+static ( bool , optional ) â If True, indicate that cone will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_cone()
+bool
+add_cuboid
+Add a block obstacle.
+cuboid ( core.objects.cuboid ) â Wrapper object for handling rectangular prism Usd Prims.
+static ( bool , optional ) â If True, indicate that cuboid will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_cuboid()
+bool
+add_cylinder
+Add a cylinder obstacle.
+cylinder ( core.objects.cylinder ) â Wrapper object for handling rectangular prism Usd Prims.
+static ( bool , optional ) â If True, indicate that cuboid will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_cylinder()
+bool
+add_ground_plane
+Add a ground_plane
+ground_plane ( core.objects.ground_plane.GroundPlane ) â Wrapper object for handling ground_plane Usd Prims.
+Return True if underlying WorldInterface has implemented add_ground_plane()
+bool
+add_obstacle
+Add an obstacle
+obstacle ( isaacsim.core.api.objects ) â An obstacle from the package isaacsim.core.api.obstacles
+The type of the obstacle will be checked, and the appropriate add function will be called
+static ( Optional [ bool ] ) â When True, the obstacle will be assumed to remain stationary relative to the USD global frame over time
+Returns True if the obstacle type is valid and the appropriate add function has been implemented
+success (bool)
+add_sphere
+Add a sphere obstacle.
+sphere ( core.objects.sphere ) â Wrapper object for handling sphere Usd Prims.
+static ( bool , optional ) â If True, indicate that sphere will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_sphere()
+bool
+compute_joint_targets
+Compute position and velocity targets for the next frame given the current robot state.
+Position and velocity targets are used in Isaac Sim to generate forces using the PD equation
+kp*(joint_position_targets-joint_positions) + kd*(joint_velocity_targets-joint_velocities).
+active_joint_positions ( np.array ) â current positions of joints specified by get_active_joints()
+active_joint_velocities ( np.array ) â current velocities of joints specified by get_active_joints()
+watched_joint_positions ( np.array ) â current positions of joints specified by get_watched_joints()
+watched_joint_velocities ( np.array ) â current velocities of joints specified by get_watched_joints()
+frame_duration ( float ) â duration of the physics frame
+joint position targets for the active robot joints for the next frame joint velocity targets for the active robot joints for the next frame
+joint position targets for the active robot joints for the next frame
+joint velocity targets for the active robot joints for the next frame
+Tuple[np.array,np.array]
+disable_obstacle
+Disable collision avoidance for obstacle.
+obstacle ( core.object ) â obstacle to be disabled.
+Return True if obstacle was identified and successfully disabled.
+bool
+enable_obstacle
+Enable collision avoidance for obstacle.
+obstacle ( core.object ) â obstacle to be enabled.
+Return True if obstacle was identified and successfully enabled.
+bool
+get_active_joints
+Active joints are directly controlled by this MotionPolicy
+Some articulated robot joints may be ignored by some policies. E.g., the gripper of the Franka arm is not used
+to follow targets, and the RMPflow config files excludes the joints in the gripper from the list of articulated
+joints.
+names of active joints. The order of joints in this list determines the order in which a
+MotionPolicy expects joint states to be specified in functions like compute_joint_targets(active_joint_positions,â¦)
+List[str]
+get_watched_joints
+Watched joints are joints whose position/velocity matters to the MotionPolicy, but are not directly controlled.
+e.g. A MotionPolicy may control a robot arm on a mobile robot. The joint states in the rest of the robot directly affect the position of the arm, but they are not actively controlled by this MotionPolicy
+Names of joints that are being watched by this MotionPolicy. The order of joints in this list determines the order in which a
+MotionPolicy expects joint states to be specified in functions like compute_joint_targets(â¦,watched_joint_positions,â¦)
+List[str]
+remove_obstacle
+Remove obstacle from collision avoidance. Obstacle cannot be re-enabled via enable_obstacle() after
+removal.
+obstacle ( core.object ) â obstacle to be removed.
+Return True if obstacle was identified and successfully removed.
+bool
+reset
+Reset all state inside the WorldInterface to its initial values
+set_cspace_target
+Set configuration space target for the robot.
+active_joint_target ( np.array ) â Desired configuration for the robot as (m x 1) vector where m is the number of active
+joints.
+None
+set_end_effector_target
+Set end effector target.
+target_translation ( nd.array ) â Translation vector (3x1) for robot end effector.
+Target translation should be specified in the same units as the USD stage, relative to the stage origin.
+target_orientation ( nd.array ) â Quaternion of desired rotation for robot end effector relative to USD stage global frame
+None
+set_robot_base_pose
+Update position of the robot base.
+robot_translation ( np.array ) â (3 x 1) translation vector describing the translation of the robot base relative to the USD stage origin.
+The translation vector should be specified in the units of the USD stage
+robot_orientation ( np.array ) â (4 x 1) quaternion describing the orientation of the robot base relative to the USD stage global frame
+update_world
+Applies all necessary updates to the internal world representation.
+updated_obstacles ( list , optional ) â If provided, only the given obstacles will have their poses updated.
+For motion policies that use obstacle poses relative to the robot base (e.g. Lula based policies),
+this list will be ignored if the robot base has moved because all object poses will have changed
+relative to the robot. Defaults to None.
+None
+class RmpFlow
+Bases: LulaInterfaceHelper , MotionPolicy
+RMPflow is a real-time, reactive motion policy that smoothly guides a robot to task space targets while avoiding dynamic obstacles.
+This class implements the MotionPolicy interface, as well as providing a number of RmpFlow-specific functions such as visualizing
+the believed robot position and changing internal settings.
+robot_description_path ( str ) â Path to a robot description yaml file
+urdf_path ( str ) â Path to robot urdf
+rmpflow_config_path ( str ) â Path to an rmpflow parameter yaml file
+end_effector_frame_name ( str ) â Name of the robot end effector frame (must be present in the robot urdf)
+maximum_substep_size ( float ) â Maximum substep size [sec] that RmpFlow will use when internally integrating between steps of a simulation. For stability and performance,
+RmpFlow rolls out the robot actions at a higher framerate than Isaac Sim. For example, while Isaac Sim may be running at 60 Hz, RmpFlow can be set to take internal
+steps that are no larger than 1/300 seconds. In this case, RmpFlow will perform 5 sub-steps every time it returns an action to the 60 Hz simulation. In general, the maximum_substep_size argument should be at most 1/200. Choosing a very small maximum_substep_size such as 1/1000 is unnecessary, as the resulting actions will not
+significantly differ from a choice of 1/500, but it will internally require twice the steps to compute.
+ignore_robot_state_updates ( bool ) â Defaults to False.
+If False: RmpFlow will set the internal robot state to match the arguments to compute_joint_targets(). When paired with ArticulationMotionPolicy, this means that RMPflow uses the simulated robotâs state at every frame.
+If True: RmpFlow will roll out the robot state internally after it is initially specified in the first call to compute_joint_targets().
+add_capsule
+Add a capsule obstacle.
+capsule ( core.objects.capsule ) â Wrapper object for handling capsule Usd Prims.
+static ( bool , optional ) â If True, indicate that capsule will never change pose, and may be ignored in internal
+world updates. Since Lula specifies object positions relative to the robotâs frame
+of reference, static obstacles will have their positions queried any time that
+set_robot_base_pose() is called. Defaults to False.
+Always True, indicating that this function has been implemented
+bool
+add_cone
+Add a cone obstacle.
+cone ( core.objects.cone ) â Wrapper object for handling cone Usd Prims.
+static ( bool , optional ) â If True, indicate that cone will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_cone()
+bool
+add_cuboid
+Add a block obstacle.
+cuboid ( core.objects.cuboid ) â Wrapper object for handling rectangular prism Usd Prims.
+static ( bool , optional ) â If True, indicate that cuboid will never change pose, and may be ignored in internal
+world updates. Since Lula specifies object positions relative to the robotâs frame
+of reference, static obstacles will have their positions queried any time that
+set_robot_base_pose() is called. Defaults to False.
+Always True, indicating that this adder has been implemented
+bool
+add_cylinder
+Add a cylinder obstacle.
+cylinder ( core.objects.cylinder ) â Wrapper object for handling rectangular prism Usd Prims.
+static ( bool , optional ) â If True, indicate that cuboid will never change pose, and may be ignored in internal
+world updates. Defaults to False.
+Return True if underlying WorldInterface has implemented add_cylinder()
+bool
+add_ground_plane
+Add a ground_plane.
+Lula does not support ground planes directly, and instead internally creates a cuboid with an
+expansive face (dimensions 200x200 stage units) coplanar to the ground_plane.
+ground_plane ( core.objects.ground_plane.GroundPlane ) â Wrapper object for handling ground_plane Usd Prims.
+plane_width ( Optional [ float ] ) â The width of the ground plane (in meters) that Lula creates to constrain this robot. Defaults to 50.0 m
+Always True, indicating that this adder has been implemented
+bool
+add_obstacle
+Add an obstacle
+obstacle ( isaacsim.core.api.objects ) â An obstacle from the package isaacsim.core.api.obstacles
+The type of the obstacle will be checked, and the appropriate add function will be called
+static ( Optional [ bool ] ) â When True, the obstacle will be assumed to remain stationary relative to the USD global frame over time
+Returns True if the obstacle type is valid and the appropriate add function has been implemented
+success (bool)
+add_sphere
+Add a sphere obstacle.
+sphere ( core.objects.sphere ) â Wrapper object for handling sphere Usd Prims.
+static ( bool , optional ) â If True, indicate that sphere will never change pose, and may be ignored in internal
+world updates. Since Lula specifies object positions relative to the robotâs frame
+of reference, static obstacles will have their positions queried any time that
+set_robot_base_pose() is called. Defaults to False.
+Always True, indicating that this adder has been implemented
+bool
+compute_joint_targets
+Compute robot joint targets for the next frame based on the current robot position.
+RmpFlow will ignore active joint positions and velocities if it has been set to ignore_robot_state_updates
+RmpFlow does not currently support watching joints that it is not actively controlling.
+active_joint_positions ( np.array ) â current positions of joints specified by get_active_joints()
+active_joint_velocities ( np.array ) â current velocities of joints specified by get_active_joints()
+watched_joint_positions ( np.array ) â current positions of joints specified by get_watched_joints()
+This will always be empty for RmpFlow.
+watched_joint_velocities ( np.array ) â current velocities of joints specified by get_watched_joints()
+This will always be empty for RmpFlow.
+frame_duration ( float ) â duration of the physics frame
+active_joint_position_targets : Position targets for the robot in the next frame active_joint_velocity_targets : Velocity targets for the robot in the next frame
+active_joint_position_targets : Position targets for the robot in the next frame
+active_joint_velocity_targets : Velocity targets for the robot in the next frame
+Tuple[np.array,np.array]
+delete_collision_sphere_prims
+An RmpFlow specific debugging method. This function deletes any prims that have been created by RmpFlow to visualize its internal collision spheres
+delete_end_effector_prim
+An RmpFlow specific debugging method. If RmpFlow is maintaining a prim for its believed end effector position, this function will delete the prim.
+disable_obstacle
+Disable collision avoidance for obstacle.
+obstacle ( core.objects ) â obstacle to be disabled.
+Return True if obstacle was identified and successfully disabled.
+bool
+enable_obstacle
+Enable collision avoidance for obstacle.
+obstacle ( core.objects ) â obstacle to be enabled.
+Return True if obstacle was identified and successfully enabled.
+bool
+get_active_joints
+Returns a list of joint names that RmpFlow is controlling.
+Some articulated robot joints may be ignored by some policies. E.g., the gripper of the Franka arm is not used
+to follow targets, and the RmpFlow config files excludes the joints in the gripper from the list of active
+joints.
+Names of active joints. The order of the joints in this list matches the order that the joints are expected
+in functions like RmpFlow.compute_joint_targets(active_joint_positions, active_joint_velocities,â¦)
+The order of the joints in this list matches the order that the joints are expected
+in functions like RmpFlow.compute_joint_targets(active_joint_positions, active_joint_velocities,â¦)
+active_joints (List[str])
+get_collision_spheres_as_prims
+An RmpFlow specific debugging method. This function is similar to RmpFlow.visualize_collision_spheres(). If the collision spheres have already been added to the stage as prims,
+they will be returned. If the collision spheres have not been added to the stage as prims, they will be created and returned. If created in this function, the spheres will be invisible
+until RmpFlow.visualize_collision_spheres() is called.
+Visualizing collision spheres on the stage is likely to significantly slow down the framerate of the simulation. This function should only be used for debugging purposes
+List of prims representing RmpFlowâs internal collision spheres
+collision_spheres (List[core.objects.sphere.VisualSphere])
+get_default_cspace_position_target
+Lula robot_description YAML file
+Default cspace position target used by RMPflow when none is specified.
+np.array
+get_end_effector_as_prim
+An RmpFlow specific debugging method. This function is similar to RmpFlow.visualize_end_effector_position(). If the end effector has already been visualized as a prim,
+it will be returned. If the end effector is not being visualized, a cuboid will be created and returned. If created in this function, the end effector will be invisible
+until RmpFlow.visualize_end_effector_position() is called.
+Cuboid whose translation and orientation match RmpFlowâs believed robot end effector position.
+end_effector_prim ( objects.cuboid.VisualCuboid )
+get_end_effector_pose
+Return pose of robot end effector given current joint positions.
+The end effector position will be transformed into world coordinates based
+on the believed position of the robot base. See set_robot_base_pose()
+active_joint_positions ( np.array ) â positions of the active joints in the robot
+end_effector_translation: (3x1) translation vector for the robot end effector relative to the USD stage origin end_effector_rotation: (3x3) rotation matrix describing the orientation of the robot end effector relative to the USD global frame
+relative to the USD stage origin
+robot end effector relative to the USD global frame
+Tuple[np.array,np.array]
+get_internal_robot_joint_states
+An RmpFlow specific method; this function returns the internal robot state that is believed by RmpFlow
+active_joint_positions: believed positions of active joints active_joint_velocities: believed velocities of active joints watched_joint_positions: believed positions of watched robot joints. This will always be empty for RmpFlow. watched_joint_velocities: believed velocities of watched robot joints. This will always be empty for RmpFlow.
+active_joint_positions: believed positions of active joints
+active_joint_velocities: believed velocities of active joints
+watched_joint_positions: believed positions of watched robot joints. This will always be empty for RmpFlow.
+watched_joint_velocities: believed velocities of watched robot joints. This will always be empty for RmpFlow.
+Tuple[np.array,np.array,np.array,np.array]
+get_kinematics_solver
+Return a LulaKinematicsSolver that uses the same robot description as RmpFlow. The robot base pose of the LulaKinematicsSolver
+will be set to the same base pose as RmpFlow, but the two objects must then have their base poses updated separately.
+Kinematics solver using the same cspace as RmpFlow
+LulaKinematicsSolver
+get_watched_joints
+Currently, RmpFlow is not capable of watching joint states that are not being directly controlled (active joints)
+If RmpFlow is controlling a robot arm at the end of an externally controlled body, set_robot_base_pose() can be used to make RmpFlow aware of the robot position
+This means that RmpFlow is not currently able to support controlling a set of DOFs in a robot that are not sequentially linked to each other or are not connected
+via fixed transforms to the end effector.
+Empty list
+watched_joints (List[str])
+remove_obstacle
+Remove obstacle from collision avoidance. Obstacle cannot be re-enabled via enable_obstacle() after
+removal.
+obstacle ( core.objects ) â obstacle to be removed.
+Return True if obstacle was identified and successfully removed.
+bool
+reset
+Reset RmpFlow to its initial state
+set_cspace_target
+Set a cspace target for RmpFlow. RmpFlow always has a cspace target, and setting a new cspace target does not override a position target.
+RmpFlow uses the cspace target to help resolve null space behavior when a position target can be acheived in a variety of ways.
+If the end effector target is explicitly set to None, RmpFlow will move the robot to the cspace target
+active_joint_targets ( np.array ) â cspace position target for active joints in the robot
+set_end_effector_target
+Set end effector target.
+target_translation ( nd.array ) â Translation vector (3x1) for robot end effector.
+Target translation should be specified in the same units as the USD stage, relative to the stage origin.
+target_orientation ( nd.array ) â Quaternion of desired rotation for robot end effector relative to USD stage global frame
+None
+set_ignore_state_updates
+An RmpFlow specific method; set an internal flag in RmpFlow: ignore_robot_state_updates
+ignore_robot_state_updates ( bool ) â If False: RmpFlow will set the internal robot state to match the arguments to compute_joint_targets().
+When paired with ArticulationMotionPolicy, this means that RMPflow uses the simulated robotâs state at every frame. If True: RmpFlow will roll out the robot state internally after it is initially specified in the first call to compute_joint_targets().
+The caller may override this flag and directly change the internal robot state with RmpFlow.set_internal_robot_joint_states().
+RmpFlow will set the internal robot state to match the arguments to compute_joint_targets().
+When paired with ArticulationMotionPolicy, this means that RMPflow uses the simulated robotâs state at every frame.
+RmpFlow will roll out the robot state internally after it is initially specified in the first call to compute_joint_targets().
+The caller may override this flag and directly change the internal robot state with RmpFlow.set_internal_robot_joint_states().
+set_internal_robot_joint_states
+An RmpFlow specific method; this function overwrites the robot state regardless of the ignore_robot_state_updates flag.
+RmpFlow does not currently support watching joints that it is not actively controlling.
+active_joint_positions ( np.array ) â current positions of joints specified by get_active_joints()
+active_joint_velocities ( np.array ) â current velocities of joints specified by get_active_joints()
+watched_joint_positions ( np.array ) â current positions of joints specified by get_watched_joints().
+This will always be empty for RmpFlow.
+watched_joint_velocities ( np.array ) â current velocities of joints specified by get_watched_joints()
+This will always be empty for RmpFlow.
+set_robot_base_pose
+Update position of the robot base. Until this function is called, Lula will assume the base pose
+to be at the origin with identity rotation.
+robot_position ( np.array ) â (3 x 1) translation vector describing the translation of the robot base relative to the USD stage origin.
+The translation vector should be specified in the units of the USD stage
+robot_orientation ( np.array ) â (4 x 1) quaternion describing the orientation of the robot base relative to the USD stage global frame
+stop_visualizing_collision_spheres
+An RmpFlow specific debugging method. This function removes the collision sphere prims created by either RmpFlow.visualize_collision_spheres() or
+RmpFlow.get_collision_spheres_as_prims(). Rather than making the prims invisible, they are deleted from the stage to increase performance
+stop_visualizing_end_effector
+An RmpFlow specific debugging method. This function removes the end effector prim that can be created by visualize_end_effector_position() or
+get_end_effector_position_as_prim()
+update_world
+Update the internal world state of Lula.
+This function automatically tracks the positions of obstacles that have been added with add_obstacle()
+updated_obstacles ( List [ core.objects ] , optional ) â Obstacles that have been added by add_obstacle() that need to be updated.
+If not specified, all non-static obstacle positions will be updated.
+If specified, only the obstacles that have been listed will have their positions updated
+visualize_collision_spheres
+An RmpFlow specific debugging method. This function creates visible sphere prims that match the locations and radii
+of the collision spheres that RmpFlow uses to prevent robot collisions. Once created, RmpFlow will update the sphere locations
+whenever its internal robot state changes. This can be used alongside RmpFlow.ignore_robot_state_updates(True) to validate RmpFlowâs
+internal representation of the robot as well as help tune the PD gains on the simulated robot; i.e. the simulated robot should
+match the positions of the RmpFlow collision spheres over time.
+Visualizing collision spheres as prims on the stage is likely to significantly slow down the framerate of the simulation. This function should only be used for debugging purposes
+visualize_end_effector_position
+An RmpFlow specific debugging method. This function creates a visible cube whose translation and orientation match where RmpFlow
+believes the robot end effector to be. Once created, RmpFlow will update the position of the cube whenever its internal robot state changes.
+- [9] [merged] Rig Closed Loop Structures [rag_isaacsim3] (type=reference, rel=0.7240772247314453)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Self-Collision #
+During your tests you may notice that the fingers are not colliding against each other. This is the default behavior when importing from Onshape. To disable that:
+Select /World/Robotiq_2F85 .
+Check Self-Collision Enabled in the Articulation Root Options.
+For more details on how to tune the articulation, refer to Joint Parameter Tuning Example: 2F-85 .
+- [10] [merged] Manipulators Configure Rmpflow Denso [rag_isaacsim3] (type=reference, rel=0.7144752740859985)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_configure_rmpflow_denso.html
+  Content:
+Avoiding Self-Collision: Configuring Body Cylinders and Body Collision Controllers #
+With a completed Robot Description File , the robot will avoid collisions with external obstacles, but it will not avoid self-collision.
+There is limited tooling available for avoiding self-collision because industrial robot arms typically remove most potential for self-collision
+with joint limits. However, some exploration is required with a particular robot to learn what types of self-collision are possible.
+With the preliminary configuration of body cylinders and body collision controllers. You set in the Cobotta_Pro_900_Assets/rmpflow_configs/cobotta_rmpflow_config_basic.yaml file,
+it is easy to cause collisions between the robot end effector and the robot base.
+body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed
+on different frames of the robot URDF.
+RMPflow will not allow these spheres and capsules to come into contact with each other. In the basic rmpflow config, you defined the base as the capsule
+connecting two spheres of radius .05 m at the absolute coordinates ([0,0,0], [0,0,.333]) (refer to Doing the Bare Minimum ),
+and you define a single body_collision_controller at the right_inner_finger frame.
+In the video above, you observe that the gripper will not pass directly
+through the robot base, but it is easy to facilitate a self-collision with the edge of the robot base, or the base of the second link.
+The self-collision tooling available in RMPflow does not allow you to avoid all self-collisions without sacrificing some acceptable robot configurations as well.
+To make self collisions completely impossible for the Cobotta , you need a very conservative estimate of the robot base.
+You would not allow the gripper to move close to the base at all.  Choosing the best possible configuration is use-case dependent.
+There is no reason to take away maneuverability around the robot base unless you observe that the robot is self-colliding.
+One potential configuration in this tutorial covers the other frames in the gripper and exaggerates the size of the robot base to make it
+harder for the gripper to intersect with the robotâs second link. The sizes and locations for the capsule and spheres are based on the collision spheres that
+youâve already added.
+```
+ 1# body_cylinders are used to promote self-collision avoidance between the robot and its base
+ 2# The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2.
+ 3# The semantic name provided for each body_cylinder does not need to be present in the robot URDF.
+ 4body_cylinders:
+ 5     - name: base
+ 6       pt1: [0,0,.12]
+ 7       pt2: [0,0,0.]
+ 8       radius: .08
+ 9     - name: second_link
+10       pt1: [0,0,.12]
+11       pt2: [0,0,.12]
+12       radius: .16
+13
+14
+15# body_collision_controllers defines spheres located at specified frames in the robot URDF
+16# These spheres will not be allowed to collide with the capsules enumerated under body_cylinders
+17# By design, most frames in industrial robots are kinematically unable to collide with the robot base.
+18# It is often only necessary to define body_collision_controllers near the end effector
+19body_collision_controllers:
+20     - name: J5
+21       radius: .05
+22     - name: J6
+23       radius: .05
+24     - name: right_inner_finger
+25       radius: .02
+26     - name: left_inner_finger
+27       radius: .02
+28     - name: right_inner_knuckle
+29       radius: .02
+30     - name: left_inner_knuckle
+31       radius: .02
+```
+You represent the robot base link âJ1â with a capsule of radius .08 m, which matches the size of the collision spheres in near the base of the robot.
+You represent the robotâs second link with a large sphere of radius .12.
+In the Lula Test Widget , you observe the robot does a much better job avoiding collisions with the first and second link.
+As expected, it is still possible to cause a self-collision, but the cases are much more limited.
+- [11] [merged] Rig Mobile Robot [rag_isaacsim3] (type=reference, rel=0.6857628226280212)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_mobile_robot.html
+  Content:
+Assign Collision Meshes #
+To ensure that the collision properties are set correctly for the meshes. If no collision properties are set, then as the robot moves, it can self penetrate depending on the joint configuration.
+The correct collision meshes for the body and the lift are already set for the USD provided, so you do not need to set them up manually. But for reference, the steps to set the collision for the SM_Forklift_Body_B01_01 are:
+Select the SM_Forklift_OperatorCab_B01_01 mesh under the lift Xform, right click and Add > Physics > Collider Preset . The default collision approximation is through Convex Hull, which can be found when you scroll under the property tab for the mesh selected and find the collision section.
+To visualize the colliders, click on the eye icon near the top right of the Viewport, select Show By Type > Physics > Colliders > Selected . Verify that you can see a Pink outline when you select the mesh that was just added to the collision. This approximation is not suitable because the collision region covers large areas that are not part of the fork and are regions that are necessary to allow other objects to exist.
+Different approximations can be used to define different collision meshes. To see this, select one of the meshes with a collision and navigate to the colliders section of its property pane. Select the Convex Decomposition approximation. Update the visualization for the collision mesh. Verify that the mesh generated, this time, covers more of the collidable surface because it has a tighter approximation. Try other approximations and to see what works best for you.
+Follow the same process for other meshes that interact with each other using joints. Set the Convex Decomposition approximation for the SM_Forklift_BackWheelbase_B01_01 mesh that is a part of the swivel.
+The process for the wheels is a little different, any collision approximation that is not smooth and captures the exact shape and curvature of the wheel causes bumpy motion when attempting to drive the wheel. This can be avoided by using a cylinder to approximate the collision mesh.
+Go to Create > Shape > Cylinder .
+Set the scale to X=0.16 , Y=0.16 , Z=0.08`,` and Orient along ``Y=90 .
+Right click and create four duplicates of this cylinder, one for each of the four front roller wheels.
+Drag the cylinders under the respective wheelâs Xform and change their transform about all axes to 0 . This aligns the cylinder axis and the Xform axis completely.
+Right click on the cylinder and Add > Physics > Collider .
+Following the same process for the back wheel, modify the cylinder scale to X=0.3 , Y=0.3 , Z=0.1 , orient along Y=90 because of its bigger size.
+All the appropriate collision meshes and properties are set up and you can move on to adding the joints.
+- [12] [merged] Ext Isaacsim Asset Importer Mjcf [rag_isaacsim3] (type=reference, rel=0.6851634383201599)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_mjcf.html
+  Content:
+Import Options #
+Model : Provides the Options to Import in Stage, or add as a referenced model. If Create in Stage is selected. Choose the options to Set as the default prim, and Clear Stage on Import. By default both are left unchecked.
+Links : Choose:
+Moveable base (for example, a wheeled robot) the base link will be set to moveable.
+Static base (for example, a 6DoF robotic arm) the base link will be fixed in place with a root_joint .
+The Default Density is used for links that do not have a mass specified in the URDF. If the density is set to 0 , the physics engine will automatically compute the density with its default value.
+Colliders :
+Visualize Collision Geometry : When selected, the collision geometry will be visible in the viewport.
+Allow self-collision : Enables self collision between adjacent links. It might cause instability if the collision meshes are intersecting at the joint.

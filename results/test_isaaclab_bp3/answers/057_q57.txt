@@ -1,0 +1,69 @@
+ID: q57
+Question: How to get debug information and visualization data from environment?
+
+Answer:
+Based on the provided documentation, here's how you can obtain debug information and visualization data from the environment in the IsaacLab robotics learning framework:
+
+### 1. Enable Debug Visualization
+
+From **Document 2**, it is mentioned that there is a parameter `debug_vis`. This parameter can be set to `True` to enable debugging visualization within your environment. This is likely part of the configuration you need to set in your scene or environment setup.
+
+```python
+# Example configuration for enabling debug visualization
+debug_vis = True
+mesh_prim_paths = ["/World/ground"]
+```
+
+### 2. Utilize DebugDraw
+
+From **Documents 3 and 4**, there is a reference to `DebugDraw`. Although the specific usage details are not provided in the documentation excerpts, `DebugDraw` typically refers to a set of utilities or functions that allow you to visualize various elements in the environment for debugging purposes. These might include drawing lines, shapes, or annotations directly in the simulation to help understand the state or actions being taken.
+
+### Steps to Retrieve Debug Information:
+
+1. **Enable Debug Visualization:**
+   - Ensure `debug_vis` is set to `True` in your environment configuration.
+
+2. **Use DebugDraw:**
+   - While the documentation does not provide explicit details on how to use `DebugDraw`, you would typically look for functions or methods in your framework that allow you to draw or annotate the environment. This might involve calling functions like `draw_line()`, `draw_text()`, etc., on objects or within specific simulation contexts.
+
+### Additional Considerations:
+
+- **Check Additional Documentation:**
+  - Since the specific API or function calls for `DebugDraw` are not detailed in the provided documentation, you may need to refer to the full IsaacLab or IsaacSim documentation for exact function signatures and examples.
+  
+- **Experiment with DebugDraw Utilities:**
+  - If you have access to the full API or examples, experimenting with different `DebugDraw` utilities can help you understand how to visualize specific data points or states in your simulation.
+
+Unfortunately, without more specific documentation, this is the extent of guidance that can be provided. If more details are needed, consulting the full documentation or additional resources from IsaacLab may be necessary.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - isaaclab.scene (api) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.768558919429779)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+# retrieve environment observations from buffer
+- [2] [merged] isaaclab.scene [rag_isaaclab2] (type=api, rel=0.7244696617126465)
+  URL: http://localhost:8090/source/api/lab/isaaclab.scene.html
+  Content:
+debug_vis
+=
+True, mesh_prim_paths
+=
+[
+"/World/ground"
+],
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6726176738739014)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/extsbuild/isaacsim.util.debug_draw/docs/api.html
+  Content:
+`DebugDraw`
+`DebugDraw`
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6726176738739014)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/extsbuild/isaacsim.util.debug_draw/docs/index.html
+  Content:
+`DebugDraw`
+`DebugDraw`

@@ -1,0 +1,549 @@
+ID: q33
+Question: How to read IMU sensor data for orientation and linear/angular velocities?
+
+Answer:
+To read IMU sensor data for orientation and linear/angular velocities in the IsaacLab framework, you can use the `Imu` class from the `isaaclab.sensors` module. Here are the steps and methods to access this data:
+
+### Using the `Imu` Class
+
+1. **Initialization**: 
+   - You need to initialize the `Imu` sensor by providing the configuration parameters.
+
+2. **Accessing Data**:
+   - The `Imu` class provides a `data` property that you can access to get the current sensor readings. This includes linear velocity, angular velocity, and orientation.
+
+3. **Example Code**:
+   - Here is a sample code snippet showing how to set up the IMU sensor and access its data:
+
+```python
+from isaaclab.sensors import Imu, ImuCfg
+import torch
+
+# Configuration for the IMU sensor
+imu_cfg = ImuCfg(
+    prim_path="/World/YourObject/Imu",
+    debug_vis=True
+)
+
+# Initialize the IMU sensor
+imu_sensor = Imu(imu_cfg)
+
+# Function to read and print the sensor data
+def read_imu_data():
+    # Access the data property
+    data = imu_sensor.data
+    
+    # Output the sensor data
+    print("Received linear velocity: ", data.lin_vel_b)
+    print("Received angular velocity: ", data.ang_vel_b)
+    print("Received orientation: ", data.orientation)
+
+# Call the function to read data
+read_imu_data()
+```
+
+### Using the OmniGraph Node
+
+You can also use the OmniGraph node called `Isaac Read IMU Node`:
+
+1. **Setup OmniGraph**:
+   - Create a new action graph via `Window > Graph Editors > Action Graph`.
+   - Add the `Isaac Read IMU Node` to read data from the IMU sensor.
+
+2. **Node Configuration**:
+   - Set `IMU Prim` to the path of your IMU sensor.
+   - Connect the nodes to execute and print the sensor data.
+
+3. **Outputs**:
+   - The node outputs include `Angular Velocity Vector`, `Linear Acceleration Vector`, and `Sensor Orientation Quaternion`.
+
+### Additional Methods
+
+- **`get_current_frame()` Function**:
+  - This function returns a dictionary with keys `lin_acc`, `ang_vel`, and `orientation`.
+
+Example usage:
+
+```python
+from isaacsim.sensors.physics import IMUSensor
+
+sensor = IMUSensor(
+    prim_path="/World/Cube/Imu",
+    name="imu"
+)
+
+value = sensor.get_current_frame()
+print(value)
+```
+
+### Conclusion
+
+These methods allow you to read the orientation and linear/angular velocities from an IMU sensor in IsaacLab. You can choose between directly using the API or setting up an OmniGraph node based on your application needs.
+
+Sources:
+  - isaaclab.sensors (api) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Inertial Measurement Unit (IMU) (reference) [rag_isaaclab3]
+  - Ognisaacreadimu (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] isaaclab.sensors [rag_isaaclab3] (type=api, rel=0.7551263570785522)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+Inertia Measurement Unit #
+class isaaclab.sensors. Imu
+Bases: SensorBase
+The Inertia Measurement Unit (IMU) sensor.
+The sensor can be attached to any RigidObject or Articulation in the scene. The sensor provides complete state information.
+The sensor is primarily used to provide the linear acceleration and angular velocity of the object in the body frame. The sensor also provides
+the position and orientation of the object in the world frame and the angular acceleration and linear velocity in the body frame. The extra
+data outputs are useful for simulating with or comparing against âperfectâ state estimation.
+Attributes:
+cfg
+The configuration parameters.
+data
+Data from the sensor.
+num_instances
+Number of instances of the sensor.
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg)
+Initializes the Imu sensor.
+reset ([env_ids])
+Resets the sensor internals.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+:ImuCfg cfg
+The configuration parameters.
+__init__
+Initializes the Imu sensor.
+cfg â The configuration parameters.
+property data
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+```
+# update sensors if needed
+self._update_outdated_buffers()
+# return the data (where `_data` is the data for the sensor)
+return self._data
+```
+property num_instances
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+reset
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+property device
+Memory device for computation.
+property has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+property is_initialized
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+set_debug_vis
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+class isaaclab.sensors. ImuCfg
+Bases: SensorBaseCfg
+Configuration for an Inertial Measurement Unit (IMU) sensor.
+Classes:
+OffsetCfg
+The offset pose of the sensor's frame from the sensor's parent frame.
+Attributes:
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+offset
+The offset pose of the sensor's frame from the sensor's parent frame.
+visualizer_cfg
+The configuration object for the visualization markers.
+gravity_bias
+The linear acceleration bias applied to the linear acceleration in the world frame (x,y,z).
+class OffsetCfg
+Bases: object
+The offset pose of the sensorâs frame from the sensorâs parent frame.
+Attributes:
+pos
+Translation w.r.t.
+rot
+Quaternion rotation (w, x, y, z) w.r.t.
+:tuple[float,float,float] pos
+Translation w.r.t. the parent frame. Defaults to (0.0, 0.0, 0.0).
+:tuple[float,float,float,float] rot
+Quaternion rotation (w, x, y, z) w.r.t. the parent frame. Defaults to (1.0, 0.0, 0.0, 0.0).
+:str prim_path
+Prim path (or expression) to the sensor.
+:float update_period
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+:int history_length
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+:bool debug_vis
+Whether to visualize the sensor. Defaults to False.
+:OffsetCfg offset
+The offset pose of the sensorâs frame from the sensorâs parent frame. Defaults to identity.
+:VisualizationMarkersCfg visualizer_cfg
+The configuration object for the visualization markers. Defaults to RED_ARROW_X_MARKER_CFG.
+This attribute is only used when debug visualization is enabled.
+:tuple[float,float,float] gravity_bias
+The linear acceleration bias applied to the linear acceleration in the world frame (x,y,z).
+Imu sensors typically output a positive gravity acceleration in opposition to the direction of gravity. This
+config parameter allows users to subtract that bias if set to (0.,0.,0.). By default this is set to (0.0,0.0,9.81)
+which results in a positive acceleration reading in the world Z.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7516176104545593)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed Imu sensor based observations at first step by updating scene during initialization for ManagerBasedEnv , DirectRLEnv , and DirectMARLEnv
+- [3] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.7460074424743652)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+New Features #
+Adds documentation and demo script for IMU sensor by @mpgussert
+- [4] [merged] Inertial Measurement Unit (IMU) [rag_isaaclab3] (type=reference, rel=0.7348496317863464)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/imu.html
+  Content:
+Received linear velocity: tensor([[0.0244, 0.0077, 0.0431]], device='cuda:0')
+Received angular velocity: tensor([[ 0.0122, -0.1360, -0.0042]], device='cuda:0')
+Received linear acceleration: tensor([[-0.0018, 0.0010, -0.0032]], device='cuda:0')
+Received angular acceleration: tensor([[-0.0373, -0.0050, -0.0053]], device='cuda:0')
+-------------------------------
+```
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""Launch Isaac Sim Simulator first."""
+ 7
+ 8import argparse
+ 9
+ 10from isaaclab.app import AppLauncher
+ 11
+ 12# add argparse arguments
+ 13parser = argparse.ArgumentParser(description="Example on using the IMU sensor.")
+ 14parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+ 15# append AppLauncher cli args
+ 16AppLauncher.add_app_launcher_args(parser)
+ 17# parse the arguments
+ 18args_cli = parser.parse_args()
+ 19
+ 20# launch omniverse app
+ 21app_launcher = AppLauncher(args_cli)
+ 22simulation_app = app_launcher.app
+ 23
+ 24"""Rest everything follows."""
+ 25
+ 26import torch
+ 27
+ 28import isaaclab.sim as sim_utils
+ 29from isaaclab.assets import AssetBaseCfg
+ 30from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+ 31from isaaclab.sensors import ImuCfg
+ 32from isaaclab.utils import configclass
+ 33
+ 34##
+ 35# Pre-defined configs
+ 36##
+ 37from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip
+ 38
+ 39
+ 40@configclass
+ 41class ImuSensorSceneCfg(InteractiveSceneCfg):
+ 42 """Design the scene with sensors on the robot."""
+ 43
+ 44 # ground plane
+ 45 ground = AssetBaseCfg(prim_path="/World/defaultGroundPlane", spawn=sim_utils.GroundPlaneCfg())
+ 46
+ 47 # lights
+ 48 dome_light = AssetBaseCfg(
+ 49 prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ 50 )
+ 51
+ 52 # robot
+ 53 robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+ 54
+ 55 imu_RF = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT", debug_vis=True)
+ 56
+ 57 imu_LF = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/RF_FOOT", gravity_bias=(0, 0, 0), debug_vis=True)
+ 58
+ 59
+ 60def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ 61 """Run the simulator."""
+ 62 # Define simulation stepping
+ 63 sim_dt = sim.get_physics_dt()
+ 64 sim_time = 0.0
+ 65 count = 0
+ 66
+ 67 # Simulate physics
+ 68 while simulation_app.is_running():
+ 69
+ 70 if count % 500 == 0:
+ 71 # reset counter
+ 72 count = 0
+ 73 # reset the scene entities
+ 74 # root state
+ 75 # we offset the root state by the origin since the states are written in simulation world frame
+ 76 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+ 77 root_state = scene["robot"].data.default_root_state.clone()
+ 78 root_state[:, :3] += scene.env_origins
+ 79 scene["robot"].write_root_link_pose_to_sim(root_state[:, :7])
+ 80 scene["robot"].write_root_com_velocity_to_sim(root_state[:, 7:])
+ 81 # set joint positions with some noise
+ 82 joint_pos, joint_vel = (
+ 83 scene["robot"].data.default_joint_pos.clone(),
+ 84 scene["robot"].data.default_joint_vel.clone(),
+ 85 )
+ 86 joint_pos += torch.rand_like(joint_pos) * 0.1
+ 87 scene["robot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ 88 # clear internal buffers
+ 89 scene.reset()
+ 90 print("[INFO]: Resetting robot state...")
+ 91 # Apply default actions to the robot
+ 92 # -- generate actions/commands
+ 93 targets = scene["robot"].data.default_joint_pos
+ 94 # -- apply action to the robot
+ 95 scene["robot"].set_joint_position_target(targets)
+ 96 # -- write data to sim
+ 97 scene.write_data_to_sim()
+ 98 # perform step
+ 99 sim.step()
+100 # update sim-time
+101 sim_time += sim_dt
+102 count += 1
+103 # update buffers
+104 scene.update(sim_dt)
+105
+106 # print information from the sensors
+107 print("-------------------------------")
+108 print(scene["imu_LF"])
+109 print("Received linear velocity: ", scene["imu_LF"].data.lin_vel_b)
+110 print("Received angular velocity: ", scene["imu_LF"].data.ang_vel_b)
+111 print("Received linear acceleration: ", scene["imu_LF"].data.lin_acc_b)
+112 print("Received angular acceleration: ", scene["imu_LF"].data.ang_acc_b)
+113 print("-------------------------------")
+114 print(scene["imu_RF"])
+115 print("Received linear velocity: ", scene["imu_RF"].data.lin_vel_b)
+116 print("Received angular velocity: ", scene["imu_RF"].data.ang_vel_b)
+117 print("Received linear acceleration: ", scene["imu_RF"].data.lin_acc_b)
+118 print("Received angular acceleration: ", scene["imu_RF"].data.ang_acc_b)
+119
+120
+121def main():
+122 """Main function."""
+123
+124 # Initialize the simulation context
+125 sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args_cli.device)
+126 sim = sim_utils.SimulationContext(sim_cfg)
+127 # Set main camera
+128 sim.set_camera_view(eye=[3.5, 3.5, 3.5], target=[0.0, 0.0, 0.0])
+129 # design scene
+130 scene_cfg = ImuSensorSceneCfg(num_envs=args_cli.num_envs, env_spacing=2.0)
+131 scene = InteractiveScene(scene_cfg)
+132 # Play the simulator
+133 sim.reset()
+134 # Now we are ready!
+135 print("[INFO]: Setup complete...")
+136 # Run the simulator
+137 run_simulator(sim, scene)
+138
+139
+140if __name__ == "__main__":
+141 # run the main function
+142 main()
+143 # close sim app
+144 simulation_app.close()
+```
+- [5] [merged] Ognisaacreadimu [rag_isaacsim_api3] (type=reference, rel=0.8462033271789551)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [6] [merged] Ognisaacreadimu [rag_isaacsim_api3] (type=reference, rel=0.783805251121521)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Angular Velocity Vector ( outputs:angVel )
+vectord[3]
+Angular velocity IMU reading
+[0.0, 0.0, 0.0]
+Exec Out ( outputs:execOut )
+execution
+Output execution triggers when sensor has data
+None
+Linear Acceleration Vector ( outputs:linAcc )
+vectord[3]
+Linear acceleration IMU reading
+[0.0, 0.0, 0.0]
+Sensor Orientation Quaternion ( outputs:orientation )
+quatd[4]
+Sensor orientation as quaternion
+[0.0, 0.0, 0.0, 1.0]
+Sensor Time ( outputs:sensorTime )
+float
+Timestamp of the sensor reading
+0
+- [7] [merged] Structisaacsim 1 1Sensors 1 1Physics 1 1 Is Reading [rag_isaacsim_api3] (type=api, rel=0.7677721381187439)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1sensors_1_1physics_1_1_is_reading.html
+  Content:
+IsReading #
+Fully qualified name: isaacsim::sensors::physics::IsReading
+IsReading
+IMU sensor reading data structure.
+Public Members
+time
+Simulation timestamp for IMU sensor reading.
+linAccX
+Accelerometer reading value x axis, in m/s^2.
+linAccY
+Accelerometer reading value y axis, in m/s^2.
+linAccZ
+Accelerometer reading value z axis, in m/s^2.
+angVelX
+Gyroscope reading value x axis, in rad/s.
+angVelY
+Gyroscope reading value y axis, in rad/s.
+angVelZ
+Gyroscope reading value z axis, in rad/s.
+orientation
+Quaternion orientation of parent body (x, y, z, w).
+isValid
+Validity of the data.
+False for when the sensor is disabled, true for enabled.
+- [8] [merged] Class Structisaacsim 1 1Sensors 1 1Physics 1 1 Imu Sensor Interface [rag_isaacsim_api3] (type=api, rel=0.7632372379302979)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/class_structisaacsim_1_1sensors_1_1physics_1_1_imu_sensor_interface.html
+  Content:
+ImuSensorInterface #
+Fully qualified name: isaacsim::sensors::physics::ImuSensorInterface
+ImuSensorInterface
+Interface for IMU (Inertial Measurement Unit) sensor functionality.
+Provides methods for accessing IMU sensor data including acceleration, angular velocity, and orientation measurements.
+Public Members
+getSensorReading
+Gets Sensor last reading.
+Gets the sensor last reading on its latest sensor period
+sensor prim path
+interpolation functional pointer
+flag for getting the latest sim value or the last sensor measured value
+flag indicating whether to include gravity in the measurements
+time-stamped sensor values.
+isImuSensor
+Check is Prim an ImuSensorSchema.
+Return True for is, False for is not an ImuSensorSchema
+sensor prim path
+true for is, false for is not an ImuSensorSchema
+- [9] [merged] Tutorial Ros2 Rl Controller [rag_isaacsim3] (type=tutorial, rel=0.7733649015426636)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_rl_controller.html
+  Content:
+Add IMU Sensor #
+Use the IMU sensor to obtain the body frame linear acceleration, angular velocity, and orientation.
+The flat terrain policy requires the linear velocity, angular velocity, and gravity vector from the pelvis link. You need to add an IMU sensor to the pelvis link to compute these values.
+You can create an IMU sensor by right clicking on the /h1/pelvis and select Create > Isaac > Sensors > Imu Sensor .
+- [10] [merged] Isaacsim Sensors Physics Imu [rag_isaacsim3] (type=reference, rel=0.7375975251197815)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_imu.html
+  Content:
+IMU Sensor #
+The IMU sensor in Isaac Sim tracks the motion of the body and outputs simulated accelerometer and gyroscope readings.
+Like real IMU sensors, simulated IMUs gives acceleration and angular velocity measurements in local x, y, z axis with stage units.
+See the Isaac Sim Conventions documentation for a complete list of Isaac Sim conventions.
+IMU Sensor Properties
+enabled parameter determines if the sensor is running or note.
+sensor period parameter specifies the time in between sensor measurement. A sensor period thatâs lower than the physics delta time will always output the latest physics data. The sensor frequency cannot go beyond the physics frequency.
+angularVelocityFilterWidth parameter species the size of the angular velocity rolling average. Increasing this parameter will result in smoother angular velocity output.
+linearAccelerationFilterWidth parameter species the size of the linear acceleration rolling average. Increasing this parameter will result in smoother linear acceleration output.
+orientationFilterWidth parameter species the size of the orientation rolling average. Increasing this parameter will result in smoother orientation output.
+The size of the data buffer used in interpolation is two times the max of the filter width or 20, whichever is greater.
+- [11] [merged] Isaacsim Sensors Physics Imu [rag_isaacsim3] (type=reference, rel=0.7306673526763916)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_imu.html
+  Content:
+Reading Sensor Output #
+The sensors are created dynamically on PLAY. Moving the sensor prim while the simulation is running will invalidate the sensor. If you need to make hierarchical changes to the IMU like changing its rigid body parent, stop the simulator, make the changes, and then restart the simulation.
+There are also three methods for reading the sensor output:
+using get_sensor_reading() in the sensor interface
+get_current_frame() in the IMU Python class
+OmniGraph node Isaac Read IMU Node
+The following snippets assume you have created a /World/Cube prim and IMU sensor prim using one of the two snippets above .
+get_sensor_reading(sensor_path, interpolation_function = None, use_latest_data = False, read_gravity = True)
+The get_sensor_reading function takes in three parameters:
+the prim_path to any IMU sensor prim
+an interpolation function (optional) to use in place of the default linear interpolation function
+the useLatestValue flag (optional) for retrieving the data point from the current physics step if the sensor is running at a slower rate than physics rate
+The function will return an IsSensorReading object, which has is_valid , time , lin_acc_x , lin_acc_y , lin_acc_z , ang_vel_x , ang_vel_y , ang_vel_z , and orientation properties.
+Sample usage to get the reading from the current physics step with gravitational effects:
+```
+1from isaacsim.sensors.physics import _sensor
+2
+3_imu_sensor_interface = _sensor.acquire_imu_sensor_interface()
+4_imu_sensor_interface.get_sensor_reading("/World/Cube/Imu", use_latest_data = True, read_gravity = True)
+```
+Sample usage with custom interpolation function without gravitational effects:
+```
+ 1from isaacsim.sensors.physics import _sensor
+ 2from typing import List
+ 3
+ 4# Input Param: List of past IsSensorReadings, time of the expected sensor reading
+ 5def interpolation_function(data:List[_sensor.IsSensorReading], time:float) -> _sensor.IsSensorReading:
+ 6    interpolated_reading = _sensor.IsSensorReading()
+ 7    # do interpolation
+ 8    return interpolated_reading
+ 9
+10
+11_imu_sensor_interface = _sensor.acquire_imu_sensor_interface()
+12_imu_sensor_interface.get_sensor_reading("/World/Cube/Imu", interpolation_function=interpolation_function, read_gravity = False)
+```
+get_current_frame(read_gravity = True)
+The get_current_frame() function is a wrapper around get_sensor_reading(path_to_current_sensor) function and a member function of the IMU class. This function returns a dictionary with lin_acc , ang_vel , orientation , time , and physics_step as keys for the Contact measurement.
+The get_current_frame() function uses the default parameters of get_sensor_reading , so it utilizes linear interpolation and last sensor reading at reading time.
+Sample usage:
+```
+ 1from isaacsim.sensors.physics import IMUSensor
+ 2import numpy as np
+ 3
+ 4sensor = IMUSensor(
+ 5    prim_path="/World/Cube/Imu",
+ 6    name="imu",
+ 7    frequency=60,
+ 8    translation=np.array([0, 0, 0]),
+ 9    orientation=np.array([1, 0, 0, 0]),
+10    linear_acceleration_filter_size = 10,
+11    angular_velocity_filter_size = 10,
+12    orientation_filter_size = 10,
+13)
+14
+15value = sensor.get_current_frame()
+16print(value)
+```
+- [12] [merged] Isaacsim Sensors Physics Imu [rag_isaacsim3] (type=reference, rel=0.7230790257453918)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_imu.html
+  Content:
+OmniGraph Setup #
+To set up the OmniGraph to collect readings from this sensor:
+Create the new action graph by navigating to Window > Graph Editors > Action Graph , and selecting New Action Graph in the new tab that opens.
+Add the following nodes to the graph, and set their properties as follows:
+On Playback Tick : Executes the graph nodes every simulation timestep.
+Isaac Read IMU Node : Reads the IMU sensor. In the Property tab, set IMU Prim to /World/simple_articulation/Arm/Imu_Sensor , to point to the location of the IMU sensor prim. Select read gravity to read gravitational acceleration.
+To String : Converts the IMU readings to string format.
+Print Text : Prints the string readings to console. In the Property tab, set Log Level to Warning so that messages are visible in the terminal/console by default.
+Connect the above nodes as follows to print out the IMU sensor reading:
+Press the Play button on the GUI. If set up correctly, verify that the Isaac Sim internal Console reads out the IMU sensorâs angular velocity.

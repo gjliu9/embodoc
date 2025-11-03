@@ -1,0 +1,541 @@
+ID: q20
+Question: How to control gripper opening and closing?
+
+Answer:
+To control the opening and closing of a surface gripper in the IsaacLab robotics framework, you can follow these steps based on the provided documentation.
+
+### Controlling the Gripper
+
+There are two primary methods to control the gripper:
+
+1. **Using Direct Commands**:
+   - Use the `set_gripper_action` method which accepts a numeric value between -1 and 1.
+     - Values less than -0.3 will open the gripper.
+     - Values greater than 0.3 will close the gripper.
+     - Values between -0.3 and 0.3 are ignored (gripper remains idle).
+
+   ```python
+   self.gripper_interface.set_gripper_action(gripper_prim_path, 0.5)  # Closes the gripper
+   self.gripper_interface.set_gripper_action(gripper_prim_path, -0.5) # Opens the gripper
+   ```
+
+2. **Using Predefined Methods**:
+   - Use `open_gripper` and `close_gripper` methods for direct commands.
+
+   ```python
+   self.gripper_interface.open_gripper(gripper_prim_path)
+   self.gripper_interface.close_gripper(gripper_prim_path)
+   ```
+
+### Example Code
+
+Here's an example code snippet for setting a random command to the gripper and updating its state:
+
+```python
+# Sample a random command between -1 and 1
+gripper_commands = torch.rand(surface_gripper.num_instances) * 2.0 - 1.0
+
+# Map the commands to behaviors
+mapped_commands = [
+    "Opening" if command < -0.3 else "Closing" if command > 0.3 else "Idle"
+    for command in gripper_commands
+]
+
+# Set the gripper command
+surface_gripper.set_grippers_command(gripper_commands)
+
+# Write data to simulation
+surface_gripper.write_data_to_sim()
+```
+
+### Updating and Checking Gripper State
+
+To know the current state of the surface gripper, use the `state()` method:
+
+- `-1` indicates the gripper is open.
+- `0` indicates the gripper is closing.
+- `1` indicates the gripper is closed.
+
+```python
+# Update and retrieve the gripper state
+surface_gripper.update(sim_dt)
+surface_gripper_state = surface_gripper.state
+```
+
+### Resetting the Gripper
+
+To reset the gripper to an open state:
+```python
+surface_gripper.reset()
+```
+
+### Summary
+
+By using these methods and code snippets, you can control the opening and closing of a surface gripper in the IsaacLab framework effectively. Adjust the `gripper_prim_path` and `surface_gripper` variables according to your specific setup.
+
+Sources:
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab]
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab]
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab]
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab]
+  - Ext Isaacsim Robot Surface Gripper (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Interacting with a surface gripper [rag_isaaclab] (type=tutorial, rel=0.7271779179573059)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html#stepping-the-simulation
+  Content:
+Applying commands to the surface gripper involves two steps:
+Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle).
+Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle).
+Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer.
+Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer.
+In this tutorial, we use a random command to set the gripperâs command. The gripper behavior is as follows:
+-1 < command < -0.3 â> Gripper is Opening
+-1 < command < -0.3 â> Gripper is Opening
+-0.3 < command < 0.3 â> Gripper is Idle
+-0.3 < command < 0.3 â> Gripper is Idle
+0.3 < command < 1 â> Gripper is Closing
+0.3 < command < 1 â> Gripper is Closing
+At every step, we randomly sample commands and set them to the gripper by calling the SurfaceGripper.set_grippers_command() method. After setting the commands, we call the SurfaceGripper.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation.
+# Sample a random command between -1 and 1. gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 # The gripper behavior is as follows: # -1 < command < -0.3 --> Gripper is Opening # -0.3 < command < 0.3 --> Gripper is Idle # 0.3 < command < 1 --> Gripper is Closing print ( f "[INFO]: Gripper commands: { gripper_commands } " ) mapped_commands = [ "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands ] print ( f "[INFO]: Mapped commands: { mapped_commands } " ) # Set the gripper command surface_gripper . set_grippers_command ( gripper_commands ) # Write data to sim surface_gripper . write_data_to_sim ()
+# Sample a random command between -1 and 1. gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 # The gripper behavior is as follows: # -1 < command < -0.3 --> Gripper is Opening # -0.3 < command < 0.3 --> Gripper is Idle # 0.3 < command < 1 --> Gripper is Closing print ( f "[INFO]: Gripper commands: { gripper_commands } " ) mapped_commands = [ "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands ] print ( f "[INFO]: Mapped commands: { mapped_commands } " ) # Set the gripper command surface_gripper . set_grippers_command ( gripper_commands ) # Write data to sim surface_gripper . write_data_to_sim ()
+
+```
+ 
+# Sample a random command between -1 and 1.
+
+ 
+gripper_commands
+ 
+=
+ 
+torch
+.
+rand
+(
+surface_gripper
+.
+num_instances
+)
+ 
+*
+ 
+2.0
+ 
+-
+ 
+1.0
+
+ 
+# The gripper behavior is as follows:
+
+ 
+# -1 < command < -0.3 --> Gripper is Opening
+
+ 
+# -0.3 < command < 0.3 --> Gripper is Idle
+
+ 
+# 0.3 < command < 1 --> Gripper is Closing
+
+ 
+print
+(
+f
+"[INFO]: Gripper commands: 
+{
+gripper_commands
+}
+"
+)
+
+ 
+mapped_commands
+ 
+=
+ 
+[
+
+ 
+"Opening"
+ 
+if
+ 
+command
+ 
+<
+ 
+-
+0.3
+ 
+else
+ 
+"Closing"
+ 
+if
+ 
+command
+ 
+>
+ 
+0.3
+ 
+else
+ 
+"Idle"
+ 
+for
+ 
+command
+ 
+in
+ 
+gripper_commands
+
+ 
+]
+
+ 
+print
+(
+f
+"[INFO]: Mapped commands: 
+{
+mapped_commands
+}
+"
+)
+
+ 
+# Set the gripper command
+
+ 
+surface_gripper
+.
+set_grippers_command
+(
+gripper_commands
+)
+
+ 
+# Write data to sim
+
+ 
+surface_gripper
+.
+write_data_to_sim
+()
+
+```
+
+Updating the state # To know the current state of the surface gripper, we can query the assets.SurfaceGripper.state() property.
+This property returns a tensor of size [num_envs] where each element is either -1 , 0 , or 1 corresponding to the gripper state. This property is updated every time the assets.SurfaceGripper.update() method
+is called. -1 â> Gripper is Open 0 â> Gripper is Closing 1 â> Gripper is Closed # Read the gripper state from the simulation surface_gripper . update ( sim_dt ) # Read the gripper state from the buffer surface_gripper_state = surface_gripper . state
+- [2] [merged] Interacting with a surface gripper [rag_isaaclab] (type=tutorial, rel=0.7046477794647217)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html#resetting-the-simulation
+  Content:
+To reset the surface gripper, we only need to call the SurfaceGripper.reset() method which will reset the
+internal buffers and caches.
+# Opens the gripper and makes sure the gripper is in the open state surface_gripper . reset ()
+# Opens the gripper and makes sure the gripper is in the open state surface_gripper . reset ()
+
+```
+ 
+# Opens the gripper and makes sure the gripper is in the open state
+
+ 
+surface_gripper
+.
+reset
+()
+
+```
+
+Stepping the simulation # Applying commands to the surface gripper involves two steps: Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle). Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer. In this tutorial, we use a random command to set the gripperâs command. The gripper behavior is as follows: -1 < command < -0.3 â> Gripper is Opening -0.3 < command < 0.3 â> Gripper is Idle 0.3 < command < 1 â> Gripper is Closing At every step, we randomly sample commands and set them to the gripper by calling the SurfaceGripper.set_grippers_command() method. After setting the commands, we call the SurfaceGripper.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Sample a random command between -1 and 1. gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 # The gripper behavior is as follows: # -1 < command < -0.3 --> Gripper is Opening # -0.3 < command < 0.3 --> Gripper is Idle # 0.3 < command < 1 --> Gripper is Closing print ( f "[INFO]: Gripper commands: { gripper_commands } " ) mapped_commands = [ "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands ] print ( f "[INFO]: Mapped commands: { mapped_commands } " ) # Set the gripper command surface_gripper . set_grippers_command ( gripper_commands ) # Write data to sim surface_gripper . write_data_to_sim ()
+- [3] [merged] Interacting with a surface gripper [rag_isaaclab] (type=tutorial, rel=0.6772624254226685)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Interacting with a surface gripper Contents The Code The Code Explained Designing the scene Running the simulation loop Resetting the simulation Stepping the simulation Updating the state The Code Execution Interacting with a surface gripper # This tutorial shows how to interact with an articulated robot with a surface gripper attached to its end-effector in
+the simulation. It is a continuation of the Interacting with an articulation tutorial, where we learned how to
+interact with an articulated robot. Note that as of IsaacSim 5.0 the surface gripper are only supported on the cpu
+backend. The Code # The tutorial corresponds to the run_surface_gripper.py script in the scripts/tutorials/01_assets directory. Code for run_surface_gripper.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a pick-and-place robot equipped with a surface gripper and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device=cpu 12 13 When running this script make sure the --device flag is set to cpu. This is because the surface gripper is 14 currently only supported on the CPU. 15 """ 16 17 """Launch Isaac Sim Simulator first.""" 18 19 import argparse 20 21 from isaaclab.app import AppLauncher 22 23 # add argparse arguments 24 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with a Surface Gripper." ) 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 import isaacsim.core.utils.prims as prim_utils 39 40 import isaaclab.sim as sim_utils 41 from isaaclab.assets import Articulation , SurfaceGripper , SurfaceGripperCfg 42 from isaaclab.sim import SimulationContext 43 44 ## 45 # Pre-defined configs 46 ## 47 from isaaclab_assets import PICK_AND_PLACE_CFG # isort:skip 48 49 50 def design_scene (): 51 """Designs the scene.""" 52 # Ground-plane 53 cfg = sim_utils . GroundPlaneCfg () 54 cfg . func ( "/World/defaultGroundPlane" , cfg ) 55 # Lights 56 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 57 cfg . func ( "/World/Light" , cfg ) 58 59 # Create separate groups called "Origin1", "Origin2" 60 # Each group will have a robot in it 61 origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] 62 # Origin 1 63 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 64 # Origin 2 65 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 66 67 # Articulation: First we define the robot config 68 pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () 69 pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" 70 pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) 71 72 # Surface Gripper: Next we define the surface gripper config 73 surface_gripper_cfg = SurfaceGripperCfg () 74 # We need to tell the View which prim to use for the surface gripper 75 surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" 76 # We can then set different parameters for the surface gripper, note that if these parameters are not set, 77 # the View will try to read them from the prim. 78 surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) 79 surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) 80 surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) 81 surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) 82 # We can now spawn the surface gripper 83 surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) 84 85 # return the scene information 86 scene_entities = { "pick_and_place_robot" : pick_and_place_robot , "surface_gripper" : surface_gripper } 87 return scene_entities , origins 88 89 90 def run_simulator ( 91 sim : sim_utils . SimulationContext , entities : dict [ str , Articulation | SurfaceGripper ], origins : torch . Tensor 92 ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 robot : Articulation = entities [ "pick_and_place_robot" ] 96 surface_gripper : SurfaceGripper = entities [ "surface_gripper" ] 97 98 # Define simulation stepping 99 sim_dt = sim . get_physics_dt () 100 count = 0 101 # Simulation loop 102 while simulation_app . is_running (): 103 # Reset 104 if count % 500 == 0 : 105 # reset counter 106 count = 0 107 # reset the scene entities 108 # root state 109 # we offset the root state by the origin since the states are written in simulation world frame 110 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 111 root_state = robot . data . default_root_state . clone () 112 root_state [:, : 3 ] += origins 113 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 114 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 115 # set joint positions with some noise 116 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 117 joint_pos += torch . rand_like ( joint_pos ) * 0.1 118 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 119 # clear internal buffers 120 robot . reset () 121 print ( "[INFO]: Resetting robot state..." ) 122 # Opens the gripper and makes sure the gripper is in the open state 123 surface_gripper . reset () 124 print ( "[INFO]: Resetting gripper state..." ) 125 126 # Sample a random command between -1 and 1. 127 gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 128 # The gripper behavior is as follows: 129 # -1 < command < -0.3 --> Gripper is Opening 130 # -0.3 < command < 0.3 --> Gripper is Idle 131 # 0.3 < command < 1 --> Gripper is Closing 132 print ( f "[INFO]: Gripper commands: { gripper_commands } " ) 133 mapped_commands = [ 134 "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands 135 ] 136 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 137 # Set the gripper command 138 surface_gripper . set_grippers_command ( gripper_commands ) 139 # Write data to sim 140 surface_gripper . write_data_to_sim () 141 # Perform step 142 sim . step () 143 # Increment counter 144 count += 1 145 # Read the gripper state from the simulation 146 surface_gripper . update ( sim_dt ) 147 # Read the gripper state from the buffer 148 surface_gripper_state = surface_gripper . state 149 # The gripper state is a list of integers that can be mapped to the following: 150 # -1 --> Open 151 # 0 --> Closing 152 # 1 --> Closed 153 # Print the gripper state 154 print ( f "[INFO]: Gripper state: { surface_gripper_state } " ) 155 mapped_commands = [ 156 "Open" if state == - 1 else "Closing" if state == 0 else "Closed" for state in surface_gripper_state . tolist () 157 ] 158 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 159 160 161 def main (): 162 """Main function.""" 163 # Load kit helper 164 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 165 sim = SimulationContext ( sim_cfg ) 166 # Set main camera 167 sim . set_camera_view ([ 2.75 , 7.5 , 10.0 ], [ 2.75 , 0.0 , 0.0 ]) 168 # Design scene 169 scene_entities , scene_origins = design_scene () 170 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 171 # Play the simulator 172 sim . reset () 173 # Now we are ready! 174 print ( "[INFO]: Setup complete..." ) 175 # Run the simulator 176 run_simulator ( sim , scene_entities , scene_origins ) 177 178 179 if __name__ == "__main__" : 180 # run the main function 181 main () 182 # close sim app 183 simulation_app . close () The Code Explained # Designing the scene # Similarly to the previous tutorial, we populate the scene with a ground plane and a distant light. Then, we spawn
+an articulation from its USD file. This time a pick-and-place robot is spawned. The pick-and-place robot is a simple
+robot with 3 driven axes, its gantry allows it to move along the x and y axes, as well as up and down along the z-axis.
+Furthermore, the robot end-effector is outfitted with a surface gripper.
+The USD file for the pick-and-place robot contains the robotâs geometry, joints, and other physical properties
+as well as the surface gripper. Before implementing a similar gripper on your own robot, we recommend to
+check out the USD file for the gripper found on Isaaclabâs Nucleus. For the pick-and-place robot, we use its pre-defined configuration object, you can find out more about it in the Writing an Asset Configuration tutorial. For the surface gripper, we also need to create a configuration
+object. This is done by instantiating a assets.SurfaceGripperCfg object and passing it the relevant
+parameters. The available parameters are: max_grip_distance : The maximum distance at which the gripper can grasp an object. shear_force_limit : The maximum force the gripper can exert in the direction perpendicular to the gripperâs axis. coaxial_force_limit : The maximum force the gripper can exert in the direction of the gripperâs axis. retry_interval : The time the gripper will stay in a grasping state. As seen in the previous tutorial, we can spawn the articulation into the scene in a similar fashion by creating
+an instance of the assets.Articulation class by passing the configuration object to its constructor. The same
+principle applies to the surface gripper. By passing the configuration object to the assets.SurfaceGripper constructor, the surface gripper is created and can be added to the scene. In practice, the object will only be
+initialized when the play button is pressed. # Create separate groups called "Origin1", "Origin2" # Each group will have a robot in it origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] # Origin 1 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) # Origin 2 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) # Articulation: First we define the robot config pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) # Surface Gripper: Next we define the surface gripper config surface_gripper_cfg = SurfaceGripperCfg () # We need to tell the View which prim to use for the surface gripper surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" # We can then set different parameters for the surface gripper, note that if these parameters are not set, # the View will try to read them from the prim. surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) # We can now spawn the surface gripper surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) Running the simulation loop # Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers. Resetting the simulation # To reset the surface gripper, we only need to call the SurfaceGripper.reset() method which will reset the
+internal buffers and caches. # Opens the gripper and makes sure the gripper is in the open state surface_gripper . reset () Stepping the simulation # Applying commands to the surface gripper involves two steps: Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle). Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer. In this tutorial, we use a random command to set the gripperâs command. The gripper behavior is as follows: -1 < command < -0.3 â> Gripper is Opening -0.3 < command < 0.3 â> Gripper is Idle 0.3 < command < 1 â> Gripper is Closing At every step, we randomly sample commands and set them to the gripper by calling the SurfaceGripper.set_grippers_command() method. After setting the commands, we call the SurfaceGripper.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Sample a random command between -1 and 1. gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 # The gripper behavior is as follows: # -1 < command < -0.3 --> Gripper is Opening # -0.3 < command < 0.3 --> Gripper is Idle # 0.3 < command < 1 --> Gripper is Closing print ( f "[INFO]: Gripper commands: { gripper_commands } " ) mapped_commands = [ "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands ] print ( f "[INFO]: Mapped commands: { mapped_commands } " ) # Set the gripper command surface_gripper . set_grippers_command ( gripper_commands ) # Write data to sim surface_gripper . write_data_to_sim () Updating the state # To know the current state of the surface gripper, we can query the assets.SurfaceGripper.state() property.
+This property returns a tensor of size [num_envs] where each element is either -1 , 0 , or 1 corresponding to the gripper state. This property is updated every time the assets.SurfaceGripper.update() method
+is called. -1 â> Gripper is Open 0 â> Gripper is Closing 1 â> Gripper is Closed # Read the gripper state from the simulation surface_gripper . update ( sim_dt ) # Read the gripper state from the buffer surface_gripper_state = surface_gripper . state The Code Execution # To run the code and see the results, letâs run the script from the terminal: ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device cpu This command should open a stage with a ground plane, lights, and two pick-and-place robots.
+In the terminal, you should see the gripper state and the command being printed.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In this tutorial, we learned how to create and interact with a surface gripper. We saw how to set commands and
+query the gripper state. We also saw how to update its buffers to read the latest state from the simulation. In addition to this tutorial, we also provide a few other scripts that spawn different robots. These are included
+in the scripts/demos directory. You can run these scripts as: # Spawn many pick-and-place robots and perform a pick-and-place task ./isaaclab.sh -p scripts/demos/pick_and_place.py Note that in practice, the users would be expected to register their assets.SurfaceGripper instances inside
+a isaaclab.InteractiveScene object, which will automatically handle the calls to the assets.SurfaceGripper.write_data_to_sim() and assets.SurfaceGripper.update() methods. # Create a scene scene = InteractiveScene () # Register the surface gripper scene . surface_grippers [ "gripper" ] = surface_gripper previous Interacting with a deformable object next Using the Interactive Scene Contents The Code The Code Explained Designing the scene Running the simulation loop Resetting the simulation Stepping the simulation Updating the state The Code Execution
+Repository Suggest edit Open issue .rst .pdf Interacting with a surface gripper Contents The Code The Code Explained Designing the scene Running the simulation loop Resetting the simulation Stepping the simulation Updating the state The Code Execution Interacting with a surface gripper # This tutorial shows how to interact with an articulated robot with a surface gripper attached to its end-effector in
+the simulation. It is a continuation of the Interacting with an articulation tutorial, where we learned how to
+interact with an articulated robot. Note that as of IsaacSim 5.0 the surface gripper are only supported on the cpu
+backend. The Code # The tutorial corresponds to the run_surface_gripper.py script in the scripts/tutorials/01_assets directory. Code for run_surface_gripper.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a pick-and-place robot equipped with a surface gripper and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device=cpu 12 13 When running this script make sure the --device flag is set to cpu. This is because the surface gripper is 14 currently only supported on the CPU. 15 """ 16 17 """Launch Isaac Sim Simulator first.""" 18 19 import argparse 20 21 from isaaclab.app import AppLauncher 22 23 # add argparse arguments 24 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with a Surface Gripper." ) 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 import isaacsim.core.utils.prims as prim_utils 39 40 import isaaclab.sim as sim_utils 41 from isaaclab.assets import Articulation , SurfaceGripper , SurfaceGripperCfg 42 from isaaclab.sim import SimulationContext 43 44 ## 45 # Pre-defined configs 46 ## 47 from isaaclab_assets import PICK_AND_PLACE_CFG # isort:skip 48 49 50 def design_scene (): 51 """Designs the scene.""" 52 # Ground-plane 53 cfg = sim_utils . GroundPlaneCfg () 54 cfg . func ( "/World/defaultGroundPlane" , cfg ) 55 # Lights 56 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 57 cfg . func ( "/World/Light" , cfg ) 58 59 # Create separate groups called "Origin1", "Origin2" 60 # Each group will have a robot in it 61 origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] 62 # Origin 1 63 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 64 # Origin 2 65 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 66 67 # Articulation: First we define the robot config 68 pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () 69 pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" 70 pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) 71 72 # Surface Gripper: Next we define the surface gripper config 73 surface_gripper_cfg = SurfaceGripperCfg () 74 # We need to tell the View which prim to use for the surface gripper 75 surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" 76 # We can then set different parameters for the surface gripper, note that if these parameters are not set, 77 # the View will try to read them from the prim. 78 surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) 79 surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) 80 surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) 81 surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) 82 # We can now spawn the surface gripper 83 surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) 84 85 # return the scene information 86 scene_entities = { "pick_and_place_robot" : pick_and_place_robot , "surface_gripper" : surface_gripper } 87 return scene_entities , origins 88 89 90 def run_simulator ( 91 sim : sim_utils . SimulationContext , entities : dict [ str , Articulation | SurfaceGripper ], origins : torch . Tensor 92 ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 robot : Articulation = entities [ "pick_and_place_robot" ] 96 surface_gripper : SurfaceGripper = entities [ "surface_gripper" ] 97 98 # Define simulation stepping 99 sim_dt = sim . get_physics_dt () 100 count = 0 101 # Simulation loop 102 while simulation_app . is_running (): 103 # Reset 104 if count % 500 == 0 : 105 # reset counter 106 count = 0 107 # reset the scene entities 108 # root state 109 # we offset the root state by the origin since the states are written in simulation world frame 110 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 111 root_state = robot . data . default_root_state . clone () 112 root_state [:, : 3 ] += origins 113 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 114 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 115 # set joint positions with some noise 116 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 117 joint_pos += torch . rand_like ( joint_pos ) * 0.1 118 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 119 # clear internal buffers 120 robot . reset () 121 print ( "[INFO]: Resetting robot state..." ) 122 # Opens the gripper and makes sure the gripper is in the open state 123 surface_gripper . reset () 124 print ( "[INFO]: Resetting gripper state..." ) 125 126 # Sample a random command between -1 and 1. 127 gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 128 # The gripper behavior is as follows: 129 # -1 < command < -0.3 --> Gripper is Opening 130 # -0.3 < command < 0.3 --> Gripper is Idle 131 # 0.3 < command < 1 --> Gripper is Closing 132 print ( f "[INFO]: Gripper commands: { gripper_commands } " ) 133 mapped_commands = [ 134 "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands 135 ] 136 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 137 # Set the gripper command 138 surface_gripper . set_grippers_command ( gripper_commands ) 139 # Write data to sim 140 surface_gripper . write_data_to_sim () 141 # Perform step 142 sim . step () 143 # Increment counter 144 count += 1 145 # Read the gripper state from the simulation 146 surface_gripper . update ( sim_dt ) 147 # Read the gripper state from the buffer 148 surface_gripper_state = surface_gripper . state 149 # The gripper state is a list of integers that can be mapped to the following: 150 # -1 --> Open 151 # 0 --> Closing 152 # 1 --> Closed 153 # Print the gripper state 154 print ( f "[INFO]: Gripper state: { surface_gripper_state } " ) 155 mapped_commands = [ 156 "Open" if state == - 1 else "Closing" if state == 0 else "Closed" for state in surface_gripper_state . tolist () 157 ] 158 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 159 160 161 def main (): 162 """Main function.""" 163 # Load kit helper 164 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 165 sim = SimulationContext ( sim_cfg ) 166 # Set main camera 167 sim . set_camera_view ([ 2.75 , 7.5 , 10.0 ], [ 2.75 , 0.0 , 0.0 ]) 168 # Design scene 169 scene_entities , scene_origins = design_scene () 170 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 171 # Play the simulator 172 sim . reset () 173 # Now we are ready! 174 print ( "[INFO]: Setup complete..." ) 175 # Run the simulator 176 run_simulator ( sim , scene_entities , scene_origins ) 177 178 179 if __name__ == "__main__" : 180 # run the main function 181 main () 182 # close sim app 183 simulation_app . close () The Code Explained # Designing the scene # Similarly to the previous tutorial, we populate the scene with a ground plane and a distant light. Then, we spawn
+an articulation from its USD file. This time a pick-and-place robot is spawned. The pick-and-place robot is a simple
+robot with 3 driven axes, its gantry allows it to move along the x and y axes, as well as up and down along the z-axis.
+Furthermore, the robot end-effector is outfitted with a surface gripper.
+The USD file for the pick-and-place robot contains the robotâs geometry, joints, and other physical properties
+as well as the surface gripper. Before implementing a similar gripper on your own robot, we recommend to
+check out the USD file for the gripper found on Isaaclabâs Nucleus. For the pick-and-place robot, we use its pre-defined configuration object, you can find out more about it in the Writing an Asset Configuration tutorial. For the surface gripper, we also need to create a configuration
+object. This is done by instantiating a assets.SurfaceGripperCfg object and passing it the relevant
+parameters. The available parameters are: max_grip_distance : The maximum distance at which the gripper can grasp an object. shear_force_limit : The maximum force the gripper can exert in the direction perpendicular to the gripperâs axis. coaxial_force_limit : The maximum force the gripper can exert in the direction of the gripperâs axis. retry_interval : The time the gripper will stay in a grasping state. As seen in the previous tutorial, we can spawn the articulation into the scene in a similar fashion by creating
+an instance of the assets.Articulation class by passing the configuration object to its constructor. The same
+principle applies to the surface gripper. By passing the configuration object to the assets.SurfaceGripper constructor, the surface gripper is created and can be added to the scene. In practice, the object will only be
+initialized when the play button is pressed. # Create separate groups called "Origin1", "Origin2" # Each group will have a robot in it origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] # Origin 1 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) # Origin 2 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) # Articulation: First we define the robot config pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) # Surface Gripper: Next we define the surface gripper config surface_gripper_cfg = SurfaceGripperCfg () # We need to tell the View which prim to use for the surface gripper surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" # We can then set different parameters for the surface gripper, note that if these parameters are not set, # the View will try to read them from the prim. surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) # We can now spawn the surface gripper surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) Running the simulation loop # Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers. Resetting the simulation # To reset the surface gripper, we only need to call the SurfaceGripper.reset() method which will reset the
+internal buffers and caches. # Opens the gripper and makes sure the gripper is in the open state surface_gripper . reset () Stepping the simulation # Applying commands to the surface gripper involves two steps: Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle). Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer. In this tutorial, we use a random command to set the gripperâs command. The gripper behavior is as follows: -1 < command < -0.3 â> Gripper is Opening -0.3 < command < 0.3 â> Gripper is Idle 0.3 < command < 1 â> Gripper is Closing At every step, we randomly sample commands and set them to the gripper by calling the SurfaceGripper.set_grippers_command() method. After setting the commands, we call the SurfaceGripper.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Sample a random command between -1 and 1. gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 # The gripper behavior is as follows: # -1 < command < -0.3 --> Gripper is Opening # -0.3 < command < 0.3 --> Gripper is Idle # 0.3 < command < 1 --> Gripper is Closing print ( f "[INFO]: Gripper commands: { gripper_commands } " ) mapped_commands = [ "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands ] print ( f "[INFO]: Mapped commands: { mapped_commands } " ) # Set the gripper command surface_gripper . set_grippers_command ( gripper_commands ) # Write data to sim surface_gripper . write_data_to_sim () Updating the state # To know the current state of the surface gripper, we can query the assets.SurfaceGripper.state() property.
+This property returns a tensor of size [num_envs] where each element is either -1 , 0 , or 1 corresponding to the gripper state. This property is updated every time the assets.SurfaceGripper.update() method
+is called. -1 â> Gripper is Open 0 â> Gripper is Closing 1 â> Gripper is Closed # Read the gripper state from the simulation surface_gripper . update ( sim_dt ) # Read the gripper state from the buffer surface_gripper_state = surface_gripper . state The Code Execution # To run the code and see the results, letâs run the script from the terminal: ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device cpu This command should open a stage with a ground plane, lights, and two pick-and-place robots.
+In the terminal, you should see the gripper state and the command being printed.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In this tutorial, we learned how to create and interact with a surface gripper. We saw how to set commands and
+query the gripper state. We also saw how to update its buffers to read the latest state from the simulation. In addition to this tutorial, we also provide a few other scripts that spawn different robots. These are included
+in the scripts/demos directory. You can run these scripts as: # Spawn many pick-and-place robots and perform a pick-and-place task ./isaaclab.sh -p scripts/demos/pick_and_place.py Note that in practice, the users would be expected to register their assets.SurfaceGripper instances inside
+a isaaclab.InteractiveScene object, which will automatically handle the calls to the assets.SurfaceGripper.write_data_to_sim() and assets.SurfaceGripper.update() methods. # Create a scene scene = InteractiveScene () # Register the surface gripper scene . surface_grippers [ "gripper" ] = surface_gripper previous Interacting with a deformable object next Using the Interactive Scene
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Interacting with a surface gripper Contents The Code The Code Explained Designing the scene Running the simulation loop Resetting the simulation Stepping the simulation Updating the state The Code Execution
+- [4] [merged] Interacting with a surface gripper [rag_isaaclab] (type=tutorial, rel=0.6741552948951721)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html#the-code
+  Content:
+The tutorial corresponds to the run_surface_gripper.py script in the scripts/tutorials/01_assets directory.
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a pick-and-place robot equipped with a surface gripper and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device=cpu 12 13 When running this script make sure the --device flag is set to cpu. This is because the surface gripper is 14 currently only supported on the CPU. 15 """ 16 17 """Launch Isaac Sim Simulator first.""" 18 19 import argparse 20 21 from isaaclab.app import AppLauncher 22 23 # add argparse arguments 24 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with a Surface Gripper." ) 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 import isaacsim.core.utils.prims as prim_utils 39 40 import isaaclab.sim as sim_utils 41 from isaaclab.assets import Articulation , SurfaceGripper , SurfaceGripperCfg 42 from isaaclab.sim import SimulationContext 43 44 ## 45 # Pre-defined configs 46 ## 47 from isaaclab_assets import PICK_AND_PLACE_CFG # isort:skip 48 49 50 def design_scene (): 51 """Designs the scene.""" 52 # Ground-plane 53 cfg = sim_utils . GroundPlaneCfg () 54 cfg . func ( "/World/defaultGroundPlane" , cfg ) 55 # Lights 56 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 57 cfg . func ( "/World/Light" , cfg ) 58 59 # Create separate groups called "Origin1", "Origin2" 60 # Each group will have a robot in it 61 origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] 62 # Origin 1 63 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 64 # Origin 2 65 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 66 67 # Articulation: First we define the robot config 68 pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () 69 pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" 70 pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) 71 72 # Surface Gripper: Next we define the surface gripper config 73 surface_gripper_cfg = SurfaceGripperCfg () 74 # We need to tell the View which prim to use for the surface gripper 75 surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" 76 # We can then set different parameters for the surface gripper, note that if these parameters are not set, 77 # the View will try to read them from the prim. 78 surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) 79 surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) 80 surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) 81 surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) 82 # We can now spawn the surface gripper 83 surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) 84 85 # return the scene information 86 scene_entities = { "pick_and_place_robot" : pick_and_place_robot , "surface_gripper" : surface_gripper } 87 return scene_entities , origins 88 89 90 def run_simulator ( 91 sim : sim_utils . SimulationContext , entities : dict [ str , Articulation | SurfaceGripper ], origins : torch . Tensor 92 ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 robot : Articulation = entities [ "pick_and_place_robot" ] 96 surface_gripper : SurfaceGripper = entities [ "surface_gripper" ] 97 98 # Define simulation stepping 99 sim_dt = sim . get_physics_dt () 100 count = 0 101 # Simulation loop 102 while simulation_app . is_running (): 103 # Reset 104 if count % 500 == 0 : 105 # reset counter 106 count = 0 107 # reset the scene entities 108 # root state 109 # we offset the root state by the origin since the states are written in simulation world frame 110 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 111 root_state = robot . data . default_root_state . clone () 112 root_state [:, : 3 ] += origins 113 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 114 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 115 # set joint positions with some noise 116 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 117 joint_pos += torch . rand_like ( joint_pos ) * 0.1 118 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 119 # clear internal buffers 120 robot . reset () 121 print ( "[INFO]: Resetting robot state..." ) 122 # Opens the gripper and makes sure the gripper is in the open state 123 surface_gripper . reset () 124 print ( "[INFO]: Resetting gripper state..." ) 125 126 # Sample a random command between -1 and 1. 127 gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 128 # The gripper behavior is as follows: 129 # -1 < command < -0.3 --> Gripper is Opening 130 # -0.3 < command < 0.3 --> Gripper is Idle 131 # 0.3 < command < 1 --> Gripper is Closing 132 print ( f "[INFO]: Gripper commands: { gripper_commands } " ) 133 mapped_commands = [ 134 "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands 135 ] 136 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 137 # Set the gripper command 138 surface_gripper . set_grippers_command ( gripper_commands ) 139 # Write data to sim 140 surface_gripper . write_data_to_sim () 141 # Perform step 142 sim . step () 143 # Increment counter 144 count += 1 145 # Read the gripper state from the simulation 146 surface_gripper . update ( sim_dt ) 147 # Read the gripper state from the buffer 148 surface_gripper_state = surface_gripper . state 149 # The gripper state is a list of integers that can be mapped to the following: 150 # -1 --> Open 151 # 0 --> Closing 152 # 1 --> Closed 153 # Print the gripper state 154 print ( f "[INFO]: Gripper state: { surface_gripper_state } " ) 155 mapped_commands = [ 156 "Open" if state == - 1 else "Closing" if state == 0 else "Closed" for state in surface_gripper_state . tolist () 157 ] 158 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 159 160 161 def main (): 162 """Main function.""" 163 # Load kit helper 164 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 165 sim = SimulationContext ( sim_cfg ) 166 # Set main camera 167 sim . set_camera_view ([ 2.75 , 7.5 , 10.0 ], [ 2.75 , 0.0 , 0.0 ]) 168 # Design scene 169 scene_entities , scene_origins = design_scene () 170 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 171 # Play the simulator 172 sim . reset () 173 # Now we are ready! 174 print ( "[INFO]: Setup complete..." ) 175 # Run the simulator 176 run_simulator ( sim , scene_entities , scene_origins ) 177 178 179 if __name__ == "__main__" : 180 # run the main function 181 main () 182 # close sim app 183 simulation_app . close ()
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a pick-and-place robot equipped with a surface gripper and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device=cpu 12 13 When running this script make sure the --device flag is set to cpu. This is because the surface gripper is 14 currently only supported on the CPU. 15 """ 16 17 """Launch Isaac Sim Simulator first.""" 18 19 import argparse 20 21 from isaaclab.app import AppLauncher 22 23 # add argparse arguments 24 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with a Surface Gripper." ) 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 import isaacsim.core.utils.prims as prim_utils 39 40 import isaaclab.sim as sim_utils 41 from isaaclab.assets import Articulation , SurfaceGripper , SurfaceGripperCfg 42 from isaaclab.sim import SimulationContext 43 44 ## 45 # Pre-defined configs 46 ## 47 from isaaclab_assets import PICK_AND_PLACE_CFG # isort:skip 48 49 50 def design_scene (): 51 """Designs the scene.""" 52 # Ground-plane 53 cfg = sim_utils . GroundPlaneCfg () 54 cfg . func ( "/World/defaultGroundPlane" , cfg ) 55 # Lights 56 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 57 cfg . func ( "/World/Light" , cfg ) 58 59 # Create separate groups called "Origin1", "Origin2" 60 # Each group will have a robot in it 61 origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] 62 # Origin 1 63 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 64 # Origin 2 65 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 66 67 # Articulation: First we define the robot config 68 pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () 69 pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" 70 pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) 71 72 # Surface Gripper: Next we define the surface gripper config 73 surface_gripper_cfg = SurfaceGripperCfg () 74 # We need to tell the View which prim to use for the surface gripper 75 surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" 76 # We can then set different parameters for the surface gripper, note that if these parameters are not set, 77 # the View will try to read them from the prim. 78 surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) 79 surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) 80 surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) 81 surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) 82 # We can now spawn the surface gripper 83 surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) 84 85 # return the scene information 86 scene_entities = { "pick_and_place_robot" : pick_and_place_robot , "surface_gripper" : surface_gripper } 87 return scene_entities , origins 88 89 90 def run_simulator ( 91 sim : sim_utils . SimulationContext , entities : dict [ str , Articulation | SurfaceGripper ], origins : torch . Tensor 92 ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 robot : Articulation = entities [ "pick_and_place_robot" ] 96 surface_gripper : SurfaceGripper = entities [ "surface_gripper" ] 97 98 # Define simulation stepping 99 sim_dt = sim . get_physics_dt () 100 count = 0 101 # Simulation loop 102 while simulation_app . is_running (): 103 # Reset 104 if count % 500 == 0 : 105 # reset counter 106 count = 0 107 # reset the scene entities 108 # root state 109 # we offset the root state by the origin since the states are written in simulation world frame 110 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 111 root_state = robot . data . default_root_state . clone () 112 root_state [:, : 3 ] += origins 113 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 114 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 115 # set joint positions with some noise 116 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 117 joint_pos += torch . rand_like ( joint_pos ) * 0.1 118 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 119 # clear internal buffers 120 robot . reset () 121 print ( "[INFO]: Resetting robot state..." ) 122 # Opens the gripper and makes sure the gripper is in the open state 123 surface_gripper . reset () 124 print ( "[INFO]: Resetting gripper state..." ) 125 126 # Sample a random command between -1 and 1. 127 gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 128 # The gripper behavior is as follows: 129 # -1 < command < -0.3 --> Gripper is Opening 130 # -0.3 < command < 0.3 --> Gripper is Idle 131 # 0.3 < command < 1 --> Gripper is Closing 132 print ( f "[INFO]: Gripper commands: { gripper_commands } " ) 133 mapped_commands = [ 134 "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands 135 ] 136 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 137 # Set the gripper command 138 surface_gripper . set_grippers_command ( gripper_commands ) 139 # Write data to sim 140 surface_gripper . write_data_to_sim () 141 # Perform step 142 sim . step () 143 # Increment counter 144 count += 1 145 # Read the gripper state from the simulation 146 surface_gripper . update ( sim_dt ) 147 # Read the gripper state from the buffer 148 surface_gripper_state = surface_gripper . state 149 # The gripper state is a list of integers that can be mapped to the following: 150 # -1 --> Open 151 # 0 --> Closing 152 # 1 --> Closed 153 # Print the gripper state 154 print ( f "[INFO]: Gripper state: { surface_gripper_state } " ) 155 mapped_commands = [ 156 "Open" if state == - 1 else "Closing" if state == 0 else "Closed" for state in surface_gripper_state . tolist () 157 ] 158 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 159 160 161 def main (): 162 """Main function.""" 163 # Load kit helper 164 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 165 sim = SimulationContext ( sim_cfg ) 166 # Set main camera 167 sim . set_camera_view ([ 2.75 , 7.5 , 10.0 ], [ 2.75 , 0.0 , 0.0 ]) 168 # Design scene 169 scene_entities , scene_origins = design_scene () 170 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 171 # Play the simulator 172 sim . reset () 173 # Now we are ready! 174 print ( "[INFO]: Setup complete..." ) 175 # Run the simulator 176 run_simulator ( sim , scene_entities , scene_origins ) 177 178 179 if __name__ == "__main__" : 180 # run the main function 181 main () 182 # close sim app 183 simulation_app . close ()
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a pick-and-place robot equipped with a surface gripper and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_surface_gripper.py --device=cpu 12 13 When running this script make sure the --device flag is set to cpu. This is because the surface gripper is 14 currently only supported on the CPU. 15 """ 16 17 """Launch Isaac Sim Simulator first.""" 18 19 import argparse 20 21 from isaaclab.app import AppLauncher 22 23 # add argparse arguments 24 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with a Surface Gripper." ) 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 import isaacsim.core.utils.prims as prim_utils 39 40 import isaaclab.sim as sim_utils 41 from isaaclab.assets import Articulation , SurfaceGripper , SurfaceGripperCfg 42 from isaaclab.sim import SimulationContext 43 44 ## 45 # Pre-defined configs 46 ## 47 from isaaclab_assets import PICK_AND_PLACE_CFG # isort:skip 48 49 50 def design_scene (): 51 """Designs the scene.""" 52 # Ground-plane 53 cfg = sim_utils . GroundPlaneCfg () 54 cfg . func ( "/World/defaultGroundPlane" , cfg ) 55 # Lights 56 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 57 cfg . func ( "/World/Light" , cfg ) 58 59 # Create separate groups called "Origin1", "Origin2" 60 # Each group will have a robot in it 61 origins = [[ 2.75 , 0.0 , 0.0 ], [ - 2.75 , 0.0 , 0.0 ]] 62 # Origin 1 63 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 64 # Origin 2 65 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 66 67 # Articulation: First we define the robot config 68 pick_and_place_robot_cfg = PICK_AND_PLACE_CFG . copy () 69 pick_and_place_robot_cfg . prim_path = "/World/Origin.*/Robot" 70 pick_and_place_robot = Articulation ( cfg = pick_and_place_robot_cfg ) 71 72 # Surface Gripper: Next we define the surface gripper config 73 surface_gripper_cfg = SurfaceGripperCfg () 74 # We need to tell the View which prim to use for the surface gripper 75 surface_gripper_cfg . prim_path = "/World/Origin.*/Robot/picker_head/SurfaceGripper" 76 # We can then set different parameters for the surface gripper, note that if these parameters are not set, 77 # the View will try to read them from the prim. 78 surface_gripper_cfg . max_grip_distance = 0.1 # [m] (Maximum distance at which the gripper can grasp an object) 79 surface_gripper_cfg . shear_force_limit = 500.0 # [N] (Force limit in the direction perpendicular direction) 80 surface_gripper_cfg . coaxial_force_limit = 500.0 # [N] (Force limit in the direction of the gripper's axis) 81 surface_gripper_cfg . retry_interval = 0.1 # seconds (Time the gripper will stay in a grasping state) 82 # We can now spawn the surface gripper 83 surface_gripper = SurfaceGripper ( cfg = surface_gripper_cfg ) 84 85 # return the scene information 86 scene_entities = { "pick_and_place_robot" : pick_and_place_robot , "surface_gripper" : surface_gripper } 87 return scene_entities , origins 88 89 90 def run_simulator ( 91 sim : sim_utils . SimulationContext , entities : dict [ str , Articulation | SurfaceGripper ], origins : torch . Tensor 92 ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 robot : Articulation = entities [ "pick_and_place_robot" ] 96 surface_gripper : SurfaceGripper = entities [ "surface_gripper" ] 97 98 # Define simulation stepping 99 sim_dt = sim . get_physics_dt () 100 count = 0 101 # Simulation loop 102 while simulation_app . is_running (): 103 # Reset 104 if count % 500 == 0 : 105 # reset counter 106 count = 0 107 # reset the scene entities 108 # root state 109 # we offset the root state by the origin since the states are written in simulation world frame 110 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 111 root_state = robot . data . default_root_state . clone () 112 root_state [:, : 3 ] += origins 113 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 114 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 115 # set joint positions with some noise 116 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 117 joint_pos += torch . rand_like ( joint_pos ) * 0.1 118 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 119 # clear internal buffers 120 robot . reset () 121 print ( "[INFO]: Resetting robot state..." ) 122 # Opens the gripper and makes sure the gripper is in the open state 123 surface_gripper . reset () 124 print ( "[INFO]: Resetting gripper state..." ) 125 126 # Sample a random command between -1 and 1. 127 gripper_commands = torch . rand ( surface_gripper . num_instances ) * 2.0 - 1.0 128 # The gripper behavior is as follows: 129 # -1 < command < -0.3 --> Gripper is Opening 130 # -0.3 < command < 0.3 --> Gripper is Idle 131 # 0.3 < command < 1 --> Gripper is Closing 132 print ( f "[INFO]: Gripper commands: { gripper_commands } " ) 133 mapped_commands = [ 134 "Opening" if command < - 0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands 135 ] 136 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 137 # Set the gripper command 138 surface_gripper . set_grippers_command ( gripper_commands ) 139 # Write data to sim 140 surface_gripper . write_data_to_sim () 141 # Perform step 142 sim . step () 143 # Increment counter 144 count += 1 145 # Read the gripper state from the simulation 146 surface_gripper . update ( sim_dt ) 147 # Read the gripper state from the buffer 148 surface_gripper_state = surface_gripper . state 149 # The gripper state is a list of integers that can be mapped to the following: 150 # -1 --> Open 151 # 0 --> Closing 152 # 1 --> Closed 153 # Print the gripper state 154 print ( f "[INFO]: Gripper state: { surface_gripper_state } " ) 155 mapped_commands = [ 156 "Open" if state == - 1 else "Closing" if state == 0 else "Closed" for state in surface_gripper_state . tolist () 157 ] 158 print ( f "[INFO]: Mapped commands: { mapped_commands } " ) 159 160 161 def main (): 162 """Main function.""" 163 # Load kit helper 164 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 165 sim = SimulationContext ( sim_cfg ) 166 # Set main camera 167 sim . set_camera_view ([ 2.75 , 7.5 , 10.0 ], [ 2.75 , 0.0 , 0.0 ]) 168 # Design scene 169 scene_entities , scene_origins = design_scene () 170 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 171 # Play the simulator 172 sim . reset () 173 # Now we are ready! 174 print ( "[INFO]: Setup complete..." ) 175 # Run the simulator 176 run_simulator ( sim , scene_entities , scene_origins ) 177 178 179 if __name__ == "__main__" : 180 # run the main function 181 main () 182 # close sim app 183 simulation_app . close ()
+- [5] [merged] Ext Isaacsim Robot Surface Gripper [rag_isaacsim] (type=reference, rel=0.7547351121902466)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/ext_isaacsim_robot_surface_gripper.html#ext_isaacsim_robot_surface_gripper.html#controlling-the-gripper
+  Content:
+The Gripper State is controlled through the open and close methods of the interface. Alternativel, thereâs also the set_gripper_action , which receives a numeric value between -1 and 1, where < -0.3 will open the gripper, > 0.3 will close it, and anything in between will be ignored.
+1 self . gripper_interface . close_gripper ( gripper_prim_path ) 2 3 self . gripper_interface . open_gripper ( gripper_prim_path ) 4 5 self . gripper_interface . set_gripper_action ( gripper_prim_path , 0.5 ) # Closes the gripper 6 self . gripper_interface . set_gripper_action ( gripper_prim_path , - 0.5 ) # Opens the gripper
+1 self . gripper_interface . close_gripper ( gripper_prim_path ) 2 3 self . gripper_interface . open_gripper ( gripper_prim_path ) 4 5 self . gripper_interface . set_gripper_action ( gripper_prim_path , 0.5 ) # Closes the gripper 6 self . gripper_interface . set_gripper_action ( gripper_prim_path , - 0.5 ) # Opens the gripper
+
+```
+1
+self
+.
+gripper_interface
+.
+close_gripper
+(
+gripper_prim_path
+)
+
+2
+
+3
+self
+.
+gripper_interface
+.
+open_gripper
+(
+gripper_prim_path
+)
+
+4
+
+5
+self
+.
+gripper_interface
+.
+set_gripper_action
+(
+gripper_prim_path
+,
+ 
+0.5
+)
+ 
+# Closes the gripper
+
+6
+self
+.
+gripper_interface
+.
+set_gripper_action
+(
+gripper_prim_path
+,
+ 
+-
+0.5
+)
+ 
+# Opens the gripper
+
+```
+
+previous cuRobo and cuMotion next Grasp Editor
+previous cuRobo and cuMotion
+previous
+cuRobo and cuMotion
+next Grasp Editor
+next
+Grasp Editor
+On this page About API Documentation Setting up a Surface Gripper Attachment Joints Attachment Point API Adding Attachment Joint API Tutorials & Examples Surface Gripper Example Omniverse OmniGraph Node Creating a Surface Gripper fully on code Defining the Surface Gripper Properties Get Gripper State Controlling the Gripper
+On this page About API Documentation Setting up a Surface Gripper Attachment Joints Attachment Point API Adding Attachment Joint API Tutorials & Examples Surface Gripper Example Omniverse OmniGraph Node Creating a Surface Gripper fully on code Defining the Surface Gripper Properties Get Gripper State Controlling the Gripper
+On this page About API Documentation Setting up a Surface Gripper Attachment Joints Attachment Point API Adding Attachment Joint API Tutorials & Examples Surface Gripper Example Omniverse OmniGraph Node Creating a Surface Gripper fully on code Defining the Surface Gripper Properties Get Gripper State Controlling the Gripper
+On this page
+About
+API Documentation
+Setting up a Surface Gripper Attachment Joints Attachment Point API Adding Attachment Joint API
+Attachment Joints
+Attachment Point API Adding Attachment Joint API
+Adding Attachment Joint API
+Tutorials & Examples Surface Gripper Example
+Surface Gripper Example
+Omniverse OmniGraph Node
+Creating a Surface Gripper fully on code Defining the Surface Gripper Properties Get Gripper State Controlling the Gripper
+Defining the Surface Gripper Properties
+Get Gripper State
+Controlling the Gripper
+- [6] [merged] Ext Isaacsim Robot Surface Gripper [rag_isaacsim] (type=reference, rel=0.7228856682777405)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/ext_isaacsim_robot_surface_gripper.html#ext_isaacsim_robot_surface_gripper.html#get-gripper-state
+  Content:
+The Surface Gripper is updated on every simulation step, and the state can be retrieved at any time through the interface:
+1 self . gripper_interface = surface_gripper . acquire_surface_gripper_interface () 2 status = self . gripper_interface . get_gripper_status ( self . gripper_prim_path ) 3 print ( status ) # Open, Closed, or Closing
+1 self . gripper_interface = surface_gripper . acquire_surface_gripper_interface () 2 status = self . gripper_interface . get_gripper_status ( self . gripper_prim_path ) 3 print ( status ) # Open, Closed, or Closing
+
+```
+1
+ 
+self
+.
+gripper_interface
+ 
+=
+ 
+surface_gripper
+.
+acquire_surface_gripper_interface
+()
+
+2
+ 
+status
+ 
+=
+ 
+self
+.
+gripper_interface
+.
+get_gripper_status
+(
+self
+.
+gripper_prim_path
+)
+
+3
+ 
+print
+(
+status
+)
+ 
+# Open, Closed, or Closing
+
+```
+
+Controlling the Gripper # The Gripper State is controlled through the open and close methods of the interface. Alternativel, thereâs also the set_gripper_action , which receives a numeric value between -1 and 1, where < -0.3 will open the gripper, > 0.3 will close it, and anything in between will be ignored. 1 self . gripper_interface . close_gripper ( gripper_prim_path ) 2 3 self . gripper_interface . open_gripper ( gripper_prim_path ) 4 5 self . gripper_interface . set_gripper_action ( gripper_prim_path , 0.5 ) # Closes the gripper 6 self . gripper_interface . set_gripper_action ( gripper_prim_path , - 0.5 ) # Opens the gripper
+- [7] [merged] Tutorial Pickplace Example [rag_isaacsim] (type=tutorial, rel=0.7191465497016907)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_pickplace_example.html#tutorial_pickplace_example.html#gripper-control-example
+  Content:
+The script below uses the Parallel Gripper class to control the gripper joints and the Manipulator class to control the robot joints.
+Steps 0 to 400 close the gripper slowly. Steps 400 to 800, open the gripper slowly, and then reset the gripper position to 0.
+Note The provided script can be run using: ./python.sh standalone_examples/api/isaacsim.robot.manipulators/ur10e/gripper_control.py
+Note
+The provided script can be run using:
+./python.sh standalone_examples/api/isaacsim.robot.manipulators/ur10e/gripper_control.py
+./python.sh standalone_examples/api/isaacsim.robot.manipulators/ur10e/gripper_control.py
+
+```
+./python.sh
+ 
+standalone_examples/api/isaacsim.robot.manipulators/ur10e/gripper_control.py
+
+```
+- [8] [merged] Omnigraph Shortcuts [rag_isaacsim] (type=reference, rel=0.7012943029403687)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html#omnigraph_shortcuts.html#use-the-gripper-controller
+  Content:
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately:
+Remove the joints that control the gripper from the arm controller graph.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+Validate that there is no conflict between the two graphs.
+previous Omnigraph next Custom Python Nodes
+previous Omnigraph
+previous
+Omnigraph
+next Custom Python Nodes
+next
+Custom Python Nodes
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page
+Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+Articulation Controllers Use the Articulation Controller
+Use the Articulation Controller
+Differential Controller Use the Differential Controller
+Use the Differential Controller
+Gripper Controller Use the Gripper Controller
+Use the Gripper Controller
+- [9] [merged] Omnigraph Shortcuts [rag_isaacsim] (type=reference, rel=0.7001627683639526)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html#omnigraph_shortcuts.html#gripper-controller
+  Content:
+The Gripper Controller works for any end-effector that has only one-degree of actuation per finger. This includes all parallel jaw grippers, as well as any multi-finger, multi-DOF-per-finger hands where each finger has only one degree of actuation.
+Parent Robot : The robot that contains the gripper. This could be the gripper itself, or if the gripper is part of an arm, this could be the prim for the entire manipulator.
+Parent Robot : The robot that contains the gripper. This could be the gripper itself, or if the gripper is part of an arm, this could be the prim for the entire manipulator.
+Gripper Root : The prim that contains all the gripper joints.
+Gripper Root : The prim that contains all the gripper joints.
+Graph Path : The path to the graph generated. It is default to be under an independent tree called â/Graph/{type}_controllerâ. If a graph already exists in the path given, it finds the next available path by appending a number to the end of that path.
+Graph Path : The path to the graph generated. It is default to be under an independent tree called â/Graph/{type}_controllerâ. If a graph already exists in the path given, it finds the next available path by appending a number to the end of that path.
+Gripper Speed : The speed at which the gripper closes or opens in meters (or radian) per second.
+Gripper Speed : The speed at which the gripper closes or opens in meters (or radian) per second.
+Gripper Joint Names : The names of the joints that control the gripper fingers. List them all out separated by commas.
+Gripper Joint Names : The names of the joints that control the gripper fingers. List them all out separated by commas.
+Open/Close Position Limit (optional): The joint position thatâs considered fully open. Unit: meter (prismatic) or radian (revolute). If left blank, it defaults to the joint limits inside the assetâs USD file.
+Open/Close Position Limit (optional): The joint position thatâs considered fully open. Unit: meter (prismatic) or radian (revolute). If left blank, it defaults to the joint limits inside the assetâs USD file.
+Use Keyboard Control (optional): Default to none. If checked, it populates the graph that receives âOâ,âCâ, and âNâ as keyboard inputs to open, close, and stop the gripper.
+Use Keyboard Control (optional): Default to none. If checked, it populates the graph that receives âOâ,âCâ, and âNâ as keyboard inputs to open, close, and stop the gripper.
+Add to Existing Graph (optional): Defaults to False. If checked, it adds the nodes to an existing graph and uses an existing tick node if one exists, but will add new controller nodes regardless of existing ones.
+Add to Existing Graph (optional): Defaults to False. If checked, it adds the nodes to an existing graph and uses an existing tick node if one exists, but will add new controller nodes regardless of existing ones.
+Use the Gripper Controller # If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly. Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs. If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.

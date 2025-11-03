@@ -1,0 +1,304 @@
+ID: q48
+Question: How to normalize and scale different reward components?
+
+Answer:
+The provided documentation does not specifically address the normalization and scaling of different reward components directly. However, it provides examples of how to compute and scale reward components using scaling factors within the reward computation functions. Below is an explanation based on the examples given in the documentation.
+
+### Scaling Reward Components
+
+In the examples from the documentation, reward components are scaled using configuration parameters. Here's how the scaling is done:
+
+1. **Define Configuration Parameters**: Define scaling factors for each component of the reward function in your configuration (e.g., `rew_scale_alive`, `rew_scale_terminated`, etc.).
+
+2. **Apply Scaling Factors**: When computing each component of the reward, multiply it by its respective scaling factor. This is shown in the function `compute_rewards`:
+
+    ```python
+    @torch.jit.script
+    def compute_rewards(
+        rew_scale_alive: float,
+        rew_scale_terminated: float,
+        rew_scale_pole_pos: float,
+        rew_scale_cart_vel: float,
+        rew_scale_pole_vel: float,
+        pole_pos: torch.Tensor,
+        pole_vel: torch.Tensor,
+        cart_pos: torch.Tensor,
+        cart_vel: torch.Tensor,
+        reset_terminated: torch.Tensor,
+    ):
+        rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+        rew_termination = rew_scale_terminated * reset_terminated.float()
+        rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+        rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+        rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+        total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+        return total_reward
+    ```
+
+### Normalizing Reward Components
+
+The documentation does not explicitly mention normalization. However, general practices for normalization in reinforcement learning include:
+
+1. **Normalization by Range**: Normalize each reward component by its possible range to ensure that the values are within a specific scale, usually between 0 and 1. This can be done by dividing the component by its maximum possible value.
+
+2. **Standard Score (Z-score) Normalization**: Subtract the mean and divide by the standard deviation of the reward component. This method is useful if you have historical data for the rewards.
+
+3. **Custom Normalization**: Depending on the specific environment and reward design, custom normalization logic can be implemented to fit the desired reward shaping.
+
+### Conclusion
+
+While the documentation provides examples of how to scale reward components, it does not provide specific methods for normalizing them. For normalization, general machine learning normalization techniques can be applied based on the requirements of your task.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Function  Quat 8H 1Abe91B065A40C41A5587150796F477Bbd (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7520710229873657)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7482269406318665)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7446958422660828)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7257674336433411)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Tuned the observations and rewards for Isaac-Lift-Franka-v0 environment.
+- [5] [merged] Function  Quat 8H 1Abe91B065A40C41A5587150796F477Bbd [rag_isaacsim_api_e5] (type=api, rel=0.7603768110275269)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1abe91b065a40c41a5587150796f477bbd.html
+  Content:
+Normalize #
+Normalize
+- [6] [merged] Function  Maths 8H 1A1Cffc046693Bcfdd28Adb105E3649D62 [rag_isaacsim_api_e5] (type=api, rel=0.7339979410171509)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a1cffc046693bcfdd28adb105e3649d62.html
+  Content:
+NormalizePlane #
+NormalizePlane
+- [7] [merged] Function  Quat 8H 1A927133Eb1A7F2911459Ea07C3C57239B [rag_isaacsim_api_e5] (type=api, rel=0.7228963971138)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1a927133eb1a7f2911459ea07c3c57239b.html
+  Content:
+DifferentiateQuat #
+DifferentiateQuat
+- [8] [merged] Function  Quat 8H 1Aed2A60C28Fc11F5729C8Dfdaf9Bd66E1 [rag_isaacsim_api_e5] (type=api, rel=0.708000659942627)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1aed2a60c28fc11f5729c8dfdaf9bd66e1.html
+  Content:
+IntegrateQuat #
+IntegrateQuat
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7199254035949707)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [10] [merged] Tutorial Replicator Augmentation [rag_isaacsim_e5] (type=tutorial, rel=0.7023267149925232)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_augmentation.html
+  Content:
+Data Augmentation #
+Example of using Isaac Sim and Replicator to capture augmented synthetic data.
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.6908290386199951)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Customization Tools and Techniques #
+Data Augmentation
+Custom Replicator Randomization Nodes
+Modular Behavior Scripting
+Randomization Snippets
+Useful Snippets
+- [12] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.6888381242752075)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/index.html
+  Content:
+Asset Structure #
+Asset Structure

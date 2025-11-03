@@ -1,0 +1,378 @@
+ID: q8
+Question: How to access robot.data.dof_limits_lower and dof_limits_upper for joint limits?
+
+Answer:
+The provided documentation does not directly mention accessing `robot.data.dof_limits_lower` and `dof_limits_upper` for joint limits. However, it does provide some context on how to work with joint limits in robotics simulations, particularly using the Isaac Lab and Isaac Sim frameworks.
+
+### Accessing Joint Limits
+
+To access joint limits in a robotics simulation context using Isaac Sim or similar frameworks, you would typically follow these steps:
+
+1. **Identify the Robot Articulation**: First, you need to obtain a reference to your robot's articulation. This can be done using methods like `get_articulation()` from the dynamic control interface.
+
+2. **Retrieve Joint Properties**: Once you have the articulation, you can access the properties of the degrees of freedom (DOF) associated with it. This involves retrieving the DOF properties which may include limits.
+
+3. **Use Dynamic Control APIs**: The dynamic control API provides methods to access joint states and properties, including limits.
+
+### Example Code Snippet
+
+Here is an example based on the available information on how you might approach accessing joint limits using the dynamic control interface:
+
+```python
+from omni.isaac.dynamic_control import _dynamic_control
+
+# Acquire dynamic control interface
+dc = _dynamic_control.acquire_dynamic_control_interface()
+
+# Get the robot articulation
+articulation = dc.get_articulation("/Path/To/Your/Robot")
+
+# Retrieve DOF properties, which include limits
+dof_properties = dc.get_articulation_dof_properties(articulation)
+
+# Access lower and upper limits
+for dof_property in dof_properties:
+    lower_limit = dof_property.lower
+    upper_limit = dof_property.upper
+    print(f"DOF Lower Limit: {lower_limit}, Upper Limit: {upper_limit}")
+```
+
+This code assumes you have a valid path to your robot's articulation and that the dynamic control interface is set up in your simulation environment.
+
+### Note
+
+If you are using a different robotics framework or version, the method to access joint limits might vary. Ensure your environment is correctly set up and refer to the specific API documentation for the framework you are using. If `robot.data.dof_limits_lower` and `dof_limits_upper` are specific to another API or framework not covered here, consult the relevant documentation for precise instructions.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Quickstart Guide (reference) [rag_isaaclab_e5]
+  - Writing an Asset Configuration (reference) [rag_isaaclab_e5]
+  - Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Limit (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7909446358680725)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [2] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7767770886421204)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [3] [merged] Quickstart Guide [rag_isaaclab_e5] (type=reference, rel=0.7663317918777466)
+  URL: http://localhost:8090/source/setup/quickstart.html
+  Content:
+Robots #
+Robots are entirely defined as instances of configurations within Isaac Lab.  If you examine source/isaaclab_assets/isaaclab_assets/robots , you will see a number of files, each of which
+contains configurations for the robot in question.  The purpose of these individual files is to better define scope for all the different robots, but there is nothing preventing
+you from adding your own to your project or even to the isaaclab repository! For example, consider the following configuration for
+the Dofbot
+```
+import isaaclab.sim as sim_utils
+from isaaclab.actuators import ImplicitActuatorCfg
+from isaaclab.assets.articulation import ArticulationCfg
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
+
+DOFBOT_CONFIG = ArticulationCfg(
+    spawn=sim_utils.UsdFileCfg(
+        usd_path=f"{ISAAC_NUCLEUS_DIR}/Robots/Dofbot/dofbot.usd",
+        rigid_props=sim_utils.RigidBodyPropertiesCfg(
+            disable_gravity=False,
+            max_depenetration_velocity=5.0,
+        ),
+        articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+            enabled_self_collisions=True, solver_position_iteration_count=8, solver_velocity_iteration_count=0
+        ),
+    ),
+    init_state=ArticulationCfg.InitialStateCfg(
+        joint_pos={
+            "joint1": 0.0,
+            "joint2": 0.0,
+            "joint3": 0.0,
+            "joint4": 0.0,
+        },
+        pos=(0.25, -0.25, 0.0),
+    ),
+    actuators={
+        "front_joints": ImplicitActuatorCfg(
+            joint_names_expr=["joint[1-2]"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+        "joint3_act": ImplicitActuatorCfg(
+            joint_names_expr=["joint3"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+        "joint4_act": ImplicitActuatorCfg(
+            joint_names_expr=["joint4"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+    },
+)
+```
+This completely defines the dofbot! You could copy this into a .py file and import it as a module and you would be able to use the dofbot in
+your own lab sims. One common feature you will see in any config defining things with state is the presence of an InitialStateCfg .  Remember, the configurations
+are what informs vectorization, and itâs the InitialStateCfg that describes the state of the joints of our robot when it gets created in each environment. The ImplicitActuatorCfg defines the joints of the robot using the default actuation model determined by the joint time.  Not all joints need to be actuated, but you
+will get warnings if you donât.  If you arenât planning on using those undefined joints, you can generally ignore these.
+- [4] [merged] Writing an Asset Configuration [rag_isaaclab_e5] (type=reference, rel=0.7662525773048401)
+  URL: http://localhost:8090/source/how-to/write_articulation_cfg.html
+  Content:
+ActuatorCfg velocity/effort limits considerations #
+In IsaacLab v1.4.0, the plain velocity_limit and effort_limit attributes were not consistently
+pushed into the physics solver:
+Implicit actuators - velocity_limit was ignored (never set in simulation)
+- effort_limit was set into simulation
+Explicit actuators - both velocity_limit and effort_limit were used only by the drive model, not by the solver
+In v2.0.1 we accidentally changed this: all velocity_limit & effort_limit, implicit or
+explicit, were being applied to the solver. That caused many training under the old default uncaped solver
+limits to break.
+To restore the original behavior while still giving users full control over solver limits, we introduced two new flags:
+velocity_limit_sim Sets the physics-solverâs maximum joint-velocity cap in simulation.
+effort_limit_sim Sets the physics-solverâs maximum joint-effort cap in simulation.
+These explicitly set the solverâs joint-velocity and joint-effort caps at simulation level.
+On the other hand, velocity_limit and effort_limit model the motorâs hardware-level constraints in torque
+computation for all explicit actuators rather than limiting simulation-level constraint.
+For implicit actuators, since they do not model motor hardware limitations, velocity_limit were removed in v2.1.1
+and marked as deprecated. This preserves same behavior as they did in v1.4.0. Eventually, velocity_limit and effort_limit will be deprecated for implicit actuators, preserving only velocity_limit_sim and effort_limit_sim
+Attribute
+Implicit Actuator
+Explicit Actuator
+velocity_limit
+Deprecated (alias for velocity_limit_sim )
+Used by the model (e.g. DC motor), not set into simulation
+effort_limit
+Deprecated (alias for effort_limit_sim )
+Used by the model, not set into simulation
+velocity_limit_sim
+Set into simulation
+effort_limit_sim
+Set into simulation
+Users who want to tune the underlying physics-solver limits should set the _sim flags.
+- [5] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Limit [rag_isaacsim_api_e5] (type=api, rel=0.8209842443466187)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_limit.html
+  Content:
+UrdfLimit #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfLimit
+UrdfLimit
+Joint motion limits for URDF joints.
+Defines the allowable range of motion, maximum effort, and maximum velocity for joints. Used to constrain joint motion in simulation.
+Public Members
+lower
+Lower joint limit (radians for revolute, meters for prismatic).
+upper
+Upper joint limit (radians for revolute, meters for prismatic).
+effort
+Maximum joint effort (force or torque).
+velocity
+Maximum joint velocity.
+- [6] [merged] Function  Mjcf Usd 8H 1Aa9Fe27C6274335Bb06706933139442E9 [rag_isaacsim_api_e5] (type=api, rel=0.7930347919464111)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__mjcf_usd_8h_1aa9fe27c6274335bb06706933139442e9.html
+  Content:
+applyJointLimits #
+Fully qualified name: isaacsim::asset::importer::mjcf::applyJointLimits
+isaacsim::asset::importer::mjcf:: applyJointLimits
+- [7] [merged] Structomni 1 1Isaac 1 1Dynamic  Control 1 1 Dc Dof Properties [rag_isaacsim_api_e5] (type=api, rel=0.784345269203186)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structomni_1_1isaac_1_1dynamic__control_1_1_dc_dof_properties.html
+  Content:
+DcDofProperties #
+Fully qualified name: omni::isaac::dynamic_control::DcDofProperties
+DcDofProperties
+Properties of a degree-of-freedom.
+Contains settings that control the behavior of a degree of freedom
+Public Members
+type
+Type of dof (read-only property)
+hasLimits
+Flags whether the DOF has limits. (read-only property)
+lower
+lower limit of DOF. In radians or meters (read-only property)
+upper
+upper limit of DOF. In radians or meters (read-only property)
+driveMode
+Drive mode for the DOF. See DcDriveMode.
+maxVelocity
+Maximum velocity of DOF. In Radians/s, or m/s.
+maxEffort
+Maximum effort of DOF. in N or Nm.
+stiffness
+Stiffness of DOF.
+damping
+Damping of DOF.
+- [8] [merged] Ognisaacarticulationstate [rag_isaacsim_api_e5] (type=reference, rel=0.7786139249801636)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [9] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.794838547706604)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Read Joint State #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Print the state of each degree of freedom in the articulation
+ 5art = dc.get_articulation("/Franka")
+ 6dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+ 7print(dof_states)
+ 8
+ 9# Get state for a specific degree of freedom
+10dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+11dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+12# print position for the degree of freedom
+13print(dof_state.pos)
+```
+- [10] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7939768433570862)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Setting initial robot position
+Setting joint configuration
+Verifying joint configuration
+- [11] [merged] Simulation Fundamentals [rag_isaacsim_e5] (type=reference, rel=0.7897298336029053)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Joint Limits #
+The joint limits determine how far the joint can move from its original position. By default, when a joint is created, it comes without limits. With the joint selected, scroll down in the Properties panel and modify the Lower Limit and Upper Limit under the Revolute Joint section. Remember that USD uses degrees, not radians to represent angles.
+- [12] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7894377708435059)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Verify Joint Configuration #
+To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration.
+Play the simulation.
+Open the script editor by clicking on Window > Script Editor .
+Copy and paste the following snippet into the script editor.
+Run the snippet by clicking on the Run button.
+```
+1from isaacsim.core.prims import SingleArticulation
+2
+3prim_path = "/h1"
+4prim = SingleArticulation(prim_path=prim_path, name="h1")
+5print(prim.dof_names)
+6print(prim.dof_properties)
+```
+Verify that you see the console output like the following:
+```
+['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow']
+[(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693,  5.00000191)
+(0,  True, -2.86999965, 2.86999965, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -2.86999965, 2.86999965, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027,  4.99619198)
+(0,  True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027,  4.99619198)
+(0,  True, -0.33999997, 3.1099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -3.1099999 , 0.33999997, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155,  4.98473263)
+(0,  True, -1.29999983, 4.44999933, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -4.44999933, 1.29999983, 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -0.86999995, 0.51999992, 1, 100.00003815, 100.,  19.99622726,  4.00000191)
+(0,  True, -0.86999995, 0.51999992, 1, 100.00003815, 100.,  19.99622726,  4.00000191)
+(0,  True, -1.24999988, 2.6099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)
+(0,  True, -1.24999988, 2.6099999 , 1, 100.00003815, 300.,  40.00001526, 10.00000381)]
+```
+The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file.
+For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 .

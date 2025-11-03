@@ -1,0 +1,480 @@
+ID: q8
+Question: 如何导入自定义 URDF/USD 模型并进行碰撞配置？
+
+Answer:
+在 IsaacLab 中导入自定义 URDF/USD 模型并进行碰撞配置，可以按照以下步骤进行：
+
+### 1. 导入自定义 URDF 模型
+
+要导入 URDF 模型，你可以使用 URDF Importer 工具，将 URDF 文件转换为 USD 格式。
+
+#### 使用命令行工具
+
+1. **克隆 URDF 文件的仓库**：
+   你需要一个包含 URDF 文件的仓库，通常可以通过以下命令克隆：
+
+   ```bash
+   git clone <your-urdf-repository-url>
+   ```
+
+2. **运行 URDF 转换器**：
+   使用 `convert_urdf.py` 脚本将 URDF 文件转换为 USD 格式。
+
+   ```bash
+   ./isaaclab.sh -p scripts/tools/convert_urdf.py path/to/your_model.urdf path/to/output_model.usd --merge-joints --fix-base --joint-stiffness 0.0 --joint-damping 0.0
+   ```
+
+   - `--merge-joints`：合并固定关节以减少模型复杂性。
+   - `--fix-base`：固定机器人的基座。
+   - `--joint-stiffness` 和 `--joint-damping`：设置关节的刚度和阻尼。
+
+#### 使用 GUI 工具
+
+1. **启用 URDF Importer 扩展**：
+   在 NVIDIA Isaac Sim 中，导航到 `Window > Extensions`，启用 `isaacsim.asset.importer.urdf` 扩展。
+
+2. **通过文件菜单导入**：
+   导航到 `File > Import`，选择要导入的 URDF 文件，配置相关设置，然后点击 `Import` 按钮。
+
+### 2. 配置碰撞
+
+导入模型后，可以配置碰撞参数，以确保模型在仿真中表现出正确的物理行为。
+
+#### 可视化和调整碰撞网格
+
+1. **可视化碰撞网格**：
+   在视图窗口中，点击左上角的眼睛图标，选择 `Show by type > Physics > Colliders`，以查看和检查碰撞网格。
+
+2. **调整碰撞属性**：
+   可以通过修改模型的物理材料来调整碰撞属性，例如摩擦系数和恢复系数：
+
+   ```python
+   from omni.isaac.core.objects import PhysicsMaterial
+
+   # 定义物理材料
+   material = PhysicsMaterial(
+       static_friction=0.5,  # 静摩擦系数
+       dynamic_friction=0.3,  # 动摩擦系数
+       restitution=0.1  # 恢复系数（弹性）
+   )
+
+   # 应用到模型的碰撞体
+   model.set_physics_material(material)
+   ```
+
+### 3. 导入自定义 USD 模型
+
+对于 USD 模型的导入，直接在 NVIDIA Isaac Sim 中打开 USD 文件即可。
+
+1. **打开 USD 文件**：
+   在 Isaac Sim 中，通过 `File > Open`，选择并打开你的 USD 文件。
+
+2. **配置物理属性**：
+   使用上面的方法配置碰撞和物理属性。
+
+### 注意事项
+
+- **检查模型完整性**：确保模型导入后完整无误，没有丢失关节或组件。
+- **调整物理性能**：根据需要调整物理引擎的步长和迭代次数，以获得更好的仿真效果。
+
+通过这些步骤，你可以在 IsaacLab 中导入自定义 URDF/USD 模型，并进行必要的碰撞和物理属性配置，以确保模型在仿真中的正确行为。
+
+Sources:
+  - Importing a New Asset (reference) [rag_isaaclab]
+  - Importing a New Asset (reference) [rag_isaaclab]
+  - Import Urdf (reference) [rag_isaacsim]
+  - isaaclab.sim.converters (api) [rag_isaaclab]
+  - Export Urdf (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Importing a New Asset [rag_isaaclab] (type=reference, rel=0.6765727996826172)
+  URL: http://localhost:8090/source/how-to/import_new_asset.html#importing-a-new-asset
+  Content:
+NVIDIA Omniverse relies on the Universal Scene Description (USD) file format to
+import and export assets. USD is an open source file format developed by Pixar
+Animation Studios. It is a scene description format optimized for large-scale,
+complex data sets. While this format is widely used in the film and animation
+industry, it is less common in the robotics community.
+To this end, NVIDIA has developed various importers that allow you to import
+assets from other file formats into USD. These importers are available as
+extensions to Omniverse Kit:
+URDF Importer - Import assets from URDF files.
+URDF Importer - Import assets from URDF files.
+MJCF Importer - Import assets from MJCF files.
+MJCF Importer - Import assets from MJCF files.
+Mesh Importer - Import assets from various file formats, including
+OBJ, FBX, STL, and glTF.
+Mesh Importer - Import assets from various file formats, including
+OBJ, FBX, STL, and glTF.
+The recommended workflow from NVIDIA is to use the above importers to convert
+the asset into its USD representation. Once the asset is in USD format, you can
+use the Omniverse Kit to edit the asset and export it to other file formats. Isaac Sim includes
+these importers by default. They can also be enabled manually in Omniverse Kit.
+An important note to use assets for large-scale simulation is to ensure that they
+are in instanceable format. This allows the asset to be efficiently loaded
+into memory and used multiple times in a scene. Otherwise, the asset will be
+loaded into memory multiple times, which can cause performance issues.
+For more details on instanceable assets, please check the Isaac Sim documentation .
+Using URDF Importer # For using the URDF importer in the GUI, please check the documentation at URDF importer . For using the URDF importer from Python scripts, we include a utility tool called convert_urdf.py . This script creates an instance of UrdfConverterCfg which
+is then passed to the UrdfConverter class. The URDF importer has various configuration parameters that can be set to control the behavior of the importer.
+The default values for the importerâs configuration parameters are specified are in the UrdfConverterCfg class, and they are listed below. We made a few commonly modified settings to be available as command-line arguments when calling the convert_urdf.py , and they are marked with * in the list. For a comprehensive list of the configuration parameters, please check the the documentation at URDF importer . fix_base * - Whether to fix the base of the robot.
+This depends on whether you have a floating-base or fixed-base robot. The command-line flag is --fix-base where when set, the importer will fix the base of the robot, otherwise it will default to floating-base. root_link_name - The link on which the PhysX articulation root is placed. merge_fixed_joints * - Whether to merge the fixed joints.
+Usually, this should be set to True to reduce the asset complexity. The command-line flag is --merge-joints where when set, the importer will merge the fixed joints, otherwise it will default to not merging the fixed joints. joint_drive - The configuration for the joint drives on the robot. drive_type - The drive type for the joints.
+This can be either "acceleration" or "force" . We recommend using "force" for most cases. target_type - The target type for the joints.
+This can be either "none" , "position" , or "velocity" . We recommend using "position" for most cases.
+Setting this to "none" will disable the drive and set the joint gains to 0.0. gains - The drive stiffness and damping gains for the joint.
+We support two ways to set the gains: PDGainsCfg - To directly set the stiffness and damping. NaturalFrequencyGainsCfg - To set the gains using the
+desired natural frequency response of the system. For more detailed information on the configuration parameters, please check the documentation for UrdfConverterCfg . Example Usage # In this example, we use the pre-processed URDF file of the ANYmal-D robot. To check the
+pre-process URDF, please check the file the anymal.urdf . The main difference between the
+pre-processed URDF and the original URDF are: We removed the <gazebo> tag from the URDF. This tag is not supported by the URDF importer. We removed the <transmission> tag from the URDF. This tag is not supported by the URDF importer. We removed various collision bodies from the URDF to reduce the complexity of the asset. We changed all the jointâs damping and friction parameters to 0.0 . This ensures that we can perform
+effort-control on the joints without PhysX adding additional damping. We added the <dont_collapse> tag to fixed joints. This ensures that the importer does
+not merge these fixed joints. The following shows the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_urdf.py \ ../anymal_d_simple_description/urdf/anymal.urdf \ source/isaaclab_assets/data/Robots/ANYbotics/anymal_d.usd \ --merge-joints \ --joint-stiffness 0 .0 \ --joint-damping 0 .0 \ --joint-target-type none Windows : : clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_urdf.py ^ ..\anymal_d_simple_description\urdf\anymal.urdf ^ source\isaaclab_assets\data\Robots\ANYbotics\anymal_d.usd ^ --merge-joints ^ --joint-stiffness 0.0 ^ --joint-damping 0.0 ^ --joint-target-type none Executing the above script will create a USD file inside the source/isaaclab_assets/data/Robots/ANYbotics/ directory: anymal_d.usd - This is the main asset file. To run the script headless, you can add the --headless flag. This will not open the GUI and
+exit the script after the conversion is complete. You can press play on the opened window to see the asset in the scene. The asset should fall under gravity. If it blows up, then it might be that you have self-collisions present in the URDF.
+- [2] [merged] Importing a New Asset [rag_isaaclab] (type=reference, rel=0.6730451583862305)
+  URL: http://localhost:8090/source/how-to/import_new_asset.html
+  Content:
+Using URDF Importer Example Usage
+Example Usage
+Using MJCF Importer Example Usage
+Example Usage
+Using Mesh Importer Example Usage
+Example Usage
+Importing a New Asset # NVIDIA Omniverse relies on the Universal Scene Description (USD) file format to
+import and export assets. USD is an open source file format developed by Pixar
+Animation Studios. It is a scene description format optimized for large-scale,
+complex data sets. While this format is widely used in the film and animation
+industry, it is less common in the robotics community. To this end, NVIDIA has developed various importers that allow you to import
+assets from other file formats into USD. These importers are available as
+extensions to Omniverse Kit: URDF Importer - Import assets from URDF files. MJCF Importer - Import assets from MJCF files. Mesh Importer - Import assets from various file formats, including
+OBJ, FBX, STL, and glTF. The recommended workflow from NVIDIA is to use the above importers to convert
+the asset into its USD representation. Once the asset is in USD format, you can
+use the Omniverse Kit to edit the asset and export it to other file formats. Isaac Sim includes
+these importers by default. They can also be enabled manually in Omniverse Kit. An important note to use assets for large-scale simulation is to ensure that they
+are in instanceable format. This allows the asset to be efficiently loaded
+into memory and used multiple times in a scene. Otherwise, the asset will be
+loaded into memory multiple times, which can cause performance issues.
+For more details on instanceable assets, please check the Isaac Sim documentation . Using URDF Importer # For using the URDF importer in the GUI, please check the documentation at URDF importer . For using the URDF importer from Python scripts, we include a utility tool called convert_urdf.py . This script creates an instance of UrdfConverterCfg which
+is then passed to the UrdfConverter class. The URDF importer has various configuration parameters that can be set to control the behavior of the importer.
+The default values for the importerâs configuration parameters are specified are in the UrdfConverterCfg class, and they are listed below. We made a few commonly modified settings to be available as command-line arguments when calling the convert_urdf.py , and they are marked with * in the list. For a comprehensive list of the configuration parameters, please check the the documentation at URDF importer . fix_base * - Whether to fix the base of the robot.
+This depends on whether you have a floating-base or fixed-base robot. The command-line flag is --fix-base where when set, the importer will fix the base of the robot, otherwise it will default to floating-base. root_link_name - The link on which the PhysX articulation root is placed. merge_fixed_joints * - Whether to merge the fixed joints.
+Usually, this should be set to True to reduce the asset complexity. The command-line flag is --merge-joints where when set, the importer will merge the fixed joints, otherwise it will default to not merging the fixed joints. joint_drive - The configuration for the joint drives on the robot. drive_type - The drive type for the joints.
+This can be either "acceleration" or "force" . We recommend using "force" for most cases. target_type - The target type for the joints.
+This can be either "none" , "position" , or "velocity" . We recommend using "position" for most cases.
+Setting this to "none" will disable the drive and set the joint gains to 0.0. gains - The drive stiffness and damping gains for the joint.
+We support two ways to set the gains: PDGainsCfg - To directly set the stiffness and damping. NaturalFrequencyGainsCfg - To set the gains using the
+desired natural frequency response of the system. For more detailed information on the configuration parameters, please check the documentation for UrdfConverterCfg . Example Usage # In this example, we use the pre-processed URDF file of the ANYmal-D robot. To check the
+pre-process URDF, please check the file the anymal.urdf . The main difference between the
+pre-processed URDF and the original URDF are: We removed the <gazebo> tag from the URDF. This tag is not supported by the URDF importer. We removed the <transmission> tag from the URDF. This tag is not supported by the URDF importer. We removed various collision bodies from the URDF to reduce the complexity of the asset. We changed all the jointâs damping and friction parameters to 0.0 . This ensures that we can perform
+effort-control on the joints without PhysX adding additional damping. We added the <dont_collapse> tag to fixed joints. This ensures that the importer does
+not merge these fixed joints. The following shows the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_urdf.py \ ../anymal_d_simple_description/urdf/anymal.urdf \ source/isaaclab_assets/data/Robots/ANYbotics/anymal_d.usd \ --merge-joints \ --joint-stiffness 0 .0 \ --joint-damping 0 .0 \ --joint-target-type none Windows : : clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_urdf.py ^ ..\anymal_d_simple_description\urdf\anymal.urdf ^ source\isaaclab_assets\data\Robots\ANYbotics\anymal_d.usd ^ --merge-joints ^ --joint-stiffness 0.0 ^ --joint-damping 0.0 ^ --joint-target-type none Executing the above script will create a USD file inside the source/isaaclab_assets/data/Robots/ANYbotics/ directory: anymal_d.usd - This is the main asset file. To run the script headless, you can add the --headless flag. This will not open the GUI and
+exit the script after the conversion is complete. You can press play on the opened window to see the asset in the scene. The asset should fall under gravity. If it blows up, then it might be that you have self-collisions present in the URDF. Using MJCF Importer # Similar to the URDF Importer, the MJCF Importer also has a GUI interface. Please check the documentation at MJCF importer for more details. For using the MJCF importer from Python scripts, we include a utility tool
+called convert_mjcf.py . This script creates an instance of MjcfConverterCfg which is then passed to the MjcfConverter class. The default values for the importerâs configuration parameters are specified in the MjcfConverterCfg class. The configuration parameters are listed below.
+We made a few commonly modified settings to be available as command-line arguments when calling the convert_mjcf.py , and they are marked with * in the list. For a comprehensive list of the configuration
+parameters, please check the the documentation at MJCF importer . fix_base* - Whether to fix the base of the robot.
+This depends on whether you have a floating-base or fixed-base robot. The command-line flag is --fix-base where when set, the importer will fix the base of the robot, otherwise it will default to floating-base. make_instanceable* - Whether to create instanceable assets.
+Usually, this should be set to True . The command-line flag is --make-instanceable where
+when set, the importer will create instanceable assets, otherwise it will default to non-instanceable. import_sites* - Whether to parse the <site> tag in the MJCF.
+Usually, this should be set to True . The command-line flag is --import-sites where when set, the importer will parse the <site> tag, otherwise it will default to not parsing the <site> tag. Example Usage # In this example, we use the MuJoCo model of the Unitreeâs H1 humanoid robot in the mujoco_menagerie . The following shows the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:google-deepmind/mujoco_menagerie.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_mjcf.py \ ../mujoco_menagerie/unitree_h1/h1.xml \ source/isaaclab_assets/data/Robots/Unitree/h1.usd \ --import-sites \ --make-instanceable Windows : : clone a repository with URDF files git clone git@github.com:google-deepmind/mujoco_menagerie.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_mjcf.py ^ ..\mujoco_menagerie\unitree_h1\h1.xml ^ source\isaaclab_assets\data\Robots\Unitree\h1.usd ^ --import-sites ^ --make-instanceable Executing the above script will create USD files inside the source/isaaclab_assets/data/Robots/Unitree/ directory: h1.usd - This is the main asset file. It contains all the non-mesh data. Props/instanceable_assets.usd - This is the mesh data file. Using Mesh Importer # Omniverse Kit includes the mesh converter tool that uses the ASSIMP library to import assets
+from various mesh formats (e.g. OBJ, FBX, STL, glTF, etc.). The asset converter tool is available
+as an extension to Omniverse Kit. Please check the asset converter documentation for more details.
+However, unlike Isaac Simâs URDF and MJCF importers, the asset converter tool does not support
+creating instanceable assets. This means that the asset will be loaded into memory multiple times
+if it is used multiple times in a scene. Thus, we include a utility tool called convert_mesh.py that uses the asset converter tool to
+import the asset and then converts it into an instanceable asset. Internally, this script creates
+an instance of MeshConverterCfg which is then passed to the MeshConverter class. Since the mesh file does not contain any physics
+information, the configuration class accepts different physics properties (such as mass, collision
+shape, etc.) as input. Please check the documentation for MeshConverterCfg for more details. Example Usage # We use an OBJ file of a cube to demonstrate the usage of the mesh converter. The following shows
+the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:NVIDIA-Omniverse/IsaacGymEnvs.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_mesh.py \ ../IsaacGymEnvs/assets/trifinger/objects/meshes/cube_multicolor.obj \ source/isaaclab_assets/data/Props/CubeMultiColor/cube_multicolor.usd \ --make-instanceable \ --collision-approximation convexDecomposition \ --mass 1 .0 Windows : : clone a repository with URDF files git clone git@github.com:NVIDIA-Omniverse/IsaacGymEnvs.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_mesh.py ^ ..\IsaacGymEnvs\assets\trifinger\objects\meshes\cube_multicolor.obj ^ source\isaaclab_assets\data\Props\CubeMultiColor\cube_multicolor.usd ^ --make-instanceable ^ --collision-approximation convexDecomposition ^ --mass 1.0 You may need to press âFâ to zoom in on the asset after import. Similar to the URDF and MJCF converter, executing the above script will create two USD files inside the source/isaaclab_assets/data/Props/CubeMultiColor/ directory. Additionally,
+if you press play on the opened window, you should see the asset fall down under the influence
+of gravity. If you do not set the --mass flag, then no rigid body properties will be added to the asset.
+It will be imported as a static asset. If you also do not set the --collision-approximation flag, then the asset will not have any collider
+properties as well and will be imported as a visual asset.
+Importing a New Asset # NVIDIA Omniverse relies on the Universal Scene Description (USD) file format to
+import and export assets. USD is an open source file format developed by Pixar
+Animation Studios. It is a scene description format optimized for large-scale,
+complex data sets. While this format is widely used in the film and animation
+industry, it is less common in the robotics community. To this end, NVIDIA has developed various importers that allow you to import
+assets from other file formats into USD. These importers are available as
+extensions to Omniverse Kit: URDF Importer - Import assets from URDF files. MJCF Importer - Import assets from MJCF files. Mesh Importer - Import assets from various file formats, including
+OBJ, FBX, STL, and glTF. The recommended workflow from NVIDIA is to use the above importers to convert
+the asset into its USD representation. Once the asset is in USD format, you can
+use the Omniverse Kit to edit the asset and export it to other file formats. Isaac Sim includes
+these importers by default. They can also be enabled manually in Omniverse Kit. An important note to use assets for large-scale simulation is to ensure that they
+are in instanceable format. This allows the asset to be efficiently loaded
+into memory and used multiple times in a scene. Otherwise, the asset will be
+loaded into memory multiple times, which can cause performance issues.
+For more details on instanceable assets, please check the Isaac Sim documentation . Using URDF Importer # For using the URDF importer in the GUI, please check the documentation at URDF importer . For using the URDF importer from Python scripts, we include a utility tool called convert_urdf.py . This script creates an instance of UrdfConverterCfg which
+is then passed to the UrdfConverter class. The URDF importer has various configuration parameters that can be set to control the behavior of the importer.
+The default values for the importerâs configuration parameters are specified are in the UrdfConverterCfg class, and they are listed below. We made a few commonly modified settings to be available as command-line arguments when calling the convert_urdf.py , and they are marked with * in the list. For a comprehensive list of the configuration parameters, please check the the documentation at URDF importer . fix_base * - Whether to fix the base of the robot.
+This depends on whether you have a floating-base or fixed-base robot. The command-line flag is --fix-base where when set, the importer will fix the base of the robot, otherwise it will default to floating-base. root_link_name - The link on which the PhysX articulation root is placed. merge_fixed_joints * - Whether to merge the fixed joints.
+Usually, this should be set to True to reduce the asset complexity. The command-line flag is --merge-joints where when set, the importer will merge the fixed joints, otherwise it will default to not merging the fixed joints. joint_drive - The configuration for the joint drives on the robot. drive_type - The drive type for the joints.
+This can be either "acceleration" or "force" . We recommend using "force" for most cases. target_type - The target type for the joints.
+This can be either "none" , "position" , or "velocity" . We recommend using "position" for most cases.
+Setting this to "none" will disable the drive and set the joint gains to 0.0. gains - The drive stiffness and damping gains for the joint.
+We support two ways to set the gains: PDGainsCfg - To directly set the stiffness and damping. NaturalFrequencyGainsCfg - To set the gains using the
+desired natural frequency response of the system. For more detailed information on the configuration parameters, please check the documentation for UrdfConverterCfg . Example Usage # In this example, we use the pre-processed URDF file of the ANYmal-D robot. To check the
+pre-process URDF, please check the file the anymal.urdf . The main difference between the
+pre-processed URDF and the original URDF are: We removed the <gazebo> tag from the URDF. This tag is not supported by the URDF importer. We removed the <transmission> tag from the URDF. This tag is not supported by the URDF importer. We removed various collision bodies from the URDF to reduce the complexity of the asset. We changed all the jointâs damping and friction parameters to 0.0 . This ensures that we can perform
+effort-control on the joints without PhysX adding additional damping. We added the <dont_collapse> tag to fixed joints. This ensures that the importer does
+not merge these fixed joints. The following shows the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_urdf.py \ ../anymal_d_simple_description/urdf/anymal.urdf \ source/isaaclab_assets/data/Robots/ANYbotics/anymal_d.usd \ --merge-joints \ --joint-stiffness 0 .0 \ --joint-damping 0 .0 \ --joint-target-type none Windows : : clone a repository with URDF files git clone git@github.com:isaac-orbit/anymal_d_simple_description.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_urdf.py ^ ..\anymal_d_simple_description\urdf\anymal.urdf ^ source\isaaclab_assets\data\Robots\ANYbotics\anymal_d.usd ^ --merge-joints ^ --joint-stiffness 0.0 ^ --joint-damping 0.0 ^ --joint-target-type none Executing the above script will create a USD file inside the source/isaaclab_assets/data/Robots/ANYbotics/ directory: anymal_d.usd - This is the main asset file. To run the script headless, you can add the --headless flag. This will not open the GUI and
+exit the script after the conversion is complete. You can press play on the opened window to see the asset in the scene. The asset should fall under gravity. If it blows up, then it might be that you have self-collisions present in the URDF. Using MJCF Importer # Similar to the URDF Importer, the MJCF Importer also has a GUI interface. Please check the documentation at MJCF importer for more details. For using the MJCF importer from Python scripts, we include a utility tool
+called convert_mjcf.py . This script creates an instance of MjcfConverterCfg which is then passed to the MjcfConverter class. The default values for the importerâs configuration parameters are specified in the MjcfConverterCfg class. The configuration parameters are listed below.
+We made a few commonly modified settings to be available as command-line arguments when calling the convert_mjcf.py , and they are marked with * in the list. For a comprehensive list of the configuration
+parameters, please check the the documentation at MJCF importer . fix_base* - Whether to fix the base of the robot.
+This depends on whether you have a floating-base or fixed-base robot. The command-line flag is --fix-base where when set, the importer will fix the base of the robot, otherwise it will default to floating-base. make_instanceable* - Whether to create instanceable assets.
+Usually, this should be set to True . The command-line flag is --make-instanceable where
+when set, the importer will create instanceable assets, otherwise it will default to non-instanceable. import_sites* - Whether to parse the <site> tag in the MJCF.
+Usually, this should be set to True . The command-line flag is --import-sites where when set, the importer will parse the <site> tag, otherwise it will default to not parsing the <site> tag. Example Usage # In this example, we use the MuJoCo model of the Unitreeâs H1 humanoid robot in the mujoco_menagerie . The following shows the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:google-deepmind/mujoco_menagerie.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_mjcf.py \ ../mujoco_menagerie/unitree_h1/h1.xml \ source/isaaclab_assets/data/Robots/Unitree/h1.usd \ --import-sites \ --make-instanceable Windows : : clone a repository with URDF files git clone git@github.com:google-deepmind/mujoco_menagerie.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_mjcf.py ^ ..\mujoco_menagerie\unitree_h1\h1.xml ^ source\isaaclab_assets\data\Robots\Unitree\h1.usd ^ --import-sites ^ --make-instanceable Executing the above script will create USD files inside the source/isaaclab_assets/data/Robots/Unitree/ directory: h1.usd - This is the main asset file. It contains all the non-mesh data. Props/instanceable_assets.usd - This is the mesh data file. Using Mesh Importer # Omniverse Kit includes the mesh converter tool that uses the ASSIMP library to import assets
+from various mesh formats (e.g. OBJ, FBX, STL, glTF, etc.). The asset converter tool is available
+as an extension to Omniverse Kit. Please check the asset converter documentation for more details.
+However, unlike Isaac Simâs URDF and MJCF importers, the asset converter tool does not support
+creating instanceable assets. This means that the asset will be loaded into memory multiple times
+if it is used multiple times in a scene. Thus, we include a utility tool called convert_mesh.py that uses the asset converter tool to
+import the asset and then converts it into an instanceable asset. Internally, this script creates
+an instance of MeshConverterCfg which is then passed to the MeshConverter class. Since the mesh file does not contain any physics
+information, the configuration class accepts different physics properties (such as mass, collision
+shape, etc.) as input. Please check the documentation for MeshConverterCfg for more details. Example Usage # We use an OBJ file of a cube to demonstrate the usage of the mesh converter. The following shows
+the steps to clone the repository and run the converter: Linux # clone a repository with URDF files git clone git@github.com:NVIDIA-Omniverse/IsaacGymEnvs.git # go to top of the Isaac Lab repository cd IsaacLab # run the converter ./isaaclab.sh -p scripts/tools/convert_mesh.py \ ../IsaacGymEnvs/assets/trifinger/objects/meshes/cube_multicolor.obj \ source/isaaclab_assets/data/Props/CubeMultiColor/cube_multicolor.usd \ --make-instanceable \ --collision-approximation convexDecomposition \ --mass 1 .0 Windows : : clone a repository with URDF files git clone git@github.com:NVIDIA-Omniverse/IsaacGymEnvs.git : : go to top of the Isaac Lab repository cd IsaacLab : : run the converter isaaclab.bat -p scripts\tools\convert_mesh.py ^ ..\IsaacGymEnvs\assets\trifinger\objects\meshes\cube_multicolor.obj ^ source\isaaclab_assets\data\Props\CubeMultiColor\cube_multicolor.usd ^ --make-instanceable ^ --collision-approximation convexDecomposition ^ --mass 1.0 You may need to press âFâ to zoom in on the asset after import. Similar to the URDF and MJCF converter, executing the above script will create two USD files inside the source/isaaclab_assets/data/Props/CubeMultiColor/ directory. Additionally,
+if you press play on the opened window, you should see the asset fall down under the influence
+of gravity. If you do not set the --mass flag, then no rigid body properties will be added to the asset.
+It will be imported as a static asset. If you also do not set the --collision-approximation flag, then the asset will not have any collider
+properties as well and will be imported as a visual asset.
+- [3] [merged] Import Urdf [rag_isaacsim] (type=reference, rel=0.6712257266044617)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/import_urdf.html#import_urdf.html#learning-objectives
+  Content:
+This tutorial shows how to import a URDF and convert it to a USD in NVIDIA Isaac Sim.
+After this tutorial, you can use URDF files in your pipeline while using NVIDIA Isaac Sim.
+10-15 Minutes Tutorial
+Getting Started # Prerequisites Review the Quick Tutorials prior to beginning this tutorial. Check the URDF Importer Extension for more details on the extension. Direct Import To import a Franka Panda URDF from the Built in URDF files that come with the extension: Enable the isaacsim.asset.importer.urdf extension in NVIDIA Isaac Sim if it is not automatically loaded by going to Window > Extensions and enable isaacsim.asset.importer.urdf . In this example, import the panda_arm_hand.urdf that is included in the URDF importer extension. To find it: Click on the file icon beside AUTOLOAD to find the isaacsim.asset.importer.urdf extension. Navigate to /data/urdf/robots/franka_description/robots and find panda_arm_hand.urdf , and copy this path. Accesses the URDF extension by going to the File > Import , and select an URDF file you want to import. In this case, paste the path above to the navigation bar and left-click on panda_arm_hand.urdf . Specify the settings you want to use to import Franka with: Set USD Ouptut to your desired output location for the USD. Select Static Base and leave Default Density empty. Refer to urdf importer Robot Properties for joints and drive instructions. In this tutorial, increase the natural frequencies of the joints to reduce oscillations during movement. Select Allow Self-Collision for the Colliders section and leave everything else as default. Note You must have write access to the output directory used for import, it will default to the same directory as your URDF. Click the Import button to add the robot to the stage. #. Visualize the collision meshes, not all the rigid bodies need to have collision properties, and collision meshes are often a simplified mesh compared to the visual ones. Therefore you might want to visualize the collision mesh for inspection.
+To visualize collision in any viewport: Select : the eye icon in the upper left corner of the viewport. Select : Show by type. Select : Physics. Select : Colliders. Check : All. Note If you are importing a mobile robot, you might need to change the following settings: Select Moveable Base . Set the joint drive type to Velocity drive for the velocity controlled joints (that is, wheels), and Position for the position controlled joints (that is, steering joint). Set the Joint Drive Strength to the desired level. This will be imported as the jointâs damping parameter. Joint stiffness are always set to zero in velocity drive mode. Note If you are importing a torque controlled mobile robot such as a quadruped: Select Moveable Base . Set the joint drive type to None drive for the torque controlled joints (that is, legs), and Position or Velocity for the position or velocity controlled joints. Set the Joint Drive Strength to the desired level. For the torque controlled drives, stiffness and damping have no effect and will be imported as zero. UI Integration Examples Activate Windows > Examples > Robotics Examples , which will open the Robotics Examples tab at the bottom dock. Note For these examples, wait for materials to get loaded.
+You can track progress on the bottom right corner of the UI. There are Four examples available in the Import Robots section: Nova Carter URDF Franka URDF Kaya URDF UR10 URDF Each one of them contains an individual import configuration and post import setup in code, but overall the usage is similar: Go to the Robotics Examples tab and navigate to Import Robots > <Robot> URDF . Press the Load Robot button to import the URDF into the stage, add a ground plane, add a light, and a physics scene. Press the Configure Drives button to configure the joint drives. This sets each drive stiffness and damping value. Press the Open Source Code button to view the source code. The source code illustrates how to import and integrate the robot using the Python API. Press the PLAY button to begin simulating. Press the Move to Pose button to make the robot move to a home or rest position. Python Script Use Python scripting to do what can be done through the Import window. Then use the imported robot with one of
+the tasks defined under isaacsim.robot.manipulators.examples.franka extension to follow a target in the stage. Open the Hello World example. Go to the top Menu Bar and click Window > Examples > Robotics Examples . In the Robotics Examples tab at the bottom, select General > Hello World . Validate that the window for the Hello World example extension is in the workspace. Click the Open Source Code button to launch the source code for editing in Visual Studio Code . Edit the hello_world.py file as shown below: 1 from isaacsim.examples.interactive.base_sample import BaseSample 2 from isaacsim.core.utils.extensions import get_extension_path_from_name 3 from isaacsim.asset.importer.urdf import _urdf 4 from isaacsim.robot.manipulators.examples.franka.controllers.rmpflow_controller import RMPFlowController 5 from isaacsim.robot.manipulators.examples.franka.tasks import FollowTarget 6 import omni.kit.commands 7 import omni.usd 8 9 class HelloWorld ( BaseSample ): 10 def __init__ ( self ) -> None : 11 super () . __init__ () 12 return 13 14 def setup_scene ( self ): 15 # Get the world object to set up the simulation environment 16 world = self . get_world () 17 18 # Add a default ground plane to the scene for the robot to interact with 19 world . scene . add_default_ground_plane () 20 21 # Acquire the URDF extension interface for parsing and importing URDF files 22 urdf_interface = _urdf . acquire_urdf_interface () 23 24 # Configure the settings for importing the URDF file 25 import_config = _urdf . ImportConfig () 26 import_config . convex_decomp = False # Disable convex decomposition for simplicity 27 import_config . fix_base = True # Fix the base of the robot to the ground 28 import_config . make_default_prim = True # Make the robot the default prim in the scene 29 import_config . self_collision = False # Disable self-collision for performance 30 import_config . distance_scale = 1 # Set distance scale for the robot 31 import_config . density = 0.0 # Set density to 0 (use default values) 32 33 # Retrieve the path of the URDF file from the extension 34 extension_path = get_extension_path_from_name ( "isaacsim.asset.importer.urdf" ) 35 root_path = extension_path + "/data/urdf/robots/franka_description/robots" 36 file_name = "panda_arm_hand.urdf" 37 38 # Parse the robot's URDF file to generate a robot model 39 result , robot_model = omni . kit . commands . execute ( 40 "URDFParseFile" , 41 urdf_path = " {} / {} " . format ( root_path , file_name ), 42 import_config = import_config 43 ) 44 45 # Update the joint drive parameters for better stiffness and damping 46 for joint in robot_model . joints : 47 robot_model . joints [ joint ] . drive . strength = 1047.19751 # High stiffness value 48 robot_model . joints [ joint ] . drive . damping = 52.35988 # Moderate damping value 49 50 # Import the robot onto the current stage and retrieve its prim path 51 result , prim_path = omni . kit . commands . execute ( 52 "URDFImportRobot" , 53 urdf_robot = robot_model , 54 import_config = import_config , 55 ) 56 57 # Optionally, import the robot onto a new stage and reference it in the current stage 58 # (Useful for assets with textures to ensure textures load correctly) 59 # dest_path = "/path/to/dest.usd" 60 # result, prim_path = omni.kit.commands.execute( 61 # "URDFParseAndImportFile", 62 # urdf_path="{}/{}".format(root_path, file_name), 63 # import_config=import_config, 64 # dest_path=dest_path 65 # ) 66 # prim_path = omni.usd.get_stage_next_free_path( 67 # self.world.scene.stage, str(current_stage.GetDefaultPrim().GetPath()) + prim_path, False 68 # ) 69 # robot_prim = self.world.scene.stage.OverridePrim(prim_path) 70 # robot_prim.GetReferences().AddReference(dest_path) 71 72 # Initialize a predefined task for the robot (for example, following a target) 73 my_task = FollowTarget ( 74 name = "follow_target_task" , 75 franka_prim_path = prim_path , # Path to the robot's prim in the scene 76 franka_robot_name = "fancy_franka" , # Name for the robot instance 77 target_name = "target" # Name of the target object the robot should follow 78 ) 79 80 # Add the task to the simulation world 81 world . add_task ( my_task ) 82 return 83 84 async def setup_post_load ( self ): 85 # Set up post-load configurations, such as controllers 86 self . _world = self . get_world () 87 self . _franka = self . _world . scene . get_object ( "fancy_franka" ) 88 89 # Initialize the RMPFlow controller for the robot 90 self . _controller = RMPFlowController ( 91 name = "target_follower_controller" , 92 robot_articulation = self . _franka 93 ) 94 95 # Add a physics callback for simulation steps 96 self . _world . add_physics_callback ( "sim_step" , callback_fn = self . physics_step ) 97 await self . _world . play_async () 98 return 99 100 async def setup_post_reset ( self ): 101 # Reset the controller to its initial state 102 self . _controller . reset () 103 await self . _world . play_async () 104 return 105 106 def physics_step ( self , step_size ): 107 # Perform a simulation step and compute actions for the robot 108 world = self . get_world () 109 observations = world . get_observations () 110 111 # Compute actions for the robot to follow the target's position and orientation 112 actions = self . _controller . forward ( 113 target_end_effector_position = observations [ "target" ][ "position" ], 114 target_end_effector_orientation = observations [ "target" ][ "orientation" ] 115 ) 116 117 # Apply the computed actions to the robot 118 self . _franka . apply_action ( actions ) 119 return Press Ctrl+S to save the code and hot-reload NVIDIA Isaac Sim. Click the File > New From Stage Template > Empty to create a new stage. Click Donât Save if the simulator is prompting you to save the stage. Open the menu again and load the example. Click the LOAD button and move the target prim around to observe the robot follow it. Import from ROS 2 Node Importing a URDF through a ROS 2 node is a powerful way to integrate NVIDIA Isaac Sim with your existing ROS 2 workflow. This allows you to import a URDF from a ROS 2 node and use it in NVIDIA Isaac Sim, also indirectly enabling importing XACRO definitions without explicit conversion to URDF. Note This tutorial is only supported on Linux and for Isaac Sim (while it may be possible to run in other Omniverse Applications, it is not covered by this tutorial and the extension may not work as expected). Prerequisites ROS 2 A ROS 2 workspace with a robot description (for example Universal Robots ROS 2 Description ). Follow the tutorials on how to set up a ROS 2 workspace (Humble) and include a robot description like the one in this example, along with all its dependencies. Steps Terminal 1 Source ROS 2 Launch a transform publisher for the robot description node (for example ros2 launch ur_description view_ur.launch.py ur_type:=ur10e ). Terminal 2 Source ROS 2 Pick the ROS 2 node name for the node just created with ros2 node list . For example, robot_state_publisher . Terminal 3 Source ROS 2 Start Isaac Sim Enable the extension isaacsim.ros2.urdf Open the URDF Importer using the File > Import from ROS 2 URDF Node menu Put the node name in the text box Define an output directory Import Extra steps to try: Terminal 1 Stop the publisher, change it to another robot and start service again (for example, ros2 launch ur_description view_ur.launch.py ur_type:=ur3 ) Terminal 3 Click the Refresh button Change the output directory Import The robot is now imported into the stage. You can now use it in your simulation. You can perform additional changes to the asset after itâs imported, such as adding sensors, changing materials, and updating the joint drives and configuration to achieve a more stable simulation. Robots are mapped as Articulations in the simulation, and for a complete guide in tuning articulations, refer to Articulation Stability Guide .
+- [4] [merged] isaaclab.sim.converters [rag_isaaclab] (type=api, rel=0.6687071919441223)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.converters.html#urdf-converter
+  Content:
+Bases: AssetConverterBase
+Converter for a URDF description file to a USD file.
+This class wraps around the isaacsim.asset.importer.urdf extension to provide a lazy implementation
+for URDF to USD conversion. It stores the output USD file in an instanceable format since that is
+what is typically used in all learning related applications.
+Caution The current lazy conversion implementation does not automatically trigger USD generation if
+only the mesh files used by the URDF are modified. To force generation, either set AssetConverterBaseCfg.force_usd_conversion to True or delete the output directory.
+Caution
+The current lazy conversion implementation does not automatically trigger USD generation if
+only the mesh files used by the URDF are modified. To force generation, either set AssetConverterBaseCfg.force_usd_conversion to True or delete the output directory.
+Note From Isaac Sim 4.5 onwards, the extension name changed from omni.importer.urdf to isaacsim.asset.importer.urdf . This converter class now uses the latest extension from Isaac Sim.
+Note
+From Isaac Sim 4.5 onwards, the extension name changed from omni.importer.urdf to isaacsim.asset.importer.urdf . This converter class now uses the latest extension from Isaac Sim.
+Attributes:
+cfg The configuration instance for URDF to USD conversion. usd_dir The absolute path to the directory where the generated USD files are stored. usd_file_name The file name of the generated USD file. usd_instanceable_meshes_path The relative path to the USD file with meshes. usd_path The absolute path to the generated USD file.
+cfg
+The configuration instance for URDF to USD conversion.
+usd_dir
+The absolute path to the directory where the generated USD files are stored.
+usd_file_name
+The file name of the generated USD file.
+usd_instanceable_meshes_path
+The relative path to the USD file with meshes.
+usd_path
+The absolute path to the generated USD file.
+Methods:
+__init__ (cfg) Initializes the class.
+__init__ (cfg)
+Initializes the class.
+The configuration instance for URDF to USD conversion.
+Initializes the class.
+cfg â The configuration instance for URDF to USD conversion.
+The absolute path to the directory where the generated USD files are stored.
+The file name of the generated USD file.
+The relative path to the USD file with meshes.
+The path is with respect to the USD directory usd_dir . This is to ensure that the
+mesh references in the generated USD file are resolved relatively. Otherwise, it becomes
+difficult to move the USD asset to a different location.
+The absolute path to the generated USD file.
+Bases: AssetConverterBaseCfg
+The configuration class for UrdfConverter.
+Classes:
+JointDriveCfg Configuration for the joint drive.
+JointDriveCfg
+Configuration for the joint drive.
+Attributes:
+fix_base Create a fix joint to the root/base link. asset_path The absolute path to the asset file to convert into USD. usd_dir The output directory path to store the generated USD file. usd_file_name The name of the generated usd file. force_usd_conversion Force the conversion of the asset file to usd. make_instanceable Make the generated USD file instanceable. root_link_name The name of the root link. link_density Default density in kg/m^3 for links whose "inertial" properties are missing in the URDF. merge_fixed_joints Consolidate links that are connected by fixed joints. convert_mimic_joints_to_normal_joints Convert mimic joints to normal joints. joint_drive The joint drive settings. collision_from_visuals Whether to create collision geometry from visual geometry. collider_type The collision shape simplification. self_collision Activate self-collisions between links of the articulation. replace_cylinders_with_capsules Replace cylinder shapes with capsule shapes.
+fix_base
+Create a fix joint to the root/base link.
+asset_path
+The absolute path to the asset file to convert into USD.
+usd_dir
+The output directory path to store the generated USD file.
+usd_file_name
+The name of the generated usd file.
+force_usd_conversion
+Force the conversion of the asset file to usd.
+make_instanceable
+Make the generated USD file instanceable.
+root_link_name
+The name of the root link.
+link_density
+Default density in kg/m^3 for links whose "inertial" properties are missing in the URDF.
+merge_fixed_joints
+Consolidate links that are connected by fixed joints.
+convert_mimic_joints_to_normal_joints
+Convert mimic joints to normal joints.
+joint_drive
+The joint drive settings.
+collision_from_visuals
+Whether to create collision geometry from visual geometry.
+collider_type
+The collision shape simplification.
+self_collision
+Activate self-collisions between links of the articulation.
+replace_cylinders_with_capsules
+Replace cylinder shapes with capsule shapes.
+Bases: object
+Configuration for the joint drive.
+Classes:
+PDGainsCfg Configuration for the PD gains of the drive. NaturalFrequencyGainsCfg Configuration for the natural frequency gains of the drive.
+PDGainsCfg
+Configuration for the PD gains of the drive.
+NaturalFrequencyGainsCfg
+Configuration for the natural frequency gains of the drive.
+Attributes:
+drive_type The drive type used for the joint. target_type The drive target type used for the joint. gains The drive gains configuration.
+drive_type
+The drive type used for the joint.
+target_type
+The drive target type used for the joint.
+gains
+The drive gains configuration.
+Bases: object
+Configuration for the PD gains of the drive.
+Attributes:
+stiffness The stiffness of the joint drive in Nm/rad or N/rad. damping The damping of the joint drive in Nm/(rad/s) or N/(rad/s).
+stiffness
+The stiffness of the joint drive in Nm/rad or N/rad.
+damping
+The damping of the joint drive in Nm/(rad/s) or N/(rad/s).
+The stiffness of the joint drive in Nm/rad or N/rad.
+If None, the stiffness is set to the value parsed from the URDF file.
+If target_type is set to "velocity" , this value determines
+the drive strength in joint velocity space.
+The damping of the joint drive in Nm/(rad/s) or N/(rad/s). Defaults to None.
+If None, the damping is set to the value parsed from the URDF file or 0.0 if no value is found in the URDF.
+If target_type is set to "velocity" , this attribute is set to
+0.0 and stiffness serves as the driveâs strength in joint velocity space.
+Bases: object
+Configuration for the natural frequency gains of the drive.
+Computes the joint drive stiffness and damping based on the desired natural frequency using the formula:
+\(P = m \cdot f^2\) , \(D = 2 \cdot r \cdot f \cdot m\)
+where \(f\) is the natural frequency, \(r\) is the damping ratio, and \(m\) is the total
+equivalent inertia at the joint. The damping ratio is such that:
+\(r = 1.0\) is a critically damped system,
+\(r = 1.0\) is a critically damped system,
+\(r < 1.0\) is underdamped,
+\(r < 1.0\) is underdamped,
+\(r > 1.0\) is overdamped.
+\(r > 1.0\) is overdamped.
+Attributes:
+natural_frequency The natural frequency of the joint drive. damping_ratio The damping ratio of the joint drive.
+natural_frequency
+The natural frequency of the joint drive.
+damping_ratio
+The damping ratio of the joint drive.
+The natural frequency of the joint drive.
+If target_type is set to "velocity" , this value determines the
+driveâs natural frequency in joint velocity space.
+The damping ratio of the joint drive. Defaults to 0.005.
+If target_type is set to "velocity" , this value is ignored and
+only natural_frequency is used.
+The drive type used for the joint. Defaults to "force" .
+"acceleration" : The joint drive normalizes the inertia before applying the joint effort so itâs invariant
+to inertia and mass changes (equivalent to ideal damped oscillator).
+"acceleration" : The joint drive normalizes the inertia before applying the joint effort so itâs invariant
+to inertia and mass changes (equivalent to ideal damped oscillator).
+"force" : Applies effort through forces, so is subject to variations on the body inertia.
+"force" : Applies effort through forces, so is subject to variations on the body inertia.
+The drive target type used for the joint. Defaults to "position" .
+If the target type is set to "none" , the joint stiffness and damping are set to 0.0.
+The drive gains configuration.
+Create a fix joint to the root/base link.
+The absolute path to the asset file to convert into USD.
+The output directory path to store the generated USD file. Defaults to None.
+If None, it is resolved as /tmp/IsaacLab/usd_{date}_{time}_{random} , where
+the parameters in braces are runtime generated.
+The name of the generated usd file. Defaults to None.
+If None, it is resolved from the asset file name. For example, if the asset file
+name is "my_asset.urdf" , then the generated USD file name is "my_asset.usd" .
+If the providing file name does not end with â.usdâ or â.usdaâ, then the extension
+â.usdâ is appended to the file name.
+Force the conversion of the asset file to usd. Defaults to False.
+If True, then the USD file is always generated. It will overwrite the existing USD file if it exists.
+Make the generated USD file instanceable. Defaults to True.
+Note Instancing helps reduce the memory footprint of the asset when multiple copies of the asset are
+used in the scene. For more information, please check the USD documentation on scene-graph instancing .
+Note
+Instancing helps reduce the memory footprint of the asset when multiple copies of the asset are
+used in the scene. For more information, please check the USD documentation on scene-graph instancing .
+The name of the root link. Defaults to None.
+If None, the root link will be set by PhysX.
+Default density in kg/m^3 for links whose "inertial" properties are missing in the URDF. Defaults to 0.0.
+Consolidate links that are connected by fixed joints. Defaults to True.
+Convert mimic joints to normal joints. Defaults to False.
+The joint drive settings. Defaults to JointDriveCfg .
+The parameter can be set to None for URDFs without joints.
+Whether to create collision geometry from visual geometry. Defaults to False.
+The collision shape simplification. Defaults to âconvex_hullâ.
+Supported values are:
+"convex_hull" : The collision shape is simplified to a convex hull.
+"convex_hull" : The collision shape is simplified to a convex hull.
+"convex_decomposition" : The collision shape is decomposed into smaller convex shapes for a closer fit.
+"convex_decomposition" : The collision shape is decomposed into smaller convex shapes for a closer fit.
+Activate self-collisions between links of the articulation. Defaults to False.
+Replace cylinder shapes with capsule shapes. Defaults to False.
+MJCF Converter # class isaaclab.sim.converters. MjcfConverter [source] # Bases: AssetConverterBase Converter for a MJCF description file to a USD file. This class wraps around the isaacsim.asset.importer.mjcf extension to provide a lazy implementation
+for MJCF to USD conversion. It stores the output USD file in an instanceable format since that is
+what is typically used in all learning related applications. Caution The current lazy conversion implementation does not automatically trigger USD generation if
+only the mesh files used by the MJCF are modified. To force generation, either set AssetConverterBaseCfg.force_usd_conversion to True or delete the output directory. Note From Isaac Sim 4.5 onwards, the extension name changed from omni.importer.mjcf to isaacsim.asset.importer.mjcf . This converter class now uses the latest extension from Isaac Sim. Attributes: cfg The configuration instance for MJCF to USD conversion. usd_dir The absolute path to the directory where the generated USD files are stored. usd_file_name The file name of the generated USD file. usd_instanceable_meshes_path The relative path to the USD file with meshes. usd_path The absolute path to the generated USD file. Methods: __init__ (cfg) Initializes the class. cfg : MjcfConverterCfg # The configuration instance for MJCF to USD conversion. __init__ ( cfg : MjcfConverterCfg ) [source] # Initializes the class. Parameters : cfg â The configuration instance for URDF to USD conversion. property usd_dir : str # The absolute path to the directory where the generated USD files are stored. property usd_file_name : str # The file name of the generated USD file. property usd_instanceable_meshes_path : str # The relative path to the USD file with meshes. The path is with respect to the USD directory usd_dir . This is to ensure that the
+mesh references in the generated USD file are resolved relatively. Otherwise, it becomes
+difficult to move the USD asset to a different location. property usd_path : str # The absolute path to the generated USD file. class isaaclab.sim.converters. MjcfConverterCfg [source] # Bases: AssetConverterBaseCfg The configuration class for MjcfConverter. Attributes: link_density Default density used for links. import_inertia_tensor Import the inertia tensor from mjcf. asset_path The absolute path to the asset file to convert into USD. usd_dir The output directory path to store the generated USD file. usd_file_name The name of the generated usd file. force_usd_conversion Force the conversion of the asset file to usd. make_instanceable Make the generated USD file instanceable. fix_base Create a fix joint to the root/base link. import_sites Import the sites from the MJCF. self_collision Activate self-collisions between links of the articulation. link_density : float # Default density used for links. Defaults to 0. This setting is only effective if "inertial" properties are missing in the MJCF. import_inertia_tensor : bool # Import the inertia tensor from mjcf. Defaults to True. If the "inertial" tag is missing, then it is imported as an identity. asset_path : str # The absolute path to the asset file to convert into USD. usd_dir : str | None # The output directory path to store the generated USD file. Defaults to None. If None, it is resolved as /tmp/IsaacLab/usd_{date}_{time}_{random} , where
+the parameters in braces are runtime generated. usd_file_name : str | None # The name of the generated usd file. Defaults to None. If None, it is resolved from the asset file name. For example, if the asset file
+name is "my_asset.urdf" , then the generated USD file name is "my_asset.usd" . If the providing file name does not end with â.usdâ or â.usdaâ, then the extension
+â.usdâ is appended to the file name. force_usd_conversion : bool # Force the conversion of the asset file to usd. Defaults to False. If True, then the USD file is always generated. It will overwrite the existing USD file if it exists. make_instanceable : bool # Make the generated USD file instanceable. Defaults to True. Note Instancing helps reduce the memory footprint of the asset when multiple copies of the asset are
+used in the scene. For more information, please check the USD documentation on scene-graph instancing . fix_base : bool # Create a fix joint to the root/base link. Defaults to True. import_sites : bool # Import the sites from the MJCF. Defaults to True. self_collision : bool # Activate self-collisions between links of the articulation. Defaults to False.
+- [5] [merged] Export Urdf [rag_isaacsim] (type=reference, rel=0.6683540344238281)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/export_urdf.html#export_urdf.html#enable-the-exporter-extension
+  Content:
+To enable the exporter extension:
+Navigate to Windows > Extensions and type urdf in the search bar, then enable the USD to URDF exporter extension. This will add the File > Export to URDF menu option.
+Navigate to Windows > Extensions and type urdf in the search bar, then enable the USD to URDF exporter extension.
+This will add the File > Export to URDF menu option.
+Select it to open the extension, verify that the user interface is similar to:
+Select it to open the extension, verify that the user interface is similar to:
+Open the USD for the Franka robot, which is found in the Isaac asset root path at /Isaac/Robots/FrankaRobotics/FrankaPanda/franka.usd . After the USD finishes loading:
+Open the USD for the Franka robot, which is found in the Isaac asset root path at /Isaac/Robots/FrankaRobotics/FrankaPanda/franka.usd .
+After the USD finishes loading:
+After the USD finishes loading:
+After the USD finishes loading:
+Open the File > Export to URDF menu option. A select file dialog will appear.
+Open the File > Export to URDF menu option. A select file dialog will appear.
+Select the destination file and folder.
+Select the destination file and folder.
+Click Export .
+Click Export .
+Open the output folder to view the resulting files.
+Open the output folder to view the resulting files.
+Verify that a franka.urdf file and a meshes directory is present. The meshes directory contains the mesh files for the robot.
+Verify that a franka.urdf file and a meshes directory is present. The meshes directory contains the mesh files for the robot.
+To check the results: The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that. Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+To check the results: The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that. Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+To check the results:
+The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that. Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that. Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that.
+The URDF can be imported back to USD and opened in Isaac Sim. Refer to the Import URDF tutorial for the steps to do that.
+Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+Review the results with this URDF Viewer Example website. Drag the output directory directly into the site to view the URDF file, and examine the joints.
+Import Options # Mesh Folder Name # The folder name for where the mesh .obj files are saved. Defaults to the name meshes , and is placed in the same directory as where the URDF file is saved. Mesh Path Prefix # There are three options for the mesh path prefix: Absolute path (default), defined by the prefix file:// package path, defined by the prefix package:// Relative path, defined by the prefix ./ When using the package:// prefix, the package name needs to be specified in the Package Name field. If left blank, the package name will be the name of the urdf file. Root Prim Path # If you are exporting a robot directly from its asset file, the default prim would be the root prim for it, but if exporting from a scene that contains a robot and multiple other objects, you can elect to export only the robot by specifying which prim represents it. Collision Objects # In a URDF file, a link often has two separate meshes associated with it: a visual mesh a collision mesh In USD there is no distinction between a visual mesh and a collision mesh.
+USD prims can have the PhysicsCollisionAPI attached to them, which tells the physics engine to resolve the motion of the body as it touches other bodies.
+Additionally, prims can be set to be visible or invisible.
+The USD to URDF exporter creates visual meshes and collision meshes for each link based on if it has the PhysicsCollisionAPI applied to it and if it is visible. To explore how geometry prims map to visual and collision meshes in the URDF, add a geometry prim to the Franka robot and export it in different ways to verify what is created with each of the resulting URDF files. Open the USD for the Franka robot (found at /Isaac/Robots/FrankaRobotics/FrankaPanda/franka.usd ). Right click the panda_hand Xform prim, and from the contextual menu select Create > Mesh > Sphere . Select the new Sphere Mesh prim, and change the scaling for the x, y, and z components to all be 0.3 . Verify that the Franka is similar to: Export your current stage by following the steps discussed above and outlined below (there is no need to save your changes). Open the USD to URDF Exporter menu. Select an output directory. Press the EXPORT button. Drag your output directory into the URDF Viewer Example website to view the results. Verify that your results are similar to: Enable the Show Collision option, which visualizes all the collisions meshes and highlights them with a gold color. Observe how the sphere is not highlighted with the gold color, that is because in the URDF it is not a collision mesh it is a visual mesh. Back in the Franka USD, add the collision API to the sphere. This can be done by selecting the Sphere prim and clicking the +Add button in the primâs property menu. Select Physics > Colliders Preset . After adding the collision API to the sphere, re-export the USD stage to URDF and drag the output directory into the URDF viewer again. You might need to refresh the viewerâs webpage before dragging in the new URDF. Verify that your Franka is similar to: Enable the Show Collision option. Observe that this time the sphere is highlighted with the gold color. That is because the sphere is both a collision mesh and a visual mesh in the URDF file. Back in the Franka USD, make the sphere invisible by disabling the âeyeâ icon next to the Sphere prim. After making the sphere invisible, re-export the USD stage to URDF and drag the output directory into the URDF viewer again. Initially the sphere is not there, but after enabling Show Collision , the sphere is highlighted with the gold color.
+This is because the sphere is a collision mesh, but not a visual mesh in the URDF file. Verify that you have something similar to: To export link collision meshes correctly to URDF, they must have the collision API and must be set to invisible.
+To make all collision API prims into visual meshes, regardless of the visibility state of the prim, enable the Visualize Collisions option under the advanced options of the USD to URDF Exporter.

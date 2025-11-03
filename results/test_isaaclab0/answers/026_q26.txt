@@ -1,0 +1,988 @@
+ID: q26
+Question: How to get and modify physics simulation timestep and solver iterations?
+
+Answer:
+To get and modify the physics simulation timestep and solver iterations in the IsaacLab framework, you can follow the steps outlined below:
+
+### Modify Physics Simulation Timestep
+
+To modify the simulation timestep, you need to adjust the `dt` parameter in the `SimulationCfg`. This parameter represents the time step duration for each simulation step.
+
+#### Example Code:
+
+```python
+from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+from isaaclab.sim._impl.simulation_cfg import SimulationCfg
+
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,
+    ls_iterations=10,
+    cone="pyramidal",
+    ls_parallel=True,
+    impratio=1,
+)
+
+newton_cfg = NewtonCfg(
+    solver_cfg=solver_cfg,
+    num_substeps=1,
+    debug_mode=False,
+)
+
+# Set the simulation timestep to 1/120 seconds
+sim = SimulationCfg(
+    dt=1 / 120,  # Modify this line to change the timestep
+    render_interval=2,
+    newton_cfg=newton_cfg
+)
+```
+
+### Modify Solver Iterations
+
+To modify the solver iterations, you need to adjust the `ls_iterations` parameter in the `MJWarpSolverCfg`. This parameter controls the number of line searches performed by the MuJoCo Warp solver for each solver step.
+
+#### Example Code:
+
+```python
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,
+    ls_iterations=10,  # Modify this line to change the number of solver iterations
+    cone="pyramidal",
+    ls_parallel=True,
+    impratio=1,
+)
+```
+
+### Important Parameters:
+
+1. **dt**: This is the time step for the simulation. A smaller value results in a finer simulation but may increase computational load.
+
+2. **ls_iterations**: This is the number of line searches performed by the solver. Adjusting this can impact the accuracy and performance of the simulation. Lower values generally improve performance but may affect the stability of the simulation.
+
+3. **num_substeps**: This parameter in `NewtonCfg` allows you to perform multiple substeps within a single simulation step, which can be useful for more accurate simulations.
+
+Make sure you configure these parameters according to the requirements of your simulation to balance performance and accuracy.
+
+Sources:
+  - Solver Transitioning (reference) [rag_isaaclab]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - Tutorial Replicator Isaac Snippets (tutorial) [rag_isaacsim]
+  - Simulation Fundamentals (reference) [rag_isaacsim]
+  - Tutorial Replicator Object (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Solver Transitioning [rag_isaaclab] (type=reference, rel=0.6501359939575195)
+  URL: http://localhost:8090/source/experimental-features/newton-physics-integration/solver-transitioning.html
+  Content:
+Solver Transitioning # Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind. The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters. What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour. For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt : from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg solver_cfg = MJWarpSolverCfg ( nefc_per_env = 35 , ls_iterations = 10 , cone = "pyramidal" , ls_parallel = True , impratio = 1 , ) newton_cfg = NewtonCfg ( solver_cfg = solver_cfg , num_substeps = 1 , debug_mode = False , ) sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 , render_interval = decimation , newton_cfg = newton_cfg ) Here is a very brief explanation of some of the key parameters above: nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed. ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set. cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled. impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example. A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release.
+Solver Transitioning # Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind. The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters. What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour. For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt : from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg solver_cfg = MJWarpSolverCfg ( nefc_per_env = 35 , ls_iterations = 10 , cone = "pyramidal" , ls_parallel = True , impratio = 1 , ) newton_cfg = NewtonCfg ( solver_cfg = solver_cfg , num_substeps = 1 , debug_mode = False , ) sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 , render_interval = decimation , newton_cfg = newton_cfg ) Here is a very brief explanation of some of the key parameters above: nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed. ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set. cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled. impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example. A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release.
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.6398956179618835)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+post_physics_step
+ |-- _get_dones()
+ |-- _get_rewards()
+ |-- _reset_idx()
+ |-- _get_observations() With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets. We have also performed some renamings of APIs: set_up_scene(self, scene) â> _setup_scene(self) post_reset(self) â> __init__(...) pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self) reset_idx(self, env_ids) â> _reset_idx(self, env_ids) get_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs} calculate_metrics(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer is_done(self) â> _get_dones(self) - _get_dones() should now return 2 buffers: reset and time_out buffers Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the OmniIsaacGymEnvs
+implementation and the Isaac Lab implementation. Task Config # Task config in Isaac Lab can be split into the main task configuration class and individual config objects for the actors. OmniIsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 controlFrequencyInv : 2 # 60 Hz sim : dt : 0.0083 # 1/120 s use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] add_ground_plane : True add_distant_light : False use_fabric : True enable_scene_query_support : False disable_contact_processing : False enable_cameras : False default_physics_material : static_friction : 1.0 dynamic_friction : 1.0 restitution : 0.0 physx : worker_thread_count : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${eq:${....sim_device},"gpu"} # set to False to... solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 friction_offset_threshold : 0.04 friction_correlation_distance : 0.025 enable_sleeping : True enable_stabilization : True max_depenetration_velocity : 100.0 # GPU buffers gpu_max_rigid_contact_count : 524288 gpu_max_rigid_patch_count : 81920 gpu_found_lost_pairs_capacity : 1024 gpu_found_lost_aggregate_pairs_capacity : 262144 gpu_total_aggregate_pairs_capacity : 1024 gpu_max_soft_body_contacts : 1048576 gpu_max_particle_contacts : 1048576 gpu_heap_capacity : 67108864 gpu_temp_buffer_capacity : 16777216 gpu_max_num_partitions : 8 Cartpole : override_usd_defaults : False enable_self_collisions : False enable_gyroscopic_forces : True solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 sleep_threshold : 0.005 stabilization_threshold : 0.001 density : -1 max_depenetration_velocity : 100.0 contact_offset : 0.02 rest_offset : 0.001 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Task Setup # The post_reset API in OmniIsaacGymEnvs is no longer required in Isaac Lab.
+Everything that was previously done in post_reset can be done in the __init__ method after
+executing the base classâs __init__ . At this point, simulation has already started. OmniIsaacGymEnvs Isaac Lab class CartpoleTask ( RLTask ): def __init__ ( self , name , sim_config , env , offset = None ) -> None : self . update_config ( sim_config ) self . _max_episode_length = 500 self . _num_observations = 4 self . _num_actions = 1 RLTask . __init__ ( self , name , env ) def update_config ( self , sim_config ): self . _sim_config = sim_config self . _cfg = sim_config . config self . _task_cfg = sim_config . task_config self . _num_envs = self . _task_cfg [ "env" ][ "numEnvs" ] self . _env_spacing = self . _task_cfg [ "env" ][ "envSpacing" ] self . _cartpole_positions = torch . tensor ([ 0.0 , 0.0 , 2.0 ]) self . _reset_dist = self . _task_cfg [ "env" ][ "resetDist" ] self . _max_push_effort = self . _task_cfg [ "env" ][ "maxEffort" ] def post_reset ( self ): self . _cart_dof_idx = self . _cartpoles . get_dof_index ( "cartJoint" ) self . _pole_dof_idx = self . _cartpoles . get_dof_index ( "poleJoint" ) # randomize all envs indices = torch . arange ( self . _cartpoles . count , dtype = torch . int64 , device = self . _device ) self . reset_idx ( indices ) class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # The set_up_scene method in OmniIsaacGymEnvs has been replaced by the _setup_scene API in the task class in
+Isaac Lab. Additionally, scene cloning and collision filtering have been provided as APIs for the task class to
+call when necessary. Similarly, adding ground plane and lights should also be taken care of in the task class.
+Adding actors to the scene has been replaced by self.scene.articulations["cartpole"] = self.cartpole . OmniIsaacGymEnvs Isaac Lab def set_up_scene ( self , scene ) -> None : self . get_cartpole () super () . set_up_scene ( scene ) self . _cartpoles = ArticulationView ( prim_paths_expr = "/World/envs/.*/Cartpole" , name = "cartpole_view" , reset_xform_properties = False ) scene . add ( self . _cartpoles ) return def get_cartpole ( self ): cartpole = Cartpole ( prim_path = self . default_zero_env_path + "/Cartpole" , name = "Cartpole" , translation = self . _cartpole_positions ) # applies articulation settings from the # task configuration yaml file self . _sim_config . apply_articulation_settings ( "Cartpole" , get_prim_at_path ( cartpole . prim_path ), self . _sim_config . parse_actor_config ( "Cartpole" ) ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) Pre-Physics Step # Note that resets are no longer performed in the pre_physics_step API. In addition, the separation of the _pre_physics_step and _apply_action methods allow for more flexibility in processing the action buffer
+and setting actions into simulation. OmniIsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ) -> None : if not self . world . is_playing (): return reset_env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( reset_env_ids ) > 0 : self . reset_idx ( reset_env_ids ) actions = actions . to ( self . _device ) forces = torch . zeros (( self . _cartpoles . count , self . _cartpoles . num_dof ), dtype = torch . float32 , device = self . _device ) forces [:, self . _cart_dof_idx ] = self . _max_push_effort * actions [:, 0 ] indices = torch . arange ( self . _cartpoles . count , dtype = torch . int32 , device = self . _device ) self . _cartpoles . set_joint_efforts ( forces , indices = indices ) def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, the dones are computed in the _get_dones() method and should return two variables: resets and time_out . The _reset_idx() method is also called after stepping simulation instead of before, as it was done in
+OmniIsaacGymEnvs. The progress_buf tensor has been renamed to episode_length_buf in Isaac Lab and the
+bookkeeping is now done automatically by the framework. Task implementations no longer need to increment or
+reset the episode_length_buf buffer. OmniIsaacGymEnvs Isaac Lab def is_done ( self ) -> None : resets = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , 1 , 0 ) resets = torch . where ( torch . abs ( self . pole_pos ) > math . pi / 2 , 1 , resets ) resets = torch . where ( self . progress_buf >= self . _max_episode_length , 1 , resets ) self . reset_buf [:] = resets def reset_idx ( self , env_ids ): num_resets = len ( env_ids ) # randomize DOF positions dof_pos = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_pos [:, self . _cart_dof_idx ] = 1.0 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_pos [:, self . _pole_dof_idx ] = 0.125 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # randomize DOF velocities dof_vel = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_vel [:, self . _cart_dof_idx ] = 0.5 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_vel [:, self . _pole_dof_idx ] = 0.25 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # apply resets indices = env_ids . to ( dtype = torch . int32 ) self . _cartpoles . set_joint_positions ( dof_pos , indices = indices ) self . _cartpoles . set_joint_velocities ( dof_vel , indices = indices ) # bookkeeping self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . joint_vel [ env_ids ] = joint_vel self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Rewards # In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation. OmniIsaacGymEnvs Isaac Lab def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Observations # In Isaac Lab, the _get_observations() API must return a dictionary with the key policy that has the observation buffer as the value.
+When working with asymmetric actor-critic states, the states for the critic should have the key critic and be returned
+with the observation buffer in the same dictionary. OmniIsaacGymEnvs Isaac Lab def get_observations ( self ) -> dict : dof_pos = self . _cartpoles . get_joint_positions ( clone = False ) dof_vel = self . _cartpoles . get_joint_velocities ( clone = False ) self . cart_pos = dof_pos [:, self . _cart_dof_idx ] self . cart_vel = dof_vel [:, self . _cart_dof_idx ] self . pole_pos = dof_pos [:, self . _pole_dof_idx ] self . pole_vel = dof_vel [:, self . _pole_dof_idx ] self . obs_buf [:, 0 ] = self . cart_pos self . obs_buf [:, 1 ] = self . cart_vel self . obs_buf [:, 2 ] = self . pole_pos self . obs_buf [:, 3 ] = self . pole_vel observations = { self . _cartpoles . name : { "obs_buf" : self . obs_buf }} return observations def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations Domain Randomization # In OmniIsaacGymEnvs, domain randomization was specified through the task .yaml config file.
+In Isaac Lab, the domain randomization configuration uses the configclass module
+to specify a configuration class consisting of EventTermCfg variables. Below is an example of a configuration class for domain randomization: @configclass class EventCfg : robot_physics_material = EventTerm ( func = mdp . randomize_rigid_body_material , mode = "reset" , params = { "asset_cfg" : SceneEntityCfg ( "robot" , body_names = ".*" ), "static_friction_range" : ( 0.7 , 1.3 ), "dynamic_friction_range" : ( 1.0 , 1.0 ), "restitution_range" : ( 1.0 , 1.0 ), "num_buckets" : 250 , }, ) robot_joint_stiffness_and_damping = EventTerm ( func = mdp . randomize_actuator_gains , mode = "reset" , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = ".*" ), "stiffness_distribution_params" : ( 0.75 , 1.5 ), "damping_distribution_params" : ( 0.3 , 3.0 ), "operation" : "scale" , "distribution" : "log_uniform" , }, ) reset_gravity = EventTerm ( func = mdp . randomize_physics_scene_gravity , mode = "interval" , is_global_time = True , interval_range_s = ( 36.0 , 36.0 ), # time_s = num_steps * (decimation * dt) params = { "gravity_distribution_params" : ([ 0.0 , 0.0 , 0.0 ], [ 0.0 , 0.0 , 0.4 ]), "operation" : "add" , "distribution" : "gaussian" , }, ) Each EventTerm object is of the EventTermCfg class and takes in a func parameter
+for specifying the function to call during randomization, a mode parameter, which can be startup , reset or interval . THe params dictionary should provide the necessary arguments to the
+function that is specified in the func parameter.
+Functions specified as func for the EventTerm can be found in the events module. Note that as part of the "asset_cfg": SceneEntityCfg("robot", body_names=".*") parameter, the name of
+the actor "robot" is provided, along with the body or joint names specified as a regex expression,
+which will be the actors and bodies/joints that will have randomization applied. One difference with OmniIsaacGymEnvs is that interval randomization is now specified as seconds instead of
+steps. When mode="interval" , the interval_range_s parameter must also be provided, which specifies
+the range of seconds for which randomization should be applied. This range will then be randomized to
+determine a specific time in seconds when the next randomization will occur for the term.
+To convert between steps to seconds, use the equation time_s = num_steps * (decimation * dt) . Similar to OmniIsaacGymEnvs, randomization APIs are available for randomizing articulation properties,
+such as joint stiffness and damping, joint limits, rigid body materials, fixed tendon properties,
+as well as rigid body properties, such as mass and rigid body materials. Randomization of the
+physics scene gravity is also supported. Note that randomization of scale is current not supported
+in Isaac Lab. To randomize scale, please set up the scene in a way where each environment holds the actor
+at a different scale. Once the configclass for the randomization terms have been set up, the class must be added
+to the base config class for the task and be assigned to the variable events . @configclass class MyTaskConfig : events : EventCfg = EventCfg () Action and Observation Noise # Actions and observation noise can also be added using the configclass module.
+Action and observation noise configs must be added to the main task config using the action_noise_model and observation_noise_model variables: @configclass class MyTaskConfig : # at every time-step add gaussian noise + bias. The bias is a gaussian sampled at reset action_noise_model : NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg ( noise_cfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.05 , operation = "add" ), bias_noise_cfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.015 , operation = "abs" ), ) # at every time-step add gaussian noise + bias. The bias is a gaussian sampled at reset observation_noise_model : NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg ( noise_cfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.002 , operation = "add" ), bias_noise_cfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.0001 , operation = "abs" ), ) NoiseModelWithAdditiveBiasCfg can be used to sample both uncorrelated noise
+per step as well as correlated noise that is re-sampled at reset time.
+The noise_cfg term specifies the Gaussian distribution that will be sampled at each
+step for all environments. This noise will be added to the corresponding actions and
+observations buffers at every step.
+The bias_noise_cfg term specifies the Gaussian distribution for the correlated noise
+that will be sampled at reset time for the environments being reset. The same noise
+will be applied each step for the remaining of the episode for the environments and
+resampled at the next reset. This replaces the following setup in OmniIsaacGymEnvs: domain_randomization : randomize : True randomization_params : observations : on_reset : operation : "additive" distribution : "gaussian" distribution_parameters : [ 0 , .0001 ] on_interval : frequency_interval : 1 operation : "additive" distribution : "gaussian" distribution_parameters : [ 0 , .002 ] actions : on_reset : operation : "additive" distribution : "gaussian" distribution_parameters : [ 0 , 0.015 ] on_interval : frequency_interval : 1 operation : "additive" distribution : "gaussian" distribution_parameters : [ 0. , 0.05 ] Launching Training # To launch a training in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/train.py --task = Isaac-Cartpole-Direct-v0 --headless Launching Inferencing # To launch inferencing in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/play.py --task = Isaac-Cartpole-Direct-v0 --num_envs = 25 --checkpoint = <path/to/checkpoint> previous From IsaacGymEnvs next From Orbit
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+From OmniIsaacGymEnvs Contents Task Config Setup Simulation Config Scene Config Task Config RL Config Setup Environment Creation Ground Plane Actors Accessing States from Simulation Creating a New Environment Task Logic Putting It All Together Task Config Task Setup Scene Setup Pre-Physics Step Dones and Resets Rewards Observations Domain Randomization Action and Observation Noise Launching Training Launching Inferencing
+- [3] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim] (type=tutorial, rel=0.6454233527183533)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html#tutorial_replicator_isaac_snippets.html#motion-blur
+  Content:
+120
+ 
+# Run a few updates to make sure all materials are fully loaded for capture
+
+121
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+50
+):
+
+122
+ 
+simulation_app
+.
+update
+()
+
+123
+
+124
+ 
+# Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time
+
+125
+ 
+physx_scene
+ 
+=
+ 
+None
+
+126
+ 
+for
+ 
+prim
+ 
+in
+ 
+stage
+.
+Traverse
+():
+
+127
+ 
+if
+ 
+prim
+.
+IsA
+(
+UsdPhysics
+.
+Scene
+):
+
+128
+ 
+physx_scene
+ 
+=
+ 
+PhysxSchema
+.
+PhysxSceneAPI
+.
+Apply
+(
+prim
+)
+
+129
+ 
+break
+
+130
+ 
+if
+ 
+physx_scene
+ 
+is
+ 
+None
+:
+
+131
+ 
+print
+(
+f
+"[MotionBlur] Creating a new PhysicsScene"
+)
+
+132
+ 
+physics_scene
+ 
+=
+ 
+UsdPhysics
+.
+Scene
+.
+Define
+(
+stage
+,
+ 
+"/PhysicsScene"
+)
+
+134
+
+135
+ 
+# Check the target physics depending on the custom delta time and the render mode
+
+136
+ 
+target_physics_fps
+ 
+=
+ 
+stage
+.
+GetTimeCodesPerSecond
+()
+ 
+if
+ 
+custom_delta_time
+ 
+is
+ 
+None
+ 
+else
+ 
+1
+ 
+/
+ 
+custom_delta_time
+
+137
+ 
+if
+ 
+use_path_tracing
+:
+
+138
+ 
+target_physics_fps
+ 
+*=
+ 
+pt_subsamples
+
+139
+
+140
+ 
+# Check if the physics FPS needs to be increased to match the custom delta time
+
+141
+ 
+orig_physics_fps
+ 
+=
+ 
+physx_scene
+.
+GetTimeStepsPerSecondAttr
+()
+.
+Get
+()
+
+142
+ 
+if
+ 
+target_physics_fps
+ 
+>
+ 
+orig_physics_fps
+:
+
+143
+ 
+print
+(
+f
+"[MotionBlur] Changing physics FPS from 
+{
+orig_physics_fps
+}
+ to 
+{
+target_physics_fps
+}
+"
+)
+
+144
+ 
+physx_scene
+.
+GetTimeStepsPerSecondAttr
+()
+.
+Set
+(
+target_physics_fps
+)
+
+145
+
+146
+ 
+# Start the timeline for physics updates in the step function
+
+147
+ 
+timeline
+ 
+=
+ 
+omni
+.
+timeline
+.
+get_timeline_interface
+()
+
+148
+ 
+timeline
+.
+play
+()
+
+149
+
+150
+ 
+# Capture frames
+
+151
+ 
+for
+ 
+i
+ 
+in
+ 
+range
+(
+num_frames
+):
+
+152
+ 
+print
+(
+f
+"[MotionBlur] 
+\t
+Capturing frame 
+{
+i
+}
+"
+)
+
+153
+ 
+rep
+.
+orchestrator
+.
+step
+(
+delta_time
+=
+custom_delta_time
+)
+
+154
+
+155
+ 
+# Restore the original physics FPS
+
+156
+ 
+if
+ 
+target_physics_fps
+ 
+>
+ 
+orig_physics_fps
+:
+
+157
+ 
+print
+(
+f
+"[MotionBlur] Restoring physics FPS from 
+{
+target_physics_fps
+}
+ to 
+{
+orig_physics_fps
+}
+"
+)
+
+158
+ 
+physx_scene
+.
+GetTimeStepsPerSecondAttr
+()
+.
+Set
+(
+orig_physics_fps
+)
+
+159
+
+160
+ 
+# Switch back to the raytracing render mode
+
+161
+ 
+if
+ 
+use_path_tracing
+:
+
+162
+ 
+print
+(
+f
+"[MotionBlur] Restoring render mode to RayTracedLighting"
+)
+
+163
+ 
+carb
+.
+settings
+.
+get_settings
+()
+.
+set
+(
+"/rtx/rendermode"
+,
+ 
+"RayTracedLighting"
+)
+
+164
+
+165
+ 
+# Wait until all the data is saved to disk
+
+166
+ 
+rep
+.
+orchestrator
+.
+wait_until_complete
+()
+
+167
+
+168
+
+169
+def
+ 
+run_motion_blur_examples
+():
+
+170
+ 
+motion_blur_step_duration
+ 
+=
+ 
+[
+None
+,
+ 
+1
+ 
+/
+ 
+30
+,
+ 
+1
+ 
+/
+ 
+60
+,
+ 
+1
+ 
+/
+ 
+240
+]
+
+171
+ 
+for
+ 
+custom_delta_time
+ 
+in
+ 
+motion_blur_step_duration
+:
+
+172
+ 
+# RayTracing examples
+
+173
+ 
+run_motion_blur_example
+(
+custom_delta_time
+=
+custom_delta_time
+,
+ 
+use_path_tracing
+=
+False
+)
+
+174
+ 
+# PathTracing examples
+
+175
+ 
+spps
+ 
+=
+ 
+[
+32
+,
+ 
+128
+]
+
+176
+ 
+motion_blur_sub_samples
+ 
+=
+ 
+[
+4
+,
+ 
+16
+]
+
+177
+ 
+for
+ 
+motion_blur_sub_sample
+ 
+in
+ 
+motion_blur_sub_samples
+:
+
+178
+ 
+for
+ 
+spp
+ 
+in
+ 
+spps
+:
+
+179
+ 
+run_motion_blur_example
+(
+
+180
+ 
+custom_delta_time
+=
+custom_delta_time
+,
+
+181
+ 
+use_path_tracing
+=
+True
+,
+
+182
+ 
+pt_subsamples
+=
+motion_blur_sub_sample
+,
+
+183
+ 
+pt_spp
+=
+spp
+,
+
+184
+ 
+)
+
+185
+
+186
+
+187
+run_motion_blur_examples
+()
+
+188
+
+189
+simulation_app
+.
+close
+()
+
+```
+- [4] [merged] Simulation Fundamentals [rag_isaacsim] (type=reference, rel=0.6244540810585022)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html#simulation_fundamentals.html#configuring-frame-rate
+  Content:
+The simulation rendering frame rate can be configured by adjusting the current stage metadata. In the Layer tab, select the Root Layer , and in the properties panel modify the Timecodes per second property.
+Configuring Simulation Timesteps # Simulation steps per second are determined in the Physics Scene. If thereâs no Physics scene in your stage, it uses the default value, which is 60 steps per second. To add a Simulation Scene element: Click on Create > Physics > Simulation Scene . Select the Simulation scene. In the Properties panel check the element Simulation Steps per Second . For more details on other parameters in the Physics Scene, refer to Omniverse Physics Developer Guide .
+- [5] [merged] Tutorial Replicator Object [rag_isaacsim] (type=tutorial, rel=0.6173743605613708)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/tutorial_replicator_object.html#tutorial_replicator_object.html#concepts
+  Content:
+Every time a simulation is launched, an initialization stage happens in the beginning, and a per-frame simulation stage happens every frame. In the initialization stage, the description file is parsed by a description parser. Symbols are created for every mutable attribute that requires a resolution to get its actual value. These symbols will resolve to actual values when they are used to interact with the USD scene once, after they are initialized; and also in every per-frame simulation. Each time a symbol is resolved, the dependent symbols of it are also recursively resolved. If an unresolved harmonized mutable attribute is met, the parser enters AWAITING_HARMONIZATION status, and then the harmonizers harmonizes (collect information from the pitch attribute and randomize), and propagate output back to harmonized mutable attributes. After all harmonized mutable attributes are resolved, the parser will be out of AWAITING_HARMONIZATION status. After this, the resolved values are used to update the USD scene. If gravity is turned on, physics is resolved so that objects move away from each other when they overlap or drop onto a surface (for more details, see physics simulation explained ). And graphics content is captured. Eventually, the state of the scene in this frame is recorded and saved, such that later on, it can be restored or inspected. More details can be found in harmonization example .
+Every time a simulation is launched, an initialization stage happens in the beginning, and a per-frame simulation stage happens every frame.
+In the initialization stage, the description file is parsed by a description parser. Symbols are created for every mutable attribute that requires a resolution to get its actual value. These symbols will resolve to actual values when they are used to interact with the USD scene once, after they are initialized; and also in every per-frame simulation.
+Each time a symbol is resolved, the dependent symbols of it are also recursively resolved. If an unresolved harmonized mutable attribute is met, the parser enters AWAITING_HARMONIZATION status, and then the harmonizers harmonizes (collect information from the pitch attribute and randomize), and propagate output back to harmonized mutable attributes. After all harmonized mutable attributes are resolved, the parser will be out of AWAITING_HARMONIZATION status.
+After this, the resolved values are used to update the USD scene. If gravity is turned on, physics is resolved so that objects move away from each other when they overlap or drop onto a surface (for more details, see physics simulation explained ). And graphics content is captured. Eventually, the state of the scene in this frame is recorded and saved, such that later on, it can be restored or inspected.
+More details can be found in harmonization example .
+To support multiple-sampling for pretrained models: In the output content, you can use the output saved from logging of a specific frame to generate the exact same graphics content as when this frame was generated. Or you can slightly modify it to have something different but everything else is the same.
+To support multiple-sampling for pretrained models:
+In the output content, you can use the output saved from logging of a specific frame to generate the exact same graphics content as when this frame was generated. Or you can slightly modify it to have something different but everything else is the same.
+Main Simulation Workflow Walkthrough # Here is a walkthrough on how to run the main simulation workflow. The first step is to set the description files. Turn on the extension manager, search for isaacsim.replicator.object , and click on the Open Extension Folder button, as shown below. Note If isaacsim.replicator.object is not enabled, click on the capsule icon to enable it. In the folder, go to PATH_TO_EXTENSION/isaacsim/replicator/object/configs . On Windows, the folder is opened after the Open Extension Folder button is clicked. On Linux, it can bring up the browser with the URL as file://EXTENSION_PATH , in this case, navigate to EXTENSION_PATH using the command line or xdg-open . Edit the global.yaml file. Set OUTPUT_PATH to a folder where you want to store the output. Also, update PATH_TO_BOXES to a folder that contains USD files of boxes. Select demo_table from the dropdown box, and click on the Simulate button. The simulation will run, and the output will be stored in the folder specified by OUTPUT_PATH .
+- [6] [merged] Randomization Dependency [rag_isaacsim] (type=reference, rel=0.616992175579071)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/ext_replicator-object/randomization_dependency.html#randomization_dependency.html#harmonization
+  Content:
+Try to âpack the above cubes into a big box and randomly place and rotate this big box around the up axisâ:
+The corresponding description file:
+isaacsim.replicator.object : version : 0.4.x num_frames : 3 seed : 0 output_path : PATH_TO_OUTPUT simulation_time : 1 gravity : 981 dome_light : intensity : 3000 subtype : dome type : light bin_pack_H : harmonizer_type : bin_pack bin_size : - 400 - 300 - 400 size_coef : count : 50 distribution_type : range start : 0.0 end : 1.0 size_min : 0.5 size_max : 1.5 bin_translate : distribution_type : range start : - -100 - 150 - -100 end : - 100 - 150 - 100 bin_rotate_Y : distribution_type : range start : -180 end : 180 basic_shape : count : 50 type : geometry subtype : cube tracked : true physics : rigidbody color : - 0.0 + $[/size_coef_$[index]] * 1.0 - 0.0 + $[/size_coef_$[index]] * 0.0 - 1.0 + $[/size_coef_$[index]] * -1.0 size : $[/size_min] + $[/size_coef_$[index]] * ($[/size_max] - $[/size_min]) transform_operators : - translate : $[/bin_translate] - rotateY : $[/bin_rotate_Y] - transform : distribution_type : harmonized harmonizer_name : bin_pack_H pitch : - - -$[../../size] / 2 * 100 - -$[../../size] / 2 * 100 - -$[../../size] / 2 * 100 - - $[../../size] / 2 * 100 - $[../../size] / 2 * 100 - $[../../size] / 2 * 100 - scale : - $[../size] - $[../size] - $[../size] plane : type : geometry subtype : plane tracked : true physics : collision color : - 0.5 - 0.7 - 0.7 transform_operators : - scale : - 10 - 10 - 10 screen_height : 2160 screen_width : 3840 focal_length : 14.228393962367306 horizontal_aperture : 20.955 camera_parameters : screen_width : $[/screen_width] screen_height : $[/screen_height] focal_length : $[/focal_length] horizontal_aperture : $[/horizontal_aperture] near_clip : 0.001 far_clip : 100000 default_camera : camera_parameters : $[/camera_parameters] transform_operators : - rotateY : 30 - rotateX : -30 - translate : - 0 - 0 - 1500 type : camera
+isaacsim.replicator.object : version : 0.4.x num_frames : 3 seed : 0 output_path : PATH_TO_OUTPUT simulation_time : 1 gravity : 981 dome_light : intensity : 3000 subtype : dome type : light bin_pack_H : harmonizer_type : bin_pack bin_size : - 400 - 300 - 400 size_coef : count : 50 distribution_type : range start : 0.0 end : 1.0 size_min : 0.5 size_max : 1.5 bin_translate : distribution_type : range start : - -100 - 150 - -100 end : - 100 - 150 - 100 bin_rotate_Y : distribution_type : range start : -180 end : 180 basic_shape : count : 50 type : geometry subtype : cube tracked : true physics : rigidbody color : - 0.0 + $[/size_coef_$[index]] * 1.0 - 0.0 + $[/size_coef_$[index]] * 0.0 - 1.0 + $[/size_coef_$[index]] * -1.0 size : $[/size_min] + $[/size_coef_$[index]] * ($[/size_max] - $[/size_min]) transform_operators : - translate : $[/bin_translate] - rotateY : $[/bin_rotate_Y] - transform : distribution_type : harmonized harmonizer_name : bin_pack_H pitch : - - -$[../../size] / 2 * 100 - -$[../../size] / 2 * 100 - -$[../../size] / 2 * 100 - - $[../../size] / 2 * 100 - $[../../size] / 2 * 100 - $[../../size] / 2 * 100 - scale : - $[../size] - $[../size] - $[../size] plane : type : geometry subtype : plane tracked : true physics : collision color : - 0.5 - 0.7 - 0.7 transform_operators : - scale : - 10 - 10 - 10 screen_height : 2160 screen_width : 3840 focal_length : 14.228393962367306 horizontal_aperture : 20.955 camera_parameters : screen_width : $[/screen_width] screen_height : $[/screen_height] focal_length : $[/focal_length] horizontal_aperture : $[/horizontal_aperture] near_clip : 0.001 far_clip : 100000 default_camera : camera_parameters : $[/camera_parameters] transform_operators : - rotateY : 30 - rotateX : -30 - translate : - 0 - 0 - 1500 type : camera
+
+```
+isaacsim.replicator.object
+:
+
+version
+:
+ 
+0.4.x
+
+num_frames
+:
+ 
+3
+
+seed
+:
+ 
+0
+
+output_path
+:
+ 
+PATH_TO_OUTPUT
+
+simulation_time
+:
+ 
+1
+
+gravity
+:
+ 
+981
+
+dome_light
+:
+
+intensity
+:
+ 
+3000
+
+subtype
+:
+ 
+dome
+
+type
+:
+ 
+light
+
+bin_pack_H
+:
+
+harmonizer_type
+:
+ 
+bin_pack
+
+bin_size
+:
+
+-
+ 
+400
+
+-
+ 
+300
+
+-
+ 
+400
+
+size_coef
+:
+
+count
+:
+ 
+50
+
+distribution_type
+:
+ 
+range
+
+start
+:
+ 
+0.0
+
+end
+:
+ 
+1.0
+
+size_min
+:
+ 
+0.5
+
+size_max
+:
+ 
+1.5
+
+bin_translate
+:
+
+distribution_type
+:
+ 
+range
+
+start
+:
+
+-
+ 
+-100
+
+-
+ 
+150
+
+-
+ 
+-100
+
+end
+:
+
+-
+ 
+100
+
+-
+ 
+150
+
+-
+ 
+100
+
+bin_rotate_Y
+:
+
+distribution_type
+:
+ 
+range
+
+start
+:
+ 
+-180
+
+end
+:
+ 
+180
+
+basic_shape
+:
+
+count
+:
+ 
+50
+
+type
+:
+ 
+geometry
+
+subtype
+:
+ 
+cube
+
+tracked
+:
+ 
+true
+
+physics
+:
+ 
+rigidbody
+
+color
+:
+
+-
+ 
+0.0 + $[/size_coef_$[index]] * 1.0
+
+-
+ 
+0.0 + $[/size_coef_$[index]] * 0.0

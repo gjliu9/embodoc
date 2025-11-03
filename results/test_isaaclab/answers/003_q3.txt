@@ -1,0 +1,293 @@
+ID: q3
+Question: How to access robot.data.dof_torque to get current joint torques?
+
+Answer:
+The provided documentation does not explicitly mention accessing `robot.data.dof_torque` to get the current joint torques. However, it provides some context on how to work with joint torques and articulation sensors in the IsaacLab framework. Below, I will summarize relevant information that may help you access joint torques:
+
+### Accessing Joint Torques
+
+1. **Articulation Sensors**:
+    - You can use articulation sensors to read joint forces, including torques. The API provides methods to get these efforts:
+      - `get_measured_joint_efforts`: This method returns the active components of the joint forces for all joints and articulations.
+      - `get_measured_joint_forces`: This method returns spatial forces for all joints.
+
+2. **Dynamic Control Interface**:
+    - If you are using the dynamic control interface, you can retrieve joint efforts set by the user or measure them directly:
+      ```python
+      from omni.isaac.dynamic_control import _dynamic_control
+      dc = _dynamic_control.acquire_dynamic_control_interface()
+      articulation = dc.get_articulation("/YourRobotPath")
+      joint_efforts = dc.get_measured_joint_efforts(articulation)
+      ```
+
+### Example Code
+
+Here is an example of how you might use these APIs to retrieve joint torques:
+
+```python
+from omni.isaac.dynamic_control import _dynamic_control
+dc = _dynamic_control.acquire_dynamic_control_interface()
+articulation = dc.get_articulation("/YourRobotPath")
+joint_efforts = dc.get_measured_joint_efforts(articulation)
+print("Current joint torques:", joint_efforts)
+```
+
+Make sure to replace `"/YourRobotPath"` with the actual path to your robot in the simulation.
+
+### Conclusion
+
+If you are specifically looking for `robot.data.dof_torque`, and it is not directly accessible through the documentation provided, you might need to explore the API further or consult additional resources or examples provided by the IsaacLab framework. The methods outlined above should provide a way to access joint torques during simulation.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Using a task-space controller (tutorial) [rag_isaaclab3]
+  - Actuators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Standalone Examples List (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7290699481964111)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed joint torque computation for implicit actuators. Earlier, the torque was always zero for implicit
+actuators. Now, it is computed approximately by applying the PD law.
+- [2] [merged] Using a task-space controller [rag_isaaclab3] (type=tutorial, rel=0.7194488048553467)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [3] [merged] Actuators [rag_isaaclab3] (type=reference, rel=0.7135869264602661)
+  URL: http://localhost:8090/source/overview/core-concepts/actuators.html
+  Content:
+Actuators #
+An articulated system comprises of actuated joints, also called the degrees of freedom (DOF).
+In a physical system, the actuation typically happens either through active components, such as
+electric or hydraulic motors, or passive components, such as springs. These components can introduce
+certain non-linear characteristics which includes delays or maximum producible velocity or torque.
+In simulation, the joints are either position, velocity, or torque-controlled. For position and velocity
+control, the physics engine internally implements a spring-damp (PD) controller which computes the torques
+applied on the actuated joints. In torque-control, the commands are set directly as the joint efforts.
+While this mimics an ideal behavior of the joint mechanism, it does not truly model how the drives work
+in the physical world. Thus, we provide a mechanism to inject external models to compute the
+joint commands that would represent the physical robotâs behavior.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7111908793449402)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.assets.RigidObject.set_external_force_and_torque() method to correctly
+deal with the body indices.
+Fixed a bug in the isaaclab.utils.math.wrap_to_pi() method to prevent self-assignment of
+the input tensor.
+- [5] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.7044185400009155)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [6] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.7040907740592957)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [7] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.6972869634628296)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [8] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.6816118359565735)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.7529711723327637)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Run the Actuator Network #
+In the advance function, insert the position outputs from the locomotion policy into the actuator network and apply the torque to the robot using the snippet below:
+```
+current_joint_pos = self.get_joint_positions()
+current_joint_vel = self.get_joint_velocities()
+
+joint_torques, _ = self._actuator_network.compute_torques(
+    current_joint_pos, current_joint_vel, self._action_scale * self.action
+)
+
+self.set_joint_efforts(joint_torques)
+```
+- [10] [merged] Robots Simulation [rag_isaacsim3] (type=reference, rel=0.7185164093971252)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Torque Control #
+```
+1from omni.isaac.dynamic_control import _dynamic_control
+2import numpy as np
+3dc = _dynamic_control.acquire_dynamic_control_interface()
+4articulation = dc.get_articulation("/Franka")
+5dc.wake_up_articulation(articulation)
+6joint_efforts = [-np.random.rand(9) * 1000]
+7dc.set_articulation_dof_efforts(articulation, joint_efforts)
+```
+- [11] [merged] Isaacsim Sensors Physics Articulation Force [rag_isaacsim3] (type=reference, rel=0.6983753442764282)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_articulation_force.html
+  Content:
+Articulation Joint Sensors #
+Articulation sensors allow reading the active and passive components of the joint forces. To read articulation joint forces you can use Articulation or ArticulationView APIs.
+See Robot Simulation Snippets for more details about the Articulation and the ArticulationView classes. Specifically,
+get_applied_joint_efforts API will return a tensor that specifies the efforts set by the user through the set_joint_efforts .
+get_measured_joint_forces API will return a tensor that specifies 6-dimensional spatial forces per joints for all articulations (total overall joint forces). To mimic force-torque sensors, this API can be used to retrieve forces from a fixed joint.
+get_measured_joint_efforts API will return a tensor which specifies the active components (the projection of the joint forces on the motion direction) of the joint forces for all the joints and articulations.
+- [12] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6948800683021545)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Position to Torque Controls #
+Some robots may require torque control as output. If the policy generates position as an output, then you must convert position to torque. There are many ways to do this, here an actuator network is used to convert position to torque.
+The actuator network class is defined in source/extensions/isaacsim.robot.policy.examples/isaacsim/robot/policy/examples/utils/actuator_network.py .
+The actuator network policy for the Anymal robot is stored on the Content Browser at SAMPLES > POLICY > ANYMAL_POLICIES

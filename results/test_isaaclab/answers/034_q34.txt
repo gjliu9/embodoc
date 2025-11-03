@@ -1,0 +1,787 @@
+ID: q34
+Question: How to access tactile sensor readings from force sensors?
+
+Answer:
+To access tactile sensor readings from force sensors in the IsaacLab framework, you need to use the contact sensor capabilities provided by the framework. Here's a step-by-step guide based on the documentation:
+
+### Setting Up Contact Sensors
+
+1. **Enable Contact Sensors**: 
+   Make sure the contact reporting API is enabled on the rigid bodies of your robot. This can be done by setting `activate_contact_sensors` to `true` in the asset configuration.
+
+2. **Define Sensor Configuration**:
+   Use the `ContactSensorCfg` to specify the prim paths for which you want to obtain contact information. For example, to attach sensors to a robot's feet:
+
+   ```python
+   contact_forces_LF = ContactSensorCfg(
+       prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT",
+       update_period=0.0,
+       history_length=6,
+       debug_vis=True,
+       filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+   )
+   ```
+
+   This configuration places a contact sensor on the left front foot of the robot and filters contact forces with a specific object (e.g., a cube).
+
+3. **Reading Sensor Data**:
+   To read the sensor data, you can use the `get_sensor_reading()` method from the sensor interface:
+
+   ```python
+   from isaacsim.sensors.physics import _sensor
+
+   # Acquire the contact sensor interface
+   _contact_sensor_interface = _sensor.acquire_contact_sensor_interface()
+
+   # Get the sensor reading
+   sensor_reading = _contact_sensor_interface.get_sensor_reading("/World/Cube/Contact_Sensor", use_latest_data=True)
+   print(sensor_reading)
+   ```
+
+   Alternatively, you can use the `get_current_frame()` method from the `ContactSensor` class:
+
+   ```python
+   from isaacsim.sensors.physics import ContactSensor
+   import numpy as np
+
+   sensor = ContactSensor(
+       prim_path="/World/Cube/Contact_Sensor",
+       name="Contact_Sensor",
+       frequency=60,
+       translation=np.array([0, 0, 0]),
+       min_threshold=0,
+       max_threshold=10000000,
+       radius=-1
+   )
+
+   value = sensor.get_current_frame()
+   print(value)
+   ```
+
+### Key Attributes and Methods
+
+- **`force_matrix_w`**: This attribute provides the normal contact forces filtered between the sensor bodies and filtered bodies in the world frame.
+
+- **`net_forces_w`**: This attribute gives the net normal contact forces in the world frame.
+  
+### Important Considerations
+
+- **One-to-Many Filtering**: The system supports filtering in a "one-to-many" fashion, meaning one sensor body can be filtered against multiple bodies, but you need separate sensors for each sensor body if you want to filter multiple sensor bodies against multiple objects.
+
+- **Sensor Initialization**: Ensure that the sensors are initialized properly and that the simulation is running before attempting to read data.
+
+By following these steps and utilizing the provided Python classes and methods, you can effectively access tactile sensor readings from force sensors within the IsaacLab framework.
+
+Sources:
+  - Contact Sensor (reference) [rag_isaaclab3]
+  - Contact Sensor (reference) [rag_isaaclab3]
+  - isaaclab.sensors (api) [rag_isaaclab3]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab3]
+  - Class Structisaacsim 1 1Sensors 1 1Physics 1 1 Contact Sensor Interface (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Contact Sensor [rag_isaaclab3] (type=reference, rel=0.6836314797401428)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/contact_sensor.html
+  Content:
+Contact Sensor #
+The contact sensor is designed to return the net contact force acting on a given ridgid body. The sensor is written to behave as a physical object, and so the âscopeâ of the contact sensor is limited to the body (or bodies) that defines it. There are multiple ways to define this scope, depending on your need to filter the forces coming from the contact.
+By default, the reported force is the total contact force, but your application may only care about contact forces due to specific objects. Retrieving contact forces from specific objects requires filtering, and this can only be done in a âmany-to-oneâ way. A multi-legged robot that needs filterable contact information for its feet would require one sensor per foot to be defined in the environment, but a robotic hand with contact sensors on the tips of each finger can be defined with a single sensor.
+Consider a simple environment with an Anymal Quadruped and a block
+```
+@configclass
+class ContactSensorSceneCfg(InteractiveSceneCfg):
+ """Design the scene with sensors on the robot."""
+
+# ground plane
+ ground = AssetBaseCfg(prim_path="/World/defaultGroundPlane", spawn=sim_utils.GroundPlaneCfg())
+
+# lights
+ dome_light = AssetBaseCfg(
+ prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ )
+
+# robot
+ robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+
+# Rigid Object
+ cube = RigidObjectCfg(
+ prim_path="{ENV_REGEX_NS}/Cube",
+ spawn=sim_utils.CuboidCfg(
+ size=(0.5, 0.5, 0.1),
+ rigid_props=sim_utils.RigidBodyPropertiesCfg(),
+ mass_props=sim_utils.MassPropertiesCfg(mass=100.0),
+ collision_props=sim_utils.CollisionPropertiesCfg(),
+ physics_material=sim_utils.RigidBodyMaterialCfg(static_friction=1.0),
+ visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.0, 1.0, 0.0), metallic=0.2),
+ ),
+ init_state=RigidObjectCfg.InitialStateCfg(pos=(0.5, 0.5, 0.05)),
+ )
+
+contact_forces_LF = ContactSensorCfg(
+ prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT",
+ update_period=0.0,
+ history_length=6,
+ debug_vis=True,
+ filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ )
+
+contact_forces_RF = ContactSensorCfg(
+ prim_path="{ENV_REGEX_NS}/Robot/RF_FOOT",
+ update_period=0.0,
+ history_length=6,
+ debug_vis=True,
+ filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ )
+
+contact_forces_H = ContactSensorCfg(
+ prim_path="{ENV_REGEX_NS}/Robot/.*H_FOOT",
+ update_period=0.0,
+ history_length=6,
+ debug_vis=True,
+ )
+```
+We define the sensors on the feet of the robot in two different ways. The front feet are independent sensors (one sensor body per foot) and the âCubeâ is placed under the left foot. The hind feet are defined as a single sensor with multiple bodies.
+We can then run the scene and print the data from the sensors
+```
+def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ .
+ .
+ .
+ # Simulate physics
+ while simulation_app.is_running():
+ .
+ .
+ .
+ # print information from the sensors
+ print("-------------------------------")
+ print(scene["contact_forces_LF"])
+ print("Received force matrix of: ", scene["contact_forces_LF"].data.force_matrix_w)
+ print("Received contact force of: ", scene["contact_forces_LF"].data.net_forces_w)
+ print("-------------------------------")
+ print(scene["contact_forces_RF"])
+ print("Received force matrix of: ", scene["contact_forces_RF"].data.force_matrix_w)
+ print("Received contact force of: ", scene["contact_forces_RF"].data.net_forces_w)
+ print("-------------------------------")
+ print(scene["contact_forces_H"])
+ print("Received force matrix of: ", scene["contact_forces_H"].data.force_matrix_w)
+ print("Received contact force of: ", scene["contact_forces_H"].data.net_forces_w)
+```
+Here, we print both the net contact force and the filtered force matrix for each contact sensor defined in the scene. The front left and front right feet report the following
+```
+-------------------------------
+Contact sensor @ '/World/envs/env_.*/Robot/LF_FOOT':
+ view type : <class 'omni.physics.tensors.impl.api.RigidBodyView'>
+ update period (s) : 0.0
+ number of bodies : 1
+ body names : ['LF_FOOT']
+
+Received force matrix of: tensor([[[[-1.3923e-05, 1.5727e-04, 1.1032e+02]]]], device='cuda:0')
+Received contact force of: tensor([[[-1.3923e-05, 1.5727e-04, 1.1032e+02]]], device='cuda:0')
+-------------------------------
+Contact sensor @ '/World/envs/env_.*/Robot/RF_FOOT':
+ view type : <class 'omni.physics.tensors.impl.api.RigidBodyView'>
+ update period (s) : 0.0
+ number of bodies : 1
+ body names : ['RF_FOOT']
+
+Received force matrix of: tensor([[[[0., 0., 0.]]]], device='cuda:0')
+Received contact force of: tensor([[[1.3529e-05, 0.0000e+00, 1.0069e+02]]], device='cuda:0')
+```
+Notice that even with filtering, both sensors report the net contact force acting on the foot. However, the âforce matrixâ on the right foot is zero because that foot isnât in contact with the filtered body, /World/envs/env_.*/Cube . Now, checkout the data coming from the hind feet!
+```
+-------------------------------
+Contact sensor @ '/World/envs/env_.*/Robot/.*H_FOOT':
+ view type : <class 'omni.physics.tensors.impl.api.RigidBodyView'>
+ update period (s) : 0.0
+ number of bodies : 2
+ body names : ['LH_FOOT', 'RH_FOOT']
+- [2] [merged] Contact Sensor [rag_isaaclab3] (type=reference, rel=0.6726587414741516)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/contact_sensor.html
+  Content:
+Received force matrix of: None
+Received contact force of: tensor([[[9.7227e-06, 0.0000e+00, 7.2364e+01],
+ [2.4322e-05, 0.0000e+00, 1.8102e+02]]], device='cuda:0')
+```
+In this case, the contact sensor has two bodies: the left and right hind feet. When the force matrix is queried, the result is None because this is a many body sensor, and presently Isaac Lab only supports âmany to oneâ contact force filtering. Unlike the single body contact sensor, the reported force tensor has multiple entries, with each ârowâ corresponding to the contact force on a single body of the sensor (matching the ordering at construction).
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""Launch Isaac Sim Simulator first."""
+ 7
+ 8import argparse
+ 9
+ 10from isaaclab.app import AppLauncher
+ 11
+ 12# add argparse arguments
+ 13parser = argparse.ArgumentParser(description="Example on using the contact sensor.")
+ 14parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+ 15# append AppLauncher cli args
+ 16AppLauncher.add_app_launcher_args(parser)
+ 17# parse the arguments
+ 18args_cli = parser.parse_args()
+ 19
+ 20# launch omniverse app
+ 21app_launcher = AppLauncher(args_cli)
+ 22simulation_app = app_launcher.app
+ 23
+ 24"""Rest everything follows."""
+ 25
+ 26import torch
+ 27
+ 28import isaaclab.sim as sim_utils
+ 29from isaaclab.assets import AssetBaseCfg, RigidObjectCfg
+ 30from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+ 31from isaaclab.sensors import ContactSensorCfg
+ 32from isaaclab.utils import configclass
+ 33
+ 34##
+ 35# Pre-defined configs
+ 36##
+ 37from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip
+ 38
+ 39
+ 40@configclass
+ 41class ContactSensorSceneCfg(InteractiveSceneCfg):
+ 42 """Design the scene with sensors on the robot."""
+ 43
+ 44 # ground plane
+ 45 ground = AssetBaseCfg(prim_path="/World/defaultGroundPlane", spawn=sim_utils.GroundPlaneCfg())
+ 46
+ 47 # lights
+ 48 dome_light = AssetBaseCfg(
+ 49 prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ 50 )
+ 51
+ 52 # robot
+ 53 robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+ 54
+ 55 # Rigid Object
+ 56 cube = RigidObjectCfg(
+ 57 prim_path="{ENV_REGEX_NS}/Cube",
+ 58 spawn=sim_utils.CuboidCfg(
+ 59 size=(0.5, 0.5, 0.1),
+ 60 rigid_props=sim_utils.RigidBodyPropertiesCfg(),
+ 61 mass_props=sim_utils.MassPropertiesCfg(mass=100.0),
+ 62 collision_props=sim_utils.CollisionPropertiesCfg(),
+ 63 physics_material=sim_utils.RigidBodyMaterialCfg(static_friction=1.0),
+ 64 visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.0, 1.0, 0.0), metallic=0.2),
+ 65 ),
+ 66 init_state=RigidObjectCfg.InitialStateCfg(pos=(0.5, 0.5, 0.05)),
+ 67 )
+ 68
+ 69 contact_forces_LF = ContactSensorCfg(
+ 70 prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT",
+ 71 update_period=0.0,
+ 72 history_length=6,
+ 73 debug_vis=True,
+ 74 filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ 75 )
+ 76
+ 77 contact_forces_RF = ContactSensorCfg(
+ 78 prim_path="{ENV_REGEX_NS}/Robot/RF_FOOT",
+ 79 update_period=0.0,
+ 80 history_length=6,
+ 81 debug_vis=True,
+ 82 filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"],
+ 83 )
+ 84
+ 85 contact_forces_H = ContactSensorCfg(
+ 86 prim_path="{ENV_REGEX_NS}/Robot/.*H_FOOT",
+ 87 update_period=0.0,
+ 88 history_length=6,
+ 89 debug_vis=True,
+ 90 )
+ 91
+ 92
+ 93def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ 94 """Run the simulator."""
+ 95 # Define simulation stepping
+ 96 sim_dt = sim.get_physics_dt()
+ 97 sim_time = 0.0
+ 98 count = 0
+ 99
+100 # Simulate physics
+101 while simulation_app.is_running():
+102
+103 if count % 500 == 0:
+104 # reset counter
+105 count = 0
+106 # reset the scene entities
+107 # root state
+108 # we offset the root state by the origin since the states are written in simulation world frame
+109 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+110 root_state = scene["robot"].data.default_root_state.clone()
+111 root_state[:, :3] += scene.env_origins
+112 scene["robot"].write_root_pose_to_sim(root_state[:, :7])
+113 scene["robot"].write_root_velocity_to_sim(root_state[:, 7:])
+114 # set joint positions with some noise
+115 joint_pos, joint_vel = (
+116 scene["robot"].data.default_joint_pos.clone(),
+117 scene["robot"].data.default_joint_vel.clone(),
+118 )
+119 joint_pos += torch.rand_like(joint_pos) * 0.1
+120 scene["robot"].write_joint_state_to_sim(joint_pos, joint_vel)
+121 # clear internal buffers
+122 scene.reset()
+123 print("[INFO]: Resetting robot state...")
+124 # Apply default actions to the robot
+125 # -- generate actions/commands
+126 targets = scene["robot"].data.default_joint_pos
+127 # -- apply action to the robot
+128 scene["robot"].set_joint_position_target(targets)
+129 # -- write data to sim
+130 scene.write_data_to_sim()
+131 # perform step
+132 sim.step()
+133 # update sim-time
+134 sim_time += sim_dt
+135 count += 1
+136 # update buffers
+137 scene.update(sim_dt)
+138
+139 # print information from the sensors
+140 print("-------------------------------")
+141 print(scene["contact_forces_LF"])
+142 print("Received force matrix of: ", scene["contact_forces_LF"].data.force_matrix_w)
+143 print("Received contact force of: ", scene["contact_forces_LF"].data.net_forces_w)
+144 print("-------------------------------")
+145 print(scene["contact_forces_RF"])
+146 print("Received force matrix of: ", scene["contact_forces_RF"].data.force_matrix_w)
+147 print("Received contact force of: ", scene["contact_forces_RF"].data.net_forces_w)
+148 print("-------------------------------")
+149 print(scene["contact_forces_H"])
+150 print("Received force matrix of: ", scene["contact_forces_H"].data.force_matrix_w)
+151 print("Received contact force of: ", scene["contact_forces_H"].data.net_forces_w)
+152
+153
+154def main():
+155 """Main function."""
+156
+157 # Initialize the simulation context
+158 sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args_cli.device)
+159 sim = sim_utils.SimulationContext(sim_cfg)
+160 # Set main camera
+161 sim.set_camera_view(eye=[3.5, 3.5, 3.5], target=[0.0, 0.0, 0.0])
+162 # design scene
+163 scene_cfg = ContactSensorSceneCfg(num_envs=args_cli.num_envs, env_spacing=2.0)
+164 scene = InteractiveScene(scene_cfg)
+165 # Play the simulator
+166 sim.reset()
+167 # Now we are ready!
+168 print("[INFO]: Setup complete...")
+169 # Run the simulator
+170 run_simulator(sim, scene)
+171
+172
+173if __name__ == "__main__":
+174 # run the main function
+175 main()
+176 # close sim app
+177 simulation_app.close()
+```
+- [3] [merged] isaaclab.sensors [rag_isaaclab3] (type=api, rel=0.6549869775772095)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+Contact Sensor #
+class isaaclab.sensors. ContactSensor
+Bases: SensorBase
+A contact reporting sensor.
+The contact sensor reports the normal contact forces on a rigid body in the world frame.
+It relies on the PhysX ContactReporter API to be activated on the rigid bodies.
+To enable the contact reporter on a rigid body, please make sure to enable the isaaclab.sim.spawner.RigidObjectSpawnerCfg.activate_contact_sensors on your
+asset spawner configuration. This will enable the contact reporter on all the rigid bodies
+in the asset.
+The sensor can be configured to report the contact forces on a set of bodies with a given
+filter pattern using the ContactSensorCfg.filter_prim_paths_expr . This is useful
+when you want to report the contact forces between the sensor bodies and a specific set of
+bodies in the scene. The data can be accessed using the ContactSensorData.force_matrix_w .
+Please check the documentation on RigidContact for more details.
+The reporting of the filtered contact forces is only possible as one-to-many. This means that only one
+sensor body in an environment can be filtered against multiple bodies in that environment. If you need to
+filter multiple sensor bodies against multiple bodies, you need to create separate sensors for each sensor
+body.
+As an example, suppose you want to report the contact forces for all the feet of a robot against an object
+exclusively. In that case, setting the ContactSensorCfg.prim_path and ContactSensorCfg.filter_prim_paths_expr with {ENV_REGEX_NS}/Robot/.*_FOOT and {ENV_REGEX_NS}/Object respectively will not work. Instead, you need to create a separate sensor for each foot and filter
+it against the object.
+Attributes:
+cfg
+The configuration parameters.
+num_instances
+Number of instances of the sensor.
+data
+Data from the sensor.
+num_bodies
+Number of bodies with contact sensors attached.
+body_names
+Ordered names of bodies with contact sensors attached.
+body_physx_view
+View for the rigid bodies captured (PhysX).
+contact_physx_view
+Contact reporter view for the bodies (PhysX).
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg)
+Initializes the contact sensor object.
+reset ([env_ids])
+Resets the sensor internals.
+find_bodies (name_keys[,Â preserve_order])
+Find bodies in the articulation based on the name keys.
+compute_first_contact (dt[,Â abs_tol])
+Checks if bodies that have established contact within the last dt seconds.
+compute_first_air (dt[,Â abs_tol])
+Checks if bodies that have broken contact within the last dt seconds.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+:ContactSensorCfg cfg
+The configuration parameters.
+__init__
+Initializes the contact sensor object.
+cfg â The configuration parameters.
+property num_instances
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+property data
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+```
+# update sensors if needed
+self._update_outdated_buffers()
+# return the data (where `_data` is the data for the sensor)
+return self._data
+```
+property num_bodies
+Number of bodies with contact sensors attached.
+property body_names
+Ordered names of bodies with contact sensors attached.
+property body_physx_view
+View for the rigid bodies captured (PhysX).
+property contact_physx_view
+Contact reporter view for the bodies (PhysX).
+reset
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+find_bodies
+Find bodies in the articulation based on the name keys.
+name_keys â A regular expression or a list of regular expressions to match the body names.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the body indices and names.
+compute_first_contact
+Checks if bodies that have established contact within the last dt seconds.
+This function checks if the bodies have established contact within the last dt seconds
+by comparing the current contact time with the given time period. If the contact time is less
+than the given time period, then the bodies are considered to be in contact.
+dt â The time period since the contact was established.
+abs_tol â The absolute tolerance for the comparison.
+A boolean tensor indicating the bodies that have established contact within the last dt seconds. Shape is (N, B), where N is the number of sensors and B is the
+number of bodies in each sensor.
+RuntimeError â If the sensor is not configured to track contact time.
+compute_first_air
+Checks if bodies that have broken contact within the last dt seconds.
+This function checks if the bodies have broken contact within the last dt seconds
+by comparing the current air time with the given time period. If the air time is less
+than the given time period, then the bodies are considered to not be in contact.
+dt â The time period since the contract is broken.
+abs_tol â The absolute tolerance for the comparison.
+A boolean tensor indicating the bodies that have broken contact within the last dt seconds.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+RuntimeError â If the sensor is not configured to track contact time.
+property device
+Memory device for computation.
+property has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+property is_initialized
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+set_debug_vis
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+class isaaclab.sensors. ContactSensorData
+Data container for the contact reporting sensor.
+Attributes:
+pos_w
+Position of the sensor origin in world frame.
+contact_pos_w
+Average of the positions of contact points between sensor body and filter prim in world frame.
+quat_w
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+net_forces_w
+The net normal contact forces in world frame.
+net_forces_w_history
+The net normal contact forces in world frame.
+force_matrix_w
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+force_matrix_w_history
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+last_air_time
+Time spent (in s) in the air before the last contact.
+current_air_time
+Time spent (in s) in the air since the last detach.
+last_contact_time
+Time spent (in s) in contact before the last detach.
+current_contact_time
+Time spent (in s) in contact since the last contact.
+:torch.Tensor|None pos_w
+Position of the sensor origin in world frame.
+Shape is (N, 3), where N is the number of sensors.
+:torch.Tensor|None contact_pos_w
+Average of the positions of contact points between sensor body and filter prim in world frame.
+Shape is (N, B, M, 3), where N is the number of sensors, B is number of bodies in each sensor
+and M is the number of filtered bodies.
+Collision pairs not in contact will result in NaN.
+:torch.Tensor|None quat_w
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+Shape is (N, 4), where N is the number of sensors.
+:torch.Tensor|None net_forces_w
+The net normal contact forces in world frame.
+Shape is (N, B, 3), where N is the number of sensors and B is the number of bodies in each sensor.
+:torch.Tensor|None net_forces_w_history
+The net normal contact forces in world frame.
+Shape is (N, T, B, 3), where N is the number of sensors, T is the configured history length
+and B is the number of bodies in each sensor.
+In the history dimension, the first index is the most recent and the last index is the oldest.
+:torch.Tensor|None force_matrix_w
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+Shape is (N, B, M, 3), where N is the number of sensors, B is number of bodies in each sensor
+and M is the number of filtered bodies.
+:torch.Tensor|None force_matrix_w_history
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+Shape is (N, T, B, M, 3), where N is the number of sensors, T is the configured history length,
+B is number of bodies in each sensor and M is the number of filtered bodies.
+In the history dimension, the first index is the most recent and the last index is the oldest.
+:torch.Tensor|None last_air_time
+Time spent (in s) in the air before the last contact.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+:torch.Tensor|None current_air_time
+Time spent (in s) in the air since the last detach.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+:torch.Tensor|None last_contact_time
+Time spent (in s) in contact before the last detach.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+:torch.Tensor|None current_contact_time
+Time spent (in s) in contact since the last contact.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+class isaaclab.sensors. ContactSensorCfg
+Bases: SensorBaseCfg
+Configuration for the contact sensor.
+Attributes:
+track_pose
+Whether to track the pose of the sensor's origin.
+track_contact_points
+Whether to track the contact point locations.
+max_contact_data_count_per_prim
+The maximum number of contacts across all batches of the sensor to keep track of.
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+track_air_time
+Whether to track the air/contact time of the bodies (time between contacts).
+force_threshold
+The threshold on the norm of the contact force that determines whether two bodies are in collision or not.
+filter_prim_paths_expr
+The list of primitive paths (or expressions) to filter contacts with.
+visualizer_cfg
+The configuration object for the visualization markers.
+:bool track_pose
+Whether to track the pose of the sensorâs origin. Defaults to False.
+:bool track_contact_points
+Whether to track the contact point locations. Defaults to False.
+:int max_contact_data_count_per_prim
+The maximum number of contacts across all batches of the sensor to keep track of. Default is 4.
+This parameter sets the total maximum counts of the simulation across all bodies and environments. The total number
+of contacts allowed is max_contact_data_count_per_prim*num_envs*num_sensor_bodies.
+:str prim_path
+Prim path (or expression) to the sensor.
+:float update_period
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+:int history_length
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+:bool debug_vis
+Whether to visualize the sensor. Defaults to False.
+:bool track_air_time
+Whether to track the air/contact time of the bodies (time between contacts). Defaults to False.
+:float force_threshold
+The threshold on the norm of the contact force that determines whether two bodies are in collision or not.
+This value is only used for tracking the mode duration (the time in contact or in air),
+if track_air_time is True.
+:list[str] filter_prim_paths_expr
+The list of primitive paths (or expressions) to filter contacts with. Defaults to an empty list, in which case
+no filtering is applied.
+The contact sensor allows reporting contacts between the primitive specified with prim_path and
+other primitives in the scene. For instance, in a scene containing a robot, a ground plane and an object,
+you can obtain individual contact reports of the base of the robot with the ground plane and the object.
+:VisualizationMarkersCfg visualizer_cfg
+The configuration object for the visualization markers. Defaults to CONTACT_SENSOR_MARKER_CFG.
+- [4] [merged] Adding sensors on a robot [rag_isaaclab3] (type=tutorial, rel=0.6543539762496948)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Contact sensor #
+Contact sensors wrap around the PhysX contact reporting API to obtain the contact information of the robot
+with the environment. Since it relies of PhysX, the contact sensor expects the contact reporting API
+to be enabled on the rigid bodies of the robot. This can be done by setting the activate_contact_sensors to true in the asset configuration.
+Through the sensors.ContactSensorCfg , it is possible to specify the prims for which we want to
+obtain the contact information. Additional flags can be set to obtain more information about
+the contact, such as the contact air time, contact forces between filtered prims, etc.
+In this tutorial, we attach the contact sensor to the feet of the robot. The feet of the robot are
+named "LF_FOOT" , "RF_FOOT" , "LH_FOOT" , and "RH_FOOT" . We pass a Regex expression ".*_FOOT" to simplify the prim path specification. This Regex expression matches all prims that
+end with "_FOOT" .
+We set the update period to 0 to update the sensor at the same frequency as the simulation. Additionally,
+for contact sensors, we can specify the history length of the contact information to store. For this
+tutorial, we set the history length to 6, which means that the contact information for the last 6
+simulation steps is stored.
+The entire configuration of the contact sensor is as follows:
+```
+    contact_forces = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*_FOOT", update_period=0.0, history_length=6, debug_vis=True
+    )
+```
+- [5] [merged] Class Structisaacsim 1 1Sensors 1 1Physics 1 1 Contact Sensor Interface [rag_isaacsim_api3] (type=api, rel=0.6702735424041748)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/class_structisaacsim_1_1sensors_1_1physics_1_1_contact_sensor_interface.html
+  Content:
+ContactSensorInterface #
+Fully qualified name: isaacsim::sensors::physics::ContactSensorInterface
+ContactSensorInterface
+Interface for contact sensor functionality.
+Provides methods for accessing contact sensor data and raw physics engine data related to contact events between rigid bodies.
+Public Members
+getSensorRawData
+Gets contact raw data from physics engine.
+Gets Contact raw data, for validation purposes and ground truth
+path of the sensor prim
+size of contacts
+Raw Data
+getSensorReading
+Gets Sensor latest simulation.
+Check is the prim path contact sensor
+path of the sensor prim
+boolean flag for getting the latest sim value or the last sensor measured value
+time-stamped sensor values
+isContactSensor
+Checks if a prim is a contact sensor.
+[in] Path of the prim to check.
+True if the prim is a contact sensor, false otherwise.
+decodeBodyName
+Decodes a rigid body identifier into a human-readable name.
+[in] Unique identifier of the rigid body.
+Human-readable name of the rigid body.
+getBodyRawData
+Gets contact raw data of a rigid body with contact report API from physics engine.
+Gets Contact raw data, for validation purposes and ground truth
+path of the rigid body prim
+size of contacts
+Raw Data
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.6630905270576477)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.physics #
+contact_sensor.py
+effort_sensor.py
+imu_sensor.py
+- [7] [merged] Namespace Physics [rag_isaacsim_api3] (type=api, rel=0.6512131094932556)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_physics.html
+  Content:
+physics #
+physics
+Namespace containing physics-based sensor implementations.
+- [8] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.646310031414032)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.physics #
+contact_sensor_test.py
+- [9] [merged] Isaacsim Sensors Physics Articulation Force [rag_isaacsim3] (type=reference, rel=0.6886662840843201)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_articulation_force.html
+  Content:
+Articulation Joint Sensors #
+Articulation sensors allow reading the active and passive components of the joint forces. To read articulation joint forces you can use Articulation or ArticulationView APIs.
+See Robot Simulation Snippets for more details about the Articulation and the ArticulationView classes. Specifically,
+get_applied_joint_efforts API will return a tensor that specifies the efforts set by the user through the set_joint_efforts .
+get_measured_joint_forces API will return a tensor that specifies 6-dimensional spatial forces per joints for all articulations (total overall joint forces). To mimic force-torque sensors, this API can be used to retrieve forces from a fixed joint.
+get_measured_joint_efforts API will return a tensor which specifies the active components (the projection of the joint forces on the motion direction) of the joint forces for all the joints and articulations.
+- [10] [merged] Usd Assets Nonvisual Sensors [rag_isaacsim3] (type=reference, rel=0.6714428067207336)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/assets/usd_assets_nonvisual_sensors.html
+  Content:
+Universal Tactile Sensor TS-F-A (Certified) #
+Tashan Technology Universal Tactile Sensor TS-F-A is a tactile simulation model based on real products to advance research and innovation in robotic tactile perception technology and promote the development of embodied intelligent robots.
+Proximity sensing [1]
+Tactile sensing [2-4]: Normal force, tangential force, tangential force direction
+Raw capacitance values [5-11]: 7-channel raw capacitance data
+To create the sensor from the Content Browser: Isaac Sim>Sensors>Tashan>TS-F-A>TS-F-A.usd
+- [11] [merged] Isaacsim Sensors Physics Contact [rag_isaacsim3] (type=reference, rel=0.6689375042915344)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_contact.html
+  Content:
+Contact Sensor Example #
+To run the Contact Sensor Example:
+Activate Robotics Examples tab from Windows > Examples > Robotics Examples .
+Click Robotics Examples > Sensors > Contact Sensor .
+Verify that you see a window containing the sensorâs force readings color coded by each antâs arm.
+Press the Open Source Code button to view the source code. The source code illustrates how to load an Ant body into the scene and then add sensors to it using the Python API.
+Press the PLAY button to begin simulating.
+Press SHIFT + LEFT_CLICK to drag the ant around  and see changes in the readings.
+- [12] [merged] Isaacsim Sensors Physics Contact [rag_isaacsim3] (type=reference, rel=0.6647176742553711)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_contact.html
+  Content:
+Reading Sensor Output #
+The contact sensors are created dynamically on Play . Moving the sensor prim while the simulation is running invalidates the sensor. If you need to make hierarchical changes to the contact sensor like changing its rigid body parent, stop the simulator, make the changes, and then restart the simulation.
+There are also three methods for reading the sensor output:
+using get_sensor_reading() in the sensor interface (recommended)
+get_current_frame() in the contact sensor Python class
+the OmniGraph node Isaac Read Contact Sensor
+The following snippets assume you have created a /World/Cube prim and contact sensor prim using one of the two snippets above .
+get_sensor_reading(sensor_path, use_latest_data = False)
+The get sensor reading function takes in two parameters, the prim_path to any contact sensor prim and it uses the latest data flag (optional) for retrieving the data point from the current physics step if the sensor is running at a slower rate than physics rate.
+The function returns an CsSensorReading object, which contains is_valid , time , value , and in_contact .
+Sample usage to get the reading from the current frame:
+```
+1from isaacsim.sensors.physics import _sensor
+2
+3_contact_sensor_interface = _sensor.acquire_contact_sensor_interface()
+4_contact_sensor_interface.get_sensor_reading("/World/Cube/Contact_Sensor", use_latest_data = True)
+```
+get_current_frame()
+The get_current_frame() function is a wrapper around get_sensor_reading(path_to_current_sensor) function and get_contact_sensor_raw_data , and it is also a member function of the ContactSensor class. This function returns a dictionary with in_contact , force , number_of_contacts , time , body0 , body1 , position , normal , impulse , contacts , and physics_step as keys for the IMU measurement.
+The get_current_frame() function uses the default parameters of get_sensor_reading , so it gives you the sensor measurement at reading time.
+Sample usage:
+```
+ 1from isaacsim.sensors.physics import ContactSensor
+ 2import numpy as np
+ 3
+ 4sensor = ContactSensor(
+ 5    prim_path="/World/Cube/Contact_Sensor",
+ 6    name="Contact_Sensor",
+ 7    frequency=60,
+ 8    translation=np.array([0, 0, 0]),
+ 9    min_threshold=0,
+10    max_threshold=10000000,
+11    radius=-1
+12)
+13
+14value = sensor.get_current_frame()
+15print(value)
+```
+get_contact_sensor_raw_data()
+The contact sensor raw data will output a list of raw contact API data CsRawData , which contains time , dt , body0 , body1 , position , normal , and impulse . The raw data disregards sensor thresholds. Contacts with the parent body below the force threshold appear here even though they are discarded in the processed sensor reading CsSensorReading .
+```
+1from isaacsim.sensors.physics import _sensor
+2
+3_contact_sensor_interface = _sensor.acquire_contact_sensor_interface()
+4raw_data = _contact_sensor_interface.get_contact_sensor_raw_data("/World/Cube/Contact_Sensor")
+5print(str(raw_data))
+```

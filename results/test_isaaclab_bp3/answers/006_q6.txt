@@ -1,0 +1,82 @@
+ID: q6
+Question: How to access robot.data.projected_gravity for estimating robot tilt?
+
+Answer:
+The provided documentation does not contain specific information on how to access `robot.data.projected_gravity` for estimating robot tilt. It only mentions the name `projected_gravity`, but does not provide details on how to access or use it.
+
+To estimate robot tilt using `projected_gravity`, you would typically need to access the gravity vector projected onto the robot's coordinate frame. This can often be used to determine the tilt by comparing the direction of gravity to the expected direction when the robot is upright.
+
+Since the documentation does not provide further details on accessing `projected_gravity`, I recommend checking the specific API or framework documentation you are using for accessing robot sensor data or environmental data. You might also consider looking into any API functions or methods related to accessing gravity data or robot state information.
+
+If you have access to additional documentation or code examples, those might provide more insights into how to specifically access and use `projected_gravity`.
+
+Sources:
+  - IO Descriptors 101 (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] IO Descriptors 101 [rag_isaaclab2] (type=reference, rel=0.7741754651069641)
+  URL: http://localhost:8090/source/policy_deployment/01_io_descriptors/io_descriptors_101.html
+  Content:
+name
+:
+ 
+projected_gravity
+- [2] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7465183734893799)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+Gravity will affect the robot
+Example:
+>>> prim.enable_gravity()
+
+```
+>>> 
+prim.
+enable_gravity()
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7465183734893799)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+Gravity will affect the robot
+Example:
+>>> prim.enable_gravity()
+
+```
+>>> 
+prim.
+enable_gravity()
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7465183734893799)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/api.html
+  Content:
+Gravity will affect the robot
+Example:
+>>> prim.enable_gravity()
+
+```
+>>> 
+prim.
+enable_gravity()
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7465183734893799)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+Gravity will affect the robot
+Example:
+>>> prim.enable_gravity()
+
+```
+>>> 
+prim.
+enable_gravity()
+- [6] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7465183734893799)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+Gravity will affect the robot
+Example:
+>>> prim.enable_gravity()
+
+```
+>>> 
+prim.
+enable_gravity()

@@ -1,0 +1,34 @@
+ID: q26
+Question: How to get and modify physics simulation timestep and solver iterations?
+
+Answer:
+The provided documentation does not contain specific details on how to get and modify the physics simulation timestep and solver iterations in the IsaacLab robotics learning framework. 
+
+To perform these actions, you would typically look for methods or properties within the simulation context that allow you to access and configure these parameters. In many simulation frameworks, you can find functions or settings to adjust the simulation's timestep and solver iterations directly. 
+
+For accurate and detailed instructions, you would need to refer to more specific sections of the IsaacLab or Isaac Sim documentation that address simulation settings or physics configurations. If you have access to the complete documentation or codebase, you may want to look for terms like `simulation timestep`, `solver iterations`, `set_timestep`, or `set_iterations`. These might provide functions or properties to adjust these settings. 
+
+If you need further assistance or have access to additional documentation, feel free to provide that, and I can help you interpret it.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7752119898796082)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+# obtain dynamics related quantities from simulation
+- [2] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7684086561203003)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+>>> 
+simulation_context.
+current_time_step_index
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7684086561203003)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+simulation_context.
+current_time_step_index

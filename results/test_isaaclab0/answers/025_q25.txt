@@ -1,0 +1,10 @@
+ID: q25
+Question: How to calculate linear and angular momentum of the robot?
+
+Answer:
+
+
+RAG Results:
+(no RAG results)
+
+Error: OpenAI API调用失败: HTTPConnectionPool(host='35.220.164.252', port=3888): Read timed out. (read timeout=30)

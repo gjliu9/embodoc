@@ -1,0 +1,158 @@
+ID: q29
+Question: How to modify material properties like friction and restitution coefficients?
+
+Answer:
+To modify material properties such as friction and restitution coefficients in the IsaacLab framework, you need to create and assign a physics material to the desired object. Here is a step-by-step guide based on the documentation provided:
+
+### Step-by-Step Guide
+
+1. **Create a Physics Material:**
+   - Go to the Menu Bar and select `Create > Physics > Physics Material`.
+   - In the popup box, select `Rigid Body Material`. This action will create a new `PhysicsMaterial` in the stage tree.
+
+2. **Configure Material Properties:**
+   - Once the `PhysicsMaterial` is created, you can tune its parameters in the property tab.
+   - Adjust the **friction coefficients** (static and dynamic friction) and the **restitution** coefficient as needed.
+
+3. **Assign the Physics Material to an Object:**
+   - Select the object you want to apply the material to in the stage tree.
+   - In the Property tab, find the menu item `Materials on Selected Model`.
+   - Select the desired material from the drop-down menu to assign it to the object.
+
+### Additional Details:
+
+- **For Specific Objects like Robot Grippers:**
+  - Right-click on the object (e.g., a robot gripper) and select `Create > Physics > Physics Material`, then choose `Rigid Body Material`.
+  - Drag the created physics material to the appropriate folder (e.g., `/World/robotiq_arg2f_140_model/Looks`).
+  - Set the static and dynamic friction values to your desired coefficients in the properties panel.
+  - Apply the material to specific parts of the object by selecting the part (e.g., `colliders/left_inner_finger/mesh_1/box`) and assigning the physics material from the `Physics/Physics material on selected Material` section.
+
+### Notes:
+
+- Physics materials are typically assigned to Collider Geometry but behave analogously to USD render materials.
+- You can assign different materials to different collision geometry of a rigid body, or assign a material to the rigid body prim and configure it to override any materials set on the collider children.
+
+By following these steps, you can effectively modify the material properties of objects in your simulation, adjusting the friction and restitution coefficients to suit your specific needs.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Index (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7744502425193787)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Modified the SimulationContext class to take the default physics material using the material spawn
+configuration object.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7737872004508972)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added setting of joint armature and friction quantities to the articulation class.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7705097198486328)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Modified the isaaclab.terrain.TerrainImporter class to configure visual and physics materials
+based on the configuration object.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7572688460350037)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed setting of physics material on the ground plane when using isaaclab.utils.kit.create_ground_plane() function.
+- [5] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7564300894737244)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.util.physics
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.util.physics" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.util.physics .
+Then, toggle the enable control button if it is not already active.
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7484755516052246)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+[isaacsim.util.physics] Isaac Sim Physics API Editor #
+Version : 1.1.5
+Collision and Physics Utils
+- [7] [merged] Group   Dc State Flags [rag_isaacsim_api_e5] (type=api, rel=0.746869683265686)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/group___dc_state_flags.html
+  Content:
+Dynamic Control State Flags #
+States that can be get/set from Degrees of Freedom and Rigid Bodies.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7451151013374329)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.experimental.materials/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.core.experimental.materials
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.core.experimental.materials" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.core.experimental.materials .
+Then, toggle the enable control button if it is not already active.
+- [9] [merged] Tutorial Intro Assemble Robot [rag_isaacsim_e5] (type=tutorial, rel=0.8181523680686951)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Adding Contact and Friction Parameters #
+For modifying frictional properties, you must create a different physics material and then assign it to the desired object.
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+To apply the assigned physics material to an object:
+Select the object in the stage tree.
+Find the menu item Materials on Selected Model in the Property tab.
+Select the desired material in the drop-down menu.
+- [10] [merged] Tutorial Configure Manipulator [rag_isaacsim_e5] (type=tutorial, rel=0.7919594645500183)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_configure_manipulator.html
+  Content:
+Add Physics Materials #
+Add physics materials to the robot gripper to make it more realistic and stable for manipulation tasks.
+Open the physics layer from the 2F-140 gripper asset from the last tutorial. It is located in the configuration folder with suffix _physics .
+Right click on the robotiq_arg2f_140_model prim and select Create > Physics > Physics Material , select Rigid Body Material . This will add a physics material attribute to the gripper.
+Drag the physics material to the robotiq_arg2f_140_model/Looks folder.
+In the properties panel, scroll down to the Physics/Rigid Body Material section and set the static friction to 1.0 and dynamic friction to 1.0 . For your robot, match the friction values to the robotâs surface friction coefficients.
+Apply the physics material to the gripper finger tip.
+- Select the colliders/left_inner_finger/mesh_1/box and in the properties panel, scroll down to the Physics/Physics material on selected Material section.
+- Select the Physics Material you just created at /World/robotiq_arg2f_140_model/Looks/finger .
+Repeat the same process for the colliders/right_inner_finger/mesh_1/box prim.
+- [11] [merged] Tutorial Intro Assemble Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7771105170249939)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Learning Objectives #
+This tutorial covers how to:
+Add and manipulate basic shapes
+Enable physics properties in objects
+Examine collision properties
+Edit physics properties such as friction
+Edit material properties such as color and reflectivity
+- [12] [merged] Simulation Fundamentals [rag_isaacsim_e5] (type=reference, rel=0.7705544233322144)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Contacts and Friction #
+Besides making sure that object do not interpenetrate, collisions can transfer or dissipate energy as modeled by restitution and friction.
+The parameters for the contact model are  available in Physics materials. To create a Physics material:
+Go to Create > Physics > Physics Material .
+Select Rigid Body Material.
+Physics materials are typically assigned to Collider Geometry but behave analogous to USD render materials otherwise; see Physics Materials for a full explanation of USD material resolution logic. For example, you may assign different materials to different collision geometry of a rigid body, or you may assign a material to the rigid body prim and configure it to override any materials set on the collider children.
+To assign a physics material:
+Select the collider prim.
+Scroll to the Collider settings.
+In Physics Materials on Selected Models, select the desired material. The list only allows picking materials that have physics properties.
+Note that you may also add a physics material to a render material with âAddâ > Physics > Rigid Body Material and assign the material in the render material section; the physics properties will be picked up.

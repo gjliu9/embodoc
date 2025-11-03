@@ -1,0 +1,95 @@
+ID: q12
+Question: How to set joint velocity targets using robot.set_joint_velocity_targets()?
+
+Answer:
+Based on the provided documentation, here's how you can set joint velocity targets using the `set_joint_velocity_targets` method:
+
+### Method Usage
+
+1. **Function Signature:**
+
+   The method is used to set the velocity targets for the joints of a robot. The exact function signature from the documentation is not fully specified, but here are the relevant parts:
+
+   ```python
+   self.robot.set_joint_velocity_target(self.actions, joint_ids=self.dof_idx)
+   ```
+
+2. **Parameters:**
+
+   - **actions**: This parameter represents the velocity values you want to set for the robot's joints.
+   - **joint_ids (optional)**: This parameter, which appears to be set to `self.dof_idx` in the example, likely specifies the indices of the joints for which you want to set the velocity targets. 
+
+3. **Example Usage:**
+
+   Here's a hypothetical example based on the provided context:
+
+   ```python
+   # Assuming `robot` is your robot object and `actions` is an array of velocity targets
+   robot.set_joint_velocity_target(actions, joint_ids=dof_idx)
+   ```
+
+   In this example:
+   - Replace `actions` with your desired velocity values for the robot's joints.
+   - `dof_idx` would be a list or array specifying which joints to apply these velocity targets to.
+
+### Conclusion
+
+The `set_joint_velocity_targets` method is used to specify desired velocities for the robot's joints. Ensure you provide the correct array of velocities and, if necessary, specify which joints should be targeted using their indices. If additional details or parameters are needed, they are not covered by the provided documentation.
+
+For precise implementation, refer to the specific API documentation or source code of your robot's environment setup.
+
+Sources:
+  - Environment Design (reference) [rag_isaaclab2]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Environment Design [rag_isaaclab2] (type=reference, rel=0.931888997554779)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html
+  Content:
+self.
+robot.
+set_joint_velocity_target(
+self.
+actions, joint_ids
+=
+self.
+dof_idx
+)
+- [2] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab2] (type=tutorial, rel=0.8806941509246826)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+scene
+[
+"Jetbot"
+]
+.
+set_joint_velocity_target(
+action
+)
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.871676504611969)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+>>> 
+prims.
+set_joint_velocity_targets(
+velocities
+)
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.871676504611969)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+>>> 
+prims.
+set_joint_velocity_targets(
+velocities
+)
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.871676504611969)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+prims.
+set_joint_velocity_targets(
+velocities
+)

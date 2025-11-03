@@ -1,0 +1,105 @@
+ID: q2
+Question: How to access robot.data.dof_vel to get joint velocities?
+
+Answer:
+The provided documentation does not explicitly mention `robot.data.dof_vel` for accessing joint velocities. However, it does describe how to access joint velocities using similar attributes or methods.
+
+### Accessing Joint Velocities
+
+To access joint velocities, you can follow these steps based on the relevant information from the documentation:
+
+1. **Using `robot.data.joint_vel`:**
+   - According to Document 1, joint velocities can be accessed using `robot.data.joint_vel`. This is how you can retrieve joint velocities for specific joint IDs:
+     ```python
+     joint_vel = robot.data.joint_vel[:arm_joint_ids]
+     ```
+   - Here, `arm_joint_ids` is a list or an array of the joint IDs for which you want to get the velocities.
+
+2. **Using `self._cartpoles.get_joint_velocities`:**
+   - Document 2 provides an example of using `get_joint_velocities` method to access the degrees of freedom (DOF) velocities:
+     ```python
+     dof_vel = self._cartpoles.get_joint_velocities(clone=False)
+     ```
+   - This method retrieves the velocities of all joints, and you can specify whether to clone the data or not.
+
+### Conclusion
+
+While the specific attribute `robot.data.dof_vel` is not mentioned, you can use `robot.data.joint_vel` or the method `get_joint_velocities` to access joint velocities in the framework. If `robot.data.dof_vel` is indeed a part of your specific implementation or version, you might want to verify its usage based on your project setup or additional documentation.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.856826663017273)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot.
+data.
+joint_pos
+[: arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot.
+data.
+joint_vel
+[: arm_joint_ids
+]
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.823763906955719)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+```
+dof_pos
+ 
+=
+ 
+self.
+_cartpoles.
+get_joint_positions(
+clone
+=
+False
+)
+
+dof_vel
+ 
+=
+ 
+self.
+_cartpoles.
+get_joint_velocities(
+clone
+=
+False
+)
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8243485689163208)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+>>> 
+actions.
+joint_velocities
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8243485689163208)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+>>> 
+actions.
+joint_velocities
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8243485689163208)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+actions.
+joint_velocities

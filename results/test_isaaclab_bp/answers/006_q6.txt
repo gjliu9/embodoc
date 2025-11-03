@@ -1,0 +1,268 @@
+ID: q6
+Question: 如何使用任务/环境封装编写自定义任务？
+
+Answer:
+在 IsaacLab 中编写自定义任务/环境，需要了解如何创建和配置环境封装。下面是一个基本的流程，介绍如何使用任务/环境封装来编写自定义任务。
+
+### 1. 创建环境配置类
+
+首先，定义一个环境配置类，用于设置环境的参数和属性。该类通常包括场景配置、物理模拟配置等。
+
+```python
+from isaaclab_tasks.utils import BaseEnvCfg
+
+class CustomEnvCfg(BaseEnvCfg):
+    def __init__(self, num_envs=1, device='cpu'):
+        super().__init__()
+        self.scene.num_envs = num_envs
+        self.sim.device = device
+        # 添加其他自定义配置参数
+        self.custom_param = 42
+```
+
+### 2. 创建自定义环境类
+
+接下来，创建一个自定义环境类，继承自 `ManagerBasedRLEnv` 或 `DirectRLEnv`。在这个类中实现环境的初始化、重置、步进等方法。
+
+```python
+from isaaclab.envs import ManagerBasedRLEnv
+
+class CustomEnv(ManagerBasedRLEnv):
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        # 初始化环境组件，例如机器人和传感器
+        self.robot = None
+        self.initialize_environment()
+
+    def initialize_environment(self):
+        # 加载机器人模型和其他环境组件
+        pass
+
+    def reset(self):
+        # 重置环境状态
+        pass
+
+    def step(self, actions):
+        # 执行动作并返回观测、奖励、结束标志等
+        pass
+```
+
+### 3. 注册环境
+
+创建并注册自定义环境，使其可以通过 `gymnasium.make()` 函数进行实例化。
+
+```python
+import gymnasium as gym
+from isaaclab_tasks.utils import parse_env_cfg
+
+gym.register(
+    id='Custom-Env-v0',
+    entry_point='path.to.custom_env_module:CustomEnv',
+    kwargs={
+        'cfg': parse_env_cfg('path.to.custom_env_cfg_module:CustomEnvCfg')
+    }
+)
+```
+
+### 4. 编写训练或测试脚本
+
+创建训练或测试脚本，用于加载和运行自定义环境。可以使用 `gymnasium.make()` 方法加载环境，并使用强化学习算法进行训练。
+
+```python
+import gymnasium as gym
+import torch
+
+def main():
+    # 创建自定义环境实例
+    env = gym.make('Custom-Env-v0')
+
+    # 打印环境信息
+    print(f"[INFO]: Observation space: {env.observation_space}")
+    print(f"[INFO]: Action space: {env.action_space}")
+
+    # 重置环境
+    obs = env.reset()
+
+    # 运行一个简单的随机策略
+    done = False
+    while not done:
+        action = env.action_space.sample()  # 随机动作
+        obs, reward, done, info = env.step(action)
+        print(f"Reward: {reward}")
+
+    # 关闭环境
+    env.close()
+
+if __name__ == "__main__":
+    main()
+```
+
+### 注意事项
+
+- 确保所有必要的配置参数已正确设置。
+- 根据任务需求实现 `reset` 和 `step` 方法，以定义环境的动力学和交互逻辑。
+- 使用注册机制将环境与 Gymnasium 集成，确保环境名称唯一。
+
+通过这些步骤，你可以在 IsaacLab 中创建和配置自定义任务/环境，并使用 Gymnasium 的标准接口进行训练和测试。
+
+Sources:
+  - Tutorial Replicator Infinigen Sdg (tutorial) [rag_isaacsim]
+  - Registering an Environment (tutorial) [rag_isaaclab]
+  - Reference Architecture (reference) [rag_isaaclab]
+  - Reference Architecture (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Tutorial Replicator Infinigen Sdg [rag_isaacsim] (type=tutorial, rel=0.610049843788147)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_infinigen_sdg.html#tutorial_replicator_infinigen_sdg.html#learning-objectives
+  Content:
+In this tutorial, you will learn how to:
+Load procedurally generated environments from Infinigen as background scenes.
+Load procedurally generated environments from Infinigen as background scenes.
+Prepare the environments for SDG and physics simulations.
+Prepare the environments for SDG and physics simulations.
+Load physics-enabled target assets (labeled) for data collection and distractor assets (unlabeled) for scene diversity.
+Load physics-enabled target assets (labeled) for data collection and distractor assets (unlabeled) for scene diversity.
+Use built-in Replicator randomizer graphs manually triggered at custom intervals, detached from the writing process.
+Use built-in Replicator randomizer graphs manually triggered at custom intervals, detached from the writing process.
+Use custom USD / Isaac Sim API functions for custom randomizers.
+Use custom USD / Isaac Sim API functions for custom randomizers.
+Use multiple Replicator Writers and cameras (render products) to save different types of data from different viewpoints.
+Use multiple Replicator Writers and cameras (render products) to save different types of data from different viewpoints.
+Use config files to easily customize the simulation and data collection process.
+Use config files to easily customize the simulation and data collection process.
+Understand and customize configuration parameters for flexibility.
+Understand and customize configuration parameters for flexibility.
+Prerequisites # Before starting this tutorial, you should be familiar with: USD / Isaac Sim APIs for creating and manipulating USD stages. Rigid-body dynamics and physics simulation in Isaac Sim. Replicator randomizers and OmniGraph for a better understanding of the Replicator randomization graphs pipeline. Running simulations as Standalone Applications . Procedurally generating environments using Infinigen .
+- [2] [merged] Registering an Environment [rag_isaaclab] (type=tutorial, rel=0.5980954766273499)
+  URL: http://localhost:8090/source/tutorials/03_envs/register_rl_env_gym.html
+  Content:
+The Code
+The Code Explained Using the gym registry Manager-Based Environments Direct Environments Creating the environment
+Using the gym registry Manager-Based Environments Direct Environments
+Manager-Based Environments
+Direct Environments
+Creating the environment
+The Code Execution
+Registering an Environment # In the previous tutorial, we learned how to create a custom cartpole environment. We manually
+created an instance of the environment by importing the environment class and its configuration
+class. Environment creation in the previous tutorial # create environment configuration env_cfg = CartpoleEnvCfg () env_cfg . scene . num_envs = args_cli . num_envs env_cfg . sim . device = args_cli . device # setup RL environment env = ManagerBasedRLEnv ( cfg = env_cfg ) While straightforward, this approach is not scalable as we have a large suite of environments.
+In this tutorial, we will show how to use the gymnasium.register() method to register
+environments with the gymnasium registry. This allows us to create the environment through
+the gymnasium.make() function. Environment creation in this tutorial from isaaclab_tasks.utils import parse_env_cfg # PLACEHOLDER: Extension template (do not remove this comment) def main (): """Random actions agent with Isaac Lab environment.""" # create environment configuration env_cfg = parse_env_cfg ( args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric ) # create environment The Code # The tutorial corresponds to the random_agent.py script in the scripts/environments directory. Code for random_agent.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """Script to an environment with random action agent.""" 7 8 """Launch Isaac Sim Simulator first.""" 9 10 import argparse 11 12 from isaaclab.app import AppLauncher 13 14 # add argparse arguments 15 parser = argparse . ArgumentParser ( description = "Random agent for Isaac Lab environments." ) 16 parser . add_argument ( 17 "--disable_fabric" , action = "store_true" , default = False , help = "Disable fabric and use USD I/O operations." 18 ) 19 parser . add_argument ( "--num_envs" , type = int , default = None , help = "Number of environments to simulate." ) 20 parser . add_argument ( "--task" , type = str , default = None , help = "Name of the task." ) 21 # append AppLauncher cli args 22 AppLauncher . add_app_launcher_args ( parser ) 23 # parse the arguments 24 args_cli = parser . parse_args () 25 26 # launch omniverse app 27 app_launcher = AppLauncher ( args_cli ) 28 simulation_app = app_launcher . app 29 30 """Rest everything follows.""" 31 32 import gymnasium as gym 33 import torch 34 35 import isaaclab_tasks # noqa: F401 36 from isaaclab_tasks.utils import parse_env_cfg 37 38 # PLACEHOLDER: Extension template (do not remove this comment) 39 40 41 def main (): 42 """Random actions agent with Isaac Lab environment.""" 43 # create environment configuration 44 env_cfg = parse_env_cfg ( 45 args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric 46 ) 47 # create environment 48 env = gym . make ( args_cli . task , cfg = env_cfg ) 49 50 # print info (this is vectorized environment) 51 print ( f "[INFO]: Gym observation space: { env . observation_space } " ) 52 print ( f "[INFO]: Gym action space: { env . action_space } " ) 53 # reset environment 54 env . reset () 55 # simulate environment 56 while simulation_app . is_running (): 57 # run everything in inference mode 58 with torch . inference_mode (): 59 # sample actions from -1 to 1 60 actions = 2 * torch . rand ( env . action_space . shape , device = env . unwrapped . device ) - 1 61 # apply actions 62 env . step ( actions ) 63 64 # close the simulator 65 env . close () 66 67 68 if __name__ == "__main__" : 69 # run the main function 70 main () 71 # close sim app 72 simulation_app . close () The Code Explained # The envs.ManagerBasedRLEnv class inherits from the gymnasium.Env class to follow
+a standard interface. However, unlike the traditional Gym environments, the envs.ManagerBasedRLEnv implements a vectorized environment. This means that multiple environment instances
+are running simultaneously in the same process, and all the data is returned in a batched
+fashion. Similarly, the envs.DirectRLEnv class also inherits from the gymnasium.Env class
+for the direct workflow. For envs.DirectMARLEnv , although it does not inherit
+from Gymnasium, it can be registered and created in the same way. Using the gym registry # To register an environment, we use the gymnasium.register() method. This method takes
+in the environment name, the entry point to the environment class, and the entry point to the
+environment configuration class. Note The gymnasium registry is a global registry. Hence, it is important to ensure that the
+environment names are unique. Otherwise, the registry will throw an error when registering
+the environment. Manager-Based Environments # For manager-based environments, the following shows the registration
+call for the cartpole environment in the isaaclab_tasks.manager_based.classic.cartpole sub-package: import gymnasium as gym from . import agents ## # Register Gym environments. ## gym . register ( id = "Isaac-Cartpole-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_env_cfg:CartpoleEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_ppo_cfg.yaml" , "rsl_rl_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerCfg" , "rsl_rl_with_symmetry_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerWithSymmetryCfg" , "skrl_cfg_entry_point" : f " { agents . __name__ } :skrl_ppo_cfg.yaml" , "sb3_cfg_entry_point" : f " { agents . __name__ } :sb3_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleRGBCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_camera_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-Depth-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleDepthCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_camera_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-ResNet18-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleResNet18CameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_feature_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-TheiaTiny-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleTheiaTinyCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_feature_ppo_cfg.yaml" , }, ) The id argument is the name of the environment. As a convention, we name all the environments
+with the prefix Isaac- to make it easier to search for them in the registry. The name of the
+environment is typically followed by the name of the task, and then the name of the robot.
+For instance, for legged locomotion with ANYmal C on flat terrain, the environment is called Isaac-Velocity-Flat-Anymal-C-v0 . The version number v<N> is typically used to specify different
+variations of the same environment. Otherwise, the names of the environments can become too long
+and difficult to read. The entry_point argument is the entry point to the environment class. The entry point is a string
+of the form <module>:<class> . In the case of the cartpole environment, the entry point is isaaclab.envs:ManagerBasedRLEnv . The entry point is used to import the environment class
+when creating the environment instance. The env_cfg_entry_point argument specifies the default configuration for the environment. The default
+configuration is loaded using the isaaclab_tasks.utils.parse_env_cfg() function.
+It is then passed to the gymnasium.make() function to create the environment instance.
+The configuration entry point can be both a YAML file or a python configuration class. Direct Environments # For direct-based environments, the environment registration follows a similar pattern. Instead of
+registering the environmentâs entry point as the ManagerBasedRLEnv class,
+we register the environmentâs entry point as the implementation class of the environment.
+Additionally, we add the suffix -Direct to the environment name to differentiate it from the
+manager-based environments. As an example, the following shows the registration call for the cartpole environment in the isaaclab_tasks.direct.cartpole sub-package: import gymnasium as gym from . import agents ## # Register Gym environments. ## gym . register ( id = "Isaac-Cartpole-Direct-v0" , entry_point = f " { __name__ } .cartpole_env:CartpoleEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_env:CartpoleEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_ppo_cfg.yaml" , "rsl_rl_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerCfg" , "skrl_cfg_entry_point" : f " { agents . __name__ } :skrl_ppo_cfg.yaml" , "sb3_cfg_entry_point" : f " { agents . __name__ } :sb3_ppo_cfg.yaml" , }, ) gym . register ( Creating the environment # To inform the gym registry with all the environments provided by the isaaclab_tasks extension, we must import the module at the start of the script. This will execute the __init__.py file which iterates over all the sub-packages and registers their respective environments. import isaaclab_tasks # noqa: F401 In this tutorial, the task name is read from the command line. The task name is used to parse
+the default configuration as well as to create the environment instance. In addition, other
+parsed command line arguments such as the number of environments, the simulation device,
+and whether to render, are used to override the default configuration. # create environment configuration env_cfg = parse_env_cfg ( args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric ) # create environment env = gym . make ( args_cli . task , cfg = env_cfg ) Once creating the environment, the rest of the execution follows the standard resetting and stepping. The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/environments/random_agent.py --task Isaac-Cartpole-v0 --num_envs 32 This should open a stage with everything similar to the Creating a Manager-Based RL Environment tutorial.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In addition, you can also change the simulation device from GPU to CPU by setting the value of the --device flag explicitly: ./isaaclab.sh -p scripts/environments/random_agent.py --task Isaac-Cartpole-v0 --num_envs 32 --device cpu With the --device cpu flag, the simulation will run on the CPU. This is useful for debugging the simulation.
+However, the simulation will run much slower than on the GPU.
+Registering an Environment # In the previous tutorial, we learned how to create a custom cartpole environment. We manually
+created an instance of the environment by importing the environment class and its configuration
+class. Environment creation in the previous tutorial # create environment configuration env_cfg = CartpoleEnvCfg () env_cfg . scene . num_envs = args_cli . num_envs env_cfg . sim . device = args_cli . device # setup RL environment env = ManagerBasedRLEnv ( cfg = env_cfg ) While straightforward, this approach is not scalable as we have a large suite of environments.
+In this tutorial, we will show how to use the gymnasium.register() method to register
+environments with the gymnasium registry. This allows us to create the environment through
+the gymnasium.make() function. Environment creation in this tutorial from isaaclab_tasks.utils import parse_env_cfg # PLACEHOLDER: Extension template (do not remove this comment) def main (): """Random actions agent with Isaac Lab environment.""" # create environment configuration env_cfg = parse_env_cfg ( args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric ) # create environment The Code # The tutorial corresponds to the random_agent.py script in the scripts/environments directory. Code for random_agent.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """Script to an environment with random action agent.""" 7 8 """Launch Isaac Sim Simulator first.""" 9 10 import argparse 11 12 from isaaclab.app import AppLauncher 13 14 # add argparse arguments 15 parser = argparse . ArgumentParser ( description = "Random agent for Isaac Lab environments." ) 16 parser . add_argument ( 17 "--disable_fabric" , action = "store_true" , default = False , help = "Disable fabric and use USD I/O operations." 18 ) 19 parser . add_argument ( "--num_envs" , type = int , default = None , help = "Number of environments to simulate." ) 20 parser . add_argument ( "--task" , type = str , default = None , help = "Name of the task." ) 21 # append AppLauncher cli args 22 AppLauncher . add_app_launcher_args ( parser ) 23 # parse the arguments 24 args_cli = parser . parse_args () 25 26 # launch omniverse app 27 app_launcher = AppLauncher ( args_cli ) 28 simulation_app = app_launcher . app 29 30 """Rest everything follows.""" 31 32 import gymnasium as gym 33 import torch 34 35 import isaaclab_tasks # noqa: F401 36 from isaaclab_tasks.utils import parse_env_cfg 37 38 # PLACEHOLDER: Extension template (do not remove this comment) 39 40 41 def main (): 42 """Random actions agent with Isaac Lab environment.""" 43 # create environment configuration 44 env_cfg = parse_env_cfg ( 45 args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric 46 ) 47 # create environment 48 env = gym . make ( args_cli . task , cfg = env_cfg ) 49 50 # print info (this is vectorized environment) 51 print ( f "[INFO]: Gym observation space: { env . observation_space } " ) 52 print ( f "[INFO]: Gym action space: { env . action_space } " ) 53 # reset environment 54 env . reset () 55 # simulate environment 56 while simulation_app . is_running (): 57 # run everything in inference mode 58 with torch . inference_mode (): 59 # sample actions from -1 to 1 60 actions = 2 * torch . rand ( env . action_space . shape , device = env . unwrapped . device ) - 1 61 # apply actions 62 env . step ( actions ) 63 64 # close the simulator 65 env . close () 66 67 68 if __name__ == "__main__" : 69 # run the main function 70 main () 71 # close sim app 72 simulation_app . close () The Code Explained # The envs.ManagerBasedRLEnv class inherits from the gymnasium.Env class to follow
+a standard interface. However, unlike the traditional Gym environments, the envs.ManagerBasedRLEnv implements a vectorized environment. This means that multiple environment instances
+are running simultaneously in the same process, and all the data is returned in a batched
+fashion. Similarly, the envs.DirectRLEnv class also inherits from the gymnasium.Env class
+for the direct workflow. For envs.DirectMARLEnv , although it does not inherit
+from Gymnasium, it can be registered and created in the same way. Using the gym registry # To register an environment, we use the gymnasium.register() method. This method takes
+in the environment name, the entry point to the environment class, and the entry point to the
+environment configuration class. Note The gymnasium registry is a global registry. Hence, it is important to ensure that the
+environment names are unique. Otherwise, the registry will throw an error when registering
+the environment. Manager-Based Environments # For manager-based environments, the following shows the registration
+call for the cartpole environment in the isaaclab_tasks.manager_based.classic.cartpole sub-package: import gymnasium as gym from . import agents ## # Register Gym environments. ## gym . register ( id = "Isaac-Cartpole-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_env_cfg:CartpoleEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_ppo_cfg.yaml" , "rsl_rl_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerCfg" , "rsl_rl_with_symmetry_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerWithSymmetryCfg" , "skrl_cfg_entry_point" : f " { agents . __name__ } :skrl_ppo_cfg.yaml" , "sb3_cfg_entry_point" : f " { agents . __name__ } :sb3_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleRGBCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_camera_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-Depth-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleDepthCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_camera_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-ResNet18-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleResNet18CameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_feature_ppo_cfg.yaml" , }, ) gym . register ( id = "Isaac-Cartpole-RGB-TheiaTiny-v0" , entry_point = "isaaclab.envs:ManagerBasedRLEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_camera_env_cfg:CartpoleTheiaTinyCameraEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_feature_ppo_cfg.yaml" , }, ) The id argument is the name of the environment. As a convention, we name all the environments
+with the prefix Isaac- to make it easier to search for them in the registry. The name of the
+environment is typically followed by the name of the task, and then the name of the robot.
+For instance, for legged locomotion with ANYmal C on flat terrain, the environment is called Isaac-Velocity-Flat-Anymal-C-v0 . The version number v<N> is typically used to specify different
+variations of the same environment. Otherwise, the names of the environments can become too long
+and difficult to read. The entry_point argument is the entry point to the environment class. The entry point is a string
+of the form <module>:<class> . In the case of the cartpole environment, the entry point is isaaclab.envs:ManagerBasedRLEnv . The entry point is used to import the environment class
+when creating the environment instance. The env_cfg_entry_point argument specifies the default configuration for the environment. The default
+configuration is loaded using the isaaclab_tasks.utils.parse_env_cfg() function.
+It is then passed to the gymnasium.make() function to create the environment instance.
+The configuration entry point can be both a YAML file or a python configuration class. Direct Environments # For direct-based environments, the environment registration follows a similar pattern. Instead of
+registering the environmentâs entry point as the ManagerBasedRLEnv class,
+we register the environmentâs entry point as the implementation class of the environment.
+Additionally, we add the suffix -Direct to the environment name to differentiate it from the
+manager-based environments. As an example, the following shows the registration call for the cartpole environment in the isaaclab_tasks.direct.cartpole sub-package: import gymnasium as gym from . import agents ## # Register Gym environments. ## gym . register ( id = "Isaac-Cartpole-Direct-v0" , entry_point = f " { __name__ } .cartpole_env:CartpoleEnv" , disable_env_checker = True , kwargs = { "env_cfg_entry_point" : f " { __name__ } .cartpole_env:CartpoleEnvCfg" , "rl_games_cfg_entry_point" : f " { agents . __name__ } :rl_games_ppo_cfg.yaml" , "rsl_rl_cfg_entry_point" : f " { agents . __name__ } .rsl_rl_ppo_cfg:CartpolePPORunnerCfg" , "skrl_cfg_entry_point" : f " { agents . __name__ } :skrl_ppo_cfg.yaml" , "sb3_cfg_entry_point" : f " { agents . __name__ } :sb3_ppo_cfg.yaml" , }, ) gym . register ( Creating the environment # To inform the gym registry with all the environments provided by the isaaclab_tasks extension, we must import the module at the start of the script. This will execute the __init__.py file which iterates over all the sub-packages and registers their respective environments. import isaaclab_tasks # noqa: F401 In this tutorial, the task name is read from the command line. The task name is used to parse
+the default configuration as well as to create the environment instance. In addition, other
+parsed command line arguments such as the number of environments, the simulation device,
+and whether to render, are used to override the default configuration. # create environment configuration env_cfg = parse_env_cfg ( args_cli . task , device = args_cli . device , num_envs = args_cli . num_envs , use_fabric = not args_cli . disable_fabric ) # create environment env = gym . make ( args_cli . task , cfg = env_cfg ) Once creating the environment, the rest of the execution follows the standard resetting and stepping. The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/environments/random_agent.py --task Isaac-Cartpole-v0 --num_envs 32 This should open a stage with everything similar to the Creating a Manager-Based RL Environment tutorial.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In addition, you can also change the simulation device from GPU to CPU by setting the value of the --device flag explicitly: ./isaaclab.sh -p scripts/environments/random_agent.py --task Isaac-Cartpole-v0 --num_envs 32 --device cpu With the --device cpu flag, the simulation will run on the CPU. This is useful for debugging the simulation.
+However, the simulation will run much slower than on the GPU.
+- [3] [merged] Reference Architecture [rag_isaaclab] (type=reference, rel=0.5885757207870483)
+  URL: http://localhost:8090/source/refs/reference_architecture/index.html#manager-based
+  Content:
+This workflow is modular, and the environment is decomposed into individual components (or managers)
+that handle the different aspects of the environment, such as computing observations,
+applying actions, and applying randomization. As a user, you define different configuration classes
+for each component.
+An RL task should have the following configuration classes: Observations Config: Defines the agentsâ observations for the task. Actions Config: Defines the agentâs action type, i.e. how the output of the agent are mapped to
+the robotâs control inputs. Rewards Config: Defines the reward function for the task Terminations Config: Defines the conditions for termination of an episode or when the task
+is completed.
+An RL task should have the following configuration classes:
+Observations Config: Defines the agentsâ observations for the task.
+Observations Config: Defines the agentsâ observations for the task.
+Actions Config: Defines the agentâs action type, i.e. how the output of the agent are mapped to
+the robotâs control inputs.
+Actions Config: Defines the agentâs action type, i.e. how the output of the agent are mapped to
+the robotâs control inputs.
+Rewards Config: Defines the reward function for the task
+Rewards Config: Defines the reward function for the task
+Terminations Config: Defines the conditions for termination of an episode or when the task
+is completed.
+Terminations Config: Defines the conditions for termination of an episode or when the task
+is completed.
+You can add other optional configuration classes such as Event Config which defines the set of randomizations and noisification for the agent and environment, Curriculum Config for tasks that require curriculum learning and Commands Config for tasks where the input is from a controller/setpoint controls e.g. a gamepad controller.
+You can add other optional configuration classes such as Event Config which defines the set of randomizations and noisification for the agent and environment, Curriculum Config for tasks that require curriculum learning and Commands Config for tasks where the input is from a controller/setpoint controls e.g. a gamepad controller.
+Tip To learn more on how you can design your own manager-based environment, see Creating a Manager-Based RL Environment .
+Tip
+To learn more on how you can design your own manager-based environment, see Creating a Manager-Based RL Environment .
+Direct # In this workflow, you implement a single class that is responsible for computing observations, applying actions, and computing rewards. This workflow allows for direct control of the environment logic. Tip To learn more on how you can design your own direct environment, see Creating a Direct Workflow RL Environment . Users can choose from Isaac Labâs large suite of pre-configured environments or users can define
+their own environments. For more technical information about the two workflows, please see the documentation . In addition to designing the RL task, you will need to design your agentâs model, the neural
+network policy and value function. To train the RL agent to solve the task, you need to define
+the hyperparameters such as number of epochs, learning rate, etc. for training and the
+policy/value model architecture. This is defined in the training configuration file specific
+to the RL library you want to use. Examples are created under the agentâs folder in each task directory.
+See an example of RSL-RL for Anymal-B.
+- [4] [merged] Reference Architecture [rag_isaaclab] (type=reference, rel=0.5883747935295105)
+  URL: http://localhost:8090/source/refs/reference_architecture/index.html#direct
+  Content:
+In this workflow, you implement a single class that is responsible for computing observations, applying actions, and computing rewards. This workflow allows for direct control of the environment logic.
+Tip To learn more on how you can design your own direct environment, see Creating a Direct Workflow RL Environment .
+Tip
+To learn more on how you can design your own direct environment, see Creating a Direct Workflow RL Environment .
+Users can choose from Isaac Labâs large suite of pre-configured environments or users can define
+their own environments. For more technical information about the two workflows, please see the documentation .
+In addition to designing the RL task, you will need to design your agentâs model, the neural
+network policy and value function. To train the RL agent to solve the task, you need to define
+the hyperparameters such as number of epochs, learning rate, etc. for training and the
+policy/value model architecture. This is defined in the training configuration file specific
+to the RL library you want to use. Examples are created under the agentâs folder in each task directory.
+See an example of RSL-RL for Anymal-B.
+Component 4 - Register with Gymnasium # The next step is to register the environments with the gymnasium registry to allow you to create the environment using the unique environment name.
+Registration is a way to make the environment accessible and reusable across different
+RL algorithms and experiments. This is common in the RL community. Follow the tutorial on Registering an Environment to learn more about how to register in your own environment.

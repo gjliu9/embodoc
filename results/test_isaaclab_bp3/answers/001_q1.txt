@@ -1,0 +1,107 @@
+ID: q1
+Question: How to access robot.data.dof_pos to get joint positions?
+
+Answer:
+The provided documentation doesn't mention `robot.data.dof_pos` directly. Instead, it shows how to access joint positions using `robot.data.joint_pos`. Here's how you can do it:
+
+### Accessing Joint Positions
+
+1. **Using `robot.data.joint_pos`:**
+   - To get the joint positions, you can access the `joint_pos` attribute from the `robot.data` object. This attribute contains the joint positions you are interested in.
+
+   ```python
+   joint_pos = robot.data.joint_pos[:arm_joint_ids]
+   ```
+
+   - In this example, `arm_joint_ids` is assumed to be a list or array of indices corresponding to the arm joints whose positions you want to retrieve.
+
+2. **Example Usage in a Class:**
+
+   If you're working within a class that has a reference to the robot object, you might see something like this:
+
+   ```python
+   self.joint_pos = self._robot.data.joint_pos
+   ```
+
+   Here, `self._robot` is the instance of the robot, and `self.joint_pos` would store the joint positions from the robot data.
+
+### Key Points
+
+- Ensure that you have the correct indices (`arm_joint_ids`) if you are only interested in specific joints of the robot.
+- `robot.data.joint_pos` directly provides the joint positions, so you can access it directly without needing a separate `dof_pos` attribute.
+
+If you are looking for something specific about `dof_pos` that isn't covered here, it might not be part of the accessible attributes as per the provided documentation.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.8357221484184265)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot.
+data.
+joint_pos
+[: arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot.
+data.
+joint_vel
+[: arm_joint_ids
+]
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8248289227485657)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+```
+self.
+joint_pos
+ 
+=
+ 
+self.
+_robot.
+data.
+joint_pos
+
+self.
+joint_vel
+ 
+=
+ 
+self.
+_robot.
+data.
+joint_vel
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7883816361427307)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+actions.
+joint_positions
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7883816361427307)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+>>> 
+actions.
+joint_positions
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7883816361427307)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/api.html
+  Content:
+>>> 
+actions.
+joint_positions

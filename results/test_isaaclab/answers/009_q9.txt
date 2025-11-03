@@ -1,0 +1,277 @@
+ID: q9
+Question: How to check if joints are within limits using torch.clamp or comparison operators?
+
+Answer:
+To check if joints are within limits using `torch.clamp` or comparison operators, you can follow these steps:
+
+### Using `torch.clamp`
+
+`torch.clamp` can be used to restrict the joint positions within specified limits. This is useful if you want to ensure that the joint positions remain within a defined range without explicitly checking if they are out of bounds.
+
+Here's how you can use `torch.clamp`:
+
+```python
+import torch
+
+# Example joint positions
+joint_positions = torch.tensor([1.5, 2.0, -0.5])
+
+# Define the lower and upper limits for the joints
+lower_limits = torch.tensor([0.0, 0.0, 0.0])
+upper_limits = torch.tensor([1.0, 1.0, 1.0])
+
+# Clamp the joint positions to be within the limits
+clamped_positions = torch.clamp(joint_positions, min=lower_limits, max=upper_limits)
+
+print(clamped_positions)  # Output would be tensor([1.0, 1.0, 0.0])
+```
+
+### Using Comparison Operators
+
+If you want to check whether the joint positions are within limits using comparison operators, you can do so by comparing each joint position against its respective limits.
+
+Here's how you can perform this check:
+
+```python
+import torch
+
+# Example joint positions
+joint_positions = torch.tensor([0.5, 1.2, -0.5])
+
+# Define the lower and upper limits for the joints
+lower_limits = torch.tensor([0.0, 0.0, 0.0])
+upper_limits = torch.tensor([1.0, 1.0, 1.0])
+
+# Check if joint positions are within limits
+within_lower_bound = joint_positions >= lower_limits
+within_upper_bound = joint_positions <= upper_limits
+within_limits = within_lower_bound & within_upper_bound
+
+print(within_limits)  # Output would be tensor([True, False, False])
+```
+
+### Explanation
+
+- **`torch.clamp`:** This function clamps each element in the input tensor to be between the specified minimum and maximum values, effectively preventing any values from going out of the specified bounds.
+
+- **Comparison Operators:** Using `>=` and `<=` operators allows you to check if each joint position is within its respective lower and upper limits. The result is a boolean tensor indicating whether each joint position is within the specified range.
+
+Both methods are useful depending on the context: `torch.clamp` is typically used when you want to enforce the limits directly, while comparison operators are used when you want to perform a check and handle out-of-bound values separately.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Function  Common Math 8H 1A8416Fa9143Face9050A37832020C8982 (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7122717499732971)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Added clamping of joint positions and velocities in event terms for resetting joints. The simulation does not
+throw an error if the set values are out of their range. Hence, users are expected to clamp them before setting.
+Fixed isaaclab.envs.mdp.EMAJointPositionToLimitsActionCfg to smoothen the actions
+at environment frequency instead of simulation frequency.
+Renamed the following functions in isaaclab.envs.mdp() to avoid confusions: Observation: joint_pos_norm() -> joint_pos_limit_normalized() Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction Termination: base_height() -> root_height_below_minimum() Termination: joint_pos_limit() -> joint_pos_out_of_limit() Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit() Termination: joint_vel_limit() -> joint_vel_out_of_limit() Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit() Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Observation: joint_pos_norm() -> joint_pos_limit_normalized()
+Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction
+Termination: base_height() -> root_height_below_minimum()
+Termination: joint_pos_limit() -> joint_pos_out_of_limit()
+Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit()
+Termination: joint_vel_limit() -> joint_vel_out_of_limit()
+Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit()
+Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7010824084281921)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed potential issue where default joint positions can fall outside of the limits being set with Articulationâs write_joint_limits_to_sim API.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7004724740982056)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+In isaaclab.assets.Articulation.write_joint_limits_to_sim() , we previously added a check for if default joint positions exceed the
+new limits being set. When this is True, we log a warning message to indicate that the default joint positions will be clipped to be within
+the range of the new limits. However, the warning message can become overly verbose in a randomization setting where this API is called on
+every environment reset. We now default to only writing the message to info level logging if called within randomization, and expose a
+parameter that can be used to choose the logging level desired.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6975189447402954)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+- [5] [merged] Function  Common Math 8H 1A8416Fa9143Face9050A37832020C8982 [rag_isaacsim_api3] (type=api, rel=0.6492283940315247)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__common_math_8h_1a8416fa9143face9050a37832020c8982.html
+  Content:
+Clamp #
+T
+Clamps a value between a minimum and maximum range.
+If low > high, the values are swapped before clamping
+T â Type of the values
+a â [in] Value to clamp
+low â [in] Minimum allowed value
+high â [in] Maximum allowed value
+Clamped value in the range [low, high]
+- [6] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Limit [rag_isaacsim_api3] (type=api, rel=0.6482222676277161)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_limit.html
+  Content:
+UrdfLimit #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfLimit
+UrdfLimit
+Joint motion limits for URDF joints.
+Defines the allowable range of motion, maximum effort, and maximum velocity for joints. Used to constrain joint motion in simulation.
+Public Members
+lower
+Lower joint limit (radians for revolute, meters for prismatic).
+upper
+Upper joint limit (radians for revolute, meters for prismatic).
+effort
+Maximum joint effort (force or torque).
+velocity
+Maximum joint velocity.
+- [7] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.6470614671707153)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Check Goal 2D #
+Check if wheeled robot has reached goal
+- [8] [merged] Structomni 1 1Isaac 1 1Dynamic  Control 1 1 Dc D6 Joint Properties [rag_isaacsim_api3] (type=api, rel=0.6447152495384216)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structomni_1_1isaac_1_1dynamic__control_1_1_dc_d6_joint_properties.html
+  Content:
+DcD6JointProperties #
+Fully qualified name: omni::isaac::dynamic_control::DcD6JointProperties
+DcD6JointProperties
+Properties to set up a D6 Joint.
+Properties to set up a D6 Joint
+The Joint is used to connect two rigid bodies.
+Public Members
+name
+Name of the joint.
+body0
+Rigid body to set the joint to.
+body1
+Rigid body to set the joint to.
+axes
+Joint Axes, using DcTransformAxesFlags. Multiple axes can be selected using bitwise combination of each axis flag. if axis flag is set to zero, the joint will be disabled and wonât impact in solver computational complexity.
+pose0
+Offset from Rigid Body 0 to Joint.
+pose1
+Offset from Rigid Body 1 to Joint.
+jointType
+Joint type being defined.
+hasLimits
+Flag for determining if joint has limits or is locked.
+softLimit
+Whether joint limits are progressively harder (soft limits) or rigid.
+lowerLimit
+lower joint limit, same for all axes
+upperLimit
+upper joint limit, same for all axes
+limitStiffness
+Joint Stiffness.
+limitDamping
+Joint Damping.
+stiffness
+Joint Stiffness.
+damping
+Joint Damping.
+forceLimit
+Joint Breaking Force.
+torqueLimit
+Joint Breaking torque.
+- [9] [merged] Omnigraph Shortcuts [rag_isaacsim3] (type=reference, rel=0.7005900144577026)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html
+  Content:
+Use the Gripper Controller #
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+- [10] [merged] Troubleshooting [rag_isaacsim3] (type=reference, rel=0.6627421379089355)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/troubleshooting.html
+  Content:
+Robot Rigging Issues #
+If your robot âexplodesâ during simulation or after some movements, check if any of the collision meshes are colliding with each other.
+Common rigging issues and their solutions:
+Colliding collision geometries - Ensure that collision geometries do not intersect or overlap, especially at joint pivot points
+Joint limit violations - Verify that joint limits are set appropriately and not being exceeded during simulation
+Incorrect joint ordering - Make sure that joint orderings in articulation chains are correct
+Physics instabilities - Adjust physics timestep or solver iteration counts if experiencing vibrations or instabilities
+Physics Inspector âfailed to find internal jointâ errors for robots with mimic joints does not affect the functionality of the mimic joints and can be ignored:
+```
+[Error] [omni.physx.plugin] Usd Physics: failed to find internal joint object for PhysxMimicJointAPI at /Franka/panda_hand/panda_finger_joint2. Please ensure that the prim is a supported joint type and is part of an articulation.
+```
+- [11] [merged] Simulation Fundamentals [rag_isaacsim3] (type=reference, rel=0.6624180674552917)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Joint Limits #
+The joint limits determine how far the joint can move from its original position. By default, when a joint is created, it comes without limits. With the joint selected, scroll down in the Properties panel and modify the Lower Limit and Upper Limit under the Revolute Joint section. Remember that USD uses degrees, not radians to represent angles.
+- [12] [merged] Asset Validation [rag_isaacsim3] (type=reference, rel=0.6536529660224915)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/asset_validation.html
+  Content:
+IsaacSim.PhysicsRules #
+Rule Name
+Description and Checks
+PhysicsJointHasDriveOrMimicAPI
+Validates that joints have a drive or mimic API.
+Non-fixed joints must have either a drive API or mimic API
+Joints excluded from articulation are exempt from this requirement
+When both drive and mimic APIs are present, drive stiffness and damping must be 0.0
+PhysicsJointMaxVelocity
+Validates that joints have a positive max velocity set.
+Max joint velocity attribute is defined on joints with PhysxJointAPI
+Max joint velocity value is greater than zero
+PhysicsDriveAndJointState
+Validates that joint drives have proper force limits and matching state values.
+Drive max force is defined and positive (not zero or infinite)
+Drive target positions match joint state positions within tolerance (1e-2)
+Drive target velocities match joint state velocities within tolerance (1e-2)
+DriveJointValueReasonable
+Validates that joint drive stiffness values are within reasonable ranges.
+Drive stiffness is within range (0.0 to 1,000,000.0)
+Mimic joints have stiffness and damping set to 0.0
+Non-mimic joints have stiffness values defined
+Maximum natural frequency warning threshold: 500.0 Hz
+JointHasCorrectTransformAndState
+Validates that joint transforms and states are consistent with the connected bodies.
+Joint position consistency between connected bodies
+Joint orientation consistency between connected bodies
+Joint state values match the robot pose configuration
+Applies to revolute and prismatic joints
+JointHasJointStateAPI
+Validates that joints have the JointStateAPI applied.
+Prismatic joints have JointStateAPI with âlinearâ type
+Revolute joints have JointStateAPI with âangularâ type
+Provides automatic fix suggestion to apply missing APIs
+MimicAPICheck
+Validates proper configuration of mimic joint APIs.
+Reference joint relationship has exactly one target
+Gear ratio, natural frequency, and damping ratio are defined and non-zero
+Joint limits are properly configured relative to reference joint limits
+Limit compatibility based on gear ratio sign (positive/negative)
+RigidBodyHasMassAPI
+Validates that rigid bodies have properly configured mass properties.
+Rigid bodies have MassAPI applied
+Mass attribute is authored and non-zero
+Diagonal inertia is authored and non-zero
+Principal axes are authored and normalized
+RigidBodyHasCollider
+Validates that enabled rigid bodies have collision geometry.
+Enabled rigid bodies have collision geometry in their hierarchy
+Searches through prim range including instance proxies
+NonAdjacentCollisionMeshesDoNotClash
+Validates that non-adjacent collision meshes donât intersect.
+Performs physics simulation to detect colliding pairs
+Verifies that colliding bodies are connected by joints
+Reports errors for non-adjacent colliding meshes
+InvisibleCollisionMeshHasPurposeGuide
+Validates that invisible collision meshes have purpose set to âguideâ.
+Collision meshes with invisible visibility
+Purpose attribute is set to âguideâ for invisible collision meshes
+HasArticulationRoot
+Validates that at least one prim in the stage has the ArticulationRootAPI.
+At least one prim in the stage has ArticulationRootAPI applied

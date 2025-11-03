@@ -1,0 +1,466 @@
+ID: q4
+Question: How to access robot.data.body_state_w to get link positions and orientations?
+
+Answer:
+To access `robot.data.body_state_w` to get the link positions and orientations, you need to use the `ArticulationData` class provided by the IsaacLab framework. The `body_state_w` attribute contains the state of all the robot's bodies, which includes position and orientation data.
+
+Here's how you can access this data:
+
+### Steps to Access Link Positions and Orientations
+
+1. **Retrieve the Body State:**
+   - The `body_state_w` provides the state of all bodies, including positions and orientations, in the world frame.
+
+2. **Index the Desired Bodies:**
+   - If you are interested in specific links (e.g., the end-effector), you should index into the `body_state_w` array to obtain the specific information you need.
+
+3. **Use the SceneEntityCfg Class:**
+   - To safely obtain indices for specific bodies, the `SceneEntityCfg` class is recommended as it performs additional validation checks. You can specify the body names you are interested in and resolve them to get their indices.
+
+### Example Code
+
+Here's an example of how you might set up and use the `SceneEntityCfg` to get the information:
+
+```python
+# Specify robot-specific parameters
+robot_entity_cfg = SceneEntityCfg("robot", body_names=["desired_body_name"])
+robot_entity_cfg.resolve(scene)
+
+# Obtain the index of the desired body
+body_index = robot_entity_cfg.body_ids[0]
+
+# Access the position and orientation of the body
+body_pos_w = robot.data.body_pos_w[:, body_index]
+body_quat_w = robot.data.body_quat_w[:, body_index]
+
+# If needed, you can convert these to a different frame or use them directly
+print("Position in world frame:", body_pos_w)
+print("Orientation in world frame (quaternion):", body_quat_w)
+```
+
+### Important Considerations
+
+- **Indexing:** Ensure you have the correct index for the body you are interested in by using the resolved indices.
+- **Frame:** The data is provided in the world frame. If you need it in a different frame, you'll need to perform the necessary transformations.
+
+By following these steps, you can correctly access the link positions and orientations you need from `robot.data.body_state_w`.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Ognholonomicrobotusdsetup (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8150920271873474)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [2] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8086538314819336)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Updating the states of the robot #
+The OSC implementation is a computation-only class. Thus, it expects the user to provide the necessary information
+about the robot. This includes the robotâs Jacobian matrix, mass/inertia matrix, end-effector pose, velocity, contact
+force (all in the root frame), and finally, the joint positions and velocities. Moreover, the user should provide
+gravity compensation vector and null-space joint position targets if required.
+```
+# Update robot states
+def update_states(
+    sim: sim_utils.SimulationContext,
+    scene: InteractiveScene,
+    robot: Articulation,
+    ee_frame_idx: int,
+    arm_joint_ids: list[int],
+    contact_forces,
+):
+    """Update the robot states.
+
+    Args:
+        sim: (SimulationContext) Simulation context.
+        scene: (InteractiveScene) Interactive scene.
+        robot: (Articulation) Robot articulation.
+        ee_frame_idx: (int) End-effector frame index.
+        arm_joint_ids: (list[int]) Arm joint indices.
+        contact_forces: (ContactSensor) Contact sensor.
+
+    Returns:
+        jacobian_b (torch.tensor): Jacobian in the body frame.
+        mass_matrix (torch.tensor): Mass matrix.
+        gravity (torch.tensor): Gravity vector.
+        ee_pose_b (torch.tensor): End-effector pose in the body frame.
+        ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+        root_pose_w (torch.tensor): Root pose in the world frame.
+        ee_pose_w (torch.tensor): End-effector pose in the world frame.
+        ee_force_b (torch.tensor): End-effector force in the body frame.
+        joint_pos (torch.tensor): The joint positions.
+        joint_vel (torch.tensor): The joint velocities.
+
+    Raises:
+        ValueError: Undefined target_type.
+    """
+    # obtain dynamics related quantities from simulation
+    ee_jacobi_idx = ee_frame_idx - 1
+    jacobian_w = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, arm_joint_ids]
+    mass_matrix = robot.root_physx_view.get_generalized_mass_matrices()[:, arm_joint_ids, :][:, :, arm_joint_ids]
+    gravity = robot.root_physx_view.get_gravity_compensation_forces()[:, arm_joint_ids]
+    # Convert the Jacobian from world to root frame
+    jacobian_b = jacobian_w.clone()
+    root_rot_matrix = matrix_from_quat(quat_inv(robot.data.root_quat_w))
+    jacobian_b[:, :3, :] = torch.bmm(root_rot_matrix, jacobian_b[:, :3, :])
+    jacobian_b[:, 3:, :] = torch.bmm(root_rot_matrix, jacobian_b[:, 3:, :])
+
+    # Compute current pose of the end-effector
+    root_pos_w = robot.data.root_pos_w
+    root_quat_w = robot.data.root_quat_w
+    ee_pos_w = robot.data.body_pos_w[:, ee_frame_idx]
+    ee_quat_w = robot.data.body_quat_w[:, ee_frame_idx]
+    ee_pos_b, ee_quat_b = subtract_frame_transforms(root_pos_w, root_quat_w, ee_pos_w, ee_quat_w)
+    root_pose_w = torch.cat([root_pos_w, root_quat_w], dim=-1)
+    ee_pose_w = torch.cat([ee_pos_w, ee_quat_w], dim=-1)
+    ee_pose_b = torch.cat([ee_pos_b, ee_quat_b], dim=-1)
+
+    # Compute the current velocity of the end-effector
+    ee_vel_w = robot.data.body_vel_w[:, ee_frame_idx, :]  # Extract end-effector velocity in the world frame
+    root_vel_w = robot.data.root_vel_w  # Extract root velocity in the world frame
+    relative_vel_w = ee_vel_w - root_vel_w  # Compute the relative velocity in the world frame
+    ee_lin_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 0:3])  # From world to root frame
+    ee_ang_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 3:6])
+    ee_vel_b = torch.cat([ee_lin_vel_b, ee_ang_vel_b], dim=-1)
+
+    # Calculate the contact force
+    ee_force_w = torch.zeros(scene.num_envs, 3, device=sim.device)
+    sim_dt = sim.get_physics_dt()
+    contact_forces.update(sim_dt)  # update contact sensor
+    # Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+    # taking the max of three surfaces as only one should be the contact of interest
+    ee_force_w, _ = torch.max(torch.mean(contact_forces.data.net_forces_w_history, dim=1), dim=1)
+
+    # This is a simplification, only for the sake of testing.
+    ee_force_b = ee_force_w
+
+    # Get joint positions and velocities
+    joint_pos = robot.data.joint_pos[:, arm_joint_ids]
+    joint_vel = robot.data.joint_vel[:, arm_joint_ids]
+
+    return (
+        jacobian_b,
+        mass_matrix,
+        gravity,
+        ee_pose_b,
+        ee_vel_b,
+        root_pose_w,
+        ee_pose_w,
+        ee_force_b,
+        joint_pos,
+        joint_vel,
+    )
+```
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7966174483299255)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Accessing States from Simulation #
+APIs for accessing physics states in Isaac Lab require the creation of an Articulation or RigidObject object. Multiple objects can be initialized for different articulations or rigid bodies
+in the scene by defining corresponding ArticulationCfg or RigidObjectCfg config,
+as outlined in the section above. This replaces the previously used ArticulationView and omni.isaac.core.prims.RigidPrimView classes used in OmniIsaacGymEnvs.
+However, functionality between the classes are similar:
+OmniIsaacGymEnvs
+Isaac Lab
+```
+dof_pos = self._cartpoles.get_joint_positions(clone=False)
+dof_vel = self._cartpoles.get_joint_velocities(clone=False)
+```
+```
+self.joint_pos = self._robot.data.joint_pos
+self.joint_vel = self._robot.data.joint_vel
+```
+In Isaac Lab, Articulation and RigidObject classes both have a data class.
+The data classes ( ArticulationData and RigidObjectData ) contain
+buffers that hold the states for the articulation and rigid objects and provide
+a more performant way of retrieving states from the actors.
+Apart from some renamings of APIs, setting states for actors can also be performed similarly between OmniIsaacGymEnvs and Isaac Lab.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+indices = env_ids.to(dtype=torch.int32)
+self._cartpoles.set_joint_positions(dof_pos, indices=indices)
+self._cartpoles.set_joint_velocities(dof_vel, indices=indices)
+```
+```
+self._robot.write_joint_state_to_sim(joint_pos, joint_vel,
+                                 joint_ids, env_ids)
+```
+In Isaac Lab, root_pose and root_velocity have been combined into single buffers and no longer split between root_position , root_orientation , root_linear_velocity and root_angular_velocity .
+- [4] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7963584065437317)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [5] [merged] Ognholonomicrobotusdsetup [rag_isaacsim_api_e5] (type=reference, rel=0.7939921617507935)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicRobotUsdSetup.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Com Prim ( inputs:comPrim )
+target
+prim for the center of mass xform
+None
+Com Prim Path ( inputs:comPrimPath )
+token
+prim path to the robotâs center of mass xform
+Robot Prim ( inputs:robotPrim )
+target
+prim for the robotâs articulation root
+None
+Robot Prim Path ( inputs:robotPrimPath )
+token
+prim path to the robotâs articulation root link when usdPath is true
+Use Path ( inputs:usePath )
+bool
+use prim path instead of prim target
+False
+- [6] [merged] Ognisaacarticulationstate [rag_isaacsim_api_e5] (type=reference, rel=0.7843277454376221)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [7] [merged] Ognisaaccomputeodometry [rag_isaacsim_api_e5] (type=reference, rel=0.7830007076263428)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacComputeOdometry.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Angular Acceleration ( outputs:angularAcceleration )
+vectord[3]
+Angular acceleration vector in rad/s^2
+[0.0, 0.0, 0.0]
+Angular Velocity ( outputs:angularVelocity )
+vectord[3]
+Angular velocity vector in rad/s
+[0.0, 0.0, 0.0]
+Exec Out ( outputs:execOut )
+execution
+The output execution port
+None
+Global Linear Acceleration ( outputs:globalLinearAcceleration )
+vectord[3]
+Global linear acceleration vector in m/s^2
+[0.0, 0.0, 0.0]
+Global Linear Velocity ( outputs:globalLinearVelocity )
+vectord[3]
+Global linear velocity vector in m/s
+[0.0, 0.0, 0.0]
+Linear Acceleration ( outputs:linearAcceleration )
+vectord[3]
+Linear acceleration vector in m/s^2
+[0.0, 0.0, 0.0]
+Linear Velocity ( outputs:linearVelocity )
+vectord[3]
+Linear velocity vector in m/s
+[0.0, 0.0, 0.0]
+Orientation ( outputs:orientation )
+quatd[4]
+Rotation as a quaternion (IJKR)
+[0.0, 0.0, 0.0, 1.0]
+Position ( outputs:position )
+vectord[3]
+Position vector in meters
+[0.0, 0.0, 0.0]
+- [8] [merged] Enum Robot  Schema 8H 1A95B32Af2D8Eec3F0D4Aeaa0Fb1887550 [rag_isaacsim_api_e5] (type=api, rel=0.7812702059745789)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum_robot__schema_8h_1a95b32af2d8eec3f0d4aeaa0fb1887550.html
+  Content:
+Relations #
+Fully qualified name: isaacsim::robot::schema::Relations
+isaacsim::robot::schema:: Relations
+Values:
+ROBOT_LINKS
+ROBOT_JOINTS
+ATTACHMENT_POINTS
+GRIPPED_OBJECTS
+- [9] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8103620409965515)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Read Joint State #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Print the state of each degree of freedom in the articulation
+ 5art = dc.get_articulation("/Franka")
+ 6dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+ 7print(dof_states)
+ 8
+ 9# Get state for a specific degree of freedom
+10dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+11dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+12# print position for the degree of freedom
+13print(dof_state.pos)
+```
+- [10] [merged] Robot Schema [rag_isaacsim_e5] (type=reference, rel=0.8016554117202759)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Robot Schema Utility Functions #
+GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot.
+GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot.
+GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index.
+GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system.
+GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint.
+GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links.
+PrintRobotTree(root, indent) : Prints visual representation of robot link tree.
+- [11] [merged] Tutorial Ros2 Simulation Control [rag_isaacsim_e5] (type=tutorial, rel=0.7996300458908081)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_simulation_control.html
+  Content:
+GetEntityState Service #
+The GetEntityState service gets the pose, twist, acceleration of a specific entity relative to a given reference frame. Currently only world frames are supported.
+```
+ros2 service call /get_entity_state simulation_interfaces/srv/GetEntityState "{entity: '/World/robot'}"
+```
+Notes:
+For entities with RigidBodyAPI, both pose and velocities will be returned
+For entities without RigidBodyAPI, only pose will be returned with zero velocities
+Acceleration values are always reported as zero (not provided by the current API)
+Returns RESULT_OK if successfully retrieved entity state
+Returns RESULT_NOT_FOUND if entity does not exist
+Returns RESULT_OPERATION_FAILED if error retrieving entity state
+- [12] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.7959543466567993)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Setting Initial Robot Position #
+The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard.
+```
+ 1robot:
+ 2  init_state:
+ 3    joint_pos:
+ 4      .*_hip_yaw: 0.0
+ 5      .*_hip_roll: 0.0
+ 6      .*_hip_pitch: -0.28
+ 7      .*_knee: 0.79
+ 8      .*_ankle: -0.52
+ 9      torso: 0.0
+10      .*_shoulder_pitch: 0.28
+11      .*_shoulder_roll: 0.0
+12      .*_shoulder_yaw: 0.0
+13      .*_elbow: 0.52
+14    joint_vel:
+15      .*: 0.0
+```
+To store the initial state of the robot:
+Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 .
+Create a joint state api for reporting the robot joint position and velocity.
+On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list.
+Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints.
+Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints
+Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints
+Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute.
+Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute.
+Make sure you convert the joint positions and velocities from radians to degrees.
+Left click on the joint you are changing.
+In the property panel below, scroll down to the Target Position attribute.
+Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute
+Repeat the same for the Target Velocity attribute
+Press play.
+Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API.
+To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint .
+To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop.
+On the top left corner of the stage, click on the Edit and click Preferences .
+Select the Preferences window at the bottom, on the left side, click on the Physics tab.
+Uncheck Reset Simulation on Stop .
+Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state.
+Delete the Fixed Joint between the robot and the world.
+Press Ctrl+S to save the USD file.
+Check Reset Simulation on Stop again.

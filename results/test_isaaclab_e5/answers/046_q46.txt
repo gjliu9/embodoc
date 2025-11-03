@@ -1,0 +1,283 @@
+ID: q46
+Question: How to create orientation error reward using quaternion distance?
+
+Answer:
+The provided documentation does not contain specific information on creating an orientation error reward using quaternion distance. However, I can explain the general approach for calculating quaternion distance and how it can be used to create a reward for orientation error.
+
+### General Approach to Quaternion Distance
+
+A quaternion is a mathematical representation that can be used to encode orientations and rotations in 3D space. To measure the orientation error between a current and a desired orientation, you can calculate the quaternion distance.
+
+### Calculating Quaternion Distance
+
+1. **Define Quaternions:**
+   - Let `q_current` be the quaternion representing the current orientation.
+   - Let `q_desired` be the quaternion representing the desired orientation.
+
+2. **Compute the Quaternion Difference:**
+   - The quaternion difference can be calculated as:
+     \[
+     q_{\text{error}} = q_{\text{desired}}^{-1} \times q_{\text{current}}
+     \]
+   - Here, `q_desired^{-1}` is the inverse of the desired quaternion, and `×` denotes quaternion multiplication.
+
+3. **Calculate the Quaternion Distance:**
+   - The angle of rotation represented by `q_error` can be used as a measure of orientation error.
+   - The angle can be extracted from the quaternion using:
+     \[
+     \theta = 2 \times \arccos(q_{\text{error}}.w)
+     \]
+   - Where `q_error.w` is the scalar part of the quaternion.
+
+### Creating the Orientation Error Reward
+
+Once you have the orientation error, you can use it to design a reward function. Here is a basic example:
+
+```python
+import torch
+
+def compute_orientation_error_reward(q_current, q_desired):
+    # Compute the quaternion error
+    q_error = torch.quaternion_multiply(torch.quaternion_inverse(q_desired), q_current)
+    # Calculate the angle (orientation error)
+    theta = 2 * torch.acos(q_error[..., 0])  # Assuming q_error is in the form [w, x, y, z]
+    # Define the reward as the negative of the orientation error
+    reward = -theta
+    return reward
+```
+
+### Explanation
+
+- **Inverse and Multiplication:** The function calculates the quaternion difference using inverse and multiplication to find how much the current orientation differs from the desired one.
+- **Angle Extraction:** It uses the `arccos` of the scalar part of the quaternion to calculate the angle of orientation error.
+- **Reward Definition:** The reward is defined as the negative of the orientation error. This way, smaller errors (closer alignment) yield higher rewards, encouraging the agent to minimize the orientation error.
+
+If you have access to specific functions or libraries in IsaacLab that handle quaternion operations, you might need to adjust the implementation accordingly. Unfortunately, the exact functions for quaternion operations were not detailed in the provided documentation.
+
+Sources:
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Function  Quat 8H 1A496F1732Aed95F459Afe0026E4E59Bb8 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7744004130363464)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7732894420623779)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed setting of quaternion orientations inside the isaaclab.markers.Visualizationmarkers class.
+Earlier, the orientation was being set into the point instancer in the wrong order ( wxyz instead of xyzw ).
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7717266082763672)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Corrects the functions isaaclab.utils.math.axis_angle_from_quat() and isaaclab.utils.math.quat_error_magnitude() to accept tensors of the form (â¦, 4) instead of (N, 4). This brings us in line with our documentation and also upgrades one of our functions
+to handle higher dimensions.
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7717170119285583)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Reward and Observation Tuning #
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible.  This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+
+    dot = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    cross = torch.cross(self.forwards, self.commands, dim=-1)[:,-1].reshape(-1,1)
+    forward_speed = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    obs = torch.hstack((dot, cross, forward_speed))
+
+    observations = {"policy": obs}
+    return observations
+```
+We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed.
+The dot or inner product tells us how aligned two vectors are as a single scalar quantity.  If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative.  If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment.
+The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector.  The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right.
+Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance!
+It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still!
+Another rule of thumb for training is to reduce and simplify the reward function as much as possible.  Terms in the reward behave similarly to
+the logical âORâ operation.  In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*alignment_reward
+    return total_reward
+```
+Now we will only get rewarded for driving forward if our alignment reward is non zero.  Letâs see what kind of result this produces!
+It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function.  In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function.
+Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this!
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*torch.exp(alignment_reward)
+    return total_reward
+```
+Now when we train, the Jetbots will turn to always drive towards the command in the forward direction!
+- [5] [merged] Function  Quat 8H 1A496F1732Aed95F459Afe0026E4E59Bb8 [rag_isaacsim_api_e5] (type=api, rel=0.7947530746459961)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1a496f1732aed95f459afe0026e4e59bb8.html
+  Content:
+rpy2quat #
+rpy2quat
+- [6] [merged] Function  Maths 8H 1A0E9Fcce948836337C6A5Ba6E6Efbfc1D [rag_isaacsim_api_e5] (type=api, rel=0.7893633842468262)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a0e9fcce948836337c6a5ba6e6efbfc1d.html
+  Content:
+GetRotationQuat #
+GetRotationQuat
+- [7] [merged] Function  Quat 8H 1A1Eaf273E34C735D489D3Feff329D4100 [rag_isaacsim_api_e5] (type=api, rel=0.7855663895606995)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1a1eaf273e34c735d489d3feff329d4100.html
+  Content:
+quat2rpy #
+quat2rpy
+- [8] [merged] Function  Quat 8H 1Adbd323783E58F6Bb24941Ef252D6698E [rag_isaacsim_api_e5] (type=api, rel=0.783786952495575)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1adbd323783e58f6bb24941ef252d6698e.html
+  Content:
+EulerFromQuatZYX #
+EulerFromQuatZYX
+- [9] [merged] Reference Conventions [rag_isaacsim_e5] (type=reference, rel=0.7472143769264221)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/reference_material/reference_conventions.html
+  Content:
+Quaternions #
+API
+Representation
+Isaac Sim Core
+(QW, QX, QY, QZ)
+USD
+(QW, QX, QY, QZ)
+PhysX
+(QX, QY, QZ, QW)
+Dynamic Control
+(QX, QY, QZ, QW)
+- [10] [merged] Tutorial Cortex 1 Overview [rag_isaacsim_e5] (type=tutorial, rel=0.7385561466217041)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_1_overview.html
+  Content:
+Note on Rotation Matrix Calculations #
+In many of the examples, especially the complete examples stepped through in Walkthrough: Franka Block Stacking and Walkthrough: UR10 Bin Stacking we perform calculations on the end-effector or block transforms to calculate targets. To understand
+those blocks of code, note that a rotation matrix can be interpreted as a frame in a particulate
+coordinate system. Specifically, each column of the rotation matrix is an axis of the frame.
+This is convenient when the axes have semantic meaning, such as for the end-effector. The Frankaâs
+end-effector frame is as shown in the following figure with the x-, y-, and z-axes depicted in red,
+green, and blue, respectively.
+These x-, y-, and z-axes, as vectors in world coordinates, form the column vectors of the
+end-effectorâs rotation matrix in world coordinates.
+For instance, we might retrieve the end-effectorâs rotation matrix and extract the corresponding
+axes using using:
+```
+import isaacsim.cortex.framework.math_util as math_util
+
+R = robot.arm.get_fk_R()
+ax,ay,az = math_util.unpack_R(R)
+```
+And we can compute the rotation matrix (target) that has the z-axis pointing down and maintains the
+most similar y-axis using:
+```
+import numpy as np
+
+# Start with a z-axis pointing down. Project the end-effector's y-axis orthogonal to it (and
+# normalize). Then construct the x-axis as the cross product.
+target_az = np.array([0.0, 0.0, -1.0])
+target_ay = math_util.normalized(math_util.proj_orth(ay, target_az))
+target_ax = np.cross(target_ay, target_az)
+
+# Pack the axes into the columns of a rotation matrix.
+target_R = math_util.pack_R(target_ax, target_ay, target_az)
+```
+This type of math is common and can be understood as basic geometric manipulations to an
+orthogonal frame.
+- [11] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7377200722694397)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_observation #
+This function must be overload by the inherited class and it is called by advance() during every physics step. The purpose of this function is to create an observation tensor in the format expected by the policy.
+For example, the code snippet below creates the observation tensor for the H1 flat terrain policy.
+```
+obs = np.zeros(69)
+# Base lin vel
+obs[:3] = self._base_vel_lin_scale * lin_vel_b
+# Base ang vel
+obs[3:6] = self._base_vel_ang_scale * ang_vel_b
+# Gravity
+obs[6:9] = gravity_b
+# Command
+obs[9] = self._base_vel_lin_scale * command[0]
+obs[10] = self._base_vel_lin_scale * command[1]
+obs[11] = self._base_vel_ang_scale * command[2]
+# Joint states
+current_joint_pos = self.get_joint_positions()
+current_joint_vel = self.get_joint_velocities()
+obs[12:31] = current_joint_pos - self._default_joint_pos
+obs[31:50] = current_joint_vel
+# Previous Action
+obs[50:69] = self._previous_action
+```
+- [12] [merged] Nova Carter Landing Page [rag_isaacsim_e5] (type=reference, rel=0.7364172339439392)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/assets/nova_carter_landing_page.html
+  Content:
+Other Resources #
+Nova Orin
+Isaac AMR
+Segway Nova Carter
+Isaac Sim Overview
+ROS 2 Tutorials
+Hawk Stereo Camera

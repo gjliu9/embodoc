@@ -1,0 +1,258 @@
+ID: q16
+Question: How to implement compliant control with robot.set_gains()?
+
+Answer:
+Implementing compliant control using `robot.set_gains()` involves configuring the joint gains to achieve a desired level of compliance. Compliant control allows a robot to adaptively respond to external forces, making it suitable for tasks involving interaction with the environment or humans.
+
+### Steps to Implement Compliant Control
+
+1. **Understand Compliant Control**:
+   - Compliant control is often achieved by setting appropriate joint stiffness and damping gains. This allows the robot to mimic the behavior of a spring-damper system, providing flexibility and adaptability in its movements.
+
+2. **Determine Gain Values**:
+   - **Stiffness Gain**: This determines how strongly the robot resists deviations from a target position. Lower stiffness results in higher compliance.
+   - **Damping Gain**: This controls how quickly the robot responds to changes in velocity and reduces oscillations. Appropriate damping is crucial to prevent overshoot and oscillations.
+
+3. **Set Joint Gains Using `robot.set_gains()`**:
+   - Use the `set_gains()` method to apply the calculated stiffness and damping values to the robot's joints.
+
+### Example Code
+
+Here’s a conceptual example of how you might implement this:
+
+```python
+# Example gains for compliant control
+stiffness_gains = [50, 50, 50]  # Example stiffness values for each joint
+damping_gains = [5, 5, 5]       # Example damping values for each joint
+
+# Set gains for the robot
+robot.set_gains(stiffness_gains, damping_gains)
+```
+
+### Explanation
+
+- **Gain Values**: The specific gain values need to be tuned based on the robot's characteristics and the desired level of compliance. Lower stiffness values increase compliance but may reduce precision.
+- **Balance**: Achieving compliant control is about finding the right balance between stiffness and damping to ensure the robot responds smoothly to external forces without excessive delay or oscillation.
+
+### Fine-tuning and Testing
+
+- **Simulation**: Test different gain configurations in a simulated environment to observe how the robot behaves under various conditions.
+- **Feedback Loop**: Implement a feedback loop that adjusts the gains dynamically based on the task requirements or environmental interactions.
+- **Real-world Validation**: Validate the tuned gains in real-world scenarios to ensure the robot performs as expected when interacting with physical objects or humans.
+
+### Conclusion
+
+Using `robot.set_gains()` for compliant control allows you to adjust the robot's behavior dynamically, making it suitable for applications where adaptability and safety are important. Experimentation and iterative testing are key to finding the optimal gain settings for your specific use case.
+
+Sources:
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Tutorial Configure Manipulator (tutorial) [rag_isaacsim]
+  - Environment Design (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.6661619544029236)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#tips
+  Content:
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [2] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.6423702836036682)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 11: Tuning Joint Drive Gains
+Tutorial 11: Tuning Joint Drive Gains # Learning Objectives # In this tutorial, you learn how to use the Gain Tuner to tune joints on a robot so that it behaves as expected. For a more detailed explanation of how the Gain Tuner works and the physics behind it, see Gain Tuner Extension . Prerequisite # If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim. The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied. We also encourage you to setup your robot based on recommended Asset Structure . This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner . To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu. You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links. Gain Tuning # Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots. Note The specific tuning process may vary based on the characteristics of the robot and its control system. Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity. Velocity Drive # For each joint of the robot: Start by setting the Stiffness to zero and only tuning the damping. Increase the damping until the joint is able to converge near the target velocity. If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load. You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort. Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally. Visualize Results # The results of the tests are visualized in the form of a plot, where the tracked Joint Positions and Velocities are compared against the commanded trajectory. Select the desired joint to visualize the results on the left panel, and their respective test results will be displayed on the plots. The test results are color-coded by joint, with the measured values being a faded version of the commanded trajectoryâs color. Even if the joint is not listed on the Robot Schema, it will still be visualized in the plots, if itâs part of the physical robot. To select more than one joint, users can hold down the control key and click on the desired joint, or select the first joint and then hold down the shift key and click on the last desired joint, and all joints between them will be selected. Note The visualization results are only available when the tests are finished running, so depending on the configuration of the tests, it may take some time to get the results. Tips # A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target. Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller. Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy. Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high. Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+Tutorial 11: Tuning Joint Drive Gains # Learning Objectives # In this tutorial, you learn how to use the Gain Tuner to tune joints on a robot so that it behaves as expected. For a more detailed explanation of how the Gain Tuner works and the physics behind it, see Gain Tuner Extension . Prerequisite # If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim. The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied. We also encourage you to setup your robot based on recommended Asset Structure . This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner . To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu. You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links. Gain Tuning # Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots. Note The specific tuning process may vary based on the characteristics of the robot and its control system. Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity. Velocity Drive # For each joint of the robot: Start by setting the Stiffness to zero and only tuning the damping. Increase the damping until the joint is able to converge near the target velocity. If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load. You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort. Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally. Visualize Results # The results of the tests are visualized in the form of a plot, where the tracked Joint Positions and Velocities are compared against the commanded trajectory. Select the desired joint to visualize the results on the left panel, and their respective test results will be displayed on the plots. The test results are color-coded by joint, with the measured values being a faded version of the commanded trajectoryâs color. Even if the joint is not listed on the Robot Schema, it will still be visualized in the plots, if itâs part of the physical robot. To select more than one joint, users can hold down the control key and click on the desired joint, or select the first joint and then hold down the shift key and click on the last desired joint, and all joints between them will be selected. Note The visualization results are only available when the tests are finished running, so depending on the configuration of the tests, it may take some time to get the results. Tips # A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target. Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller. Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy. Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high. Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [3] [merged] Tutorial Configure Manipulator [rag_isaacsim] (type=tutorial, rel=0.6398752331733704)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_configure_manipulator.html
+  Content:
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator Tutorial 7: Configure a Manipulator # Learning Objectives # This is the second manipulator tutorial in a series of four tutorials. This tutorial shows how to configure physics, joint effort limits, and gains for the UR10e robot from Universal Robots and the 2F-140 gripper from Robotiq. 30 Minutes Tutorial Prerequisites # Review Tutorial 6: Setup a Manipulator tutorial prior to beginning this tutorial. The steps here continue from the asset built in the previous tutorial. Note If you have not completed the previous tutorial, you can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/Import_Manipulator/ur10e/ur/ur_gripper.usd . Adjust the Articulation for Manipulation Tasks # Adjust the articulation for the UR10e robot to make it more stable and accurate for manipulation tasks. Open the physics layer for the UR10e robot.
+The physics layer is located in the configuration folder with subfix _physics . In the Stage panel, select the ur/root_joint prim. In the Property Editor at the bottom right, scroll down to the Physics/Articulation section. Select Articulation Enabled . Increase the Solver Position Iterations Count to 64 . Increase the Solver Velocity Iterations Count to 4 . Note The Solver Position Iterations Count and Solver Velocity Iterations Count are used to control the accuracy of the simulation. For a complex robot with many degrees of freedoms and mimic joints, increasing these values will make the simulation more accurate at the cost of performance.
+See articulation documentation for more information. Decrease Sleep Threshold to 0.00005 , this lowers the threshold for the robot to go to sleep when it is not moving. see rigid body dynamics documentation for more information. Decrease the Stabilization Threshold to 0.00001 , this lowers the threshold for the robot to start stabilizing itself when it is not moving. see articulation documentation for more information. Ctrl + S to save the changes. Note See PhysX Best Practice Guide for tuning the articulation for manipulation tasks. Add Physics Materials # Add physics materials to the robot gripper to make it more realistic and stable for manipulation tasks. Open the physics layer from the 2F-140 gripper asset from the last tutorial. It is located in the configuration folder with suffix _physics . Note If you have not completed the previous tutorial, you can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/import_manipulator/ robotiq_2f_140/configuration/robotiq_2f_140_physics.usd . Right click on the robotiq_arg2f_140_model prim and select Create > Physics > Physics Material , select Rigid Body Material . This will add a physics material attribute to the gripper. Drag the physics material to the robotiq_arg2f_140_model/Looks folder. In the properties panel, scroll down to the Physics/Rigid Body Material section and set the static friction to 1.0 and dynamic friction to 1.0 . For your robot, match the friction values to the robotâs surface friction coefficients. Apply the physics material to the gripper finger tip.
+- Select the colliders/left_inner_finger/mesh_1/box and in the properties panel, scroll down to the Physics/Physics material on selected Material section.
+- Select the Physics Material you just created at /World/robotiq_arg2f_140_model/Looks/finger . Repeat the same process for the colliders/right_inner_finger/mesh_1/box prim. Note See Adding Props for more information on how to add physics materials to the robot. Configure Joint Effort Limits # In the physics layer of the robotiq_arg2f_140_model asset from the previous step, letâs configure the joint effort limits for the gripper. In the Stage panel, select the robotiq_arg2f_140_model/joints/finger_joint prim. This is the joint that controls the gripper fingers, all other gripper joints are Mimic joints. In the Property Editor at the bottom right, scroll down to the Drive/Angular/Max Force section. Set the Max Force to 200 . This is the maximum force that can be applied to the gripper fingers. For your robot, match the max force to the robotâs joint torque limits. Ctrl + S to save the changes. Note When the max force is very high, you might need to increase the physics step frequency ( Time Step per Second ) to avoid penetration and instabilities. Inspect the Robot Articulation # Letâs inspect the robot articulation to verify the joint effort limits are applied correctly. Open the top level ur asset that you built in the previous tutorial.
+This asset references the physics layers that you modified, so all the changes you made to the physics layer will be reflected in this asset. Note You can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/configure_manipulator/ur10e/ur/ur_gripper.usd . Open the Physics Inspector through Tools > Physics > Physics Inspector . Select the UR articulation in the stage, click on the circular arrow icon to refresh the articulation. Try changing the target position with the blue slider and verify that the DOF position reaches the target specified. Close the Physics Inspector window/panel (discarding any changes authored by this tool, if prompted). Warning Since the Physics Inspector partially initializes omni.physx , it is expected for general simulations to not behave properly when the tool is opened. Tune Gains Using the Gain Tuner # Use the Gain Tuner Extension to verify the gains for the UR robot and the gripper fingers.
+To critically damp the robot gains, set the Nat. Freq. to 0.5 and the Damping Ratio to 1.0 . Go to Tools > Robotics > Asset Editors > Gain Tuner . On the Gain Tuner window, on the Select Robot dropdown, select the ur articulation in the stage. In the Tune Gains panel, you can adjust the gains for the robot and the gripper fingers joints. Test it with the Test Gains Settings panel. Hint We recommend determining the gains for a small group of joints first, if it is difficult to tune the gains for the whole robot. Below are some tips for tuning the gains: If the resulting plot shows the robot is undershooting the target position, you can increase the Nat. Freq. slightly. If the resulting plot shows the robot is overshooting the target position, you can decrease the Nat. Freq. slightly and increase the Damping Ratio . Disabling gravity can help you see the gains more clearly. Only gain test the joints that are expected to be moving together, the gain test order can be selected by the Sequence dropdown. Reduce the maximum speed of a joint that you are tuning, if it is not expected to be commanded to move that fast in practice. The default values in the Gains Test are the maximum velocity written into the USD. Note See Gain Tuner Extension for more information on the Gain Tuner. See Tutorial 11: Tuning Joint Drive Gains for more information on how to tune the gains for the robot. The complete asset for this tutorial can be found in the content browser at Isaac Sim/Samples/Rigging/Manipulator/configure_manipulator/ur10e/ur/ur_gripper.usd . Summary # In this tutorial, you learned how to configure the physics, joint effort limits, and gains for the UR10e robot from Universal Robots and the 2F-140 gripper from Robotiq using the Gain Tuner.
+You added physics materials to the robot gripper to make it more realistic and stable for manipulation tasks.
+You inspected the robot articulation and tuned the gains for the robot and the gripper fingers joints using the Physics Inspector. previous Tutorial 6: Setup a Manipulator next Tutorial 8: Generate Robot Configuration File On this page Learning Objectives Prerequisites Adjust the Articulation for Manipulation Tasks Add Physics Materials Configure Joint Effort Limits Inspect the Robot Articulation Tune Gains Using the Gain Tuner Summary
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator Tutorial 7: Configure a Manipulator # Learning Objectives # This is the second manipulator tutorial in a series of four tutorials. This tutorial shows how to configure physics, joint effort limits, and gains for the UR10e robot from Universal Robots and the 2F-140 gripper from Robotiq. 30 Minutes Tutorial Prerequisites # Review Tutorial 6: Setup a Manipulator tutorial prior to beginning this tutorial. The steps here continue from the asset built in the previous tutorial. Note If you have not completed the previous tutorial, you can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/Import_Manipulator/ur10e/ur/ur_gripper.usd . Adjust the Articulation for Manipulation Tasks # Adjust the articulation for the UR10e robot to make it more stable and accurate for manipulation tasks. Open the physics layer for the UR10e robot.
+The physics layer is located in the configuration folder with subfix _physics . In the Stage panel, select the ur/root_joint prim. In the Property Editor at the bottom right, scroll down to the Physics/Articulation section. Select Articulation Enabled . Increase the Solver Position Iterations Count to 64 . Increase the Solver Velocity Iterations Count to 4 . Note The Solver Position Iterations Count and Solver Velocity Iterations Count are used to control the accuracy of the simulation. For a complex robot with many degrees of freedoms and mimic joints, increasing these values will make the simulation more accurate at the cost of performance.
+See articulation documentation for more information. Decrease Sleep Threshold to 0.00005 , this lowers the threshold for the robot to go to sleep when it is not moving. see rigid body dynamics documentation for more information. Decrease the Stabilization Threshold to 0.00001 , this lowers the threshold for the robot to start stabilizing itself when it is not moving. see articulation documentation for more information. Ctrl + S to save the changes. Note See PhysX Best Practice Guide for tuning the articulation for manipulation tasks. Add Physics Materials # Add physics materials to the robot gripper to make it more realistic and stable for manipulation tasks. Open the physics layer from the 2F-140 gripper asset from the last tutorial. It is located in the configuration folder with suffix _physics . Note If you have not completed the previous tutorial, you can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/import_manipulator/ robotiq_2f_140/configuration/robotiq_2f_140_physics.usd . Right click on the robotiq_arg2f_140_model prim and select Create > Physics > Physics Material , select Rigid Body Material . This will add a physics material attribute to the gripper. Drag the physics material to the robotiq_arg2f_140_model/Looks folder. In the properties panel, scroll down to the Physics/Rigid Body Material section and set the static friction to 1.0 and dynamic friction to 1.0 . For your robot, match the friction values to the robotâs surface friction coefficients. Apply the physics material to the gripper finger tip.
+- Select the colliders/left_inner_finger/mesh_1/box and in the properties panel, scroll down to the Physics/Physics material on selected Material section.
+- Select the Physics Material you just created at /World/robotiq_arg2f_140_model/Looks/finger . Repeat the same process for the colliders/right_inner_finger/mesh_1/box prim. Note See Adding Props for more information on how to add physics materials to the robot. Configure Joint Effort Limits # In the physics layer of the robotiq_arg2f_140_model asset from the previous step, letâs configure the joint effort limits for the gripper. In the Stage panel, select the robotiq_arg2f_140_model/joints/finger_joint prim. This is the joint that controls the gripper fingers, all other gripper joints are Mimic joints. In the Property Editor at the bottom right, scroll down to the Drive/Angular/Max Force section. Set the Max Force to 200 . This is the maximum force that can be applied to the gripper fingers. For your robot, match the max force to the robotâs joint torque limits. Ctrl + S to save the changes. Note When the max force is very high, you might need to increase the physics step frequency ( Time Step per Second ) to avoid penetration and instabilities. Inspect the Robot Articulation # Letâs inspect the robot articulation to verify the joint effort limits are applied correctly. Open the top level ur asset that you built in the previous tutorial.
+This asset references the physics layers that you modified, so all the changes you made to the physics layer will be reflected in this asset. Note You can find the prebuilt asset in the content browser at Isaac Sim/Samples/Rigging/Manipulator/configure_manipulator/ur10e/ur/ur_gripper.usd . Open the Physics Inspector through Tools > Physics > Physics Inspector . Select the UR articulation in the stage, click on the circular arrow icon to refresh the articulation. Try changing the target position with the blue slider and verify that the DOF position reaches the target specified. Close the Physics Inspector window/panel (discarding any changes authored by this tool, if prompted). Warning Since the Physics Inspector partially initializes omni.physx , it is expected for general simulations to not behave properly when the tool is opened. Tune Gains Using the Gain Tuner # Use the Gain Tuner Extension to verify the gains for the UR robot and the gripper fingers.
+To critically damp the robot gains, set the Nat. Freq. to 0.5 and the Damping Ratio to 1.0 . Go to Tools > Robotics > Asset Editors > Gain Tuner . On the Gain Tuner window, on the Select Robot dropdown, select the ur articulation in the stage. In the Tune Gains panel, you can adjust the gains for the robot and the gripper fingers joints. Test it with the Test Gains Settings panel. Hint We recommend determining the gains for a small group of joints first, if it is difficult to tune the gains for the whole robot. Below are some tips for tuning the gains: If the resulting plot shows the robot is undershooting the target position, you can increase the Nat. Freq. slightly. If the resulting plot shows the robot is overshooting the target position, you can decrease the Nat. Freq. slightly and increase the Damping Ratio . Disabling gravity can help you see the gains more clearly. Only gain test the joints that are expected to be moving together, the gain test order can be selected by the Sequence dropdown. Reduce the maximum speed of a joint that you are tuning, if it is not expected to be commanded to move that fast in practice. The default values in the Gains Test are the maximum velocity written into the USD. Note See Gain Tuner Extension for more information on the Gain Tuner. See Tutorial 11: Tuning Joint Drive Gains for more information on how to tune the gains for the robot. The complete asset for this tutorial can be found in the content browser at Isaac Sim/Samples/Rigging/Manipulator/configure_manipulator/ur10e/ur/ur_gripper.usd . Summary # In this tutorial, you learned how to configure the physics, joint effort limits, and gains for the UR10e robot from Universal Robots and the 2F-140 gripper from Robotiq using the Gain Tuner.
+You added physics materials to the robot gripper to make it more realistic and stable for manipulation tasks.
+You inspected the robot articulation and tuned the gains for the robot and the gripper fingers joints using the Physics Inspector. previous Tutorial 6: Setup a Manipulator next Tutorial 8: Generate Robot Configuration File
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator
+Robot Setup Robot Setup Tutorials Series Tutorial 7: Configure a Manipulator
+- [4] [merged] Environment Design [rag_isaaclab] (type=reference, rel=0.637272834777832)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html#attack-of-the-clones
+  Content:
+Notice that the _setup_scene method doesnât change and the _init__ method is simply grabbing the joint indices from the robot (remember, setup is called in super).
+The next thing our environment needs is the definitions for how to handle actions, observations, and rewards. First, replace the contents of _pre_physics_step and _apply_action with the following.
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+
+```
+def
+ 
+_pre_physics_step
+(
+self
+,
+ 
+actions
+:
+ 
+torch
+.
+Tensor
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+actions
+ 
+=
+ 
+actions
+.
+clone
+()
+
+def
+ 
+_apply_action
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+robot
+.
+set_joint_velocity_target
+(
+self
+.
+actions
+,
+ 
+joint_ids
+=
+self
+.
+dof_idx
+)
+
+```
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+self
+.
+velocity
+}
+
+return
+ 
+observations
+
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+torch
+.
+linalg
+.
+norm
+(
+self
+.
+velocity
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+return
+ 
+total_reward
+
+```

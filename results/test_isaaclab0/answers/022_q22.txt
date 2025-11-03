@@ -1,0 +1,10 @@
+ID: q22
+Question: How to detect collisions using contact sensors or contact flags?
+
+Answer:
+
+
+RAG Results:
+(no RAG results)
+
+Error: OpenAI API调用失败: HTTPConnectionPool(host='35.220.164.252', port=3888): Read timed out. (read timeout=30)

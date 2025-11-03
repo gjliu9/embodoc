@@ -1,0 +1,184 @@
+ID: q59
+Question: How to log and record episode statistics and metrics?
+
+Answer:
+The provided documentation does not contain specific instructions or examples on logging and recording episode statistics and metrics in the IsaacLab robotics learning framework. However, there are some relevant points mentioned:
+
+1. **Episode Metadata**:
+   - Episode metadata (ep_meta) can be stored in HDF5 data attributes. This suggests that there is support for storing episode-specific metadata, which could potentially include statistics and metrics if properly configured.
+
+2. **Data Recording Options**:
+   - There is an option to record data pre-physics step, which might be useful for capturing metrics at specific points during the episode.
+
+3. **Joint Target Data**:
+   - The documentation mentions the ability to record joint target data, which can be replayed to improve determinism. This indicates that certain types of data, such as joint states, can be logged and replayed.
+
+4. **Termination Manager**:
+   - The TerminationManager logs episodic termination counts, which could be considered a form of episode-level statistic.
+
+5. **Animation Recording**:
+   - Although not directly related to episode metrics, the documentation provides details on recording animations of simulations, which might be useful for visual analysis of episodes.
+
+If you are looking to implement a custom solution for logging and recording episode statistics and metrics, you might consider using these features as a basis for your implementation. Typically, this involves creating custom logging callbacks or using existing logging frameworks within the Isaac platform to capture and store the desired data.
+
+For detailed implementation, you would likely need to refer to more specific parts of the Isaac SDK documentation or examples that cover data logging and management in greater depth.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Recording Animations of Simulations (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7155981063842773)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added optional episode metadata (ep_meta) to be stored in the HDF5 data attributes.
+Added option to record data pre-physics step.
+Added joint_target data to episode data. Joint target data can be optionally recorded by the user and replayed to improve
+determinism of replay.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7068269848823547)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added a dynamic text instruction widget that provides real-time feedback
+on the number of successful recordings during demonstration sessions.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7042912244796753)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the old termination manager in TerminationManager term_done logging that
+logs the instantaneous term done count at reset. This let to inaccurate aggregation of termination count,
+obscuring the what really happening during the training. Instead we log the episodic term done.
+- [4] [merged] Recording Animations of Simulations [rag_isaaclab_e5] (type=reference, rel=0.7003628015518188)
+  URL: http://localhost:8090/source/how-to/record_animation.html
+  Content:
+Stage Recorder Settings #
+Isaac Lab sets up the Stage Recorder with sensible defaults in base_env_window.py . If needed,
+you can override or inspect these by using the Stage Recorder extension directly in Omniverse Create.
+```
+ 1    def _toggle_recording_animation_fn(self, value: bool):
+ 2        """Toggles the animation recording."""
+ 3        if value:
+ 4            # log directory to save the recording
+ 5            if not hasattr(self, "animation_log_dir"):
+ 6                # create a new log directory
+ 7                log_dir = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+ 8                self.animation_log_dir = os.path.join(os.getcwd(), "recordings", log_dir)
+ 9            # start the recording
+10            _ = omni.kit.commands.execute(
+11                "StartRecording",
+12                target_paths=[("/World", True)],
+13                live_mode=True,
+14                use_frame_range=False,
+15                start_frame=0,
+16                end_frame=0,
+17                use_preroll=False,
+18                preroll_frame=0,
+19                record_to="FILE",
+20                fps=0,
+21                apply_root_anim=False,
+22                increment_name=True,
+23                record_folder=self.animation_log_dir,
+24                take_name="TimeSample",
+25            )
+26        else:
+27            # stop the recording
+28            _ = omni.kit.commands.execute("StopRecording")
+29            # save the current stage
+30            source_layer = self.stage.GetRootLayer()
+31            # output the stage to a file
+32            stage_usd_path = os.path.join(self.animation_log_dir, "Stage.usd")
+33            source_prim_path = "/"
+34            # creates empty anon layer
+35            temp_layer = Sdf.Find(stage_usd_path)
+36            if temp_layer is None:
+37                temp_layer = Sdf.Layer.CreateNew(stage_usd_path)
+38            temp_stage = Usd.Stage.Open(temp_layer)
+39            # update stage data
+40            UsdGeom.SetStageUpAxis(temp_stage, UsdGeom.GetStageUpAxis(self.stage))
+41            UsdGeom.SetStageMetersPerUnit(temp_stage, UsdGeom.GetStageMetersPerUnit(self.stage))
+42            # copy the prim
+43            Sdf.CreatePrimInLayer(temp_layer, source_prim_path)
+44            Sdf.CopySpec(source_layer, source_prim_path, temp_layer, source_prim_path)
+45            # set the default prim
+46            temp_layer.defaultPrim = Sdf.Path(source_prim_path).name
+47            # remove all physics from the stage
+48            for prim in temp_stage.TraverseAll():
+49                # skip if the prim is an instance
+50                if prim.IsInstanceable():
+51                    continue
+52                # if prim has articulation then disable it
+53                if prim.HasAPI(UsdPhysics.ArticulationRootAPI):
+54                    prim.RemoveAPI(UsdPhysics.ArticulationRootAPI)
+55                    prim.RemoveAPI(PhysxSchema.PhysxArticulationAPI)
+56                # if prim has rigid body then disable it
+57                if prim.HasAPI(UsdPhysics.RigidBodyAPI):
+58                    prim.RemoveAPI(UsdPhysics.RigidBodyAPI)
+59                    prim.RemoveAPI(PhysxSchema.PhysxRigidBodyAPI)
+60                # if prim is a joint type then disable it
+61                if prim.IsA(UsdPhysics.Joint):
+62                    prim.GetAttribute("physics:jointEnabled").Set(False)
+63            # resolve all paths relative to layer path
+64            omni.usd.resolve_paths(source_layer.identifier, temp_layer.identifier)
+65            # save the stage
+66            temp_layer.Save()
+67            # print the path to the saved stage
+68            print("Recording completed.")
+69            print(f"\tSaved recorded stage to    : {stage_usd_path}")
+70            print(f"\tSaved recorded animation to: {os.path.join(self.animation_log_dir, 'TimeSample_tk001.usd')}")
+71            print("\nTo play the animation, check the instructions in the following link:")
+72            print(
+73                "\thttps://docs.omniverse.nvidia.com/extensions/latest/ext_animation_stage-recorder.html#using-the-captured-timesamples"
+74            )
+75            print("\n")
+76            # reset the log directory
+77            self.animation_log_dir = None
+```
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7058231234550476)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [6] [merged] Function  Maths 8H 1Ad294Fb7F8B6F36A943535Fd372Bdd80C [rag_isaacsim_api_e5] (type=api, rel=0.7021068930625916)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1ad294fb7f8b6f36a943535fd372bdd80c.html
+  Content:
+Log2 #
+Log2
+- [7] [merged] Function  Maths 8H 1Accd5432Fb9C7De598666C7F0808C98Da [rag_isaacsim_api_e5] (type=api, rel=0.6994295120239258)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1accd5432fb9c7de598666c7f0808c98da.html
+  Content:
+Log #
+Log
+- [8] [merged] Ognisaacreadsimulationtime [rag_isaacsim_api_e5] (type=reference, rel=0.6928272843360901)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadSimulationTime.html
+  Content:
+Isaac Read Simulation Time #
+Holds values related to simulation timestamps
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7251186966896057)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Basics and Getting Started #
+Overview
+Synthetic Data Recorder
+Getting Started Scripts
+- [10] [merged] Editing Tools [rag_isaacsim_e5] (type=reference, rel=0.7161142230033875)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/editing_tools.html
+  Content:
+Inspector Tools #
+Physics Inspector
+Simulation Data Visualizer
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7066872119903564)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/utilities/debugging/index.html
+  Content:
+Profiling #
+Profiling Performance Using Tracy
+- [12] [merged] Tutorial Advanced Data Logging [rag_isaacsim_e5] (type=tutorial, rel=0.6980892419815063)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Using the DataLogger to save data.
+Using the DataLogger to replay data.

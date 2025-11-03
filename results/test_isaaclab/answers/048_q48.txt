@@ -1,0 +1,187 @@
+ID: q48
+Question: How to normalize and scale different reward components?
+
+Answer:
+The provided documentation does not directly address how to normalize and scale different reward components. However, it does provide some insight into how rewards can be structured and modified in a reinforcement learning environment, specifically within the context of the IsaacLab framework.
+
+### Reward Function Design
+
+1. **Combining Rewards**: 
+   - The documentation suggests that rewards can be combined using operations like addition or multiplication. For instance, combining forward motion with alignment can be done using multiplication to enforce that both conditions must be met to receive a reward.
+
+2. **Handling Negative Rewards**: 
+   - When designing rewards, especially those that can have negative values (such as alignment which can range from -1 to 1), it's important to ensure that these do not lead to undesirable behaviors. The documentation mentions using the exponential function to map negative values closer to zero, effectively normalizing the reward to ensure positive reinforcement for desired behaviors.
+
+3. **Example of Scaling with Exponential Function**:
+   - The alignment reward is converted to a positive scale using the exponential function, which suppresses large negative values. This ensures that misalignment does not contribute significantly to the reward, aligning behavior with desired outcomes.
+
+   ```python
+   def _get_rewards(self) -> torch.Tensor:
+       forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+       alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+       total_reward = forward_reward * torch.exp(alignment_reward)
+       return total_reward
+   ```
+
+### General Tips for Normalizing and Scaling Rewards
+
+- **Normalization**: If reward components are on different scales, consider normalizing them to a common scale (e.g., [0, 1]) before combining them. This can be done by dividing by the maximum possible value or using a statistical normalization (e.g., z-score).
+
+- **Scaling**: If certain reward components are more critical to the task, they can be scaled by multiplying by a weight factor to emphasize their importance.
+
+- **Avoiding Degenerate Solutions**: When designing reward functions, be mindful of potential degenerate solutions where undesired behavior might still yield high rewards. Use mathematical transformations like squaring, exponential, or absolute functions to mitigate such issues.
+
+If you have a specific scenario in mind, please provide more details, and I can help tailor the approach to your needs.
+
+Sources:
+  - Exploring the RL problem (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Function  Quat 8H 1Abe91B065A40C41A5587150796F477Bbd (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Exploring the RL problem [rag_isaaclab3] (type=reference, rel=0.636970579624176)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Reward and Observation Tuning #
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible.  This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+
+    dot = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    cross = torch.cross(self.forwards, self.commands, dim=-1)[:,-1].reshape(-1,1)
+    forward_speed = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    obs = torch.hstack((dot, cross, forward_speed))
+
+    observations = {"policy": obs}
+    return observations
+```
+We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed.
+The dot or inner product tells us how aligned two vectors are as a single scalar quantity.  If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative.  If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment.
+The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector.  The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right.
+Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance!
+It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still!
+Another rule of thumb for training is to reduce and simplify the reward function as much as possible.  Terms in the reward behave similarly to
+the logical âORâ operation.  In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*alignment_reward
+    return total_reward
+```
+Now we will only get rewarded for driving forward if our alignment reward is non zero.  Letâs see what kind of result this produces!
+It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function.  In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function.
+Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this!
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*torch.exp(alignment_reward)
+    return total_reward
+```
+Now when we train, the Jetbots will turn to always drive towards the command in the forward direction!
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6367474794387817)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Fixed missing actuator indices in randomize_actuator_gains()
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.627036988735199)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Tuned the observations and rewards for Isaac-Lift-Franka-v0 environment.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6238256096839905)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Made modifications to isaaclab.envs.mdp.image() to handle image normalization for normal maps.
+- [5] [merged] Function  Quat 8H 1Abe91B065A40C41A5587150796F477Bbd [rag_isaacsim_api3] (type=api, rel=0.6575251817703247)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1abe91b065a40c41a5587150796f477bbd.html
+  Content:
+Normalize #
+Normalize
+- [6] [merged] Function  Maths 8H 1A1Cffc046693Bcfdd28Adb105E3649D62 [rag_isaacsim_api3] (type=api, rel=0.6247959136962891)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a1cffc046693bcfdd28adb105e3649d62.html
+  Content:
+NormalizePlane #
+NormalizePlane
+- [7] [merged] Ognisaacscaletofromstageunit [rag_isaacsim_api3] (type=reference, rel=0.6037498116493225)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacScaleToFromStageUnit.html
+  Content:
+Scale To/From Stage Units #
+This node converts meters to/from stage units
+- [8] [merged] Function Extensions 2Isaacsim 8Core 8Includes 2Include 2Isaacsim 2Core 2Includes 2 Math 8H 1A333Caf79C412Bb1D6F444Be4841D2C8C [rag_isaacsim_api3] (type=api, rel=0.6016556620597839)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function_extensions_2isaacsim_8core_8includes_2include_2isaacsim_2core_2includes_2_math_8h_1a333caf79c412bb1d6f444be4841d2c8c.html
+  Content:
+normalize #
+Fully qualified name: isaacsim::core::includes::math::normalize
+isaacsim::core::includes::math:: normalize
+Normalizes a 3D vector to unit length.
+Scales the vector so its magnitude becomes 1. Returns zero vector if input magnitude is 0.
+q â [in] Input vector
+carb::Float3 Normalized vector
+- [9] [merged] Intro To Usd [rag_isaacsim3] (type=reference, rel=0.6236564517021179)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/intro_to_usd.html
+  Content:
+Learning Objectives #
+This tutorial covers how to:
+save USD stages
+load and reference existing USD stages
+Organize stage tree hierarchy
+- [10] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.5930842757225037)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Learning Objectives #
+After completing this tutorial, you will understand how to:
+Use pre-built behavior scripts for common synthetic data generation tasks, including: Location Randomizer - randomizes prim positions within specified bounds for object placement variety Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets Look At Behavior - makes prims continuously face target locations or other prims for camera tracking Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions Texture Randomizer - applies random textures to materials for increased visual variety Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Location Randomizer - randomizes prim positions within specified bounds for object placement variety
+Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets
+Look At Behavior - makes prims continuously face target locations or other prims for camera tracking
+Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions
+Texture Randomizer - applies random textures to materials for increased visual variety
+Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Understand behavior script architecture - how modular Python scripts attach to prims and can be customized through exposed USD attributes, with configurable parameters like update intervals and randomization ranges
+Control behavior execution - configure behaviors to run on timeline events (start, update, stop) or trigger them independently using custom events for advanced workflows
+Create custom behavior scripts - develop your own behaviors using the provided templates and base classes for specific synthetic data generation needs
+Build complex SDG pipelines - combine multiple behaviors, simulations, and events to create sophisticated data generation workflows, such as physics-based object stacking followed by automated data capture
+- [11] [merged] Index [rag_isaacsim3] (type=reference, rel=0.5905044078826904)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/index.html
+  Content:
+USD #
+OpenUSD Fundamentals
+Working with USD
+USD Tools
+Robot Schema
+Composing Robots
+Applying the Robot Schema
+Parsing Robot Structure
+Asset Structure
+- [12] [merged] Tutorial Replicator Augmentation [rag_isaacsim3] (type=tutorial, rel=0.5825871229171753)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_augmentation.html
+  Content:
+Data Augmentation #
+Example of using Isaac Sim and Replicator to capture augmented synthetic data.

@@ -1,0 +1,95 @@
+ID: q16
+Question: How to implement compliant control with robot.set_gains()?
+
+Answer:
+The provided documentation does not specifically mention the use of `robot.set_gains()` for implementing compliant control. However, it does provide information on setting compliant contact gains using a different method.
+
+### Setting Compliant Contact Gains
+
+Based on the provided documents, compliant control can be achieved by setting compliant contact gains for the robot using stiffness and damping parameters. Here's how you can do it:
+
+```python
+# Example to set the same compliant contact gains (stiffness: 100.0, damping: 10.0) for all primitives
+prims.set_compliant_contact_gains(
+    stiffnesses=[100.0],
+    dampings=[10.0]
+)
+```
+
+### Explanation
+
+- **Stiffness and Damping**: These parameters define how the robot should react to contacts. Higher stiffness means the robot will resist deformation more, while higher damping means the robot will reduce oscillations.
+  
+- **Usage**: The above method, `set_compliant_contact_gains`, appears to be applicable for setting the gains for all primitives in the simulation, which would affect how each component of the robot responds to interactions.
+
+### Note
+
+Since there is no mention of `robot.set_gains()` in the context of compliant control within the provided documentation, it's possible that this function is not directly used for this purpose or is not documented in the sections provided. If you have access to more comprehensive documentation or support resources, you might find further details on `robot.set_gains()`. If not, using the method shown above is a valid approach to achieve compliant control.
+
+Sources:
+  - Interacting with an articulation (tutorial) [rag_isaaclab2]
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Interacting with an articulation [rag_isaaclab2] (type=tutorial, rel=0.7714728713035583)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html
+  Content:
+# -- apply action to the robot
+
+robot.
+set_joint_effort_target(
+efforts
+)
+- [2] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7539736032485962)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+robot.
+set_joint_effort_target(
+joint_efforts, joint_ids
+=
+arm_joint_ids
+)
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7777118682861328)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.experimental.materials/docs/index.html
+  Content:
+```
+>>> 
+# set same compliant contact gains(stiffnesses: 100.0, dampings: 10.0) for all prims
+
+>>> 
+prims.
+set_compliant_contact_gains(
+stiffnesses
+=
+[
+100.0
+],
+ 
+dampings
+=
+[
+10.0
+])
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7777118682861328)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.experimental.materials/docs/api.html
+  Content:
+```
+>>> 
+# set same compliant contact gains(stiffnesses: 100.0, dampings: 10.0) for all prims
+
+>>> 
+prims.
+set_compliant_contact_gains(
+stiffnesses
+=
+[
+100.0
+],
+ 
+dampings
+=
+[
+10.0
+])

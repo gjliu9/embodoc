@@ -1,0 +1,205 @@
+ID: q57
+Question: How to get debug information and visualization data from environment?
+
+Answer:
+To get debug information and visualization data from the environment in IsaacLab, you can utilize several tools and APIs as described in the provided documentation. Below are the steps and components involved:
+
+### 1. Debug Visualization Utilities
+
+#### ActionManager
+- The `isaaclab.managers.ActionManager` class includes added debug visualization utilities. This can be useful when you need to visualize actions within your environment.
+
+#### Command Generators
+- The `isaaclab.command_generators.CommandGeneratorBase` has been updated to include a debug visualization callback. This allows command generators to handle visualization similarly to sensors and robots.
+
+### 2. Debug Drawing API
+
+- The Debug Drawing Extension API in Isaac Sim is particularly useful for visualizing geometry within the Viewport. This visualization is purely visual and does not affect the physics scene, making it performance-efficient.
+
+#### Example Code for DebugDraw
+Here's a snippet demonstrating how to create and update geometry using the DebugDraw API:
+
+```python
+import random
+from isaacsim.util.debug_draw import _debug_draw
+
+class Example():
+    def create(self):
+        self.draw = _debug_draw.acquire_debug_draw_interface()
+        N = 500
+        self.point_list = [(random.uniform(-2.0, 2.0), random.uniform(-0.1, 0.1), random.uniform(-1.0, 1.0)) for _ in range(N)]
+        self.color_list = [(random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, 1), 1) for _ in range(N)]
+        self.size_list = [10.0 for _ in range(N)]
+
+    def update(self):
+        # Modify the point list
+        for i in range(len(self.point_list)):
+            self.point_list[i] = (random.uniform(-2.0, 2.0), random.uniform(-0.1, 0.1), random.uniform(-1.0, 1.0))
+
+        # Draw the points
+        self.draw.clear_points()
+        self.draw.draw_points(self.point_list, self.color_list, self.size_list)
+
+import asyncio
+import omni
+
+example = Example()
+example.create()
+
+async def update_points():
+    # Update 10 times, waiting 10 frames between each update
+    for _ in range(10):
+        for _ in range(10):
+            await omni.kit.app.get_app().next_update_async()
+        example.update()
+
+asyncio.ensure_future(update_points())
+```
+
+### 3. Visualization Tools
+
+#### Simulation Data Visualizer
+- The Simulation Data Visualizer is one of the tools available in Isaac Sim for visualizing simulation data, including physics and sensor data.
+
+#### Physics Debug Window
+- The Physics Debug Window can be used for inspecting and debugging the physics simulation within the environment.
+
+### 4. Installation for Trajectory Visualization
+
+- For trajectory visualization during development, you can install the `rerun-sdk`:
+
+```bash
+pip install rerun-sdk==0.23
+```
+
+### Conclusion
+
+By utilizing the ActionManager, CommandGeneratorBase, DebugDraw API, and the available visualization tools like the Simulation Data Visualizer and Physics Debug Window, you can effectively gather and visualize debug information within your IsaacLab environment.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - SkillGen for Automated Demonstration Generation (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Api (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7122235298156738)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added debug visualization utilities in the isaaclab.managers.ActionManager class.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6761875152587891)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.command_generators.CommandGeneratorBase to register a debug visualization
+callback similar to how sensors and robots handle visualization.
+- [3] [merged] SkillGen for Automated Demonstration Generation [rag_isaaclab3] (type=reference, rel=0.6756383776664734)
+  URL: http://localhost:8090/source/overview/imitation-learning/skillgen.html
+  Content:
+Step 3: Install Rerun #
+For trajectory visualization during development:
+```
+pip install rerun-sdk==0.23
+```
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6698083281517029)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Changed the behavior of setting up debug visualization for assets, sensors and command generators.
+Earlier it was raising an error if debug visualization was not enabled in the configuration object.
+Now it checks whether debug visualization is implemented and only sets up the callback if it is
+implemented.
+- [5] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.6624806523323059)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/extsbuild/isaacsim.util.debug_draw/docs/api.html
+  Content:
+Python API #
+DebugDraw
+- [6] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6624806523323059)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/extsbuild/isaacsim.util.debug_draw/docs/index.html
+  Content:
+Python API #
+DebugDraw
+- [7] [merged] Ognisaacreadenvvar [rag_isaacsim_api3] (type=reference, rel=0.6550038456916809)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadEnvVar.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Output Value ( outputs:value )
+string
+Output OS environment variable value, returns empty string if variable is not found
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6475989818572998)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/extsbuild/isaacsim.util.debug_draw/docs/index.html
+  Content:
+[isaacsim.util.debug_draw] Isaac Sim Debug Drawing #
+Version : 3.1.0
+Persistent Debug Drawing Helpers
+- [9] [merged] Editing Tools [rag_isaacsim3] (type=reference, rel=0.7213257551193237)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/editing_tools.html
+  Content:
+Inspector Tools #
+Physics Inspector
+Simulation Data Visualizer
+- [10] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6868130564689636)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/index.html
+  Content:
+Tools #
+Physics Simulation Management
+Physics Inspector
+Physics Static Collision Extension
+Simulation Data Visualizer
+Physics Debug Window
+- [11] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6748723983764648)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/utilities/debugging/index.html
+  Content:
+Debugging #
+Isaac Sim supports several debugging extensions for visualization and inspection, including:
+Debug Drawing Extension API
+Omniverse Commands Tool Extension
+Debugging With Visual Studio Code
+- [12] [merged] Util Snippets [rag_isaacsim3] (type=reference, rel=0.6664895415306091)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/util_snippets.html
+  Content:
+DebugDraw #
+The Debug Drawing Extension API API is useful for purely visualizing geometry in the Viewport. Geometry drawn with the debug_draw_interface cannot be rendered and does not interact with the physics scene. However, it is the most performance-efficient method of visualizing geometry.
+See the API documentation for complete usage information.
+Below are code snippets for how to create and update geometry visualed with DebugDraw :
+```
+ 1import random
+ 2from isaacsim.util.debug_draw import _debug_draw
+ 3
+ 4class Example():
+ 5    def create(self):
+ 6        self.draw = _debug_draw.acquire_debug_draw_interface()
+ 7        N = 500
+ 8        self.point_list = [(random.uniform(-2.0, 2.0), random.uniform(-0.1, 0.1), random.uniform(-1.0, 1.0)) for _ in range(N)]
+ 9        self.color_list = [(random.uniform(0, 1), random.uniform(0, 1), random.uniform(0, 1), 1) for _ in range(N)]
+10        self.size_list = [10.0 for _ in range(N)]
+11
+12    def update(self):
+13        # modify the point list
+14        for i in range(len(self.point_list)):
+15            self.point_list[i] = (random.uniform(-2.0, 2.0), random.uniform(-0.1, 0.1), random.uniform(-1.0, 1.0))
+16
+17        # draw the points
+18        self.draw.clear_points()
+19        self.draw.draw_points(self.point_list, self.color_list, self.size_list)
+20
+21import asyncio
+22import omni
+23example = Example()
+24example.create()
+25
+26async def update_points():
+27    # Update 10 times, waiting 10 frames between each update
+28    for _ in range(10):
+29        for _ in range(10):
+30            await omni.kit.app.get_app().next_update_async()
+31        example.update()
+32
+33asyncio.ensure_future(update_points())
+```

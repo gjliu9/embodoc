@@ -1,0 +1,111 @@
+ID: q6
+Question: How to access robot.data.projected_gravity for estimating robot tilt?
+
+Answer:
+The provided documentation does not contain specific information on accessing `robot.data.projected_gravity` for estimating robot tilt. There are references to related functionalities, such as `body_projected_gravity_b()` mentioned in Document 1, but no detailed instructions or examples on how to use `robot.data.projected_gravity`.
+
+To proceed with estimating robot tilt using projected gravity, you may need to explore other parts of your framework not covered in the provided documentation. Look for references to gravity projection methods in your framework's API or consult additional resources or support channels provided by IsaacLab.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Ognisaacreadimu (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7654961347579956)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added body_pose_w()
+Added body_projected_gravity_b()
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.75562584400177)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+New Isaac-PickPlace-GR1T2-WaistEnabled-Abs-v0 environment that enables the waist degrees-of-freedom for the GR1T2 robot.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7553642392158508)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added base yaw heading and body acceleration into isaaclab.assets.RigidObjectData class.
+These quantities are computed inside the RigidObject class.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7499033808708191)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Updated pink inverse kinematics controller configuration for the following tasks ( Isaac-PickPlace-GR1T2 , Isaac-NutPour-GR1T2 , Isaac-ExhaustPipe-GR1T2 )
+to increase end-effector tracking accuracy and speed. Also added a null-space regularizer that enables turning on of waist degrees-of-freedom without
+the robot control drifting to a bending posture.
+Tuned the pink inverse kinematics controller and joint PD controllers for the following tasks ( Isaac-PickPlace-GR1T2 , Isaac-NutPour-GR1T2 , Isaac-ExhaustPipe-GR1T2 )
+to improve the end-effector tracking accuracy and speed. Achieving position and orientation accuracy test within (2 mm, 1 degree) .
+- [5] [merged] Ognisaacreadimu [rag_isaacsim_api_e5] (type=reference, rel=0.7471188902854919)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [6] [merged] Ognholonomicrobotusdsetup [rag_isaacsim_api_e5] (type=reference, rel=0.7403342127799988)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicRobotUsdSetup.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Com Prim ( inputs:comPrim )
+target
+prim for the center of mass xform
+None
+Com Prim Path ( inputs:comPrimPath )
+token
+prim path to the robotâs center of mass xform
+Robot Prim ( inputs:robotPrim )
+target
+prim for the robotâs articulation root
+None
+Robot Prim Path ( inputs:robotPrimPath )
+token
+prim path to the robotâs articulation root link when usdPath is true
+Use Path ( inputs:usePath )
+bool
+use prim path instead of prim target
+False
+- [7] [merged] Ogncheckgoal2D [rag_isaacsim_api_e5] (type=reference, rel=0.7394061088562012)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Installation #
+To use this node enable isaacsim.robot.wheeled_robots in the Extension Manager.
+- [8] [merged] Ogndifferentialcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7394061088562012)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnDifferentialController.html
+  Content:
+Installation #
+To use this node enable isaacsim.robot.wheeled_robots in the Extension Manager.
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7545555830001831)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Tips and Deep Dives #
+Robot Simulation Tips
+Useful Links
+- [10] [merged] Tutorial Ros2 Turtlebot [rag_isaacsim_e5] (type=tutorial, rel=0.7473775148391724)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_turtlebot.html
+  Content:
+Further Learning #
+More details URDF Importer Extension .
+More details on world building Tutorial 3: Articulate a Basic Robot .
+More details about Gain Tuner Extension and Physics Inspector .
+- [11] [merged] Robot Wizard Tutorials [rag_isaacsim_e5] (type=reference, rel=0.7450774312019348)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/robot_wizard_tutorials.html
+  Content:
+Next Steps #
+Gain Tuner Extension
+Robot Assembler
+Tutorial: Export URDF
+- [12] [merged] Manipulators Robot Description Editor [rag_isaacsim_e5] (type=reference, rel=0.7450435757637024)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_robot_description_editor.html
+  Content:
+Further Learning #
+To get the robot moving around with Lula algorithms, review the following tutorials:
+Configuring RMPflow for a New Manipulator
+Lula Kinematics Solver
+Lula Trajectory Generator

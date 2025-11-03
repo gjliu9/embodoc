@@ -1,0 +1,365 @@
+ID: q50
+Question: How to compute success rate and sparse success rewards?
+
+Answer:
+The provided documentation does not specifically address how to compute success rates or sparse success rewards. However, I can provide some general guidance on how these concepts are typically implemented in reinforcement learning environments.
+
+### Success Rate
+
+The **success rate** in a reinforcement learning environment is generally calculated as the ratio of successful episodes to the total number of episodes over a given period of time. To compute the success rate, you can follow these steps:
+
+1. **Define Success Criteria**: First, you need to define what constitutes a "successful" episode in your environment. This could be based on reaching a specific goal state, achieving a certain level of reward, or meeting other task-specific criteria.
+
+2. **Track Episodes**: During training or evaluation, keep a count of how many episodes meet the success criteria.
+
+3. **Calculate Success Rate**: Divide the number of successful episodes by the total number of episodes. For example:
+
+    ```python
+    success_rate = successful_episodes / total_episodes
+    ```
+
+### Sparse Success Rewards
+
+**Sparse success rewards** refer to a reward structure where significant rewards are given only at specific points, typically when a task is successfully completed, rather than providing continuous feedback. To implement sparse success rewards, you can:
+
+1. **Define Reward Function**: Modify your reward function to provide a significant reward only when the success criteria are met. In the reward function, check if the success criteria are fulfilled and assign a large reward value when they are.
+
+2. **Example**: Assuming a binary success condition that sets a success flag, your reward function might look like this:
+
+    ```python
+    def _get_rewards(self) -> torch.Tensor:
+        # Default reward is zero
+        reward = torch.zeros_like(self.some_tensor)
+        
+        # Check for success condition
+        success_condition = (self.some_criteria_met == True)
+        
+        # Assign a large reward for success
+        reward = torch.where(success_condition, torch.ones_like(reward) * success_reward_value, reward)
+        
+        return reward
+    ```
+
+In this example, `success_reward_value` is the large reward given for achieving the task successfully, and `self.some_criteria_met` is a boolean tensor indicating whether each environment instance met the success criteria.
+
+### Conclusion
+
+While the documentation doesn't explicitly cover these topics, the concepts of computing success rates and implementing sparse success rewards are standard practices in reinforcement learning. You can adapt these general guidelines to your specific environment and task in Isaac Lab or any other RL framework. If further details specific to Isaac Lab are required, additional documentation or examples from the framework may be needed.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7640196084976196)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7579010128974915)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7506354451179504)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7506216168403625)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7225344181060791)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7191569209098816)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [7] [merged] Ognisaactimesplitter [rag_isaacsim_api_e5] (type=reference, rel=0.7124485373497009)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacTimeSplitter.html
+  Content:
+Isaac Time Splitter #
+Spit time values
+- [8] [merged] Ogndope [rag_isaacsim_api_e5] (type=reference, rel=0.7043933868408203)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.writers/docs/ogn/OgnDope.html
+  Content:
+Dope #
+Gets poses of assets as required by ground truth file for DOPE training
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7435727119445801)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [10] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7260178923606873)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_action #
+This function will compute the action from the observation.
+- [11] [merged] Tutorial Cortex 5 Ur10 Bin Stacking [rag_isaacsim_e5] (type=tutorial, rel=0.7218174934387207)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_5_ur10_bin_stacking.html
+  Content:
+Robustness reactivity on placement #
+The bin attachment to the end-effector and the stacking alignment of the bins are both physically
+simulated. Just blindly grasping and moving the bin to a target without adjusting for errors will
+result in slightly misaligned bins which donât rest against each other correctly. Since weâre using
+a reactive motion generator (RMPflow), implementing reactive adjustments is straightforward. In ReachToPlace the adjustments are made every cycle in the step() method:
+```
+class ReachToPlace(MoveWithNavObs):
+    ...
+    def step(self):
+        if self.bin_under is not None:
+            bin_under_p, _ = self.bin_under.bin_obj.get_world_pose()
+            bin_grasped_p, _ = self.context.active_bin.bin_obj.get_world_pose()
+            xy_err = bin_under_p[:2] - bin_grasped_p[:2]
+            if np.linalg.norm(xy_err) < 0.02:
+                self.target_p[:2] += 0.1 * (bin_under_p[:2] - bin_grasped_p[:2])
+
+        target_pose = PosePq(self.target_p, math_util.matrix_to_quat(self.target_R))
+
+        approach_params = ApproachParams(direction=0.15 * np.array([0.0, 0.0, -1.0]), std_dev=0.005)
+        posture_config = self.context.robot.default_config
+        self.update_command(
+            MotionCommand(target_pose=target_pose, approach_params=approach_params, posture_config=posture_config)
+        )
+```
+If weâre placing a bin on top of another bin ( bin_under ) this code adjusts the end-effector
+target based on the xy position alignment error between the bin in the gripper and the bin under
+it. (The orientational alignment generally is already sufficient for successful placement.)
+Additionally, RMPflow is configured to take reactive state feedback from the simulator, and we use
+tight approach parameters for reaching the target ( std_dev=0.005 ) so it needs to follow a narrow
+funnel on approach. If the bin is misaligned on first approach, the bin physics will shove the
+end-effector out of that funnel and itâll attempt the approach again.
+In combination, this gets the robot to reactively adjust the positioning of the bin and retry the
+approach (repeatedly if needed) until it gets it right. Often the adjustment process is sufficient,
+but periodically it needs to retry the approach. Usually a single retry suffices. This is a subtle
+behavior and the code is concise, but itâs the difference between approximately 85% successful bin
+placement and 100% success.
+- [12] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7171573638916016)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Tips and Deep Dives #
+Robot Simulation Tips
+Useful Links

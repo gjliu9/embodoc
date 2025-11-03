@@ -1,0 +1,729 @@
+ID: q9
+Question: How to check if joints are within limits using torch.clamp or comparison operators?
+
+Answer:
+The provided documentation does not explicitly describe how to check if joints are within limits using `torch.clamp` or comparison operators. However, I can guide you on how you might achieve this using PyTorch if you have the joint limits and joint positions.
+
+### Using `torch.clamp`
+
+`torch.clamp` can be used to restrict the values of a tensor to a specified range. If you want to ensure that joint positions are within a certain limit, you can clamp them as follows:
+
+```python
+import torch
+
+# Example joint positions
+joint_positions = torch.tensor([1.5, -2.0, 3.0, 4.5])
+
+# Define joint limits
+lower_limits = torch.tensor([-1.0, -1.5, 0.0, 2.0])
+upper_limits = torch.tensor([1.0, 1.5, 2.5, 4.0])
+
+# Clamp the joint positions
+clamped_positions = torch.clamp(joint_positions, min=lower_limits, max=upper_limits)
+
+print("Clamped Joint Positions:", clamped_positions)
+```
+
+### Using Comparison Operators
+
+If you want to check whether the joint positions are within the specified limits using comparison operators, you can do so as follows:
+
+```python
+# Example joint positions
+joint_positions = torch.tensor([1.5, -2.0, 3.0, 4.5])
+
+# Define joint limits
+lower_limits = torch.tensor([-1.0, -1.5, 0.0, 2.0])
+upper_limits = torch.tensor([1.0, 1.5, 2.5, 4.0])
+
+# Check if within limits
+within_limits = (joint_positions >= lower_limits) & (joint_positions <= upper_limits)
+
+print("Joints within limits:", within_limits)
+```
+
+### Explanation
+
+- **`torch.clamp`**: This function modifies the joint positions to ensure they fall within the given lower and upper limits. If a joint position is below the lower limit, it is set to the lower limit; if it's above the upper limit, it's set to the upper limit.
+
+- **Comparison Operators**: This approach checks each joint position against its respective lower and upper limits, returning a boolean tensor indicating whether each position is within the limits. 
+
+These methods allow you to manage and verify joint positions effectively. If you need more specific guidance based on the framework you are using, additional context or documentation would be helpful.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - isaaclab.actuators (api) [rag_isaaclab]
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - Extensions Changelog (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.6291771531105042)
+  URL: http://localhost:8090/source/refs/changelog.html#id32
+  Content:
+Fixed # Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+- [2] [merged] isaaclab.actuators [rag_isaaclab] (type=api, rel=0.6125943660736084)
+  URL: http://localhost:8090/source/api/lab/isaaclab.actuators.html#delayed-pd-actuator
+  Content:
+Bases: IdealPDActuator
+Ideal PD actuator with delayed command application.
+This class extends the IdealPDActuator class by adding a delay to the actuator commands. The delay
+is implemented using a circular buffer that stores the actuator commands for a certain number of physics steps.
+The most recent actuation value is pushed to the buffer at every physics step, but the final actuation value
+applied to the simulation is lagged by a certain number of physics steps.
+The amount of time lag is configurable and can be set to a random value between the minimum and maximum time
+lag bounds at every reset. The minimum and maximum time lag values are set in the configuration instance passed
+to the class.
+Attributes:
+cfg The configuration for the actuator model. is_implicit_model Flag indicating if the actuator is an implicit or explicit actuator model. joint_indices Articulation's joint indices that are part of the group. joint_names Articulation's joint names that are part of the group. num_joints Number of actuators in the group. computed_effort The computed effort for the actuator group. applied_effort The applied effort for the actuator group. effort_limit The effort limit for the actuator group. effort_limit_sim The effort limit for the actuator group in the simulation. velocity_limit The velocity limit for the actuator group. velocity_limit_sim The velocity limit for the actuator group in the simulation. stiffness The stiffness (P gain) of the PD controller. damping The damping (D gain) of the PD controller. armature The armature of the actuator joints. friction The joint static friction of the actuator joints. dynamic_friction The joint dynamic friction of the actuator joints. viscous_friction The joint viscous friction of the actuator joints.
+cfg
+The configuration for the actuator model.
+is_implicit_model
+Flag indicating if the actuator is an implicit or explicit actuator model.
+joint_indices
+Articulation's joint indices that are part of the group.
+joint_names
+Articulation's joint names that are part of the group.
+num_joints
+Number of actuators in the group.
+computed_effort
+The computed effort for the actuator group.
+applied_effort
+The applied effort for the actuator group.
+effort_limit
+The effort limit for the actuator group.
+effort_limit_sim
+The effort limit for the actuator group in the simulation.
+velocity_limit
+The velocity limit for the actuator group.
+velocity_limit_sim
+The velocity limit for the actuator group in the simulation.
+stiffness
+The stiffness (P gain) of the PD controller.
+damping
+The damping (D gain) of the PD controller.
+armature
+The armature of the actuator joints.
+friction
+The joint static friction of the actuator joints.
+dynamic_friction
+The joint dynamic friction of the actuator joints.
+viscous_friction
+The joint viscous friction of the actuator joints.
+Methods:
+__init__ (cfg,Â *args,Â **kwargs) Initialize the actuator. reset (env_ids) Reset the internals within the group. compute (control_action,Â joint_pos,Â joint_vel) Process the actuator group actions and compute the articulation actions.
+__init__ (cfg,Â *args,Â **kwargs)
+Initialize the actuator.
+reset (env_ids)
+Reset the internals within the group.
+compute (control_action,Â joint_pos,Â joint_vel)
+Process the actuator group actions and compute the articulation actions.
+The configuration for the actuator model.
+Initialize the actuator.
+The actuator parameters are parsed from the configuration and stored as buffers. If the parameters
+are not specified in the configuration, then their values provided in the constructor are used.
+Note The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model.
+Note
+The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model.
+cfg â The configuration of the actuator model.
+cfg â The configuration of the actuator model.
+joint_names â The joint names in the articulation.
+joint_names â The joint names in the articulation.
+joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group.
+joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group.
+num_envs â Number of articulations in the view.
+num_envs â Number of articulations in the view.
+device â Device used for processing.
+device â Device used for processing.
+stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+Reset the internals within the group.
+env_ids â List of environment IDs to reset.
+Process the actuator group actions and compute the articulation actions.
+It computes the articulation actions based on the actuator model type
+control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts.
+control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts.
+joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints).
+joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints).
+joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints).
+joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints).
+The computed desired joint positions, joint velocities and joint efforts.
+Flag indicating if the actuator is an implicit or explicit actuator model.
+If a class inherits from ImplicitActuator , then this flag should be set to True .
+Articulationâs joint indices that are part of the group.
+Note If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons.
+Note
+If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons.
+Articulationâs joint names that are part of the group.
+Number of actuators in the group.
+The computed effort for the actuator group. Shape is (num_envs, num_joints).
+The applied effort for the actuator group. Shape is (num_envs, num_joints).
+This is the effort obtained after clipping the computed_effort based on the
+actuator characteristics.
+The effort limit for the actuator group. Shape is (num_envs, num_joints).
+For implicit actuators, the effort_limit and effort_limit_sim are the same.
+The effort limit for the actuator group in the simulation. Shape is (num_envs, num_joints).
+For implicit actuators, the effort_limit and effort_limit_sim are the same.
+The velocity limit for the actuator group. Shape is (num_envs, num_joints).
+For implicit actuators, the velocity_limit and velocity_limit_sim are the same.
+The velocity limit for the actuator group in the simulation. Shape is (num_envs, num_joints).
+For implicit actuators, the velocity_limit and velocity_limit_sim are the same.
+The stiffness (P gain) of the PD controller. Shape is (num_envs, num_joints).
+The damping (D gain) of the PD controller. Shape is (num_envs, num_joints).
+The armature of the actuator joints. Shape is (num_envs, num_joints).
+The joint static friction of the actuator joints. Shape is (num_envs, num_joints).
+The joint dynamic friction of the actuator joints. Shape is (num_envs, num_joints).
+The joint viscous friction of the actuator joints. Shape is (num_envs, num_joints).
+Bases: IdealPDActuatorCfg
+Configuration for a delayed PD actuator.
+Attributes:
+joint_names_expr Articulation's joint names that are part of the group. effort_limit Force/Torque limit of the joints in the group. velocity_limit Velocity limit of the joints in the group. effort_limit_sim Effort limit of the joints in the group applied to the simulation physics solver. velocity_limit_sim Velocity limit of the joints in the group applied to the simulation physics solver. stiffness Stiffness gains (also known as p-gain) of the joints in the group. damping Damping gains (also known as d-gain) of the joints in the group. armature Armature of the joints in the group. friction The static friction coefficient of the joints in the group. dynamic_friction The dynamic friction coefficient of the joints in the group. viscous_friction The viscous friction coefficient of the joints in the group. min_delay Minimum number of physics time-steps with which the actuator command may be delayed. max_delay Maximum number of physics time-steps with which the actuator command may be delayed.
+joint_names_expr
+Articulation's joint names that are part of the group.
+effort_limit
+Force/Torque limit of the joints in the group.
+velocity_limit
+Velocity limit of the joints in the group.
+effort_limit_sim
+Effort limit of the joints in the group applied to the simulation physics solver.
+velocity_limit_sim
+Velocity limit of the joints in the group applied to the simulation physics solver.
+stiffness
+Stiffness gains (also known as p-gain) of the joints in the group.
+damping
+Damping gains (also known as d-gain) of the joints in the group.
+armature
+Armature of the joints in the group.
+friction
+The static friction coefficient of the joints in the group.
+dynamic_friction
+The dynamic friction coefficient of the joints in the group.
+viscous_friction
+The viscous friction coefficient of the joints in the group.
+min_delay
+Minimum number of physics time-steps with which the actuator command may be delayed.
+max_delay
+Maximum number of physics time-steps with which the actuator command may be delayed.
+Articulationâs joint names that are part of the group.
+Note This can be a list of joint names or a list of regex expressions (e.g. â.*â).
+Note
+This can be a list of joint names or a list of regex expressions (e.g. â.*â).
+Force/Torque limit of the joints in the group. Defaults to None.
+This limit is used to clip the computed torque sent to the simulation. If None, the
+limit is set to the value specified in the USD joint prim.
+Attention The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver. The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Attention
+The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver.
+The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Note For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive.
+Note
+For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive.
+Velocity limit of the joints in the group. Defaults to None.
+This limit is used by the actuator model. If None, the limit is set to the value specified
+in the USD joint prim.
+Attention The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver. The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Attention
+The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver.
+The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Note For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API.
+Note
+For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API.
+Effort limit of the joints in the group applied to the simulation physics solver. Defaults to None.
+The effort limit is used to constrain the computed joint efforts in the physics engine. If the
+computed effort exceeds this limit, the physics engine will clip the effort to this value.
+Since explicit actuators (e.g. DC motor), compute and clip the effort in the actuator model, this
+limit is by default set to a large value to prevent the physics engine from any additional clipping.
+However, at times, it may be necessary to set this limit to a smaller value as a safety measure.
+If None, the limit is resolved based on the type of actuator model:
+For implicit actuators, the limit is set to the value specified in the USD joint prim.
+For implicit actuators, the limit is set to the value specified in the USD joint prim.
+For explicit actuators, the limit is set to 1.0e9.
+For explicit actuators, the limit is set to 1.0e9.
+Velocity limit of the joints in the group applied to the simulation physics solver. Defaults to None.
+The velocity limit is used to constrain the joint velocities in the physics engine. The joint will only
+be able to reach this velocity if the jointâs effort limit is sufficiently large. If the joint is moving
+faster than this velocity, the physics engine will actually try to brake the joint to reach this velocity.
+If None, the limit is set to the value specified in the USD joint prim for both implicit and explicit actuators.
+Tip If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated.
+Tip
+If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated.
+Stiffness gains (also known as p-gain) of the joints in the group.
+The behavior of the stiffness is different for implicit and explicit actuators. For implicit actuators,
+the stiffness gets set into the physics engine directly. For explicit actuators, the stiffness is used
+by the actuator model to compute the joint efforts.
+If None, the stiffness is set to the value from the USD joint prim.
+Damping gains (also known as d-gain) of the joints in the group.
+The behavior of the damping is different for implicit and explicit actuators. For implicit actuators,
+the damping gets set into the physics engine directly. For explicit actuators, the damping gain is used
+by the actuator model to compute the joint efforts.
+If None, the damping is set to the value from the USD joint prim.
+Armature of the joints in the group. Defaults to None.
+The armature is directly added to the corresponding joint-space inertia. It helps improve the
+simulation stability by reducing the joint velocities.
+It is a physics engine solver parameter that gets set into the simulation.
+If None, the armature is set to the value from the USD joint prim.
+The static friction coefficient of the joints in the group. Defaults to None.
+The joint static friction is a unitless quantity. It relates the magnitude of the spatial force transmitted
+from the parent body to the child body to the maximal static friction force that may be applied by the solver
+to resist the joint motion.
+Mathematically, this means that: \(F_{resist} \leq \mu F_{spatial}\) , where \(F_{resist}\) is the resisting force applied by the solver and \(F_{spatial}\) is the spatial force
+transmitted from the parent body to the child body. The simulated static friction effect is therefore
+similar to static and Coulomb static friction.
+If None, the joint static friction is set to the value from the USD joint prim.
+The dynamic friction coefficient of the joints in the group. Defaults to None.
+The viscous friction coefficient of the joints in the group. Defaults to None.
+Minimum number of physics time-steps with which the actuator command may be delayed. Defaults to 0.
+Maximum number of physics time-steps with which the actuator command may be delayed. Defaults to 0.
+Remotized PD Actuator # class isaaclab.actuators. RemotizedPDActuator [source] # Bases: DelayedPDActuator Ideal PD actuator with angle-dependent torque limits. This class extends the DelayedPDActuator class by adding angle-dependent torque limits to the actuator.
+The torque limits are applied by querying a lookup table describing the relationship between the joint angle
+and the maximum output torque. The lookup table is provided in the configuration instance passed to the class. The torque limits are interpolated based on the current joint positions and applied to the actuator commands. Methods: __init__ (cfg,Â joint_names,Â joint_ids,Â ...[,Â ...]) Initialize the actuator. reset (env_ids) Reset the internals within the group. compute (control_action,Â joint_pos,Â joint_vel) Process the actuator group actions and compute the articulation actions. Attributes: is_implicit_model Flag indicating if the actuator is an implicit or explicit actuator model. joint_indices Articulation's joint indices that are part of the group. joint_names Articulation's joint names that are part of the group. num_joints Number of actuators in the group. cfg The configuration for the actuator model. computed_effort The computed effort for the actuator group. applied_effort The applied effort for the actuator group. effort_limit The effort limit for the actuator group. effort_limit_sim The effort limit for the actuator group in the simulation. velocity_limit The velocity limit for the actuator group. velocity_limit_sim The velocity limit for the actuator group in the simulation. stiffness The stiffness (P gain) of the PD controller. damping The damping (D gain) of the PD controller. armature The armature of the actuator joints. friction The joint static friction of the actuator joints. dynamic_friction The joint dynamic friction of the actuator joints. viscous_friction The joint viscous friction of the actuator joints. __init__ ( cfg : RemotizedPDActuatorCfg , joint_names : list [ str ] , joint_ids : Sequence [ int ] , num_envs : int , device : str , stiffness : torch.Tensor | float = 0.0 , damping : torch.Tensor | float = 0.0 , armature : torch.Tensor | float = 0.0 , friction : torch.Tensor | float = 0.0 , dynamic_friction : torch.Tensor | float = 0.0 , viscous_friction : torch.Tensor | float = 0.0 , effort_limit : torch.Tensor | float = torch.inf , velocity_limit : torch.Tensor | float = torch.inf ) [source] # Initialize the actuator. The actuator parameters are parsed from the configuration and stored as buffers. If the parameters
+are not specified in the configuration, then their values provided in the constructor are used. Note The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model. Parameters : cfg â The configuration of the actuator model. joint_names â The joint names in the articulation. joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group. num_envs â Number of articulations in the view. device â Device used for processing. stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints). velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints). is_implicit_model : ClassVar [ bool ] = False # Flag indicating if the actuator is an implicit or explicit actuator model. If a class inherits from ImplicitActuator , then this flag should be set to True . property joint_indices : slice | torch.Tensor # Articulationâs joint indices that are part of the group. Note If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons. property joint_names : list [ str ] # Articulationâs joint names that are part of the group. property num_joints : int # Number of actuators in the group. reset ( env_ids : Sequence [ int ] ) # Reset the internals within the group. Parameters : env_ids â List of environment IDs to reset. cfg : DelayedPDActuatorCfg # The configuration for the actuator model. computed_effort : torch.Tensor # The computed effort for the actuator group. Shape is (num_envs, num_joints). applied_effort : torch.Tensor # The applied effort for the actuator group. Shape is (num_envs, num_joints). This is the effort obtained after clipping the computed_effort based on the
+actuator characteristics. effort_limit : torch.Tensor # The effort limit for the actuator group. Shape is (num_envs, num_joints). For implicit actuators, the effort_limit and effort_limit_sim are the same. effort_limit_sim : torch.Tensor # The effort limit for the actuator group in the simulation. Shape is (num_envs, num_joints). For implicit actuators, the effort_limit and effort_limit_sim are the same. velocity_limit : torch.Tensor # The velocity limit for the actuator group. Shape is (num_envs, num_joints). For implicit actuators, the velocity_limit and velocity_limit_sim are the same. velocity_limit_sim : torch.Tensor # The velocity limit for the actuator group in the simulation. Shape is (num_envs, num_joints). For implicit actuators, the velocity_limit and velocity_limit_sim are the same. stiffness : torch.Tensor # The stiffness (P gain) of the PD controller. Shape is (num_envs, num_joints). damping : torch.Tensor # The damping (D gain) of the PD controller. Shape is (num_envs, num_joints). armature : torch.Tensor # The armature of the actuator joints. Shape is (num_envs, num_joints). friction : torch.Tensor # The joint static friction of the actuator joints. Shape is (num_envs, num_joints). dynamic_friction : torch.Tensor # The joint dynamic friction of the actuator joints. Shape is (num_envs, num_joints). viscous_friction : torch.Tensor # The joint viscous friction of the actuator joints. Shape is (num_envs, num_joints). compute ( control_action : ArticulationActions , joint_pos : torch.Tensor , joint_vel : torch.Tensor ) → ArticulationActions [source] # Process the actuator group actions and compute the articulation actions. It computes the articulation actions based on the actuator model type Parameters : control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts. joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints). joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints). Returns : The computed desired joint positions, joint velocities and joint efforts. class isaaclab.actuators. RemotizedPDActuatorCfg [source] # Bases: DelayedPDActuatorCfg Configuration for a remotized PD actuator. Note The torque output limits for this actuator is derived from a linear interpolation of a lookup table
+in joint_parameter_lookup . This table describes the relationship between joint angles and
+the output torques. Attributes: joint_names_expr Articulation's joint names that are part of the group. effort_limit Force/Torque limit of the joints in the group. velocity_limit Velocity limit of the joints in the group. effort_limit_sim Effort limit of the joints in the group applied to the simulation physics solver. velocity_limit_sim Velocity limit of the joints in the group applied to the simulation physics solver. stiffness Stiffness gains (also known as p-gain) of the joints in the group. damping Damping gains (also known as d-gain) of the joints in the group. armature Armature of the joints in the group. friction The static friction coefficient of the joints in the group. dynamic_friction The dynamic friction coefficient of the joints in the group. viscous_friction The viscous friction coefficient of the joints in the group. min_delay Minimum number of physics time-steps with which the actuator command may be delayed. max_delay Maximum number of physics time-steps with which the actuator command may be delayed. joint_parameter_lookup Joint parameter lookup table. joint_names_expr : list [ str ] # Articulationâs joint names that are part of the group. Note This can be a list of joint names or a list of regex expressions (e.g. â.*â). effort_limit : dict [ str , float ] | float | None # Force/Torque limit of the joints in the group. Defaults to None. This limit is used to clip the computed torque sent to the simulation. If None, the
+limit is set to the value specified in the USD joint prim. Attention The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver. The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator . Note For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive. velocity_limit : dict [ str , float ] | float | None # Velocity limit of the joints in the group. Defaults to None. This limit is used by the actuator model. If None, the limit is set to the value specified
+in the USD joint prim. Attention The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver. The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator . Note For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API. effort_limit_sim : dict [ str , float ] | float | None # Effort limit of the joints in the group applied to the simulation physics solver. Defaults to None. The effort limit is used to constrain the computed joint efforts in the physics engine. If the
+computed effort exceeds this limit, the physics engine will clip the effort to this value. Since explicit actuators (e.g. DC motor), compute and clip the effort in the actuator model, this
+limit is by default set to a large value to prevent the physics engine from any additional clipping.
+However, at times, it may be necessary to set this limit to a smaller value as a safety measure. If None, the limit is resolved based on the type of actuator model: For implicit actuators, the limit is set to the value specified in the USD joint prim. For explicit actuators, the limit is set to 1.0e9. velocity_limit_sim : dict [ str , float ] | float | None # Velocity limit of the joints in the group applied to the simulation physics solver. Defaults to None. The velocity limit is used to constrain the joint velocities in the physics engine. The joint will only
+be able to reach this velocity if the jointâs effort limit is sufficiently large. If the joint is moving
+faster than this velocity, the physics engine will actually try to brake the joint to reach this velocity. If None, the limit is set to the value specified in the USD joint prim for both implicit and explicit actuators. Tip If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated. stiffness : dict [ str , float ] | float | None # Stiffness gains (also known as p-gain) of the joints in the group. The behavior of the stiffness is different for implicit and explicit actuators. For implicit actuators,
+the stiffness gets set into the physics engine directly. For explicit actuators, the stiffness is used
+by the actuator model to compute the joint efforts. If None, the stiffness is set to the value from the USD joint prim. damping : dict [ str , float ] | float | None # Damping gains (also known as d-gain) of the joints in the group. The behavior of the damping is different for implicit and explicit actuators. For implicit actuators,
+the damping gets set into the physics engine directly. For explicit actuators, the damping gain is used
+by the actuator model to compute the joint efforts. If None, the damping is set to the value from the USD joint prim. armature : dict [ str , float ] | float | None # Armature of the joints in the group. Defaults to None. The armature is directly added to the corresponding joint-space inertia. It helps improve the
+simulation stability by reducing the joint velocities. It is a physics engine solver parameter that gets set into the simulation. If None, the armature is set to the value from the USD joint prim. friction : dict [ str , float ] | float | None # The static friction coefficient of the joints in the group. Defaults to None. The joint static friction is a unitless quantity. It relates the magnitude of the spatial force transmitted
+from the parent body to the child body to the maximal static friction force that may be applied by the solver
+to resist the joint motion. Mathematically, this means that: \(F_{resist} \leq \mu F_{spatial}\) , where \(F_{resist}\) is the resisting force applied by the solver and \(F_{spatial}\) is the spatial force
+transmitted from the parent body to the child body. The simulated static friction effect is therefore
+similar to static and Coulomb static friction. If None, the joint static friction is set to the value from the USD joint prim. dynamic_friction : dict [ str , float ] | float | None # The dynamic friction coefficient of the joints in the group. Defaults to None. viscous_friction : dict [ str , float ] | float | None # The viscous friction coefficient of the joints in the group. Defaults to None. min_delay : int # Minimum number of physics time-steps with which the actuator command may be delayed. Defaults to 0. max_delay : int # Maximum number of physics time-steps with which the actuator command may be delayed. Defaults to 0. joint_parameter_lookup : list [ list [ float ] ] # Joint parameter lookup table. Shape is (num_lookup_points, 3). This tensor describes the relationship between the joint angle (rad), the transmission ratio (in/out),
+and the output torque (N*m). The table is used to interpolate the output torque based on the joint angle.
+- [3] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.6062533855438232)
+  URL: http://localhost:8090/source/refs/changelog.html#id33
+  Content:
+Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+0.45.2 (2025-08-18) # Added # Added get_IO_descriptors() to export the IO descriptors for the observation manager. Added io_descriptors_output_dir() to configure the directory to export the IO descriptors to. Added export_io_descriptors() to toggle the export of the IO descriptors. Added the option to export the Observation and Action of the managed environments into a YAML file. This can be used to more easily
+deploy policies trained in Isaac Lab.
+- [4] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.5966863632202148)
+  URL: http://localhost:8090/source/refs/changelog.html#id555
+  Content:
+Added clamping of joint positions and velocities in event terms for resetting joints. The simulation does not
+throw an error if the set values are out of their range. Hence, users are expected to clamp them before setting.
+Added clamping of joint positions and velocities in event terms for resetting joints. The simulation does not
+throw an error if the set values are out of their range. Hence, users are expected to clamp them before setting.
+Fixed isaaclab.envs.mdp.EMAJointPositionToLimitsActionCfg to smoothen the actions
+at environment frequency instead of simulation frequency.
+Fixed isaaclab.envs.mdp.EMAJointPositionToLimitsActionCfg to smoothen the actions
+at environment frequency instead of simulation frequency.
+Renamed the following functions in isaaclab.envs.mdp() to avoid confusions: Observation: joint_pos_norm() -> joint_pos_limit_normalized() Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction Termination: base_height() -> root_height_below_minimum() Termination: joint_pos_limit() -> joint_pos_out_of_limit() Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit() Termination: joint_vel_limit() -> joint_vel_out_of_limit() Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit() Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Renamed the following functions in isaaclab.envs.mdp() to avoid confusions:
+Observation: joint_pos_norm() -> joint_pos_limit_normalized()
+Observation: joint_pos_norm() -> joint_pos_limit_normalized()
+Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction
+Action: ExponentialMovingAverageJointPositionAction -> EMAJointPositionToLimitsAction
+Termination: base_height() -> root_height_below_minimum()
+Termination: base_height() -> root_height_below_minimum()
+Termination: joint_pos_limit() -> joint_pos_out_of_limit()
+Termination: joint_pos_limit() -> joint_pos_out_of_limit()
+Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit()
+Termination: joint_pos_manual_limit() -> joint_pos_out_of_manual_limit()
+Termination: joint_vel_limit() -> joint_vel_out_of_limit()
+Termination: joint_vel_limit() -> joint_vel_out_of_limit()
+Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit()
+Termination: joint_vel_manual_limit() -> joint_vel_out_of_manual_limit()
+Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Termination: joint_torque_limit() -> joint_effort_out_of_limit()
+Deprecated # Deprecated the function isaaclab.envs.mdp.add_body_mass() in favor of isaaclab.envs.mdp.randomize_rigid_body_mass() . This supports randomizing the mass based on different
+operations (add, scale, or set) and sampling distributions.
+- [5] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.5960493087768555)
+  URL: http://localhost:8090/source/refs/changelog.html#id31
+  Content:
+Added unit tests for sensor_base
+Added unit tests for sensor_base
+0.45.3 (2025-08-20) # Fixed # Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+- [6] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.612982988357544)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-joint-configuration
+  Content:
+The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint.
+To set the joint configurations:
+Left click on a joint such as left_hip_yaw for example.
+Left click on a joint such as left_hip_yaw for example.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+Note Remember to convert stiffness and damping to degrees.
+Note
+Remember to convert stiffness and damping to degrees.
+The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas:
+\[S_{deg} = S_{rad} \times \frac{\pi}{180}\]
+\[D_{deg} = D_{rad} \times \frac{\pi}{180}\]
+The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API.
+Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file.
+For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees.
+\[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\]
+Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Note
+Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+- [7] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6105621457099915)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#verify-joint-configuration
+  Content:
+To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration.
+Play the simulation.
+Play the simulation.
+Open the script editor by clicking on Window > Script Editor .
+Open the script editor by clicking on Window > Script Editor .
+Copy and paste the following snippet into the script editor.
+Copy and paste the following snippet into the script editor.
+Run the snippet by clicking on the Run button.
+Run the snippet by clicking on the Run button.
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+
+```
+1
+from
+ 
+isaacsim.core.prims
+ 
+import
+ 
+SingleArticulation
+
+2
+
+3
+prim_path
+ 
+=
+ 
+"/h1"
+
+4
+prim
+ 
+=
+ 
+SingleArticulation
+(
+prim_path
+=
+prim_path
+,
+ 
+name
+=
+"h1"
+)
+
+5
+print
+(
+prim
+.
+dof_names
+)
+
+6
+print
+(
+prim
+.
+dof_properties
+)
+
+```
+
+```
+['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow']
+
+[(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198)
+
+(0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198)
+
+(0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191)
+
+(0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191)
+
+(0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+]
+
+```
+
+The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file.
+For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 .
+Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+Note
+The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+- [8] [merged] Omnigraph Shortcuts [rag_isaacsim] (type=reference, rel=0.610199511051178)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html#omnigraph_shortcuts.html#use-the-gripper-controller
+  Content:
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately:
+Remove the joints that control the gripper from the arm controller graph.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+Validate that there is no conflict between the two graphs.
+previous Omnigraph next Custom Python Nodes
+previous Omnigraph
+previous
+Omnigraph
+next Custom Python Nodes
+next
+Custom Python Nodes
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page
+Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+Articulation Controllers Use the Articulation Controller
+Use the Articulation Controller
+Differential Controller Use the Differential Controller
+Use the Differential Controller
+Gripper Controller Use the Gripper Controller
+Use the Gripper Controller
+- [9] [merged] Manipulators Configure Rmpflow Denso [rag_isaacsim] (type=reference, rel=0.58757483959198)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_configure_rmpflow_denso.html#manipulators_configure_rmpflow_denso.html#template-rmpflow-config-yaml-file
+  Content:
+This tutorial focuses on three fields in this file:
+joint_limit_buffers introduces artificial joint limits around the joint limits stated in the robot URDF. The shape of the provided joint_limit_buffers must match the c-space given in the robot_description.yaml file. Imagining that the template robot has seven revolute joints, the given buffers of .01 on the seven c-space joints mean that RMPflow will drive the robot up to .01 radians from the joint limits given in the robot URDF. If the robot has prismatic joints, a value of .01 would be expressed implicitly in meters.
+joint_limit_buffers introduces artificial joint limits around the joint limits stated in the robot URDF. The shape of the provided joint_limit_buffers must match the c-space given in the robot_description.yaml file. Imagining that the template robot has seven revolute joints, the given buffers of .01 on the seven c-space joints mean that RMPflow will drive the robot up to .01 radians from the joint limits given in the robot URDF. If the robot has prismatic joints, a value of .01 would be expressed implicitly in meters.
+body_cylinders and body_collision_controllers help RMPflow to avoid self-collision between the end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules.
+body_cylinders and body_collision_controllers help RMPflow to avoid self-collision between the end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules.
+body_collision_controllers define collision spheres placed on different frames of the robot URDF. The template code above defines an unmoving capsule in absolute coordinates and a sphere centered around the âend_effectorâ frame in the robot URDF. RMPflow will not allow a collision between the sphere and capsule.
+body_collision_controllers define collision spheres placed on different frames of the robot URDF. The template code above defines an unmoving capsule in absolute coordinates and a sphere centered around the âend_effectorâ frame in the robot URDF. RMPflow will not allow a collision between the sphere and capsule.
+Apart from preventing the end effector from colliding with the base, RMPflow does not directly avoid self-collisions based on collision geometry.
+For most applications, however, joint limits are sufficient to prevent links in the middle of the kinematic chain from colliding with each other.
+Modifying the Template for the Cobotta Pro 900 # Doing the Bare Minimum # The minimum changes required to get the Cobotta to be able to use RMPflow to follow a target. The rmpflow_config file requires little work to get started ( ./rmpflow_configs/rmpflow_config_basic.yaml in the provided tutorial zip): 1 # Artificially limit the robot joints. For example: 2 # A joint with range +-pi would be limited to +-(pi-.01) 3 joint_limit_buffers : [ .01 , .01 , .01 , .01 , .01 , .01 ] 4 5 #Omitting `rmp_params` argument 6 7 # body_cylinders are used to promote self-collision avoidance between the robot and its base 8 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 9 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 10 body_cylinders : 11 - name : base 12 pt1 : [ 0 , 0 , .333 ] 13 pt2 : [ 0 , 0 , 0. ] 14 radius : .05 15 16 17 # body_collision_controllers defines spheres located at specified frames in the robot URDF 18 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 19 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 20 # It is often only necessary to define body_collision_controllers near the end effector 21 body_collision_controllers : 22 - name : right_inner_finger 23 radius : .05 To get the robot moving around, you can ignore the rmp_params argument for now. Modify the joint_limit_buffers argument to represent that the robot only has six DOFs rather than the seven listed in the template. You have to provide body_cylinders , you will represent the robot base later. One change was
+required to the default body_collision_controllers argument, that was to change the frame at which you place a collision
+sphere. There is no end_effector frame in the Cobotta URDF, so for now pick a frame that is near the end effector: right_inner_finger . In the Lula Test Widget , observe that the robot is able to follow the target and avoid obstacles.
+Notice that the frame that RMPflow is moving to the target position is not in the center of the gripper. In the Lula Test Widget , the right_inner_finger is selected as the end effector frame. The available end effector frames come from the robot URDF file, and there is not a frame resting
+in the center of the gripper. Avoiding Self-Collision: Configuring Body Cylinders and Body Collision Controllers # With a completed Robot Description File , the robot will avoid collisions with external obstacles, but it will not avoid self-collision.
+There is limited tooling available for avoiding self-collision because industrial robot arms typically remove most potential for self-collision
+with joint limits. However, some exploration is required with a particular robot to learn what types of self-collision are possible.
+With the preliminary configuration of body cylinders and body collision controllers. You set in the Cobotta_Pro_900_Assets/rmpflow_configs/cobotta_rmpflow_config_basic.yaml file,
+it is easy to cause collisions between the robot end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed
+on different frames of the robot URDF. RMPflow will not allow these spheres and capsules to come into contact with each other. In the basic rmpflow config, you defined the base as the capsule
+connecting two spheres of radius .05 m at the absolute coordinates ([0,0,0], [0,0,.333]) (refer to Doing the Bare Minimum ),
+and you define a single body_collision_controller at the right_inner_finger frame. In the video above, you observe that the gripper will not pass directly
+through the robot base, but it is easy to facilitate a self-collision with the edge of the robot base, or the base of the second link. The self-collision tooling available in RMPflow does not allow you to avoid all self-collisions without sacrificing some acceptable robot configurations as well. To make self collisions completely impossible for the Cobotta , you need a very conservative estimate of the robot base.
+You would not allow the gripper to move close to the base at all. Choosing the best possible configuration is use-case dependent.
+There is no reason to take away maneuverability around the robot base unless you observe that the robot is self-colliding. One potential configuration in this tutorial covers the other frames in the gripper and exaggerates the size of the robot base to make it
+harder for the gripper to intersect with the robotâs second link. The sizes and locations for the capsule and spheres are based on the collision spheres that
+youâve already added. 1 # body_cylinders are used to promote self-collision avoidance between the robot and its base 2 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 3 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 4 body_cylinders : 5 - name : base 6 pt1 : [ 0 , 0 , .12 ] 7 pt2 : [ 0 , 0 , 0. ] 8 radius : .08 9 - name : second_link 10 pt1 : [ 0 , 0 , .12 ] 11 pt2 : [ 0 , 0 , .12 ] 12 radius : .16 13 14 15 # body_collision_controllers defines spheres located at specified frames in the robot URDF 16 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 17 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 18 # It is often only necessary to define body_collision_controllers near the end effector 19 body_collision_controllers : 20 - name : J5 21 radius : .05 22 - name : J6 23 radius : .05 24 - name : right_inner_finger 25 radius : .02 26 - name : left_inner_finger 27 radius : .02 28 - name : right_inner_knuckle 29 radius : .02 30 - name : left_inner_knuckle 31 radius : .02 You represent the robot base link âJ1â with a capsule of radius .08 m, which matches the size of the collision spheres in near the base of the robot.
+You represent the robotâs second link with a large sphere of radius .12.
+In the Lula Test Widget , you observe the robot does a much better job avoiding collisions with the first and second link.
+As expected, it is still possible to cause a self-collision, but the cases are much more limited. Creating an End Effector Frame # Observe that the chosen end effector frame right_inner_finger does not directly
+represent the position of the robotâs gripper. The frame that RMPflow considers to be the end effector must be present in the robot URDF.
+In this tutorial, you selected a frame near the end of the robot as the best option. To directly control where the center of the gripper is, you have two options: Manually compute transforms between the desired target and the target you send to RMPflow at runtime. Add a frame to the robotâs URDF. This tutorial covers the second option by adding a frame to the Cobotta Pro 900 URDF. Typically, the end effector position is in
+the center of the gripper, with two principal axes aligned with the gripper fingers. Investigating the Cobotta Pro 900 URDF, you observe how the âright_inner_fingerâ frame is connected to the robot arm.
+In the URDF, you observe that the âright_inner_fingerâ joint is a grandchild of the âonrobot_rg6_base_linkâ frame, which is at the gripper base. 1 <joint name= "right_inner_finger_joint" type= "revolute" > 2 <origin rpy= "0 0 0" xyz= "0 -0.047334999999999995 0.064495" /> 3 <parent link= "right_outer_knuckle" /> 4 <child link= "right_inner_finger" /> 5 <axis xyz= "1 0 0" /> 6 <limit effort= "1000" lower= "-0.872665" upper= "0.872665" velocity= "2.0" /> 7 <mimic joint= "finger_joint" multiplier= "1" offset= "0" /> 8 </joint> 9 10 <joint name= "right_outer_knuckle_joint" type= "revolute" > 11 <origin rpy= "0 0 3.141592653589793" xyz= "0 0.024112 0.136813" /> 12 <parent link= "onrobot_rg6_base_link" /> 13 <child link= "right_outer_knuckle" /> 14 <axis xyz= "1 0 0" /> 15 <limit effort= "1000" lower= "-0.628319" upper= "0.628319" velocity= "2.0" /> 16 <mimic joint= "finger_joint" multiplier= "-1" offset= "0" /> 17 </joint> This tells us that you can create a frame that is offset from the â onrobot_rg6_base_link â frame by a pure Z offset of .064495+.136813=.2013 to represent a point in the center of the gripper, aligned with the â right_inner_finger_joint â and â left_inner_finger_joint â. To get closer with the tips of the fingers, increase the Z offset to .24. Add a link to the URDF called âgripper_centerâ, whose offset from the parent link â onrobot_rg6_base_link â is defined by the connection
+â gripper_center_joint â. In the tutorial file, the modified URDF is saved as ./cobotta_pro_900_gripper_frame.urdf . 1 <link name= "gripper_center" /> 2 <joint name= "gripper_center_joint" type= "fixed" > 3 <origin rpy= "0 0 0" xyz= "0.0 0.0 .24" /> 4 <parent link= "onrobot_rg6_base_link" /> 5 <child link= "gripper_center" /> 6 </joint> You observe in the video that the Z axis of the target lies along the center of the gripper and that the Y axis of the target is aligned with the gripper plane. This video uses three of the provided config files: ./robot_description.yaml ./cobotta_pro_900_gripper_frame.urdf ./rmpflow_configs/cobotta_rmpflow_config_basic.yaml Modifying RMPflow Parameters # There is one remaining piece of the RMPflow config files left to modify, the RMPflow parameters in rmpflow_config.yaml .
+Typically not much modification of the parameters from the template is needed. RMPflow terms work well for robots with similar scales.
+The template RMPflow config was tuned based on the Franka Emika Panda robot. There is one RMPflow parameter that is robot-specific, joint_velocity_cap_rmp . This term sets a limit on the maximum velocity that is allowed by RMPflow for any joint in the specified configuration space.
+Investigating the URDF, you observe that each joint in the Cobotta Pro 900 has a velocity limit of 1 rad/s . 1 <joint name= "joint_6" type= "revolute" > 2 <parent link= "J5" /> 3 <child link= "J6" /> 4 <origin rpy= "0.000000 0.000000 0.000000" xyz= "0.000000 0.120000 0.160000" /> 5 <axis xyz= "-0.000000 -0.000000 1.000000" /> 6 <limit effort= "1" lower= "-6.28318530717959" upper= "6.28318530717959" velocity= "1" /> 7 <dynamics damping= "0" friction= "0" /> 8 </joint> To make sure that RMPflow respects these joint velocity limits, you can modify template parameters so that RMPflow will start damping the velocity of a joint when it comes within .3 rad/s of the 1 rad/sec limit: 1 joint_velocity_cap_rmp : 2 max_velocity : 1. 3 velocity_damping_region : .3 4 damping_gain : 1000.0 5 metric_weight : 100. Note The PD gains from the provided Cobotta Pro 900 USD file are based off the PD gains that you chose for the Franka Emika Panda of P=10000 N*m and D=1000 N*m*s. These values produced oscillations in the Cobotta Pro 900 when you reduced the max_velocity joint_velocity_cap_rmp term to 1 rad/sec . The USD provided for the Cobotta robot in this tutorial has a proportional gain of 10000 N*m damping gain of 10000 N*m*s. Refer to RMPflow Tuning Guide for more details about the meaning of each RMPflow parameter with and a description of how to improve RMPflow parameters for new robots.
+- [10] [merged] Manipulators Configure Rmpflow Denso [rag_isaacsim] (type=reference, rel=0.5854406356811523)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_configure_rmpflow_denso.html
+  Content:
+Robot Simulation
+Motion Generation
+Configuring RMPflow for a New Manipulator
+Configuring RMPflow for a New Manipulator # In this tutorial, you learn how the RMPflow algorithm can be fully configured following the creation of a Robot Description File . Getting Started # Prerequisites Complete the Lula Robot Description and XRDF Editor tutorial to create one of the two required configuration files for using RmpFlow. Review the Tutorial 7: Configure a Manipulator prior to beginning this tutorial to obtain a robot Articulation USD asset. This tutorial provides a URDF file and USD file describing the Cobotta Pro 900 robot. The USD file was generated from the URDF using the process discussed in Tutorial 6: Setup a Manipulator . You can download the following zip file to follow along with the tutorial: Cobotta_Pro_900_Tutorial_Assets Using the Lula Test Widget # This tutorial demonstrates how RMPflow can be configured and tested on a new robot using the Lula Test Widget . The Lula Test Widget is an extension that can
+be enabled in the Extensions menu as shown below, and then accessed under Tools > Robotics > Lula Test Widget . This extension allows you to select their RMPflow config files along with a selected robot Articulation on the USD stage and run scenarios to verify that RMPflow is working as intended. After each type of required config file is created, they can be loaded and used in the Lula Test Widget . Template RmpFlow Config File # There are three files to describe the robot and parameterize the RMPflow algorithm: A URDF (universal robot description file), used for specifying robot kinematics as well as joint and link names. Position limits for each joint are also required.
+Other properties in the URDF are ignored and can be omitted; these include masses,
+moments of inertia, visual and collision meshes. A supplementary robot description file in YAML format. This file can be generated using the Lula Robot Description Editor UI tool. A RMPflow configuration file in YAML format, containing parameters for all enabled RMPs. This tutorial assumes that you is starting with a URDF file describing their robot and has created a Robot Description File using the Lula Robot Description and XRDF Editor .
+In this tutorial, a template files is provided for the remaining RMPflow configuration, which is
+modified to match the Cobotta Pro 900 robot. The provided tutorial zip file contains a completed robot_description.yaml for the Cobotta Pro 900 . Template RmpFlow Config YAML File # The RMPflow algorithm has over 50 settable parameters, but these parameters tend to generalize between robots with similar kinematic structures
+and length scales. The values in the template have been tuned specifically for the Franka Emika Panda,
+but serve as a good starting point for many 6- and 7-dof robot arms. The template file can be found in
+the provided tutorial zip at ./rmpflow_configs/template_rmpflow_config.yaml . 1 # Artificially limit the robot joints. For example: 2 # A joint with range +-pi would be limited to +-(pi-.01) 3 joint_limit_buffers : [ .01 , .01 , .01 , .01 , .01 , .01 , .01 ] 4 5 # RMPflow has many modifiable parameters, but these serve as a great start. 6 # Most parameters will not need to be modified 7 rmp_params : 8 cspace_target_rmp : 9 metric_scalar : 50. 10 position_gain : 100. 11 damping_gain : 50. 12 robust_position_term_thresh : .5 13 inertia : 1. 14 cspace_trajectory_rmp : 15 p_gain : 100. 16 d_gain : 10. 17 ff_gain : .25 18 weight : 50. 19 cspace_affine_rmp : 20 final_handover_time_std_dev : .25 21 weight : 2000. 22 joint_limit_rmp : 23 metric_scalar : 1000. 24 metric_length_scale : .01 25 metric_exploder_eps : 1e-3 26 metric_velocity_gate_length_scale : .01 27 accel_damper_gain : 200. 28 accel_potential_gain : 1. 29 accel_potential_exploder_length_scale : .1 30 accel_potential_exploder_eps : 1e-2 31 joint_velocity_cap_rmp : 32 max_velocity : 4. 33 velocity_damping_region : 1.5 34 damping_gain : 1000.0 35 metric_weight : 100. 36 target_rmp : 37 accel_p_gain : 30. 38 accel_d_gain : 85. 39 accel_norm_eps : .075 40 metric_alpha_length_scale : .05 41 min_metric_alpha : .01 42 max_metric_scalar : 10000 43 min_metric_scalar : 2500 44 proximity_metric_boost_scalar : 20. 45 proximity_metric_boost_length_scale : .02 46 xi_estimator_gate_std_dev : 20000. 47 accept_user_weights : false 48 axis_target_rmp : 49 accel_p_gain : 210. 50 accel_d_gain : 60. 51 metric_scalar : 10 52 proximity_metric_boost_scalar : 3000. 53 proximity_metric_boost_length_scale : .08 54 xi_estimator_gate_std_dev : 20000. 55 accept_user_weights : false 56 collision_rmp : 57 damping_gain : 50. 58 damping_std_dev : .04 59 damping_robustness_eps : 1e-2 60 damping_velocity_gate_length_scale : .01 61 repulsion_gain : 800. 62 repulsion_std_dev : .01 63 metric_modulation_radius : .5 64 metric_scalar : 10000. 65 metric_exploder_std_dev : .02 66 metric_exploder_eps : .001 67 damping_rmp : 68 accel_d_gain : 30. 69 metric_scalar : 50. 70 inertia : 100. 71 72 canonical_resolve : 73 max_acceleration_norm : 50. 74 projection_tolerance : .01 75 verbose : false 76 77 78 # body_cylinders are used to promote self-collision avoidance between the robot and its base 79 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 80 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 81 body_cylinders : 82 - name : base 83 pt1 : [ 0 , 0 , .333 ] 84 pt2 : [ 0 , 0 , 0. ] 85 radius : .05 86 87 88 # body_collision_controllers defines spheres located at specified frames in the robot URDF 89 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 90 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 91 # It is often only necessary to define body_collision_controllers near the end effector 92 body_collision_controllers : 93 - name : end_effector 94 radius : .05 This tutorial focuses on three fields in this file: joint_limit_buffers introduces artificial joint limits around the joint limits stated in the robot URDF. The shape of the provided joint_limit_buffers must match the c-space given in the robot_description.yaml file. Imagining that the template robot has seven revolute joints, the given buffers of .01 on the seven c-space joints mean that RMPflow will drive the robot up to .01 radians from the joint limits given in the robot URDF. If the robot has prismatic joints, a value of .01 would be expressed implicitly in meters. body_cylinders and body_collision_controllers help RMPflow to avoid self-collision between the end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed on different frames of the robot URDF. The template code above defines an unmoving capsule in absolute coordinates and a sphere centered around the âend_effectorâ frame in the robot URDF. RMPflow will not allow a collision between the sphere and capsule. Apart from preventing the end effector from colliding with the base, RMPflow does not directly avoid self-collisions based on collision geometry. For most applications, however, joint limits are sufficient to prevent links in the middle of the kinematic chain from colliding with each other. Modifying the Template for the Cobotta Pro 900 # Doing the Bare Minimum # The minimum changes required to get the Cobotta to be able to use RMPflow to follow a target. The rmpflow_config file requires little work to get started ( ./rmpflow_configs/rmpflow_config_basic.yaml in the provided tutorial zip): 1 # Artificially limit the robot joints. For example: 2 # A joint with range +-pi would be limited to +-(pi-.01) 3 joint_limit_buffers : [ .01 , .01 , .01 , .01 , .01 , .01 ] 4 5 #Omitting `rmp_params` argument 6 7 # body_cylinders are used to promote self-collision avoidance between the robot and its base 8 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 9 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 10 body_cylinders : 11 - name : base 12 pt1 : [ 0 , 0 , .333 ] 13 pt2 : [ 0 , 0 , 0. ] 14 radius : .05 15 16 17 # body_collision_controllers defines spheres located at specified frames in the robot URDF 18 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 19 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 20 # It is often only necessary to define body_collision_controllers near the end effector 21 body_collision_controllers : 22 - name : right_inner_finger 23 radius : .05 To get the robot moving around, you can ignore the rmp_params argument for now. Modify the joint_limit_buffers argument to represent that the robot only has six DOFs rather than the seven listed in the template. You have to provide body_cylinders , you will represent the robot base later. One change was
+required to the default body_collision_controllers argument, that was to change the frame at which you place a collision
+sphere. There is no end_effector frame in the Cobotta URDF, so for now pick a frame that is near the end effector: right_inner_finger . In the Lula Test Widget , observe that the robot is able to follow the target and avoid obstacles.
+Notice that the frame that RMPflow is moving to the target position is not in the center of the gripper. In the Lula Test Widget , the right_inner_finger is selected as the end effector frame. The available end effector frames come from the robot URDF file, and there is not a frame resting
+in the center of the gripper. Avoiding Self-Collision: Configuring Body Cylinders and Body Collision Controllers # With a completed Robot Description File , the robot will avoid collisions with external obstacles, but it will not avoid self-collision.
+There is limited tooling available for avoiding self-collision because industrial robot arms typically remove most potential for self-collision
+with joint limits. However, some exploration is required with a particular robot to learn what types of self-collision are possible.
+With the preliminary configuration of body cylinders and body collision controllers. You set in the Cobotta_Pro_900_Assets/rmpflow_configs/cobotta_rmpflow_config_basic.yaml file,
+it is easy to cause collisions between the robot end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed
+on different frames of the robot URDF. RMPflow will not allow these spheres and capsules to come into contact with each other. In the basic rmpflow config, you defined the base as the capsule
+connecting two spheres of radius .05 m at the absolute coordinates ([0,0,0], [0,0,.333]) (refer to Doing the Bare Minimum ),
+and you define a single body_collision_controller at the right_inner_finger frame. In the video above, you observe that the gripper will not pass directly
+through the robot base, but it is easy to facilitate a self-collision with the edge of the robot base, or the base of the second link. The self-collision tooling available in RMPflow does not allow you to avoid all self-collisions without sacrificing some acceptable robot configurations as well. To make self collisions completely impossible for the Cobotta , you need a very conservative estimate of the robot base.
+You would not allow the gripper to move close to the base at all. Choosing the best possible configuration is use-case dependent.
+There is no reason to take away maneuverability around the robot base unless you observe that the robot is self-colliding. One potential configuration in this tutorial covers the other frames in the gripper and exaggerates the size of the robot base to make it
+harder for the gripper to intersect with the robotâs second link. The sizes and locations for the capsule and spheres are based on the collision spheres that
+youâve already added. 1 # body_cylinders are used to promote self-collision avoidance between the robot and its base 2 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 3 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 4 body_cylinders : 5 - name : base 6 pt1 : [ 0 , 0 , .12 ] 7 pt2 : [ 0 , 0 , 0. ] 8 radius : .08 9 - name : second_link 10 pt1 : [ 0 , 0 , .12 ] 11 pt2 : [ 0 , 0 , .12 ] 12 radius : .16 13 14 15 # body_collision_controllers defines spheres located at specified frames in the robot URDF 16 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 17 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 18 # It is often only necessary to define body_collision_controllers near the end effector 19 body_collision_controllers : 20 - name : J5 21 radius : .05 22 - name : J6 23 radius : .05 24 - name : right_inner_finger 25 radius : .02 26 - name : left_inner_finger 27 radius : .02 28 - name : right_inner_knuckle 29 radius : .02 30 - name : left_inner_knuckle 31 radius : .02 You represent the robot base link âJ1â with a capsule of radius .08 m, which matches the size of the collision spheres in near the base of the robot.
+You represent the robotâs second link with a large sphere of radius .12.
+In the Lula Test Widget , you observe the robot does a much better job avoiding collisions with the first and second link.
+As expected, it is still possible to cause a self-collision, but the cases are much more limited. Creating an End Effector Frame # Observe that the chosen end effector frame right_inner_finger does not directly
+represent the position of the robotâs gripper. The frame that RMPflow considers to be the end effector must be present in the robot URDF.
+In this tutorial, you selected a frame near the end of the robot as the best option. To directly control where the center of the gripper is, you have two options: Manually compute transforms between the desired target and the target you send to RMPflow at runtime. Add a frame to the robotâs URDF. This tutorial covers the second option by adding a frame to the Cobotta Pro 900 URDF. Typically, the end effector position is in
+the center of the gripper, with two principal axes aligned with the gripper fingers. Investigating the Cobotta Pro 900 URDF, you observe how the âright_inner_fingerâ frame is connected to the robot arm.
+In the URDF, you observe that the âright_inner_fingerâ joint is a grandchild of the âonrobot_rg6_base_linkâ frame, which is at the gripper base. 1 <joint name= "right_inner_finger_joint" type= "revolute" > 2 <origin rpy= "0 0 0" xyz= "0 -0.047334999999999995 0.064495" /> 3 <parent link= "right_outer_knuckle" /> 4 <child link= "right_inner_finger" /> 5 <axis xyz= "1 0 0" /> 6 <limit effort= "1000" lower= "-0.872665" upper= "0.872665" velocity= "2.0" /> 7 <mimic joint= "finger_joint" multiplier= "1" offset= "0" /> 8 </joint> 9 10 <joint name= "right_outer_knuckle_joint" type= "revolute" > 11 <origin rpy= "0 0 3.141592653589793" xyz= "0 0.024112 0.136813" /> 12 <parent link= "onrobot_rg6_base_link" /> 13 <child link= "right_outer_knuckle" /> 14 <axis xyz= "1 0 0" /> 15 <limit effort= "1000" lower= "-0.628319" upper= "0.628319" velocity= "2.0" /> 16 <mimic joint= "finger_joint" multiplier= "-1" offset= "0" /> 17 </joint> This tells us that you can create a frame that is offset from the â onrobot_rg6_base_link â frame by a pure Z offset of .064495+.136813=.2013 to represent a point in the center of the gripper, aligned with the â right_inner_finger_joint â and â left_inner_finger_joint â. To get closer with the tips of the fingers, increase the Z offset to .24. Add a link to the URDF called âgripper_centerâ, whose offset from the parent link â onrobot_rg6_base_link â is defined by the connection
+â gripper_center_joint â. In the tutorial file, the modified URDF is saved as ./cobotta_pro_900_gripper_frame.urdf . 1 <link name= "gripper_center" /> 2 <joint name= "gripper_center_joint" type= "fixed" > 3 <origin rpy= "0 0 0" xyz= "0.0 0.0 .24" /> 4 <parent link= "onrobot_rg6_base_link" /> 5 <child link= "gripper_center" /> 6 </joint> You observe in the video that the Z axis of the target lies along the center of the gripper and that the Y axis of the target is aligned with the gripper plane. This video uses three of the provided config files: ./robot_description.yaml ./cobotta_pro_900_gripper_frame.urdf ./rmpflow_configs/cobotta_rmpflow_config_basic.yaml Modifying RMPflow Parameters # There is one remaining piece of the RMPflow config files left to modify, the RMPflow parameters in rmpflow_config.yaml .
+Typically not much modification of the parameters from the template is needed. RMPflow terms work well for robots with similar scales.
+The template RMPflow config was tuned based on the Franka Emika Panda robot. There is one RMPflow parameter that is robot-specific, joint_velocity_cap_rmp . This term sets a limit on the maximum velocity that is allowed by RMPflow for any joint in the specified configuration space.
+Investigating the URDF, you observe that each joint in the Cobotta Pro 900 has a velocity limit of 1 rad/s . 1 <joint name= "joint_6" type= "revolute" > 2 <parent link= "J5" /> 3 <child link= "J6" /> 4 <origin rpy= "0.000000 0.000000 0.000000" xyz= "0.000000 0.120000 0.160000" /> 5 <axis xyz= "-0.000000 -0.000000 1.000000" /> 6 <limit effort= "1" lower= "-6.28318530717959" upper= "6.28318530717959" velocity= "1" /> 7 <dynamics damping= "0" friction= "0" /> 8 </joint> To make sure that RMPflow respects these joint velocity limits, you can modify template parameters so that RMPflow will start damping the velocity of a joint when it comes within .3 rad/s of the 1 rad/sec limit: 1 joint_velocity_cap_rmp : 2 max_velocity : 1. 3 velocity_damping_region : .3 4 damping_gain : 1000.0 5 metric_weight : 100. Note The PD gains from the provided Cobotta Pro 900 USD file are based off the PD gains that you chose for the Franka Emika Panda of P=10000 N*m and D=1000 N*m*s. These values produced oscillations in the Cobotta Pro 900 when you reduced the max_velocity joint_velocity_cap_rmp term to 1 rad/sec . The USD provided for the Cobotta robot in this tutorial has a proportional gain of 10000 N*m damping gain of 10000 N*m*s. Refer to RMPflow Tuning Guide for more details about the meaning of each RMPflow parameter with and a description of how to improve RMPflow parameters for new robots. Summary # This tutorial builds on the Lula Robot Description Editor tutorial to complete the process of configuring RMPflow on a new robot. In it, you: Modify a template rmpflow_config.yaml file to fit a specific robot. Tune self-collision avoidance behavior. Create a new end effector frame that can be used by RMPflow . Further Learning # To understand the motivation behind the structure and usage of RmpFlow in NVIDIA Isaac Sim, reference the Motion Generation page.
+Configuring RMPflow for a New Manipulator # In this tutorial, you learn how the RMPflow algorithm can be fully configured following the creation of a Robot Description File . Getting Started # Prerequisites Complete the Lula Robot Description and XRDF Editor tutorial to create one of the two required configuration files for using RmpFlow. Review the Tutorial 7: Configure a Manipulator prior to beginning this tutorial to obtain a robot Articulation USD asset. This tutorial provides a URDF file and USD file describing the Cobotta Pro 900 robot. The USD file was generated from the URDF using the process discussed in Tutorial 6: Setup a Manipulator . You can download the following zip file to follow along with the tutorial: Cobotta_Pro_900_Tutorial_Assets Using the Lula Test Widget # This tutorial demonstrates how RMPflow can be configured and tested on a new robot using the Lula Test Widget . The Lula Test Widget is an extension that can
+be enabled in the Extensions menu as shown below, and then accessed under Tools > Robotics > Lula Test Widget . This extension allows you to select their RMPflow config files along with a selected robot Articulation on the USD stage and run scenarios to verify that RMPflow is working as intended. After each type of required config file is created, they can be loaded and used in the Lula Test Widget . Template RmpFlow Config File # There are three files to describe the robot and parameterize the RMPflow algorithm: A URDF (universal robot description file), used for specifying robot kinematics as well as joint and link names. Position limits for each joint are also required.
+Other properties in the URDF are ignored and can be omitted; these include masses,
+moments of inertia, visual and collision meshes. A supplementary robot description file in YAML format. This file can be generated using the Lula Robot Description Editor UI tool. A RMPflow configuration file in YAML format, containing parameters for all enabled RMPs. This tutorial assumes that you is starting with a URDF file describing their robot and has created a Robot Description File using the Lula Robot Description and XRDF Editor .
+In this tutorial, a template files is provided for the remaining RMPflow configuration, which is
+modified to match the Cobotta Pro 900 robot. The provided tutorial zip file contains a completed robot_description.yaml for the Cobotta Pro 900 . Template RmpFlow Config YAML File # The RMPflow algorithm has over 50 settable parameters, but these parameters tend to generalize between robots with similar kinematic structures
+and length scales. The values in the template have been tuned specifically for the Franka Emika Panda,
+but serve as a good starting point for many 6- and 7-dof robot arms. The template file can be found in
+the provided tutorial zip at ./rmpflow_configs/template_rmpflow_config.yaml . 1 # Artificially limit the robot joints. For example: 2 # A joint with range +-pi would be limited to +-(pi-.01) 3 joint_limit_buffers : [ .01 , .01 , .01 , .01 , .01 , .01 , .01 ] 4 5 # RMPflow has many modifiable parameters, but these serve as a great start. 6 # Most parameters will not need to be modified 7 rmp_params : 8 cspace_target_rmp : 9 metric_scalar : 50. 10 position_gain : 100. 11 damping_gain : 50. 12 robust_position_term_thresh : .5 13 inertia : 1. 14 cspace_trajectory_rmp : 15 p_gain : 100. 16 d_gain : 10. 17 ff_gain : .25 18 weight : 50. 19 cspace_affine_rmp : 20 final_handover_time_std_dev : .25 21 weight : 2000. 22 joint_limit_rmp : 23 metric_scalar : 1000. 24 metric_length_scale : .01 25 metric_exploder_eps : 1e-3 26 metric_velocity_gate_length_scale : .01 27 accel_damper_gain : 200. 28 accel_potential_gain : 1. 29 accel_potential_exploder_length_scale : .1 30 accel_potential_exploder_eps : 1e-2 31 joint_velocity_cap_rmp : 32 max_velocity : 4. 33 velocity_damping_region : 1.5 34 damping_gain : 1000.0 35 metric_weight : 100. 36 target_rmp : 37 accel_p_gain : 30. 38 accel_d_gain : 85. 39 accel_norm_eps : .075 40 metric_alpha_length_scale : .05 41 min_metric_alpha : .01 42 max_metric_scalar : 10000 43 min_metric_scalar : 2500 44 proximity_metric_boost_scalar : 20. 45 proximity_metric_boost_length_scale : .02 46 xi_estimator_gate_std_dev : 20000. 47 accept_user_weights : false 48 axis_target_rmp : 49 accel_p_gain : 210. 50 accel_d_gain : 60. 51 metric_scalar : 10 52 proximity_metric_boost_scalar : 3000. 53 proximity_metric_boost_length_scale : .08 54 xi_estimator_gate_std_dev : 20000. 55 accept_user_weights : false 56 collision_rmp : 57 damping_gain : 50. 58 damping_std_dev : .04 59 damping_robustness_eps : 1e-2 60 damping_velocity_gate_length_scale : .01 61 repulsion_gain : 800. 62 repulsion_std_dev : .01 63 metric_modulation_radius : .5 64 metric_scalar : 10000. 65 metric_exploder_std_dev : .02 66 metric_exploder_eps : .001 67 damping_rmp : 68 accel_d_gain : 30. 69 metric_scalar : 50. 70 inertia : 100. 71 72 canonical_resolve : 73 max_acceleration_norm : 50. 74 projection_tolerance : .01 75 verbose : false 76 77 78 # body_cylinders are used to promote self-collision avoidance between the robot and its base 79 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 80 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 81 body_cylinders : 82 - name : base 83 pt1 : [ 0 , 0 , .333 ] 84 pt2 : [ 0 , 0 , 0. ] 85 radius : .05 86 87 88 # body_collision_controllers defines spheres located at specified frames in the robot URDF 89 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 90 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 91 # It is often only necessary to define body_collision_controllers near the end effector 92 body_collision_controllers : 93 - name : end_effector 94 radius : .05 This tutorial focuses on three fields in this file: joint_limit_buffers introduces artificial joint limits around the joint limits stated in the robot URDF. The shape of the provided joint_limit_buffers must match the c-space given in the robot_description.yaml file. Imagining that the template robot has seven revolute joints, the given buffers of .01 on the seven c-space joints mean that RMPflow will drive the robot up to .01 radians from the joint limits given in the robot URDF. If the robot has prismatic joints, a value of .01 would be expressed implicitly in meters. body_cylinders and body_collision_controllers help RMPflow to avoid self-collision between the end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed on different frames of the robot URDF. The template code above defines an unmoving capsule in absolute coordinates and a sphere centered around the âend_effectorâ frame in the robot URDF. RMPflow will not allow a collision between the sphere and capsule. Apart from preventing the end effector from colliding with the base, RMPflow does not directly avoid self-collisions based on collision geometry. For most applications, however, joint limits are sufficient to prevent links in the middle of the kinematic chain from colliding with each other. Modifying the Template for the Cobotta Pro 900 # Doing the Bare Minimum # The minimum changes required to get the Cobotta to be able to use RMPflow to follow a target. The rmpflow_config file requires little work to get started ( ./rmpflow_configs/rmpflow_config_basic.yaml in the provided tutorial zip): 1 # Artificially limit the robot joints. For example: 2 # A joint with range +-pi would be limited to +-(pi-.01) 3 joint_limit_buffers : [ .01 , .01 , .01 , .01 , .01 , .01 ] 4 5 #Omitting `rmp_params` argument 6 7 # body_cylinders are used to promote self-collision avoidance between the robot and its base 8 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 9 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 10 body_cylinders : 11 - name : base 12 pt1 : [ 0 , 0 , .333 ] 13 pt2 : [ 0 , 0 , 0. ] 14 radius : .05 15 16 17 # body_collision_controllers defines spheres located at specified frames in the robot URDF 18 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 19 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 20 # It is often only necessary to define body_collision_controllers near the end effector 21 body_collision_controllers : 22 - name : right_inner_finger 23 radius : .05 To get the robot moving around, you can ignore the rmp_params argument for now. Modify the joint_limit_buffers argument to represent that the robot only has six DOFs rather than the seven listed in the template. You have to provide body_cylinders , you will represent the robot base later. One change was
+required to the default body_collision_controllers argument, that was to change the frame at which you place a collision
+sphere. There is no end_effector frame in the Cobotta URDF, so for now pick a frame that is near the end effector: right_inner_finger . In the Lula Test Widget , observe that the robot is able to follow the target and avoid obstacles.
+Notice that the frame that RMPflow is moving to the target position is not in the center of the gripper. In the Lula Test Widget , the right_inner_finger is selected as the end effector frame. The available end effector frames come from the robot URDF file, and there is not a frame resting
+in the center of the gripper. Avoiding Self-Collision: Configuring Body Cylinders and Body Collision Controllers # With a completed Robot Description File , the robot will avoid collisions with external obstacles, but it will not avoid self-collision.
+There is limited tooling available for avoiding self-collision because industrial robot arms typically remove most potential for self-collision
+with joint limits. However, some exploration is required with a particular robot to learn what types of self-collision are possible.
+With the preliminary configuration of body cylinders and body collision controllers. You set in the Cobotta_Pro_900_Assets/rmpflow_configs/cobotta_rmpflow_config_basic.yaml file,
+it is easy to cause collisions between the robot end effector and the robot base. body_cylinders define an imagined robot base using a set of capsules. body_collision_controllers define collision spheres placed
+on different frames of the robot URDF. RMPflow will not allow these spheres and capsules to come into contact with each other. In the basic rmpflow config, you defined the base as the capsule
+connecting two spheres of radius .05 m at the absolute coordinates ([0,0,0], [0,0,.333]) (refer to Doing the Bare Minimum ),
+and you define a single body_collision_controller at the right_inner_finger frame. In the video above, you observe that the gripper will not pass directly
+through the robot base, but it is easy to facilitate a self-collision with the edge of the robot base, or the base of the second link. The self-collision tooling available in RMPflow does not allow you to avoid all self-collisions without sacrificing some acceptable robot configurations as well. To make self collisions completely impossible for the Cobotta , you need a very conservative estimate of the robot base.
+You would not allow the gripper to move close to the base at all. Choosing the best possible configuration is use-case dependent.
+There is no reason to take away maneuverability around the robot base unless you observe that the robot is self-colliding. One potential configuration in this tutorial covers the other frames in the gripper and exaggerates the size of the robot base to make it
+harder for the gripper to intersect with the robotâs second link. The sizes and locations for the capsule and spheres are based on the collision spheres that
+youâve already added. 1 # body_cylinders are used to promote self-collision avoidance between the robot and its base 2 # The example below defines the robot base to be a capsule defined by the absolute coordinates pt1 and pt2. 3 # The semantic name provided for each body_cylinder does not need to be present in the robot URDF. 4 body_cylinders : 5 - name : base 6 pt1 : [ 0 , 0 , .12 ] 7 pt2 : [ 0 , 0 , 0. ] 8 radius : .08 9 - name : second_link 10 pt1 : [ 0 , 0 , .12 ] 11 pt2 : [ 0 , 0 , .12 ] 12 radius : .16 13 14 15 # body_collision_controllers defines spheres located at specified frames in the robot URDF 16 # These spheres will not be allowed to collide with the capsules enumerated under body_cylinders 17 # By design, most frames in industrial robots are kinematically unable to collide with the robot base. 18 # It is often only necessary to define body_collision_controllers near the end effector 19 body_collision_controllers : 20 - name : J5 21 radius : .05 22 - name : J6 23 radius : .05 24 - name : right_inner_finger 25 radius : .02 26 - name : left_inner_finger 27 radius : .02 28 - name : right_inner_knuckle 29 radius : .02 30 - name : left_inner_knuckle 31 radius : .02 You represent the robot base link âJ1â with a capsule of radius .08 m, which matches the size of the collision spheres in near the base of the robot.
+You represent the robotâs second link with a large sphere of radius .12.
+In the Lula Test Widget , you observe the robot does a much better job avoiding collisions with the first and second link.
+As expected, it is still possible to cause a self-collision, but the cases are much more limited. Creating an End Effector Frame # Observe that the chosen end effector frame right_inner_finger does not directly
+represent the position of the robotâs gripper. The frame that RMPflow considers to be the end effector must be present in the robot URDF.
+In this tutorial, you selected a frame near the end of the robot as the best option. To directly control where the center of the gripper is, you have two options: Manually compute transforms between the desired target and the target you send to RMPflow at runtime. Add a frame to the robotâs URDF. This tutorial covers the second option by adding a frame to the Cobotta Pro 900 URDF. Typically, the end effector position is in
+the center of the gripper, with two principal axes aligned with the gripper fingers. Investigating the Cobotta Pro 900 URDF, you observe how the âright_inner_fingerâ frame is connected to the robot arm.
+In the URDF, you observe that the âright_inner_fingerâ joint is a grandchild of the âonrobot_rg6_base_linkâ frame, which is at the gripper base. 1 <joint name= "right_inner_finger_joint" type= "revolute" > 2 <origin rpy= "0 0 0" xyz= "0 -0.047334999999999995 0.064495" /> 3 <parent link= "right_outer_knuckle" /> 4 <child link= "right_inner_finger" /> 5 <axis xyz= "1 0 0" /> 6 <limit effort= "1000" lower= "-0.872665" upper= "0.872665" velocity= "2.0" /> 7 <mimic joint= "finger_joint" multiplier= "1" offset= "0" /> 8 </joint> 9 10 <joint name= "right_outer_knuckle_joint" type= "revolute" > 11 <origin rpy= "0 0 3.141592653589793" xyz= "0 0.024112 0.136813" /> 12 <parent link= "onrobot_rg6_base_link" /> 13 <child link= "right_outer_knuckle" /> 14 <axis xyz= "1 0 0" /> 15 <limit effort= "1000" lower= "-0.628319" upper= "0.628319" velocity= "2.0" /> 16 <mimic joint= "finger_joint" multiplier= "-1" offset= "0" /> 17 </joint> This tells us that you can create a frame that is offset from the â onrobot_rg6_base_link â frame by a pure Z offset of .064495+.136813=.2013 to represent a point in the center of the gripper, aligned with the â right_inner_finger_joint â and â left_inner_finger_joint â. To get closer with the tips of the fingers, increase the Z offset to .24. Add a link to the URDF called âgripper_centerâ, whose offset from the parent link â onrobot_rg6_base_link â is defined by the connection
+â gripper_center_joint â. In the tutorial file, the modified URDF is saved as ./cobotta_pro_900_gripper_frame.urdf . 1 <link name= "gripper_center" /> 2 <joint name= "gripper_center_joint" type= "fixed" > 3 <origin rpy= "0 0 0" xyz= "0.0 0.0 .24" /> 4 <parent link= "onrobot_rg6_base_link" /> 5 <child link= "gripper_center" /> 6 </joint> You observe in the video that the Z axis of the target lies along the center of the gripper and that the Y axis of the target is aligned with the gripper plane. This video uses three of the provided config files: ./robot_description.yaml ./cobotta_pro_900_gripper_frame.urdf ./rmpflow_configs/cobotta_rmpflow_config_basic.yaml Modifying RMPflow Parameters # There is one remaining piece of the RMPflow config files left to modify, the RMPflow parameters in rmpflow_config.yaml .
+Typically not much modification of the parameters from the template is needed. RMPflow terms work well for robots with similar scales.
+The template RMPflow config was tuned based on the Franka Emika Panda robot. There is one RMPflow parameter that is robot-specific, joint_velocity_cap_rmp . This term sets a limit on the maximum velocity that is allowed by RMPflow for any joint in the specified configuration space.
+Investigating the URDF, you observe that each joint in the Cobotta Pro 900 has a velocity limit of 1 rad/s . 1 <joint name= "joint_6" type= "revolute" > 2 <parent link= "J5" /> 3 <child link= "J6" /> 4 <origin rpy= "0.000000 0.000000 0.000000" xyz= "0.000000 0.120000 0.160000" /> 5 <axis xyz= "-0.000000 -0.000000 1.000000" /> 6 <limit effort= "1" lower= "-6.28318530717959" upper= "6.28318530717959" velocity= "1" /> 7 <dynamics damping= "0" friction= "0" /> 8 </joint> To make sure that RMPflow respects these joint velocity limits, you can modify template parameters so that RMPflow will start damping the velocity of a joint when it comes within .3 rad/s of the 1 rad/sec limit: 1 joint_velocity_cap_rmp : 2 max_velocity : 1. 3 velocity_damping_region : .3 4 damping_gain : 1000.0 5 metric_weight : 100. Note The PD gains from the provided Cobotta Pro 900 USD file are based off the PD gains that you chose for the Franka Emika Panda of P=10000 N*m and D=1000 N*m*s. These values produced oscillations in the Cobotta Pro 900 when you reduced the max_velocity joint_velocity_cap_rmp term to 1 rad/sec . The USD provided for the Cobotta robot in this tutorial has a proportional gain of 10000 N*m damping gain of 10000 N*m*s. Refer to RMPflow Tuning Guide for more details about the meaning of each RMPflow parameter with and a description of how to improve RMPflow parameters for new robots. Summary # This tutorial builds on the Lula Robot Description Editor tutorial to complete the process of configuring RMPflow on a new robot. In it, you: Modify a template rmpflow_config.yaml file to fit a specific robot. Tune self-collision avoidance behavior. Create a new end effector frame that can be used by RMPflow . Further Learning # To understand the motivation behind the structure and usage of RmpFlow in NVIDIA Isaac Sim, reference the Motion Generation page.

@@ -1,0 +1,637 @@
+ID: q31
+Question: How to access camera sensors and get RGB images?
+
+Answer:
+To access camera sensors and retrieve RGB images using the IsaacLab framework, you can follow these steps:
+
+### Adding and Configuring the Camera Sensor
+
+1. **Initialize the Camera Sensor:**
+   When setting up your simulation scene, you can add a camera sensor to your robot or environment. This can be done by specifying a `CameraCfg` configuration.
+
+   ```python
+   from isaaclab.sensors import CameraCfg
+
+   camera = CameraCfg(
+       prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+       update_period=0.1,
+       height=480,
+       width=640,
+       data_types=["rgb", "distance_to_image_plane"],
+       spawn=sim_utils.PinholeCameraCfg(
+           focal_length=24.0,
+           focus_distance=400.0,
+           horizontal_aperture=20.955,
+           clipping_range=(0.1, 1.0e5)
+       ),
+       offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+   )
+   ```
+
+### Running the Simulation
+
+2. **Reset the Simulation:**
+   Before accessing the sensor data, ensure that you call `sim.reset()` to initialize the buffers and physics handles.
+
+   ```python
+   sim.reset()
+   ```
+
+3. **Accessing RGB Data:**
+   Once the simulation is running, you can access the RGB image data from the camera sensor. The data is available in the `scene` object under the camera's `data` attribute. The RGB data is a 3-channel image of type `torch.uint8`.
+
+   ```python
+   # Print RGB image shape
+   print("Received shape of RGB image:", scene["camera"].data.output["rgb"].shape)
+   ```
+
+### Example of Accessing and Using the RGB Image
+
+- Here is a simple loop to access the RGB data from the camera sensor:
+
+   ```python
+   while simulation_app.is_running():
+       sim.step()  # Step the simulation
+       scene.update(sim.get_physics_dt())  # Update the scene
+
+       # Access the RGB image data
+       rgb_image = scene["camera"].data.output["rgb"]
+       
+       # Optionally convert to torch.float32 if needed
+       rgb_image_float = rgb_image.float() / 255.0
+
+       # You can now use `rgb_image` or `rgb_image_float` as needed
+   ```
+
+### Notes
+
+- **Data Format:** The RGB image data is provided as a 3-channel image with dimensions `(B, H, W, 3)`, where `B` is the batch size, `H` is the height, and `W` is the width of the image.
+- **Conversion to Float:** If you need the image data in a float format, convert it by dividing by `255.0` to normalize the pixel values between 0 and 1.
+
+### Summary
+
+By configuring the camera sensor correctly and accessing the data in the simulation loop, you can effectively retrieve RGB images in your simulation environment using the IsaacLab framework.
+
+Sources:
+  - Camera (reference) [rag_isaaclab]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab]
+  - isaaclab.sensors (api) [rag_isaaclab]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab]
+  - isaaclab.sensors (api) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Camera [rag_isaaclab] (type=reference, rel=0.6705300807952881)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/camera.html#annotators
+  Content:
+Both TiledCamera and Camera classes provide APIs for retrieving various types annotator data from replicator:
+"rgb" : A 3-channel rendered color image.
+"rgb" : A 3-channel rendered color image.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"depth" : The same as "distance_to_image_plane" .
+"depth" : The same as "distance_to_image_plane" .
+"normals" : An image containing the local surface normal vectors at each pixel.
+"normals" : An image containing the local surface normal vectors at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"semantic_segmentation" : The semantic segmentation data.
+"semantic_segmentation" : The semantic segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+RGB and RGBA # rgb data type returns a 3-channel RGB colored image of type torch.uint8 , with dimension (B, H, W, 3). rgba data type returns a 4-channel RGBA colored image of type torch.uint8 , with dimension (B, H, W, 4). To convert the torch.uint8 data to torch.float32 , divide the buffer by 255.0 to obtain a torch.float32 buffer containing data from 0 to 1.
+- [2] [merged] Adding sensors on a robot [rag_isaaclab] (type=tutorial, rel=0.6342472434043884)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html#running-the-simulation-loop
+  Content:
+Similar to when using assets, the buffers and physics handles for the sensors are initialized only
+when the simulation is played, i.e., it is important to call sim.reset() after creating the scene.
+# Play the simulator sim . reset ()
+# Play the simulator sim . reset ()
+
+```
+ 
+# Play the simulator
+
+ 
+sim
+.
+reset
+()
+
+```
+
+Besides that, the simulation loop is similar to the previous tutorials. The sensors are updated as part
+of the scene update and they internally handle the updating of their buffers based on their update
+periods.
+The data from the sensors can be accessed through their data attribute. As an example, we show how
+to access the data for the different sensors created in this tutorial:
+# print information from the sensors print ( "-------------------------------" ) print ( scene [ "camera" ]) print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) print ( "-------------------------------" ) print ( scene [ "height_scanner" ]) print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) print ( "-------------------------------" ) print ( scene [ "contact_forces" ]) print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ())
+# print information from the sensors print ( "-------------------------------" ) print ( scene [ "camera" ]) print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) print ( "-------------------------------" ) print ( scene [ "height_scanner" ]) print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) print ( "-------------------------------" ) print ( scene [ "contact_forces" ]) print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ())
+
+```
+ 
+# print information from the sensors
+
+ 
+print
+(
+"-------------------------------"
+)
+
+ 
+print
+(
+scene
+[
+"camera"
+])
+
+ 
+print
+(
+"Received shape of rgb image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data
+.
+output
+[
+"rgb"
+]
+.
+shape
+)
+
+ 
+print
+(
+"Received shape of depth image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data
+.
+output
+[
+"distance_to_image_plane"
+]
+.
+shape
+)
+
+ 
+print
+(
+"-------------------------------"
+)
+
+ 
+print
+(
+scene
+[
+"height_scanner"
+])
+
+ 
+print
+(
+"Received max height value: "
+,
+ 
+torch
+.
+max
+(
+scene
+[
+"height_scanner"
+]
+.
+data
+.
+ray_hits_w
+[
+...
+,
+ 
+-
+1
+])
+.
+item
+())
+
+ 
+print
+(
+"-------------------------------"
+)
+
+ 
+print
+(
+scene
+[
+"contact_forces"
+])
+
+ 
+print
+(
+"Received max contact force of: "
+,
+ 
+torch
+.
+max
+(
+scene
+[
+"contact_forces"
+]
+.
+data
+.
+net_forces_w
+)
+.
+item
+())
+
+```
+
+The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/04_sensors/add_sensors_on_robot.py --num_envs 2 --enable_cameras This command should open a stage with a ground plane, lights, and two quadrupedal robots.
+Around the robots, you should see red spheres that indicate the points where the rays hit the mesh.
+Additionally, you can switch the viewport to the camera view to see the RGB image captured by the
+camera sensor. Please check here for more information
+on how to switch the viewport to the camera view. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. While in this tutorial, we went over creating and using different sensors, there are many more sensors
+available in the sensors module. We include minimal examples of using these sensors in the scripts/tutorials/04_sensors directory. For completeness, these scripts can be run using the
+following commands: # Frame Transformer ./isaaclab.sh -p scripts/tutorials/04_sensors/run_frame_transformer.py # Ray Caster ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster.py # Ray Caster Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster_camera.py # USD Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+- [3] [merged] isaaclab.sensors [rag_isaaclab] (type=api, rel=0.6309829354286194)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html#usd-camera
+  Content:
+Bases: SensorBase
+The camera sensor for acquiring visual data.
+This class wraps over the UsdGeom Camera for providing a consistent API for acquiring visual data.
+It ensures that the camera follows the ROS convention for the coordinate system.
+Summarizing from the replicator extension , the following sensor types are supported:
+"rgb" : A 3-channel rendered color image.
+"rgb" : A 3-channel rendered color image.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"depth" : The same as "distance_to_image_plane" .
+"depth" : The same as "distance_to_image_plane" .
+"normals" : An image containing the local surface normal vectors at each pixel.
+"normals" : An image containing the local surface normal vectors at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"semantic_segmentation" : The semantic segmentation data.
+"semantic_segmentation" : The semantic segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+Note Currently the following sensor types are not supported in a âviewâ format: "instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead. "instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead. "bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions). "bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions). "bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions). "bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions). "bounding_box_3d" : The 3D view space bounding box data. "bounding_box_3d_fast" : The 3D view space bounding box data.
+Note
+Currently the following sensor types are not supported in a âviewâ format:
+"instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead.
+"instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead.
+"instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead.
+"instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead.
+"bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_3d" : The 3D view space bounding box data.
+"bounding_box_3d" : The 3D view space bounding box data.
+"bounding_box_3d_fast" : The 3D view space bounding box data.
+"bounding_box_3d_fast" : The 3D view space bounding box data.
+Attributes:
+cfg The configuration parameters. UNSUPPORTED_TYPES The set of sensor types that are not supported by the camera class. num_instances Number of instances of the sensor. data Data from the sensor. frame Frame number when the measurement took place. render_product_paths The path of the render products for the cameras. image_shape A tuple containing (height, width) of the camera sensor. device Memory device for computation. has_debug_vis_implementation Whether the sensor has a debug visualization implemented. is_initialized Whether the sensor is initialized.
+cfg
+The configuration parameters.
+UNSUPPORTED_TYPES
+The set of sensor types that are not supported by the camera class.
+num_instances
+Number of instances of the sensor.
+data
+Data from the sensor.
+frame
+Frame number when the measurement took place.
+render_product_paths
+The path of the render products for the cameras.
+image_shape
+A tuple containing (height, width) of the camera sensor.
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg) Initializes the camera sensor. set_intrinsic_matrices (matrices[,Â ...]) Set parameters of the USD camera from its intrinsic matrix. set_world_poses ([positions,Â orientations,Â ...]) Set the pose of the camera w.r.t. set_world_poses_from_view (eyes,Â targets[,Â ...]) Set the poses of the camera from the eye position and look-at target position. reset ([env_ids]) Resets the sensor internals. set_debug_vis (debug_vis) Sets whether to visualize the sensor data.
+__init__ (cfg)
+Initializes the camera sensor.
+set_intrinsic_matrices (matrices[,Â ...])
+Set parameters of the USD camera from its intrinsic matrix.
+set_world_poses ([positions,Â orientations,Â ...])
+Set the pose of the camera w.r.t.
+set_world_poses_from_view (eyes,Â targets[,Â ...])
+Set the poses of the camera from the eye position and look-at target position.
+reset ([env_ids])
+Resets the sensor internals.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+The configuration parameters.
+The set of sensor types that are not supported by the camera class.
+Initializes the camera sensor.
+cfg â The configuration parameters.
+RuntimeError â If no camera prim is found at the given path.
+RuntimeError â If no camera prim is found at the given path.
+ValueError â If the provided data types are not supported by the camera.
+ValueError â If the provided data types are not supported by the camera.
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+- [4] [merged] Adding sensors on a robot [rag_isaaclab] (type=tutorial, rel=0.6282556653022766)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+The Code
+The Code Explained Camera sensor Height scanner Contact sensor Running the simulation loop
+Camera sensor
+Height scanner
+Contact sensor
+Running the simulation loop
+The Code Execution
+Adding sensors on a robot # While the asset classes allow us to create and simulate the physical embodiment of the robot,
+sensors help in obtaining information about the environment. They typically update at a lower
+frequency than the simulation and are useful for obtaining different proprioceptive and
+exteroceptive information. For example, a camera sensor can be used to obtain the visual
+information of the environment, and a contact sensor can be used to obtain the contact
+information of the robot with the environment. In this tutorial, we will see how to add different sensors to a robot. We will use the
+ANYmal-C robot for this tutorial. The ANYmal-C robot is a quadrupedal robot with 12 degrees
+of freedom. It has 4 legs, each with 3 degrees of freedom. The robot has the following
+sensors: A camera sensor on the head of the robot which provides RGB-D images A height scanner sensor that provides terrain height information Contact sensors on the feet of the robot that provide contact information We continue this tutorial from the previous tutorial on Using the Interactive Scene ,
+where we learned about the scene.InteractiveScene class. The Code # The tutorial corresponds to the add_sensors_on_robot.py script in the scripts/tutorials/04_sensors directory. Code for add_sensors_on_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to add and simulate on-board sensors for a robot. 8 9 We add the following sensors on the quadruped robot, ANYmal-C (ANYbotics): 10 11 * USD-Camera: This is a camera sensor that is attached to the robot's base. 12 * Height Scanner: This is a height scanner sensor that is attached to the robot's base. 13 * Contact Sensor: This is a contact sensor that is attached to the robot's feet. 14 15 .. code-block:: bash 16 17 # Usage 18 ./isaaclab.sh -p scripts/tutorials/04_sensors/add_sensors_on_robot.py --enable_cameras 19 20 """ 21 22 """Launch Isaac Sim Simulator first.""" 23 24 import argparse 25 26 from isaaclab.app import AppLauncher 27 28 # add argparse arguments 29 parser = argparse . ArgumentParser ( description = "Tutorial on adding sensors on a robot." ) 30 parser . add_argument ( "--num_envs" , type = int , default = 2 , help = "Number of environments to spawn." ) 31 # append AppLauncher cli args 32 AppLauncher . add_app_launcher_args ( parser ) 33 # parse the arguments 34 args_cli = parser . parse_args () 35 36 # launch omniverse app 37 app_launcher = AppLauncher ( args_cli ) 38 simulation_app = app_launcher . app 39 40 """Rest everything follows.""" 41 42 import torch 43 44 import isaaclab.sim as sim_utils 45 from isaaclab.assets import ArticulationCfg , AssetBaseCfg 46 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 47 from isaaclab.sensors import CameraCfg , ContactSensorCfg , RayCasterCfg , patterns 48 from isaaclab.utils import configclass 49 50 ## 51 # Pre-defined configs 52 ## 53 from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip 54 55 56 @configclass 57 class SensorsSceneCfg ( InteractiveSceneCfg ): 58 """Design the scene with sensors on the robot.""" 59 60 # ground plane 61 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 62 63 # lights 64 dome_light = AssetBaseCfg ( 65 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 66 ) 67 68 # robot 69 robot : ArticulationCfg = ANYMAL_C_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 70 71 # sensors 72 camera = CameraCfg ( 73 prim_path = " {ENV_REGEX_NS} /Robot/base/front_cam" , 74 update_period = 0.1 , 75 height = 480 , 76 width = 640 , 77 data_types = [ "rgb" , "distance_to_image_plane" ], 78 spawn = sim_utils . PinholeCameraCfg ( 79 focal_length = 24.0 , focus_distance = 400.0 , horizontal_aperture = 20.955 , clipping_range = ( 0.1 , 1.0e5 ) 80 ), 81 offset = CameraCfg . OffsetCfg ( pos = ( 0.510 , 0.0 , 0.015 ), rot = ( 0.5 , - 0.5 , 0.5 , - 0.5 ), convention = "ros" ), 82 ) 83 height_scanner = RayCasterCfg ( 84 prim_path = " {ENV_REGEX_NS} /Robot/base" , 85 update_period = 0.02 , 86 offset = RayCasterCfg . OffsetCfg ( pos = ( 0.0 , 0.0 , 20.0 )), 87 ray_alignment = "yaw" , 88 pattern_cfg = patterns . GridPatternCfg ( resolution = 0.1 , size = [ 1.6 , 1.0 ]), 89 debug_vis = True , 90 mesh_prim_paths = [ "/World/defaultGroundPlane" ], 91 ) 92 contact_forces = ContactSensorCfg ( 93 prim_path = " {ENV_REGEX_NS} /Robot/.*_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True 94 ) 95 96 97 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 98 """Run the simulator.""" 99 # Define simulation stepping 100 sim_dt = sim . get_physics_dt () 101 sim_time = 0.0 102 count = 0 103 104 # Simulate physics 105 while simulation_app . is_running (): 106 # Reset 107 if count % 500 == 0 : 108 # reset counter 109 count = 0 110 # reset the scene entities 111 # root state 112 # we offset the root state by the origin since the states are written in simulation world frame 113 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 114 root_state = scene [ "robot" ] . data . default_root_state . clone () 115 root_state [:, : 3 ] += scene . env_origins 116 scene [ "robot" ] . write_root_pose_to_sim ( root_state [:, : 7 ]) 117 scene [ "robot" ] . write_root_velocity_to_sim ( root_state [:, 7 :]) 118 # set joint positions with some noise 119 joint_pos , joint_vel = ( 120 scene [ "robot" ] . data . default_joint_pos . clone (), 121 scene [ "robot" ] . data . default_joint_vel . clone (), 122 ) 123 joint_pos += torch . rand_like ( joint_pos ) * 0.1 124 scene [ "robot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 125 # clear internal buffers 126 scene . reset () 127 print ( "[INFO]: Resetting robot state..." ) 128 # Apply default actions to the robot 129 # -- generate actions/commands 130 targets = scene [ "robot" ] . data . default_joint_pos 131 # -- apply action to the robot 132 scene [ "robot" ] . set_joint_position_target ( targets ) 133 # -- write data to sim 134 scene . write_data_to_sim () 135 # perform step 136 sim . step () 137 # update sim-time 138 sim_time += sim_dt 139 count += 1 140 # update buffers 141 scene . update ( sim_dt ) 142 143 # print information from the sensors 144 print ( "-------------------------------" ) 145 print ( scene [ "camera" ]) 146 print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) 147 print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) 148 print ( "-------------------------------" ) 149 print ( scene [ "height_scanner" ]) 150 print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) 151 print ( "-------------------------------" ) 152 print ( scene [ "contact_forces" ]) 153 print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ()) 154 155 156 def main (): 157 """Main function.""" 158 159 # Initialize the simulation context 160 sim_cfg = sim_utils . SimulationCfg ( dt = 0.005 , device = args_cli . device ) 161 sim = sim_utils . SimulationContext ( sim_cfg ) 162 # Set main camera 163 sim . set_camera_view ( eye = [ 3.5 , 3.5 , 3.5 ], target = [ 0.0 , 0.0 , 0.0 ]) 164 # Design scene 165 scene_cfg = SensorsSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 166 scene = InteractiveScene ( scene_cfg ) 167 # Play the simulator 168 sim . reset () 169 # Now we are ready! 170 print ( "[INFO]: Setup complete..." ) 171 # Run the simulator 172 run_simulator ( sim , scene ) 173 174 175 if __name__ == "__main__" : 176 # run the main function 177 main () 178 # close sim app 179 simulation_app . close () The Code Explained # Similar to the previous tutorials, where we added assets to the scene, the sensors are also added
+to the scene using the scene configuration. All sensors inherit from the sensors.SensorBase class
+and are configured through their respective config classes. Each sensor instance can define its own
+update period, which is the frequency at which the sensor is updated. The update period is specified
+in seconds through the sensors.SensorBaseCfg.update_period attribute. Depending on the specified path and the sensor type, the sensors are attached to the prims in the scene.
+They may have an associated prim that is created in the scene or they may be attached to an existing prim.
+For instance, the camera sensor has a corresponding prim that is created in the scene, whereas for the
+contact sensor, the activating the contact reporting is a property on a rigid body prim. In the following, we introduce the different sensors we use in this tutorial and how they are configured.
+For more description about them, please check the sensors module. Camera sensor # A camera is defined using the sensors.CameraCfg . It is based on the USD Camera sensor and
+the different data types are captured using Omniverse Replicator API. Since it has a corresponding prim
+in the scene, the prims are created in the scene at the specified prim path. The configuration of the camera sensor includes the following parameters: spawn : The type of USD camera to create. This can be either PinholeCameraCfg or FisheyeCameraCfg . offset : The offset of the camera sensor from the parent prim. data_types : The data types to capture. This can be rgb , distance_to_image_plane , normals , or other types supported by the USD Camera sensor. To attach an RGB-D camera sensor to the head of the robot, we specify an offset relative to the base
+frame of the robot. The offset is specified as a translation and rotation relative to the base frame,
+and the convention in which the offset is specified. In the following, we show the configuration of the camera sensor used in this tutorial. We set the
+update period to 0.1s, which means that the camera sensor is updated at 10Hz. The prim path expression is
+set to {ENV_REGEX_NS}/Robot/base/front_cam where the {ENV_REGEX_NS} is the environment namespace, "Robot" is the name of the robot, "base" is the name of the prim to which the camera is attached,
+and "front_cam" is the name of the prim associated with the camera sensor. camera = CameraCfg ( prim_path = " {ENV_REGEX_NS} /Robot/base/front_cam" , update_period = 0.1 , height = 480 , width = 640 , data_types = [ "rgb" , "distance_to_image_plane" ], spawn = sim_utils . PinholeCameraCfg ( focal_length = 24.0 , focus_distance = 400.0 , horizontal_aperture = 20.955 , clipping_range = ( 0.1 , 1.0e5 ) ), offset = CameraCfg . OffsetCfg ( pos = ( 0.510 , 0.0 , 0.015 ), rot = ( 0.5 , - 0.5 , 0.5 , - 0.5 ), convention = "ros" ), ) Height scanner # The height-scanner is implemented as a virtual sensor using the NVIDIA Warp ray-casting kernels.
+Through the sensors.RayCasterCfg , we can specify the pattern of rays to cast and the
+meshes against which to cast the rays. Since they are virtual sensors, there is no corresponding
+prim created in the scene for them. Instead they are attached to a prim in the scene, which is
+used to specify the location of the sensor. For this tutorial, the ray-cast based height scanner is attached to the base frame of the robot.
+The pattern of rays is specified using the pattern attribute. For
+a uniform grid pattern, we specify the pattern using GridPatternCfg .
+Since we only care about the height information, we do not need to consider the roll and pitch
+of the robot. Hence, we set the ray_alignment to âyawâ. For the height-scanner, you can visualize the points where the rays hit the mesh. This is done
+by setting the debug_vis attribute to true. The entire configuration of the height-scanner is as follows: height_scanner = RayCasterCfg ( prim_path = " {ENV_REGEX_NS} /Robot/base" , update_period = 0.02 , offset = RayCasterCfg . OffsetCfg ( pos = ( 0.0 , 0.0 , 20.0 )), ray_alignment = "yaw" , pattern_cfg = patterns . GridPatternCfg ( resolution = 0.1 , size = [ 1.6 , 1.0 ]), debug_vis = True , mesh_prim_paths = [ "/World/defaultGroundPlane" ], ) Contact sensor # Contact sensors wrap around the PhysX contact reporting API to obtain the contact information of the robot
+with the environment. Since it relies of PhysX, the contact sensor expects the contact reporting API
+to be enabled on the rigid bodies of the robot. This can be done by setting the activate_contact_sensors to true in the asset configuration. Through the sensors.ContactSensorCfg , it is possible to specify the prims for which we want to
+obtain the contact information. Additional flags can be set to obtain more information about
+the contact, such as the contact air time, contact forces between filtered prims, etc. In this tutorial, we attach the contact sensor to the feet of the robot. The feet of the robot are
+named "LF_FOOT" , "RF_FOOT" , "LH_FOOT" , and "RH_FOOT" . We pass a Regex expression ".*_FOOT" to simplify the prim path specification. This Regex expression matches all prims that
+end with "_FOOT" . We set the update period to 0 to update the sensor at the same frequency as the simulation. Additionally,
+for contact sensors, we can specify the history length of the contact information to store. For this
+tutorial, we set the history length to 6, which means that the contact information for the last 6
+simulation steps is stored. The entire configuration of the contact sensor is as follows: contact_forces = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/.*_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True ) Running the simulation loop # Similar to when using assets, the buffers and physics handles for the sensors are initialized only
+when the simulation is played, i.e., it is important to call sim.reset() after creating the scene. # Play the simulator sim . reset () Besides that, the simulation loop is similar to the previous tutorials. The sensors are updated as part
+of the scene update and they internally handle the updating of their buffers based on their update
+periods. The data from the sensors can be accessed through their data attribute. As an example, we show how
+to access the data for the different sensors created in this tutorial: # print information from the sensors print ( "-------------------------------" ) print ( scene [ "camera" ]) print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) print ( "-------------------------------" ) print ( scene [ "height_scanner" ]) print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) print ( "-------------------------------" ) print ( scene [ "contact_forces" ]) print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ()) The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/04_sensors/add_sensors_on_robot.py --num_envs 2 --enable_cameras This command should open a stage with a ground plane, lights, and two quadrupedal robots.
+Around the robots, you should see red spheres that indicate the points where the rays hit the mesh.
+Additionally, you can switch the viewport to the camera view to see the RGB image captured by the
+camera sensor. Please check here for more information
+on how to switch the viewport to the camera view. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. While in this tutorial, we went over creating and using different sensors, there are many more sensors
+available in the sensors module. We include minimal examples of using these sensors in the scripts/tutorials/04_sensors directory. For completeness, these scripts can be run using the
+following commands: # Frame Transformer ./isaaclab.sh -p scripts/tutorials/04_sensors/run_frame_transformer.py # Ray Caster ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster.py # Ray Caster Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster_camera.py # USD Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+Adding sensors on a robot # While the asset classes allow us to create and simulate the physical embodiment of the robot,
+sensors help in obtaining information about the environment. They typically update at a lower
+frequency than the simulation and are useful for obtaining different proprioceptive and
+exteroceptive information. For example, a camera sensor can be used to obtain the visual
+information of the environment, and a contact sensor can be used to obtain the contact
+information of the robot with the environment. In this tutorial, we will see how to add different sensors to a robot. We will use the
+ANYmal-C robot for this tutorial. The ANYmal-C robot is a quadrupedal robot with 12 degrees
+of freedom. It has 4 legs, each with 3 degrees of freedom. The robot has the following
+sensors: A camera sensor on the head of the robot which provides RGB-D images A height scanner sensor that provides terrain height information Contact sensors on the feet of the robot that provide contact information We continue this tutorial from the previous tutorial on Using the Interactive Scene ,
+where we learned about the scene.InteractiveScene class. The Code # The tutorial corresponds to the add_sensors_on_robot.py script in the scripts/tutorials/04_sensors directory. Code for add_sensors_on_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to add and simulate on-board sensors for a robot. 8 9 We add the following sensors on the quadruped robot, ANYmal-C (ANYbotics): 10 11 * USD-Camera: This is a camera sensor that is attached to the robot's base. 12 * Height Scanner: This is a height scanner sensor that is attached to the robot's base. 13 * Contact Sensor: This is a contact sensor that is attached to the robot's feet. 14 15 .. code-block:: bash 16 17 # Usage 18 ./isaaclab.sh -p scripts/tutorials/04_sensors/add_sensors_on_robot.py --enable_cameras 19 20 """ 21 22 """Launch Isaac Sim Simulator first.""" 23 24 import argparse 25 26 from isaaclab.app import AppLauncher 27 28 # add argparse arguments 29 parser = argparse . ArgumentParser ( description = "Tutorial on adding sensors on a robot." ) 30 parser . add_argument ( "--num_envs" , type = int , default = 2 , help = "Number of environments to spawn." ) 31 # append AppLauncher cli args 32 AppLauncher . add_app_launcher_args ( parser ) 33 # parse the arguments 34 args_cli = parser . parse_args () 35 36 # launch omniverse app 37 app_launcher = AppLauncher ( args_cli ) 38 simulation_app = app_launcher . app 39 40 """Rest everything follows.""" 41 42 import torch 43 44 import isaaclab.sim as sim_utils 45 from isaaclab.assets import ArticulationCfg , AssetBaseCfg 46 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 47 from isaaclab.sensors import CameraCfg , ContactSensorCfg , RayCasterCfg , patterns 48 from isaaclab.utils import configclass 49 50 ## 51 # Pre-defined configs 52 ## 53 from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip 54 55 56 @configclass 57 class SensorsSceneCfg ( InteractiveSceneCfg ): 58 """Design the scene with sensors on the robot.""" 59 60 # ground plane 61 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 62 63 # lights 64 dome_light = AssetBaseCfg ( 65 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 66 ) 67 68 # robot 69 robot : ArticulationCfg = ANYMAL_C_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 70 71 # sensors 72 camera = CameraCfg ( 73 prim_path = " {ENV_REGEX_NS} /Robot/base/front_cam" , 74 update_period = 0.1 , 75 height = 480 , 76 width = 640 , 77 data_types = [ "rgb" , "distance_to_image_plane" ], 78 spawn = sim_utils . PinholeCameraCfg ( 79 focal_length = 24.0 , focus_distance = 400.0 , horizontal_aperture = 20.955 , clipping_range = ( 0.1 , 1.0e5 ) 80 ), 81 offset = CameraCfg . OffsetCfg ( pos = ( 0.510 , 0.0 , 0.015 ), rot = ( 0.5 , - 0.5 , 0.5 , - 0.5 ), convention = "ros" ), 82 ) 83 height_scanner = RayCasterCfg ( 84 prim_path = " {ENV_REGEX_NS} /Robot/base" , 85 update_period = 0.02 , 86 offset = RayCasterCfg . OffsetCfg ( pos = ( 0.0 , 0.0 , 20.0 )), 87 ray_alignment = "yaw" , 88 pattern_cfg = patterns . GridPatternCfg ( resolution = 0.1 , size = [ 1.6 , 1.0 ]), 89 debug_vis = True , 90 mesh_prim_paths = [ "/World/defaultGroundPlane" ], 91 ) 92 contact_forces = ContactSensorCfg ( 93 prim_path = " {ENV_REGEX_NS} /Robot/.*_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True 94 ) 95 96 97 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 98 """Run the simulator.""" 99 # Define simulation stepping 100 sim_dt = sim . get_physics_dt () 101 sim_time = 0.0 102 count = 0 103 104 # Simulate physics 105 while simulation_app . is_running (): 106 # Reset 107 if count % 500 == 0 : 108 # reset counter 109 count = 0 110 # reset the scene entities 111 # root state 112 # we offset the root state by the origin since the states are written in simulation world frame 113 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 114 root_state = scene [ "robot" ] . data . default_root_state . clone () 115 root_state [:, : 3 ] += scene . env_origins 116 scene [ "robot" ] . write_root_pose_to_sim ( root_state [:, : 7 ]) 117 scene [ "robot" ] . write_root_velocity_to_sim ( root_state [:, 7 :]) 118 # set joint positions with some noise 119 joint_pos , joint_vel = ( 120 scene [ "robot" ] . data . default_joint_pos . clone (), 121 scene [ "robot" ] . data . default_joint_vel . clone (), 122 ) 123 joint_pos += torch . rand_like ( joint_pos ) * 0.1 124 scene [ "robot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 125 # clear internal buffers 126 scene . reset () 127 print ( "[INFO]: Resetting robot state..." ) 128 # Apply default actions to the robot 129 # -- generate actions/commands 130 targets = scene [ "robot" ] . data . default_joint_pos 131 # -- apply action to the robot 132 scene [ "robot" ] . set_joint_position_target ( targets ) 133 # -- write data to sim 134 scene . write_data_to_sim () 135 # perform step 136 sim . step () 137 # update sim-time 138 sim_time += sim_dt 139 count += 1 140 # update buffers 141 scene . update ( sim_dt ) 142 143 # print information from the sensors 144 print ( "-------------------------------" ) 145 print ( scene [ "camera" ]) 146 print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) 147 print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) 148 print ( "-------------------------------" ) 149 print ( scene [ "height_scanner" ]) 150 print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) 151 print ( "-------------------------------" ) 152 print ( scene [ "contact_forces" ]) 153 print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ()) 154 155 156 def main (): 157 """Main function.""" 158 159 # Initialize the simulation context 160 sim_cfg = sim_utils . SimulationCfg ( dt = 0.005 , device = args_cli . device ) 161 sim = sim_utils . SimulationContext ( sim_cfg ) 162 # Set main camera 163 sim . set_camera_view ( eye = [ 3.5 , 3.5 , 3.5 ], target = [ 0.0 , 0.0 , 0.0 ]) 164 # Design scene 165 scene_cfg = SensorsSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 166 scene = InteractiveScene ( scene_cfg ) 167 # Play the simulator 168 sim . reset () 169 # Now we are ready! 170 print ( "[INFO]: Setup complete..." ) 171 # Run the simulator 172 run_simulator ( sim , scene ) 173 174 175 if __name__ == "__main__" : 176 # run the main function 177 main () 178 # close sim app 179 simulation_app . close () The Code Explained # Similar to the previous tutorials, where we added assets to the scene, the sensors are also added
+to the scene using the scene configuration. All sensors inherit from the sensors.SensorBase class
+and are configured through their respective config classes. Each sensor instance can define its own
+update period, which is the frequency at which the sensor is updated. The update period is specified
+in seconds through the sensors.SensorBaseCfg.update_period attribute. Depending on the specified path and the sensor type, the sensors are attached to the prims in the scene.
+They may have an associated prim that is created in the scene or they may be attached to an existing prim.
+For instance, the camera sensor has a corresponding prim that is created in the scene, whereas for the
+contact sensor, the activating the contact reporting is a property on a rigid body prim. In the following, we introduce the different sensors we use in this tutorial and how they are configured.
+For more description about them, please check the sensors module. Camera sensor # A camera is defined using the sensors.CameraCfg . It is based on the USD Camera sensor and
+the different data types are captured using Omniverse Replicator API. Since it has a corresponding prim
+in the scene, the prims are created in the scene at the specified prim path. The configuration of the camera sensor includes the following parameters: spawn : The type of USD camera to create. This can be either PinholeCameraCfg or FisheyeCameraCfg . offset : The offset of the camera sensor from the parent prim. data_types : The data types to capture. This can be rgb , distance_to_image_plane , normals , or other types supported by the USD Camera sensor. To attach an RGB-D camera sensor to the head of the robot, we specify an offset relative to the base
+frame of the robot. The offset is specified as a translation and rotation relative to the base frame,
+and the convention in which the offset is specified. In the following, we show the configuration of the camera sensor used in this tutorial. We set the
+update period to 0.1s, which means that the camera sensor is updated at 10Hz. The prim path expression is
+set to {ENV_REGEX_NS}/Robot/base/front_cam where the {ENV_REGEX_NS} is the environment namespace, "Robot" is the name of the robot, "base" is the name of the prim to which the camera is attached,
+and "front_cam" is the name of the prim associated with the camera sensor. camera = CameraCfg ( prim_path = " {ENV_REGEX_NS} /Robot/base/front_cam" , update_period = 0.1 , height = 480 , width = 640 , data_types = [ "rgb" , "distance_to_image_plane" ], spawn = sim_utils . PinholeCameraCfg ( focal_length = 24.0 , focus_distance = 400.0 , horizontal_aperture = 20.955 , clipping_range = ( 0.1 , 1.0e5 ) ), offset = CameraCfg . OffsetCfg ( pos = ( 0.510 , 0.0 , 0.015 ), rot = ( 0.5 , - 0.5 , 0.5 , - 0.5 ), convention = "ros" ), ) Height scanner # The height-scanner is implemented as a virtual sensor using the NVIDIA Warp ray-casting kernels.
+Through the sensors.RayCasterCfg , we can specify the pattern of rays to cast and the
+meshes against which to cast the rays. Since they are virtual sensors, there is no corresponding
+prim created in the scene for them. Instead they are attached to a prim in the scene, which is
+used to specify the location of the sensor. For this tutorial, the ray-cast based height scanner is attached to the base frame of the robot.
+The pattern of rays is specified using the pattern attribute. For
+a uniform grid pattern, we specify the pattern using GridPatternCfg .
+Since we only care about the height information, we do not need to consider the roll and pitch
+of the robot. Hence, we set the ray_alignment to âyawâ. For the height-scanner, you can visualize the points where the rays hit the mesh. This is done
+by setting the debug_vis attribute to true. The entire configuration of the height-scanner is as follows: height_scanner = RayCasterCfg ( prim_path = " {ENV_REGEX_NS} /Robot/base" , update_period = 0.02 , offset = RayCasterCfg . OffsetCfg ( pos = ( 0.0 , 0.0 , 20.0 )), ray_alignment = "yaw" , pattern_cfg = patterns . GridPatternCfg ( resolution = 0.1 , size = [ 1.6 , 1.0 ]), debug_vis = True , mesh_prim_paths = [ "/World/defaultGroundPlane" ], ) Contact sensor # Contact sensors wrap around the PhysX contact reporting API to obtain the contact information of the robot
+with the environment. Since it relies of PhysX, the contact sensor expects the contact reporting API
+to be enabled on the rigid bodies of the robot. This can be done by setting the activate_contact_sensors to true in the asset configuration. Through the sensors.ContactSensorCfg , it is possible to specify the prims for which we want to
+obtain the contact information. Additional flags can be set to obtain more information about
+the contact, such as the contact air time, contact forces between filtered prims, etc. In this tutorial, we attach the contact sensor to the feet of the robot. The feet of the robot are
+named "LF_FOOT" , "RF_FOOT" , "LH_FOOT" , and "RH_FOOT" . We pass a Regex expression ".*_FOOT" to simplify the prim path specification. This Regex expression matches all prims that
+end with "_FOOT" . We set the update period to 0 to update the sensor at the same frequency as the simulation. Additionally,
+for contact sensors, we can specify the history length of the contact information to store. For this
+tutorial, we set the history length to 6, which means that the contact information for the last 6
+simulation steps is stored. The entire configuration of the contact sensor is as follows: contact_forces = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/.*_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True ) Running the simulation loop # Similar to when using assets, the buffers and physics handles for the sensors are initialized only
+when the simulation is played, i.e., it is important to call sim.reset() after creating the scene. # Play the simulator sim . reset () Besides that, the simulation loop is similar to the previous tutorials. The sensors are updated as part
+of the scene update and they internally handle the updating of their buffers based on their update
+periods. The data from the sensors can be accessed through their data attribute. As an example, we show how
+to access the data for the different sensors created in this tutorial: # print information from the sensors print ( "-------------------------------" ) print ( scene [ "camera" ]) print ( "Received shape of rgb image: " , scene [ "camera" ] . data . output [ "rgb" ] . shape ) print ( "Received shape of depth image: " , scene [ "camera" ] . data . output [ "distance_to_image_plane" ] . shape ) print ( "-------------------------------" ) print ( scene [ "height_scanner" ]) print ( "Received max height value: " , torch . max ( scene [ "height_scanner" ] . data . ray_hits_w [ ... , - 1 ]) . item ()) print ( "-------------------------------" ) print ( scene [ "contact_forces" ]) print ( "Received max contact force of: " , torch . max ( scene [ "contact_forces" ] . data . net_forces_w ) . item ()) The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/04_sensors/add_sensors_on_robot.py --num_envs 2 --enable_cameras This command should open a stage with a ground plane, lights, and two quadrupedal robots.
+Around the robots, you should see red spheres that indicate the points where the rays hit the mesh.
+Additionally, you can switch the viewport to the camera view to see the RGB image captured by the
+camera sensor. Please check here for more information
+on how to switch the viewport to the camera view. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. While in this tutorial, we went over creating and using different sensors, there are many more sensors
+available in the sensors module. We include minimal examples of using these sensors in the scripts/tutorials/04_sensors directory. For completeness, these scripts can be run using the
+following commands: # Frame Transformer ./isaaclab.sh -p scripts/tutorials/04_sensors/run_frame_transformer.py # Ray Caster ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster.py # Ray Caster Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_ray_caster_camera.py # USD Camera ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+- [5] [merged] isaaclab.sensors [rag_isaaclab] (type=api, rel=0.6217848062515259)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html#tile-rendered-usd-camera
+  Content:
+Bases: Camera
+The tiled rendering based camera sensor for acquiring the same data as the Camera class.
+This class inherits from the Camera class but uses the tiled-rendering API to acquire
+the visual data. Tiled-rendering concatenates the rendered images from multiple cameras into a single image.
+This allows for rendering multiple cameras in parallel and is useful for rendering large scenes with multiple
+cameras efficiently.
+The following sensor types are supported:
+"rgb" : A 3-channel rendered color image.
+"rgb" : A 3-channel rendered color image.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"depth" : Alias for "distance_to_image_plane" .
+"depth" : Alias for "distance_to_image_plane" .
+"normals" : An image containing the local surface normal vectors at each pixel.
+"normals" : An image containing the local surface normal vectors at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"semantic_segmentation" : The semantic segmentation data.
+"semantic_segmentation" : The semantic segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+Note Currently the following sensor types are not supported in a âviewâ format: "instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead. "instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead. "bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions). "bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions). "bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions). "bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions). "bounding_box_3d" : The 3D view space bounding box data. "bounding_box_3d_fast" : The 3D view space bounding box data.
+Note
+Currently the following sensor types are not supported in a âviewâ format:
+"instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead.
+"instance_segmentation" : The instance segmentation data. Please use the fast counterparts instead.
+"instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead.
+"instance_id_segmentation" : The instance id segmentation data. Please use the fast counterparts instead.
+"bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_tight_fast" : The tight 2D bounding box data (only contains non-occluded regions).
+"bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_2d_loose_fast" : The loose 2D bounding box data (contains occluded regions).
+"bounding_box_3d" : The 3D view space bounding box data.
+"bounding_box_3d" : The 3D view space bounding box data.
+"bounding_box_3d_fast" : The 3D view space bounding box data.
+"bounding_box_3d_fast" : The 3D view space bounding box data.
+New in version v1.0.0: This feature is available starting from Isaac Sim 4.2. Before this version, the tiled rendering APIs
+were not available.
+New in version v1.0.0: This feature is available starting from Isaac Sim 4.2. Before this version, the tiled rendering APIs
+were not available.
+Attributes:
+cfg The configuration parameters. UNSUPPORTED_TYPES The set of sensor types that are not supported by the camera class. data Data from the sensor. device Memory device for computation. frame Frame number when the measurement took place. has_debug_vis_implementation Whether the sensor has a debug visualization implemented. image_shape A tuple containing (height, width) of the camera sensor. is_initialized Whether the sensor is initialized. num_instances Number of instances of the sensor. render_product_paths The path of the render products for the cameras.
+cfg
+The configuration parameters.
+UNSUPPORTED_TYPES
+The set of sensor types that are not supported by the camera class.
+data
+Data from the sensor.
+device
+Memory device for computation.
+frame
+Frame number when the measurement took place.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+image_shape
+A tuple containing (height, width) of the camera sensor.
+is_initialized
+Whether the sensor is initialized.
+num_instances
+Number of instances of the sensor.
+render_product_paths
+The path of the render products for the cameras.
+Methods:
+__init__ (cfg) Initializes the tiled camera sensor. reset ([env_ids]) Resets the sensor internals. set_debug_vis (debug_vis) Sets whether to visualize the sensor data. set_intrinsic_matrices (matrices[,Â ...]) Set parameters of the USD camera from its intrinsic matrix. set_world_poses ([positions,Â orientations,Â ...]) Set the pose of the camera w.r.t. set_world_poses_from_view (eyes,Â targets[,Â ...]) Set the poses of the camera from the eye position and look-at target position.
+__init__ (cfg)
+Initializes the tiled camera sensor.
+reset ([env_ids])
+Resets the sensor internals.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+set_intrinsic_matrices (matrices[,Â ...])
+Set parameters of the USD camera from its intrinsic matrix.
+set_world_poses ([positions,Â orientations,Â ...])
+Set the pose of the camera w.r.t.
+set_world_poses_from_view (eyes,Â targets[,Â ...])
+Set the poses of the camera from the eye position and look-at target position.
+The configuration parameters.
+Initializes the tiled camera sensor.
+cfg â The configuration parameters.
+RuntimeError â If no camera prim is found at the given path.
+RuntimeError â If no camera prim is found at the given path.
+RuntimeError â If Isaac Sim version < 4.2
+RuntimeError â If Isaac Sim version < 4.2
+ValueError â If the provided data types are not supported by the camera.
+ValueError â If the provided data types are not supported by the camera.
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+The set of sensor types that are not supported by the camera class.
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+- [6] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim] (type=tutorial, rel=0.6400966048240662)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html#tutorial_replicator_isaac_snippets.html#annotator-and-custom-writer-data-from-multiple-cameras
+  Content:
+Script Editor Annotator and Custom Writer Data from Multiple Cameras 1 import asyncio 2 import os 3 import omni.usd 4 import omni.kit 5 import omni.replicator.core as rep 6 import carb.settings 7 from omni.replicator.core import AnnotatorRegistry , Writer 8 from PIL import Image 9 from pxr import UsdGeom , Sdf 10 11 NUM_FRAMES = 5 12 13 # Save rgb image to file 14 def save_rgb ( rgb_data , file_name ): 15 rgb_img = Image . fromarray ( rgb_data ) . convert ( "RGBA" ) 16 rgb_img . save ( file_name + ".png" ) 17 18 19 # Randomize cube color every frame using a replicator randomizer 20 def cube_color_randomizer (): 21 cube_prims = rep . get . prims ( path_pattern = "Cube" ) 22 with cube_prims : 23 rep . randomizer . color ( colors = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) 24 return cube_prims . node 25 26 27 # Access data through a custom replicator writer 28 class MyWriter ( Writer ): 29 def __init__ ( self , rgb : bool = True ): 30 self . _frame_id = 0 31 self . annotators = [] 32 if rgb : 33 self . annotators . append ( AnnotatorRegistry . get_annotator ( "rgb" )) 34 # Create writer output directory 35 self . file_path = os . path . join ( os . getcwd (), "_out_mc_writer" , "" ) 36 print ( f "Writing writer data to { self . file_path } " ) 37 dir = os . path . dirname ( self . file_path ) 38 os . makedirs ( dir , exist_ok = True ) 39 40 def write ( self , data ): 41 for annotator in data . keys (): 42 annotator_split = annotator . split ( "-" ) 43 if len ( annotator_split ) > 1 : 44 render_product_name = annotator_split [ - 1 ] 45 if annotator . startswith ( "rgb" ): 46 save_rgb ( data [ annotator ], f " { self . file_path } / { render_product_name } _frame_ { self . _frame_id } " ) 47 self . _frame_id += 1 48 49 50 rep . WriterRegistry . register ( MyWriter ) 51 52 # Create a new stage with a dome light 53 omni . usd . get_context () . new_stage () 54 55 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 56 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 57 58 stage = omni . usd . get_context () . get_stage () 59 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 60 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 900.0 ) 61 62 # Create cube 63 cube_prim = stage . DefinePrim ( "/World/Cube" , "Cube" ) 64 UsdGeom . Xformable ( cube_prim ) . AddTranslateOp () . Set (( 0.0 , 5.0 , 1.0 )) 65 66 # Register cube color randomizer to trigger on every frame 67 rep . randomizer . register ( cube_color_randomizer ) 68 with rep . trigger . on_frame (): 69 rep . randomizer . cube_color_randomizer () 70 71 # Create cameras 72 camera_prim1 = stage . DefinePrim ( "/World/Camera1" , "Camera" ) 73 UsdGeom . Xformable ( camera_prim1 ) . AddTranslateOp () . Set (( 0.0 , 10.0 , 20.0 )) 74 UsdGeom . Xformable ( camera_prim1 ) . AddRotateXYZOp () . Set (( - 15.0 , 0.0 , 0.0 )) 75 76 camera_prim2 = stage . DefinePrim ( "/World/Camera2" , "Camera" ) 77 UsdGeom . Xformable ( camera_prim2 ) . AddTranslateOp () . Set (( - 10.0 , 15.0 , 15.0 )) 78 UsdGeom . Xformable ( camera_prim2 ) . AddRotateXYZOp () . Set (( - 45.0 , 0.0 , 45.0 )) 79 80 # Create render products 81 rp1 = rep . create . render_product ( str ( camera_prim1 . GetPrimPath ()), resolution = ( 320 , 320 )) 82 rp2 = rep . create . render_product ( str ( camera_prim2 . GetPrimPath ()), resolution = ( 640 , 640 )) 83 rp3 = rep . create . render_product ( "/OmniverseKit_Persp" , ( 1024 , 1024 )) 84 85 # Access the data through a custom writer 86 writer = rep . WriterRegistry . get ( "MyWriter" ) 87 writer . initialize ( rgb = True ) 88 writer . attach ([ rp1 , rp2 , rp3 ]) 89 90 # Access the data through annotators 91 rgb_annotators = [] 92 for rp in [ rp1 , rp2 , rp3 ]: 93 rgb = rep . AnnotatorRegistry . get_annotator ( "rgb" ) 94 rgb . attach ( rp ) 95 rgb_annotators . append ( rgb ) 96 97 # Create annotator output directory 98 file_path = os . path . join ( os . getcwd (), "_out_mc_annot" , "" ) 99 print ( f "Writing annotator data to { file_path } " ) 100 dir = os . path . dirname ( file_path ) 101 os . makedirs ( dir , exist_ok = True ) 102 103 # Data will be captured manually using step 104 rep . orchestrator . set_capture_on_play ( False ) 105 106 async def run_example_async (): 107 for i in range ( NUM_FRAMES ): 108 # The step function provides new data to the annotators, triggers the randomizers and the writer 109 await rep . orchestrator . step_async ( rt_subframes = 4 ) 110 for j , rgb_annot in enumerate ( rgb_annotators ): 111 save_rgb ( rgb_annot . get_data (), f " { dir } /rp { j } _step_ { i } " ) 112 113 114 asyncio . ensure_future ( run_example_async ()) Standalone Application Annotator and Custom Writer Data from Multiple Cameras 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ( launch_config = { "headless" : False }) 4 5 import os 6 import omni.usd 7 import omni.kit 8 import omni.replicator.core as rep 9 import carb.settings 10 from omni.replicator.core import AnnotatorRegistry , Writer 11 from PIL import Image 12 from pxr import UsdGeom , Sdf 13 14 NUM_FRAMES = 5 15 16 # Save rgb image to file 17 def save_rgb ( rgb_data , file_name ): 18 rgb_img = Image . fromarray ( rgb_data ) . convert ( "RGBA" ) 19 rgb_img . save ( file_name + ".png" ) 20 21 22 # Randomize cube color every frame using a replicator randomizer 23 def cube_color_randomizer (): 24 cube_prims = rep . get . prims ( path_pattern = "Cube" ) 25 with cube_prims : 26 rep . randomizer . color ( colors = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) 27 return cube_prims . node 28 29 30 # Access data through a custom replicator writer 31 class MyWriter ( Writer ): 32 def __init__ ( self , rgb : bool = True ): 33 self . _frame_id = 0 34 self . annotators = [] 35 if rgb : 36 self . annotators . append ( AnnotatorRegistry . get_annotator ( "rgb" )) 37 # Create writer output directory 38 self . file_path = os . path . join ( os . getcwd (), "_out_mc_writer" , "" ) 39 print ( f "Writing writer data to { self . file_path } " ) 40 dir = os . path . dirname ( self . file_path ) 41 os . makedirs ( dir , exist_ok = True ) 42 43 def write ( self , data ): 44 for annotator in data . keys (): 45 annotator_split = annotator . split ( "-" ) 46 if len ( annotator_split ) > 1 : 47 render_product_name = annotator_split [ - 1 ] 48 if annotator . startswith ( "rgb" ): 49 save_rgb ( data [ annotator ], f " { self . file_path } / { render_product_name } _frame_ { self . _frame_id } " ) 50 self . _frame_id += 1 51 52 53 rep . WriterRegistry . register ( MyWriter ) 54 55 # Create a new stage with a dome light 56 omni . usd . get_context () . new_stage () 57 58 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 59 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 60 61 stage = omni . usd . get_context () . get_stage () 62 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 63 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 900.0 ) 64 65 # Create cube 66 cube_prim = stage . DefinePrim ( "/World/Cube" , "Cube" ) 67 UsdGeom . Xformable ( cube_prim ) . AddTranslateOp () . Set (( 0.0 , 5.0 , 1.0 )) 68 69 # Register cube color randomizer to trigger on every frame 70 rep . randomizer . register ( cube_color_randomizer ) 71 with rep . trigger . on_frame (): 72 rep . randomizer . cube_color_randomizer () 73 74 # Create cameras 75 camera_prim1 = stage . DefinePrim ( "/World/Camera1" , "Camera" ) 76 UsdGeom . Xformable ( camera_prim1 ) . AddTranslateOp () . Set (( 0.0 , 10.0 , 20.0 )) 77 UsdGeom . Xformable ( camera_prim1 ) . AddRotateXYZOp () . Set (( - 15.0 , 0.0 , 0.0 )) 78 79 camera_prim2 = stage . DefinePrim ( "/World/Camera2" , "Camera" ) 80 UsdGeom . Xformable ( camera_prim2 ) . AddTranslateOp () . Set (( - 10.0 , 15.0 , 15.0 )) 81 UsdGeom . Xformable ( camera_prim2 ) . AddRotateXYZOp () . Set (( - 45.0 , 0.0 , 45.0 )) 82 83 # Create render products 84 rp1 = rep . create . render_product ( str ( camera_prim1 . GetPrimPath ()), resolution = ( 320 , 320 )) 85 rp2 = rep . create . render_product ( str ( camera_prim2 . GetPrimPath ()), resolution = ( 640 , 640 )) 86 rp3 = rep . create . render_product ( "/OmniverseKit_Persp" , ( 1024 , 1024 )) 87 88 # Access the data through a custom writer 89 writer = rep . WriterRegistry . get ( "MyWriter" ) 90 writer . initialize ( rgb = True ) 91 writer . attach ([ rp1 , rp2 , rp3 ]) 92 93 # Access the data through annotators 94 rgb_annotators = [] 95 for rp in [ rp1 , rp2 , rp3 ]: 96 rgb = rep . AnnotatorRegistry . get_annotator ( "rgb" ) 97 rgb . attach ( rp ) 98 rgb_annotators . append ( rgb ) 99 100 # Create annotator output directory 101 file_path = os . path . join ( os . getcwd (), "_out_mc_annot" , "" ) 102 print ( f "Writing annotator data to { file_path } " ) 103 dir = os . path . dirname ( file_path ) 104 os . makedirs ( dir , exist_ok = True ) 105 106 # Data will be captured manually using step 107 rep . orchestrator . set_capture_on_play ( False ) 108 109 for i in range ( NUM_FRAMES ): 110 # The step function provides new data to the annotators, triggers the randomizers and the writer 111 rep . orchestrator . step ( rt_subframes = 4 ) 112 for j , rgb_annot in enumerate ( rgb_annotators ): 113 save_rgb ( rgb_annot . get_data (), f " { dir } /rp { j } _step_ { i } " ) 114 115 simulation_app . close ()
+Annotator and Custom Writer Data from Multiple Cameras 1 import asyncio 2 import os 3 import omni.usd 4 import omni.kit 5 import omni.replicator.core as rep 6 import carb.settings 7 from omni.replicator.core import AnnotatorRegistry , Writer 8 from PIL import Image 9 from pxr import UsdGeom , Sdf 10 11 NUM_FRAMES = 5 12 13 # Save rgb image to file 14 def save_rgb ( rgb_data , file_name ): 15 rgb_img = Image . fromarray ( rgb_data ) . convert ( "RGBA" ) 16 rgb_img . save ( file_name + ".png" ) 17 18 19 # Randomize cube color every frame using a replicator randomizer 20 def cube_color_randomizer (): 21 cube_prims = rep . get . prims ( path_pattern = "Cube" ) 22 with cube_prims : 23 rep . randomizer . color ( colors = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) 24 return cube_prims . node 25 26 27 # Access data through a custom replicator writer 28 class MyWriter ( Writer ): 29 def __init__ ( self , rgb : bool = True ): 30 self . _frame_id = 0 31 self . annotators = [] 32 if rgb : 33 self . annotators . append ( AnnotatorRegistry . get_annotator ( "rgb" )) 34 # Create writer output directory 35 self . file_path = os . path . join ( os . getcwd (), "_out_mc_writer" , "" ) 36 print ( f "Writing writer data to { self . file_path } " ) 37 dir = os . path . dirname ( self . file_path ) 38 os . makedirs ( dir , exist_ok = True ) 39 40 def write ( self , data ): 41 for annotator in data . keys (): 42 annotator_split = annotator . split ( "-" ) 43 if len ( annotator_split ) > 1 : 44 render_product_name = annotator_split [ - 1 ] 45 if annotator . startswith ( "rgb" ): 46 save_rgb ( data [ annotator ], f " { self . file_path } / { render_product_name } _frame_ { self . _frame_id } " ) 47 self . _frame_id += 1 48 49 50 rep . WriterRegistry . register ( MyWriter ) 51 52 # Create a new stage with a dome light 53 omni . usd . get_context () . new_stage () 54 55 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 56 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 57 58 stage = omni . usd . get_context () . get_stage () 59 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 60 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 900.0 ) 61 62 # Create cube 63 cube_prim = stage . DefinePrim ( "/World/Cube" , "Cube" ) 64 UsdGeom . Xformable ( cube_prim ) . AddTranslateOp () . Set (( 0.0 , 5.0 , 1.0 )) 65 66 # Register cube color randomizer to trigger on every frame 67 rep . randomizer . register ( cube_color_randomizer ) 68 with rep . trigger . on_frame (): 69 rep . randomizer . cube_color_randomizer () 70 71 # Create cameras 72 camera_prim1 = stage . DefinePrim ( "/World/Camera1" , "Camera" ) 73 UsdGeom . Xformable ( camera_prim1 ) . AddTranslateOp () . Set (( 0.0 , 10.0 , 20.0 )) 74 UsdGeom . Xformable ( camera_prim1 ) . AddRotateXYZOp () . Set (( - 15.0 , 0.0 , 0.0 )) 75 76 camera_prim2 = stage . DefinePrim ( "/World/Camera2" , "Camera" ) 77 UsdGeom . Xformable ( camera_prim2 ) . AddTranslateOp () . Set (( - 10.0 , 15.0 , 15.0 )) 78 UsdGeom . Xformable ( camera_prim2 ) . AddRotateXYZOp () . Set (( - 45.0 , 0.0 , 45.0 )) 79 80 # Create render products 81 rp1 = rep . create . render_product ( str ( camera_prim1 . GetPrimPath ()), resolution = ( 320 , 320 )) 82 rp2 = rep . create . render_product ( str ( camera_prim2 . GetPrimPath ()), resolution = ( 640 , 640 )) 83 rp3 = rep . create . render_product ( "/OmniverseKit_Persp" , ( 1024 , 1024 )) 84 85 # Access the data through a custom writer 86 writer = rep . WriterRegistry . get ( "MyWriter" ) 87 writer . initialize ( rgb = True ) 88 writer . attach ([ rp1 , rp2 , rp3 ]) 89 90 # Access the data through annotators 91 rgb_annotators = [] 92 for rp in [ rp1 , rp2 , rp3 ]: 93 rgb = rep . AnnotatorRegistry . get_annotator ( "rgb" ) 94 rgb . attach ( rp ) 95 rgb_annotators . append ( rgb ) 96 97 # Create annotator output directory 98 file_path = os . path . join ( os . getcwd (), "_out_mc_annot" , "" ) 99 print ( f "Writing annotator data to { file_path } " ) 100 dir = os . path . dirname ( file_path ) 101 os . makedirs ( dir , exist_ok = True ) 102 103 # Data will be captured manually using step 104 rep . orchestrator . set_capture_on_play ( False ) 105 106 async def run_example_async (): 107 for i in range ( NUM_FRAMES ): 108 # The step function provides new data to the annotators, triggers the randomizers and the writer 109 await rep . orchestrator . step_async ( rt_subframes = 4 ) 110 for j , rgb_annot in enumerate ( rgb_annotators ): 111 save_rgb ( rgb_annot . get_data (), f " { dir } /rp { j } _step_ { i } " ) 112 113 114 asyncio . ensure_future ( run_example_async ())
+1 import asyncio 2 import os 3 import omni.usd 4 import omni.kit 5 import omni.replicator.core as rep 6 import carb.settings 7 from omni.replicator.core import AnnotatorRegistry , Writer 8 from PIL import Image 9 from pxr import UsdGeom , Sdf 10 11 NUM_FRAMES = 5 12 13 # Save rgb image to file 14 def save_rgb ( rgb_data , file_name ): 15 rgb_img = Image . fromarray ( rgb_data ) . convert ( "RGBA" ) 16 rgb_img . save ( file_name + ".png" ) 17 18 19 # Randomize cube color every frame using a replicator randomizer 20 def cube_color_randomizer (): 21 cube_prims = rep . get . prims ( path_pattern = "Cube" ) 22 with cube_prims : 23 rep . randomizer . color ( colors = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) 24 return cube_prims . node 25 26 27 # Access data through a custom replicator writer 28 class MyWriter ( Writer ): 29 def __init__ ( self , rgb : bool = True ): 30 self . _frame_id = 0 31 self . annotators = [] 32 if rgb : 33 self . annotators . append ( AnnotatorRegistry . get_annotator ( "rgb" )) 34 # Create writer output directory 35 self . file_path = os . path . join ( os . getcwd (), "_out_mc_writer" , "" ) 36 print ( f "Writing writer data to { self . file_path } " ) 37 dir = os . path . dirname ( self . file_path ) 38 os . makedirs ( dir , exist_ok = True ) 39 40 def write ( self , data ): 41 for annotator in data . keys (): 42 annotator_split = annotator . split ( "-" ) 43 if len ( annotator_split ) > 1 : 44 render_product_name = annotator_split [ - 1 ] 45 if annotator . startswith ( "rgb" ): 46 save_rgb ( data [ annotator ], f " { self . file_path } / { render_product_name } _frame_ { self . _frame_id } " ) 47 self . _frame_id += 1 48 49 50 rep . WriterRegistry . register ( MyWriter ) 51 52 # Create a new stage with a dome light 53 omni . usd . get_context () . new_stage () 54 55 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 56 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 57 58 stage = omni . usd . get_context () . get_stage () 59 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 60 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 900.0 ) 61 62 # Create cube 63 cube_prim = stage . DefinePrim ( "/World/Cube" , "Cube" ) 64 UsdGeom . Xformable ( cube_prim ) . AddTranslateOp () . Set (( 0.0 , 5.0 , 1.0 )) 65 66 # Register cube color randomizer to trigger on every frame 67 rep . randomizer . register ( cube_color_randomizer ) 68 with rep . trigger . on_frame (): 69 rep . randomizer . cube_color_randomizer () 70 71 # Create cameras 72 camera_prim1 = stage . DefinePrim ( "/World/Camera1" , "Camera" ) 73 UsdGeom . Xformable ( camera_prim1 ) . AddTranslateOp () . Set (( 0.0 , 10.0 , 20.0 )) 74 UsdGeom . Xformable ( camera_prim1 ) . AddRotateXYZOp () . Set (( - 15.0 , 0.0 , 0.0 )) 75 76 camera_prim2 = stage . DefinePrim ( "/World/Camera2" , "Camera" ) 77 UsdGeom . Xformable ( camera_prim2 ) . AddTranslateOp () . Set (( - 10.0 , 15.0 , 15.0 )) 78 UsdGeom . Xformable ( camera_prim2 ) . AddRotateXYZOp () . Set (( - 45.0 , 0.0 , 45.0 )) 79 80 # Create render products 81 rp1 = rep . create . render_product ( str ( camera_prim1 . GetPrimPath ()), resolution = ( 320 , 320 )) 82 rp2 = rep . create . render_product ( str ( camera_prim2 . GetPrimPath ()), resolution = ( 640 , 640 )) 83 rp3 = rep . create . render_product ( "/OmniverseKit_Persp" , ( 1024 , 1024 )) 84 85 # Access the data through a custom writer 86 writer = rep . WriterRegistry . get ( "MyWriter" ) 87 writer . initialize ( rgb = True ) 88 writer . attach ([ rp1 , rp2 , rp3 ]) 89 90 # Access the data through annotators 91 rgb_annotators = [] 92 for rp in [ rp1 , rp2 , rp3 ]: 93 rgb = rep . AnnotatorRegistry . get_annotator ( "rgb" ) 94 rgb . attach ( rp ) 95 rgb_annotators . append ( rgb ) 96 97 # Create annotator output directory 98 file_path = os . path . join ( os . getcwd (), "_out_mc_annot" , "" ) 99 print ( f "Writing annotator data to { file_path } " ) 100 dir = os . path . dirname ( file_path ) 101 os . makedirs ( dir , exist_ok = True ) 102 103 # Data will be captured manually using step 104 rep . orchestrator . set_capture_on_play ( False ) 105 106 async def run_example_async (): 107 for i in range ( NUM_FRAMES ): 108 # The step function provides new data to the annotators, triggers the randomizers and the writer 109 await rep . orchestrator . step_async ( rt_subframes = 4 ) 110 for j , rgb_annot in enumerate ( rgb_annotators ): 111 save_rgb ( rgb_annot . get_data (), f " { dir } /rp { j } _step_ { i } " ) 112 113 114 asyncio . ensure_future ( run_example_async ())
+1 import asyncio 2 import os 3 import omni.usd 4 import omni.kit 5 import omni.replicator.core as rep 6 import carb.settings 7 from omni.replicator.core import AnnotatorRegistry , Writer 8 from PIL import Image 9 from pxr import UsdGeom , Sdf 10 11 NUM_FRAMES = 5 12 13 # Save rgb image to file 14 def save_rgb ( rgb_data , file_name ): 15 rgb_img = Image . fromarray ( rgb_data ) . convert ( "RGBA" ) 16 rgb_img . save ( file_name + ".png" ) 17 18 19 # Randomize cube color every frame using a replicator randomizer 20 def cube_color_randomizer (): 21 cube_prims = rep . get . prims ( path_pattern = "Cube" ) 22 with cube_prims : 23 rep . randomizer . color ( colors = rep . distribution . uniform (( 0 , 0 , 0 ), ( 1 , 1 , 1 ))) 24 return cube_prims . node 25 26 27 # Access data through a custom replicator writer 28 class MyWriter ( Writer ): 29 def __init__ ( self , rgb : bool = True ): 30 self . _frame_id = 0 31 self . annotators = [] 32 if rgb : 33 self . annotators . append ( AnnotatorRegistry . get_annotator ( "rgb" )) 34 # Create writer output directory 35 self . file_path = os . path . join ( os . getcwd (), "_out_mc_writer" , "" ) 36 print ( f "Writing writer data to { self . file_path } " ) 37 dir = os . path . dirname ( self . file_path ) 38 os . makedirs ( dir , exist_ok = True ) 39 40 def write ( self , data ): 41 for annotator in data . keys (): 42 annotator_split = annotator . split ( "-" ) 43 if len ( annotator_split ) > 1 : 44 render_product_name = annotator_split [ - 1 ] 45 if annotator . startswith ( "rgb" ): 46 save_rgb ( data [ annotator ], f " { self . file_path } / { render_product_name } _frame_ { self . _frame_id } " ) 47 self . _frame_id += 1 48 49 50 rep . WriterRegistry . register ( MyWriter ) 51 52 # Create a new stage with a dome light 53 omni . usd . get_context () . new_stage () 54 55 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 56 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 57 58 stage = omni . usd . get_context () . get_stage () 59 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 60 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 900.0 ) 61 62 # Create cube 63 cube_prim = stage . DefinePrim ( "/World/Cube" , "Cube" ) 64 UsdGeom . Xformable ( cube_prim ) . AddTranslateOp () . Set (( 0.0 , 5.0 , 1.0 )) 65 66 # Register cube color randomizer to trigger on every frame 67 rep . randomizer . register ( cube_color_randomizer ) 68 with rep . trigger . on_frame (): 69 rep . randomizer . cube_color_randomizer () 70 71 # Create cameras 72 camera_prim1 = stage . DefinePrim ( "/World/Camera1" , "Camera" ) 73 UsdGeom . Xformable ( camera_prim1 ) . AddTranslateOp () . Set (( 0.0 , 10.0 , 20.0 )) 74 UsdGeom . Xformable ( camera_prim1 ) . AddRotateXYZOp () . Set (( - 15.0 , 0.0 , 0.0 )) 75 76 camera_prim2 = stage . DefinePrim ( "/World/Camera2" , "Camera" ) 77 UsdGeom . Xformable ( camera_prim2 ) . AddTranslateOp () . Set (( - 10.0 , 15.0 , 15.0 )) 78 UsdGeom . Xformable ( camera_prim2 ) . AddRotateXYZOp () . Set (( - 45.0 , 0.0 , 45.0 )) 79 80 # Create render products 81 rp1 = rep . create . render_product ( str ( camera_prim1 . GetPrimPath ()), resolution = ( 320 , 320 )) 82 rp2 = rep . create . render_product ( str ( camera_prim2 . GetPrimPath ()), resolution = ( 640 , 640 )) 83 rp3 = rep . create . render_product ( "/OmniverseKit_Persp" , ( 1024 , 1024 )) 84 85 # Access the data through a custom writer 86 writer = rep . WriterRegistry . get ( "MyWriter" ) 87 writer . initialize ( rgb = True ) 88 writer . attach ([ rp1 , rp2 , rp3 ]) 89 90 # Access the data through annotators 91 rgb_annotators = [] 92 for rp in [ rp1 , rp2 , rp3 ]: 93 rgb = rep . AnnotatorRegistry . get_annotator ( "rgb" ) 94 rgb . attach ( rp ) 95 rgb_annotators . append ( rgb ) 96 97 # Create annotator output directory 98 file_path = os . path . join ( os . getcwd (), "_out_mc_annot" , "" ) 99 print ( f "Writing annotator data to { file_path } " ) 100 dir = os . path . dirname ( file_path ) 101 os . makedirs ( dir , exist_ok = True ) 102 103 # Data will be captured manually using step 104 rep . orchestrator . set_capture_on_play ( False ) 105 106 async def run_example_async (): 107 for i in range ( NUM_FRAMES ): 108 # The step function provides new data to the annotators, triggers the randomizers and the writer 109 await rep . orchestrator . step_async ( rt_subframes = 4 ) 110 for j , rgb_annot in enumerate ( rgb_annotators ): 111 save_rgb ( rgb_annot . get_data (), f " { dir } /rp { j } _step_ { i } " ) 112 113 114 asyncio . ensure_future ( run_example_async ())
+- [7] [merged] Tutorial Ros2 Camera Noise [rag_isaacsim] (type=tutorial, rel=0.6374467015266418)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_noise.html
+  Content:
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera Add Noise to Camera # Learning Objectives # In this example, we will: Have a brief introduction regarding adding an augmentation to sensor images Publish image data with noise added Getting Started # Prerequisites Completed the ROS 2 Cameras tutorial. ROS 2 bridge is enabled. Familiarity with omni.replicator concepts. Set the environment variables needed to enable ROS2 messaging in standalone workflow by completing the steps in Using Terminal . Running the Example # In one terminal source your ROS 2 workspace. In another terminal with your ROS 2 environment sourced, run the sample script: ./python.sh standalone_examples/api/isaacsim.ros2.bridge/camera_noise.py After the scene finishes loading, verify that you observe the viewport scanning a warehouse scene counterclockwise. In a new terminal with your ROS environment sourced, open an empty RViz window by running rviz2 on the command line. Add a Image window by clicking on âAddâ on the bottom left. In the pop-up window, under the âBy display typeâ tab, select âImageâ and click âOKâ. A new image window will appear somewhere on your RViz screen, along with a menu item labeled âImageâ in the Display window. Dock the image window somewhere convenient. Expand the Image in the Display menu and change the âImage Topicâ to /rgb_augmented . Verify that a slightly noisy version of the image in Isaac Sim is now showing in the RViz image window. Code Explained # The first step is to set the camera on the render product we want to use for capturing data.
+There are APIs to set the camera on the viewport, but there are also lower level APIs that use the render product prim directly.
+Both achieve the same. Because we are already working with the render product path, we use set_camera_prim_path for illustrative purposes. # grab our render product and directly set the camera prim render_product_path = get_active_viewport () . get_render_product_path () set_camera_prim_path ( render_product_path , CAMERA_STAGE_PATH ) There are several methods for defining an augmentation within a sensor pipeline: C++ OmniGraph node Python OmniGraph node omni.warp kernel numpy kernel The numpy and omni.warp kernel options are demonstrated below to define a basic noise function.
+For brevity there are no out of bounds checks for the color values. # GPU Noise Kernel for illustrative purposes, input is rgba, outputs rgb @wp . kernel def image_gaussian_noise_warp ( data_in : wp . array3d ( dtype = wp . uint8 ), data_out : wp . array3d ( dtype = wp . uint8 ), seed : int , sigma : float = 0.5 ): i , j = wp . tid () dim_i = data_out . shape [ 0 ] dim_j = data_out . shape [ 1 ] pixel_id = i * dim_i + j state_r = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 0 )) state_g = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 1 )) state_b = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 2 )) data_out [ i , j , 0 ] = wp . uint8 ( float ( data_in [ i , j , 0 ]) + ( 255.0 * sigma * wp . randn ( state_r ))) data_out [ i , j , 1 ] = wp . uint8 ( float ( data_in [ i , j , 1 ]) + ( 255.0 * sigma * wp . randn ( state_g ))) data_out [ i , j , 2 ] = wp . uint8 ( float ( data_in [ i , j , 2 ]) + ( 255.0 * sigma * wp . randn ( state_b ))) # CPU noise kernel def image_gaussian_noise_np ( data_in : np . ndarray , seed : int , sigma : float = 25.0 ): np . random . seed ( seed ) return data_in + sigma * np . random . randn ( * data_in . shape ) Either of the two functions can be used with rep.Augmentation.from_function() to define an augmentation. # register new augmented annotator that adds noise to rgba and then outputs to rgb to the ROS publisher can publish # the image_gaussian_noise_warp variable can be replaced with image_gaussian_noise_np to use the cpu version. Ensure to update device to "cpu" if using the cpu version. rep . annotators . register ( name = "rgb_gaussian_noise" , annotator = rep . annotators . augment_compose ( source_annotator = rep . annotators . get ( "rgb" , device = "cuda" ), augmentations = [ rep . annotators . Augmentation . from_function ( image_gaussian_noise_warp , sigma = 0.1 , seed = 1234 , data_out_shape = ( - 1 , - 1 , 3 ) ), ], ), ) Note seed is an optional predefined Replicator Augmentation argument that can be used with both Python and warp functions. If set to None or < 0 , it will use Replicatorâs global seed together with the node identifier to produce a repeatable unique seed. When used with warp kernels, the seed is used to initialize a random number generator that produces a new integer seed value for each warp kernel call. Next, a new writer is created with the new rgb_gaussian_noise annotator and registered. # Create a new writer with the augmented image rep . writers . register_node_writer ( name = f "CustomROS2PublishImage" , node_type_id = "isaacsim.ros2.bridge.ROS2PublishImage" , annotators = [ "rgb_gaussian_noise" , omni . syntheticdata . SyntheticData . NodeConnectionTemplate ( "IsaacReadSimulationTime" , attributes_mapping = { "outputs:simulationTime" : "inputs:timeStamp" } ), ], category = "custom" , ) # Register writer for Replicator telemetry tracking ( rep . WriterRegistry . _default_writers . append ( "CustomROS2PublishImage" ) if "CustomROS2PublishImage" not in rep . WriterRegistry . _default_writers else None ) The CustomROS2PublishImage writer, which uses our new augmented rgb_gaussian_noise annotator, is registered. We can attach the render product to our replicator writer after initializing. This will begin capturing and publishing data to ROS. # Create the new writer and attach to our render product writer = rep . writers . get ( f "CustomROS2PublishImage" ) writer . initialize ( topicName = "rgb_augmented" , frameId = "sim_camera" ) writer . attach ([ render_product_path ]) Summary # This tutorial covered the basics of adding an augmentation to the ROS sensor pipeline and adding noise to the RGB sensor output. Next Steps # Continue on to the next tutorial in our ROS Tutorials series, Publishing Cameraâs Data . previous ROS 2 Cameras next Publishing Cameraâs Data On this page Learning Objectives Getting Started Running the Example Code Explained Summary Next Steps
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera Add Noise to Camera # Learning Objectives # In this example, we will: Have a brief introduction regarding adding an augmentation to sensor images Publish image data with noise added Getting Started # Prerequisites Completed the ROS 2 Cameras tutorial. ROS 2 bridge is enabled. Familiarity with omni.replicator concepts. Set the environment variables needed to enable ROS2 messaging in standalone workflow by completing the steps in Using Terminal . Running the Example # In one terminal source your ROS 2 workspace. In another terminal with your ROS 2 environment sourced, run the sample script: ./python.sh standalone_examples/api/isaacsim.ros2.bridge/camera_noise.py After the scene finishes loading, verify that you observe the viewport scanning a warehouse scene counterclockwise. In a new terminal with your ROS environment sourced, open an empty RViz window by running rviz2 on the command line. Add a Image window by clicking on âAddâ on the bottom left. In the pop-up window, under the âBy display typeâ tab, select âImageâ and click âOKâ. A new image window will appear somewhere on your RViz screen, along with a menu item labeled âImageâ in the Display window. Dock the image window somewhere convenient. Expand the Image in the Display menu and change the âImage Topicâ to /rgb_augmented . Verify that a slightly noisy version of the image in Isaac Sim is now showing in the RViz image window. Code Explained # The first step is to set the camera on the render product we want to use for capturing data.
+There are APIs to set the camera on the viewport, but there are also lower level APIs that use the render product prim directly.
+Both achieve the same. Because we are already working with the render product path, we use set_camera_prim_path for illustrative purposes. # grab our render product and directly set the camera prim render_product_path = get_active_viewport () . get_render_product_path () set_camera_prim_path ( render_product_path , CAMERA_STAGE_PATH ) There are several methods for defining an augmentation within a sensor pipeline: C++ OmniGraph node Python OmniGraph node omni.warp kernel numpy kernel The numpy and omni.warp kernel options are demonstrated below to define a basic noise function.
+For brevity there are no out of bounds checks for the color values. # GPU Noise Kernel for illustrative purposes, input is rgba, outputs rgb @wp . kernel def image_gaussian_noise_warp ( data_in : wp . array3d ( dtype = wp . uint8 ), data_out : wp . array3d ( dtype = wp . uint8 ), seed : int , sigma : float = 0.5 ): i , j = wp . tid () dim_i = data_out . shape [ 0 ] dim_j = data_out . shape [ 1 ] pixel_id = i * dim_i + j state_r = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 0 )) state_g = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 1 )) state_b = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 2 )) data_out [ i , j , 0 ] = wp . uint8 ( float ( data_in [ i , j , 0 ]) + ( 255.0 * sigma * wp . randn ( state_r ))) data_out [ i , j , 1 ] = wp . uint8 ( float ( data_in [ i , j , 1 ]) + ( 255.0 * sigma * wp . randn ( state_g ))) data_out [ i , j , 2 ] = wp . uint8 ( float ( data_in [ i , j , 2 ]) + ( 255.0 * sigma * wp . randn ( state_b ))) # CPU noise kernel def image_gaussian_noise_np ( data_in : np . ndarray , seed : int , sigma : float = 25.0 ): np . random . seed ( seed ) return data_in + sigma * np . random . randn ( * data_in . shape ) Either of the two functions can be used with rep.Augmentation.from_function() to define an augmentation. # register new augmented annotator that adds noise to rgba and then outputs to rgb to the ROS publisher can publish # the image_gaussian_noise_warp variable can be replaced with image_gaussian_noise_np to use the cpu version. Ensure to update device to "cpu" if using the cpu version. rep . annotators . register ( name = "rgb_gaussian_noise" , annotator = rep . annotators . augment_compose ( source_annotator = rep . annotators . get ( "rgb" , device = "cuda" ), augmentations = [ rep . annotators . Augmentation . from_function ( image_gaussian_noise_warp , sigma = 0.1 , seed = 1234 , data_out_shape = ( - 1 , - 1 , 3 ) ), ], ), ) Note seed is an optional predefined Replicator Augmentation argument that can be used with both Python and warp functions. If set to None or < 0 , it will use Replicatorâs global seed together with the node identifier to produce a repeatable unique seed. When used with warp kernels, the seed is used to initialize a random number generator that produces a new integer seed value for each warp kernel call. Next, a new writer is created with the new rgb_gaussian_noise annotator and registered. # Create a new writer with the augmented image rep . writers . register_node_writer ( name = f "CustomROS2PublishImage" , node_type_id = "isaacsim.ros2.bridge.ROS2PublishImage" , annotators = [ "rgb_gaussian_noise" , omni . syntheticdata . SyntheticData . NodeConnectionTemplate ( "IsaacReadSimulationTime" , attributes_mapping = { "outputs:simulationTime" : "inputs:timeStamp" } ), ], category = "custom" , ) # Register writer for Replicator telemetry tracking ( rep . WriterRegistry . _default_writers . append ( "CustomROS2PublishImage" ) if "CustomROS2PublishImage" not in rep . WriterRegistry . _default_writers else None ) The CustomROS2PublishImage writer, which uses our new augmented rgb_gaussian_noise annotator, is registered. We can attach the render product to our replicator writer after initializing. This will begin capturing and publishing data to ROS. # Create the new writer and attach to our render product writer = rep . writers . get ( f "CustomROS2PublishImage" ) writer . initialize ( topicName = "rgb_augmented" , frameId = "sim_camera" ) writer . attach ([ render_product_path ]) Summary # This tutorial covered the basics of adding an augmentation to the ROS sensor pipeline and adding noise to the RGB sensor output. Next Steps # Continue on to the next tutorial in our ROS Tutorials series, Publishing Cameraâs Data . previous ROS 2 Cameras next Publishing Cameraâs Data
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+- [8] [merged] Tutorial Ros2 Camera Publishing [rag_isaacsim] (type=tutorial, rel=0.6297159790992737)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_publishing.html#tutorial_ros2_camera_publishing.html#publish-rgb-images
+  Content:
+1 def publish_rgb ( camera : Camera , freq ): 2 # The following code will link the camera's render product and publish the data to the specified topic name. 3 render_product = camera . _render_product_path 4 step_size = int ( 60 / freq ) 5 topic_name = camera . name + "_rgb" 6 queue_size = 1 7 node_namespace = "" 8 frame_id = camera . prim_path . split ( "/" )[ - 1 ] # This matches what the TF tree is publishing. 9 10 rv = omni . syntheticdata . SyntheticData . convert_sensor_type_to_rendervar ( sd . SensorType . Rgb . name ) 11 writer = rep . writers . get ( rv + "ROS2PublishImage" ) 12 writer . initialize ( 13 frameId = frame_id , 14 nodeNamespace = node_namespace , 15 queueSize = queue_size , 16 topicName = topic_name 17 ) 18 writer . attach ([ render_product ]) 19 20 # Set step input of the Isaac Simulation Gate nodes upstream of ROS publishers to control their execution rate 21 gate_path = omni . syntheticdata . SyntheticData . _get_node_path ( 22 rv + "IsaacSimulationGate" , render_product 23 ) 24 og . Controller . attribute ( gate_path + ".inputs:step" ) . set ( step_size ) 25 26 return
+1 def publish_rgb ( camera : Camera , freq ): 2 # The following code will link the camera's render product and publish the data to the specified topic name. 3 render_product = camera . _render_product_path 4 step_size = int ( 60 / freq ) 5 topic_name = camera . name + "_rgb" 6 queue_size = 1 7 node_namespace = "" 8 frame_id = camera . prim_path . split ( "/" )[ - 1 ] # This matches what the TF tree is publishing. 9 10 rv = omni . syntheticdata . SyntheticData . convert_sensor_type_to_rendervar ( sd . SensorType . Rgb . name ) 11 writer = rep . writers . get ( rv + "ROS2PublishImage" ) 12 writer . initialize ( 13 frameId = frame_id , 14 nodeNamespace = node_namespace , 15 queueSize = queue_size , 16 topicName = topic_name 17 ) 18 writer . attach ([ render_product ]) 19 20 # Set step input of the Isaac Simulation Gate nodes upstream of ROS publishers to control their execution rate 21 gate_path = omni . syntheticdata . SyntheticData . _get_node_path ( 22 rv + "IsaacSimulationGate" , render_product 23 ) 24 og . Controller . attribute ( gate_path + ".inputs:step" ) . set ( step_size ) 25 26 return
+1 def publish_rgb ( camera : Camera , freq ): 2 # The following code will link the camera's render product and publish the data to the specified topic name. 3 render_product = camera . _render_product_path 4 step_size = int ( 60 / freq ) 5 topic_name = camera . name + "_rgb" 6 queue_size = 1 7 node_namespace = "" 8 frame_id = camera . prim_path . split ( "/" )[ - 1 ] # This matches what the TF tree is publishing. 9 10 rv = omni . syntheticdata . SyntheticData . convert_sensor_type_to_rendervar ( sd . SensorType . Rgb . name ) 11 writer = rep . writers . get ( rv + "ROS2PublishImage" ) 12 writer . initialize ( 13 frameId = frame_id , 14 nodeNamespace = node_namespace , 15 queueSize = queue_size , 16 topicName = topic_name 17 ) 18 writer . attach ([ render_product ]) 19 20 # Set step input of the Isaac Simulation Gate nodes upstream of ROS publishers to control their execution rate 21 gate_path = omni . syntheticdata . SyntheticData . _get_node_path ( 22 rv + "IsaacSimulationGate" , render_product 23 ) 24 og . Controller . attribute ( gate_path + ".inputs:step" ) . set ( step_size ) 25 26 return
+1 def publish_rgb ( camera : Camera , freq ): 2 # The following code will link the camera's render product and publish the data to the specified topic name. 3 render_product = camera . _render_product_path 4 step_size = int ( 60 / freq ) 5 topic_name = camera . name + "_rgb" 6 queue_size = 1 7 node_namespace = "" 8 frame_id = camera . prim_path . split ( "/" )[ - 1 ] # This matches what the TF tree is publishing. 9 10 rv = omni . syntheticdata . SyntheticData . convert_sensor_type_to_rendervar ( sd . SensorType . Rgb . name ) 11 writer = rep . writers . get ( rv + "ROS2PublishImage" ) 12 writer . initialize ( 13 frameId = frame_id , 14 nodeNamespace = node_namespace , 15 queueSize = queue_size , 16 topicName = topic_name 17 ) 18 writer . attach ([ render_product ]) 19 20 # Set step input of the Isaac Simulation Gate nodes upstream of ROS publishers to control their execution rate 21 gate_path = omni . syntheticdata . SyntheticData . _get_node_path ( 22 rv + "IsaacSimulationGate" , render_product 23 ) 24 og . Controller . attribute ( gate_path + ".inputs:step" ) . set ( step_size ) 25 26 return

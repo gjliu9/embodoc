@@ -1,0 +1,96 @@
+ID: q23
+Question: How to get contact normals and frictional forces?
+
+Answer:
+To get contact normals and frictional forces, you can use the methods and data structures provided in the IsaacLab framework. Here’s how you can approach this task based on the provided documentation:
+
+### Steps to Retrieve Contact Normals and Frictional Forces
+
+1. **Initialize with `filter_paths_expr`:**
+   - Ensure that your object is initialized with a `filter_paths_expr` list. This setup is necessary to track which prims (primitive objects) are being considered for contact force calculations.
+
+2. **Access Detailed Friction Forces:**
+   - Once your object is set up with `filter_paths_expr`, you can retrieve detailed friction forces between the prims in the view and the filter prims. This includes both tangential forces and the contact points.
+   
+3. **Understand the Data Structure:**
+   - The method returns a tuple containing multiple arrays:
+     - **Normal Forces:** This is a buffer with shape `(max_contact_count, 1)`.
+     - **Contact Points:** This array has a shape of `(max_contact_count, 3)`, representing the x, y, z coordinates of the contact points.
+     - **Indexing Tensors:** Two additional tensors help in identifying the starting index and the number of contact data points per pair. These have a shape of `(self.num_filters)`.
+
+4. **Convert Impulses to Forces:**
+   - A time step multiplier `dt` is used to convert underlying impulses to forces. If the default value is used, the forces are essentially contact impulses.
+
+### Example Code
+
+Although the documentation does not provide a direct code example for extracting contact normals and frictional forces, you can typically use the following approach in a Python script using IsaacSim's API:
+
+```python
+# Assuming you have a 'prim' object initialized with filter_paths_expr
+normal_forces, contact_points, start_indices, num_points_per_pair = prim.get_contact_forces()
+
+# Process the retrieved data, e.g., iterate over contacts
+for i in range(len(start_indices)):
+    start_idx = start_indices[i]
+    num_points = num_points_per_pair[i]
+    for j in range(num_points):
+        contact_idx = start_idx + j
+        normal_force = normal_forces[contact_idx]
+        contact_point = contact_points[contact_idx]
+        # Use the normal_force and contact_point as needed
+```
+
+### Summary
+- Ensure your prims are set up with `filter_paths_expr`.
+- Use the method to get a tuple of normal forces, contact points, and indexing tensors.
+- Convert impulses to forces using the provided `dt` multiplier.
+
+This approach will help you access and utilize contact normals and frictional forces in your projects using IsaacSim. If further details are required or if there are specific functions you are interested in, additional documentation or examples may be necessary.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.8004284501075745)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+contact_forces
+,
+- [2] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7743973135948181)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+If the object is initialized with filter_paths_expr list, this method returns the detailed friction forces between the prims
+in the view and the filter prims including the tangential forces, and points.
+The number of points per pair is determined from a static tensor of dimension(self._contact_view.num_filters) while
+the starting index of the associated contact in the above tensors is determined from another static tensor of dimension(self._contact_view.num_filters).
+dt( float ) â time step multiplier to convert the underlying impulses to forces.If the default value is used then the forces are in fact contact impulses
+Tuple[Union[np.ndarray, torch.Tensor, wp.indexedarray], Union[np.ndarray, torch.Tensor, wp.indexedarray],
+Union[np.ndarray, torch.Tensor, wp.indexedarray], Union[np.ndarray, torch.Tensor, wp.indexedarray]]:
+A set of buffers for normal forces with shape(max_contact_count, 1), points with shape(max_contact_count, 3),
+as well as two tensors with shape(self.num_filters) to indicate the starting index and the number of
+contact data points per pair in the aforementioned buffers.
+Get the cylinder height
+cylinder height
+float
+Example:
+>>> prim.get_height() 1.0
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7743973135948181)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+If the object is initialized with filter_paths_expr list, this method returns the detailed friction forces between the prims
+in the view and the filter prims including the tangential forces, and points.
+The number of points per pair is determined from a static tensor of dimension(self._contact_view.num_filters) while
+the starting index of the associated contact in the above tensors is determined from another static tensor of dimension(self._contact_view.num_filters).
+dt( float ) â time step multiplier to convert the underlying impulses to forces.If the default value is used then the forces are in fact contact impulses
+Tuple[Union[np.ndarray, torch.Tensor, wp.indexedarray], Union[np.ndarray, torch.Tensor, wp.indexedarray],
+Union[np.ndarray, torch.Tensor, wp.indexedarray], Union[np.ndarray, torch.Tensor, wp.indexedarray]]:
+A set of buffers for normal forces with shape(max_contact_count, 1), points with shape(max_contact_count, 3),
+as well as two tensors with shape(self.num_filters) to indicate the starting index and the number of
+contact data points per pair in the aforementioned buffers.
+Get the cylinder height
+cylinder height
+float
+Example:
+>>> prim.get_height() 1.0

@@ -1,0 +1,298 @@
+ID: q60
+Question: How to implement early termination based on failure conditions?
+
+Answer:
+To implement early termination based on failure conditions in a reinforcement learning environment using the IsaacLab framework, you can define specific termination criteria using the `TerminationsCfg` class. This class allows you to specify the conditions under which an episode should terminate. Here’s how you can do it:
+
+### Steps to Implement Early Termination:
+
+1. **Define Termination Conditions:**
+   You need to identify the conditions that should trigger early termination. For example, you might want to terminate an episode if a robot goes out of bounds or if it reaches an unsafe state.
+
+2. **Use the `TerminationsCfg` Class:**
+   The `TerminationsCfg` class is used to configure the termination conditions. You can define multiple termination conditions by creating instances of `DoneTerm` with appropriate functions and parameters.
+
+3. **Specify Termination Functions:**
+   Use predefined functions from the `isaaclab.envs.mdp` module to define your termination conditions. Some of the available functions include:
+   - `time_out`: Terminates the episode if it exceeds the maximum episode length.
+   - `joint_pos_out_of_manual_limit`: Terminates when joint positions are outside specified bounds.
+   - `illegal_contact`: Terminates when contact force exceeds a threshold.
+
+4. **Example Configuration:**
+   Here’s an example of how you might configure termination conditions for a cartpole task:
+
+   ```python
+   @configclass
+   class TerminationsCfg:
+       """Termination terms for the MDP."""
+
+       # (1) Time out
+       time_out = DoneTerm(func=mdp.time_out, time_out=True)
+       
+       # (2) Cart out of bounds
+       cart_out_of_bounds = DoneTerm(
+           func=mdp.joint_pos_out_of_manual_limit,
+           params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+       )
+   ```
+
+   In this configuration:
+   - The `time_out` condition terminates the episode if it runs longer than the allowed time.
+   - The `cart_out_of_bounds` condition terminates the episode if the cart moves outside the specified bounds of -3 to 3.
+
+5. **Integrate with the Environment:**
+   Once you have defined your `TerminationsCfg`, integrate it with your environment setup so that these conditions are checked during each episode.
+
+By configuring these termination conditions, you can ensure that your learning agent stops episodes early based on specified failure conditions, allowing it to restart and learn from different configurations. This approach helps in preventing the agent from spending too much time in undesirable states, and focuses learning on achieving positive outcomes.
+
+Sources:
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab_e5]
+  - Release Notes (reference) [rag_isaaclab_e5]
+  - isaaclab.envs.mdp (api) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Define  Scoped Cuda Device 8H 1A852A0807E528280A55E60981A7992813 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7290372848510742)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Defining termination criteria #
+Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration.
+The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met:
+Episode Length The episode length is greater than the defined max_episode_length
+Cart out of bounds The cart goes outside of the bounds [-3, 3]
+The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation .
+```
+@configclass
+class TerminationsCfg:
+    """Termination terms for the MDP."""
+
+    # (1) Time out
+    time_out = DoneTerm(func=mdp.time_out, time_out=True)
+    # (2) Cart out of bounds
+    cart_out_of_bounds = DoneTerm(
+        func=mdp.joint_pos_out_of_manual_limit,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+    )
+```
+- [2] [merged] Release Notes [rag_isaaclab_e5] (type=reference, rel=0.7155143618583679)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Improves termination manager logging to report aggregated percentage of environments done due to each term by @ooctipus
+- [3] [merged] isaaclab.envs.mdp [rag_isaaclab_e5] (type=api, rel=0.712862491607666)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html
+  Content:
+Terminations #
+Common functions that can be used to activate certain terminations.
+The functions can be passed to the isaaclab.managers.TerminationTermCfg object to enable
+the termination introduced by the function.
+Functions:
+time_out (env)
+Terminate the episode when the episode length exceeds the maximum episode length.
+command_resample (env,Â command_name[,Â ...])
+Terminate the episode based on the total number of times commands have been re-sampled.
+bad_orientation (env,Â limit_angle[,Â asset_cfg])
+Terminate when the asset's orientation is too far from the desired orientation limits.
+root_height_below_minimum (env,Â minimum_height)
+Terminate when the asset's root height is below the minimum height.
+joint_pos_out_of_limit (env[,Â asset_cfg])
+Terminate when the asset's joint positions are outside of the soft joint limits.
+joint_pos_out_of_manual_limit (env,Â bounds[,Â ...])
+Terminate when the asset's joint positions are outside of the configured bounds.
+joint_vel_out_of_limit (env[,Â asset_cfg])
+Terminate when the asset's joint velocities are outside of the soft joint limits.
+joint_vel_out_of_manual_limit (env,Â max_velocity)
+Terminate when the asset's joint velocities are outside the provided limits.
+joint_effort_out_of_limit (env[,Â asset_cfg])
+Terminate when effort applied on the asset's joints are outside of the soft joint limits.
+illegal_contact (env,Â threshold,Â sensor_cfg)
+Terminate when the contact force on the sensor exceeds the force threshold.
+isaaclab.envs.mdp.terminations. time_out
+Terminate the episode when the episode length exceeds the maximum episode length.
+isaaclab.envs.mdp.terminations. command_resample
+Terminate the episode based on the total number of times commands have been re-sampled.
+This makes the maximum episode length fluid in nature as it depends on how the commands are
+sampled. It is useful in situations where delayed rewards are used [ RHBH22 ] .
+isaaclab.envs.mdp.terminations. bad_orientation
+Terminate when the assetâs orientation is too far from the desired orientation limits.
+This is computed by checking the angle between the projected gravity vector and the z-axis.
+isaaclab.envs.mdp.terminations. root_height_below_minimum
+Terminate when the assetâs root height is below the minimum height.
+isaaclab.envs.mdp.terminations. joint_pos_out_of_limit
+Terminate when the assetâs joint positions are outside of the soft joint limits.
+isaaclab.envs.mdp.terminations. joint_pos_out_of_manual_limit
+Terminate when the assetâs joint positions are outside of the configured bounds.
+isaaclab.envs.mdp.terminations. joint_vel_out_of_limit
+Terminate when the assetâs joint velocities are outside of the soft joint limits.
+isaaclab.envs.mdp.terminations. joint_vel_out_of_manual_limit
+Terminate when the assetâs joint velocities are outside the provided limits.
+isaaclab.envs.mdp.terminations. joint_effort_out_of_limit
+Terminate when effort applied on the assetâs joints are outside of the soft joint limits.
+In the actuators, the applied torque are the efforts applied on the joints. These are computed by clipping
+the computed torques to the joint limits. Hence, we check if the computed torques are equal to the applied
+torques. If they are not, it means that clipping has occurred.
+isaaclab.envs.mdp.terminations. illegal_contact
+Terminate when the contact force on the sensor exceeds the force threshold.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7025387287139893)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the old termination manager in TerminationManager term_done logging that
+logs the instantaneous term done count at reset. This let to inaccurate aggregation of termination count,
+obscuring the what really happening during the training. Instead we log the episodic term done.
+- [5] [merged] Define  Scoped Cuda Device 8H 1A852A0807E528280A55E60981A7992813 [rag_isaacsim_api_e5] (type=api, rel=0.7105293273925781)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/define__scoped_cuda_device_8h_1a852a0807e528280a55e60981a7992813.html
+  Content:
+CU_FAILED #
+CU_FAILED
+- [6] [merged] Namespace Omni  Kit [rag_isaacsim_api_e5] (type=api, rel=0.7104672789573669)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_omni__kit.html
+  Content:
+Structs #
+Interface for controlling the run loop execution.
+- [7] [merged] Define  Scoped Cuda Device 8H 1A59E04346D739929E4F8E9Bab068Daf1C [rag_isaacsim_api_e5] (type=api, rel=0.6918681859970093)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/define__scoped_cuda_device_8h_1a59e04346d739929e4f8e9bab068daf1c.html
+  Content:
+CUDA_FAILED #
+CUDA_FAILED
+- [8] [merged] Ognisaacsimulationgate [rag_isaacsim_api_e5] (type=reference, rel=0.6822649240493774)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacSimulationGate.html
+  Content:
+Isaac Simulation Gate #
+Gate node that only passes through execution if simulation is playing
+- [9] [merged] Tutorial Cortex 3 Example Peck Games [rag_isaacsim_e5] (type=tutorial, rel=0.682179868221283)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_3_example_peck_games.html
+  Content:
+Decider network implementation #
+The peck_decider_network module augments this simple peck behavior by adding
+a reactive Dispatch decider node. Run the behavior using:
+```
+isaac_python franka_examples_main.py --behavior=peck_decider_network
+```
+The decider network uses a logical state monitor to monitor whether thereâs a block that would
+prevent the end-effector from reaching the current peck target. If there is, it triggers the system
+to re-choose the target.
+```
+class PeckContext(DfContext):
+def __init__(self, robot):
+    super().__init__(robot)
+    self.robot = robot
+    self.reset()
+    self.add_monitors([PeckContext.monitor_active_target_p])
+
+    def reset(self):
+        self.is_done = True
+        self.active_target_p = None
+
+    # Monitor whether a block is too close to the active target.
+    def monitor_active_target_p(self):
+        if self.active_target_p is not None and self.is_near_obs(self.active_target_p):
+            self.is_done = True
+
+    # Called by a special state at the end of the peck behavior.
+    def set_is_done(self):
+        self.is_done = True
+
+    ...
+
+class PeckState(DfState):
+    def enter(self):
+        target_p = self.context.active_target_p
+        target_q = make_target_rotation(target_p)
+        self.target = PosePq(target_p, target_q)
+        approach_params = ApproachParams(direction=np.array([0.0, 0.0, -0.1]), std_dev=0.04)
+        self.context.robot.arm.send_end_effector(self.target, approach_params=approach_params)
+
+    def step(self):
+        # Send the command each cycle so exponential smoothing will converge.
+        target_dist = np.linalg.norm(self.context.robot.arm.get_fk_p() - self.target.p)
+        if target_dist < 0.01:
+            return None  # Exit
+        return self  # Keep going
+
+class Dispatch(DfDecider):
+    def __init__(self):
+        super().__init__()
+
+        self.add_child("choose_target", ChooseTarget())
+        self.add_child(
+            "peck",
+            DfStateMachineDecider(
+                DfStateSequence(
+                    [
+                        CloseGripper(),
+                        PeckState(),
+                        DfTimedDeciderState(DfLift(height=0.05), activity_duration=0.25),
+                        DfWriteContextState(lambda context: context.set_is_done()),
+                    ]
+                )
+            ),
+        )
+
+    def decide(self):
+        if self.context.is_done:
+            return DfDecision("choose_target")
+        else:
+            return DfDecision("peck")
+
+
+def make_decider_network(robot):
+    return DfNetwork(Dispatch(), context=PeckContext(robot))
+```
+Note that the top-level Dispatch() decider can immediately preempt the sequential âpeckâ state
+machine if the monitor monitor_active_target_p() detects a block to close to the target.
+Try moving the block under the end-effector. This time, every time the block gets too close to the
+end-effectorâs target, it immediately chooses a different target.
+- [10] [merged] Reference Architecture [rag_isaacsim_e5] (type=reference, rel=0.6802650690078735)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/introduction/reference_architecture.html
+  Content:
+Further Reading #
+Follow the relevant tutorials for a deeper dive into a corresponding section.
+- [11] [merged] Troubleshooting [rag_isaacsim_e5] (type=reference, rel=0.6792365312576294)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/troubleshooting.html
+  Content:
+Environment Setup Issues #
+If robots fail to initialize, check that the URDF/USD files are correctly specified
+For task initialization failures, ensure your task configuration files are properly formatted
+Make sure reward terms and observations are correctly defined in your environment configurations
+- [12] [merged] Tutorial Cortex 2 Decider Networks [rag_isaacsim_e5] (type=tutorial, rel=0.6784924864768982)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_2_decider_networks.html
+  Content:
+Add an end-effector monitor #
+Currently, the decider network is created with just the default context object DfContext . Weâll
+modify it to include a logical state monitor that monitors whether the end-effector has converged.
+Add the following code
+```
+class FollowContext(DfContext):
+    def __init__(self, robot):
+        super().__init__(robot)
+        self.reset()
+
+        self.add_monitors(
+            [FollowContext.monitor_end_effector, FollowContext.monitor_diagnostics]
+        )
+
+    def reset(self):
+        self.is_target_reached = False
+
+    def monitor_end_effector(self):
+        eff_p = self.robot.arm.get_fk_p()
+        target_p, _ = self.robot.follow_sphere.get_world_pose()
+        self.is_target_reached = np.linalg.norm(target_p - eff_p) < 0.01
+
+    def monitor_diagnostics(self):
+        print("is_target_reached: {}".format(self.is_target_reached))
+```
+Then modify the creation of the decider network to use this context object.
+```
+# It used to have context=DfContext(robot). Now we use the custom FollowContext class.
+world.add_decider_network(DfNetwork(DfStateMachineDecider(FollowState()), context=FollowContext(robot)))
+```
+Run the example again, and youâll see is_target_reached: <val> printed out where <val> is False when the end-effector is away from the target and True when it reaches the target.

@@ -1,0 +1,347 @@
+ID: q37
+Question: How to access perception sensors like lidar or ray casting?
+
+Answer:
+To access perception sensors like LiDAR or ray casting in the IsaacLab framework, you can use the provided interfaces and classes documented in the API. Here's how you can do it for both types of sensors:
+
+### Accessing LiDAR Sensors
+
+To access and utilize a LiDAR sensor, you can use the `LidarSensorInterface` and `LidarSensor` classes from the `isaacsim::sensors::physx` namespace. These classes provide methods to interact with the LiDAR sensor data and properties.
+
+#### Key Methods in `LidarSensorInterface`
+
+1. **Get Scan Pattern Dimensions:**
+   - `getNumCols(const char *sensorPath)`: Gets the number of columns in the LiDAR scan pattern.
+   - `getNumRows(const char *sensorPath)`: Gets the number of rows in the LiDAR scan pattern.
+
+2. **Accessing Sensor Data:**
+   - `getDepthData(const char *sensorPath)`: Retrieves the raw depth data buffer.
+   - `getIntensityData(const char *sensorPath)`: Retrieves the intensity data buffer.
+   - `getPointCloud(const char *sensorPath)`: Retrieves the point cloud data buffer.
+
+3. **Configuration and Identification:**
+   - `isLidarSensor(const char *sensorPath)`: Checks if a given path refers to a LiDAR sensor.
+   - `getSequenceNumber(const char *sensorPath)`: Gets the sequence number of the current scan.
+
+#### Example Usage
+
+```cpp
+using namespace isaacsim::sensors::physx;
+
+// Assuming sensorPath is the path to your LIDAR sensor in the scene
+const char* sensorPath = "/path/to/sensor";
+
+// Check if the path is indeed a LIDAR sensor
+bool isLidar = LidarSensorInterface::isLidarSensor(sensorPath);
+if (isLidar) {
+    // Accessing depth data
+    uint16_t* depthData = LidarSensorInterface::getDepthData(sensorPath);
+    // Accessing point cloud data
+    carb::Float3* pointCloud = LidarSensorInterface::getPointCloud(sensorPath);
+    // Accessing intensity data
+    uint8_t* intensityData = LidarSensorInterface::getIntensityData(sensorPath);
+}
+```
+
+### Accessing Ray Casting (Raycaster Sensors)
+
+While specific methods for ray casting are not detailed in the provided documentation, ray casting is generally implemented using a similar interface pattern. You would typically define a raycaster sensor configuration using something akin to `RaycasterSensorSceneCfg`.
+
+### Summary
+
+- **LiDAR Sensors**: Use the `LidarSensorInterface` to access sensor data and properties such as depth, intensity, and point cloud.
+- **Raycasting**: Although detailed methods are not provided, you would typically set up a raycaster sensor using a configuration class.
+
+Ensure that you have access to the appropriate paths and initialization steps in your simulation environment to effectively utilize these sensors.
+
+Sources:
+  - Ray Caster (reference) [rag_isaaclab2]
+  - Class Structisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor Interface (api) [rag_isaacsim_api2]
+  - Classisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor (api) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Ray Caster [rag_isaaclab2] (type=reference, rel=0.7451125383377075)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/ray_caster.html
+  Content:
+class
+ 
+RaycasterSensorSceneCfg(
+InteractiveSceneCfg
+):
+- [2] [merged] Class Structisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor Interface [rag_isaacsim_api2] (type=api, rel=0.7302064895629883)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/class_structisaacsim_1_1sensors_1_1physx_1_1_lidar_sensor_interface.html
+  Content:
+Fully qualified name: `isaacsim::sensors::physx::LidarSensorInterface`
+Interface for accessing LIDAR sensor data and properties.
+Provides methods to access various aspects of LIDAR sensor data including depth measurements, beam timing, point clouds, and sensor configuration.
+Public Members int( * getNumCols ) ( const char * sensorPath ) Gets the number of columns in the LIDAR scan pattern.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of columns in the scan pattern.int( * getNumRows ) ( const char * sensorPath ) Gets the number of rows in the LIDAR scan pattern.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of rows in the scan pattern.int( * getNumColsTicked ) ( const char * sensorPath ) Gets the number of columns processed in the current tick.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of columns processed.uint16_t * ( * getDepthData ) ( const char * sensorPath ) Gets the raw depth data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the depth data buffer.float * ( * getBeamTimeData ) ( const char * sensorPath ) Gets the beam timing data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the beam time data buffer.float * ( * getLinearDepthData ) ( const char * sensorPath ) Gets the linear depth data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the linear depth data buffer.uint8_t * ( * getIntensityData ) ( const char * sensorPath ) Gets the intensity data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the intensity data buffer.float * ( * getZenithData ) ( const char * sensorPath ) Gets the zenith angle data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the zenith angle data buffer.float * ( * getAzimuthData ) ( const char * sensorPath ) Gets the azimuth angle data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the azimuth angle data buffer.carb :: Float3 * ( * getPointCloud ) ( const char * sensorPath ) Gets the point cloud data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the point cloud data buffer.std :: vector < std :: string > ( * getPrimData ) ( const char * sensorPath ) Gets the primitive data for hit objects.Param sensorPath : [in] Path to the sensor in the scene.Return : Vector of primitive paths that were hit.bool( * isLidarSensor ) ( const char * sensorPath ) Checks if a given path refers to a LIDAR sensor.Param sensorPath : [in] Path to check.Return : True if path refers to a LIDAR sensor, false otherwise.uint64_t( * getSequenceNumber ) ( const char * sensorPath ) Gets the sequence number of the current scan.Param sensorPath : [in] Path to the sensor in the scene.Return : Current sequence number.carb :: Float2( * getAzimuthRange ) ( const char * sensorPath ) Gets the azimuth angle range of the sensor.Param sensorPath : [in] Path to the sensor in the scene.Return : Azimuth range as(min, max) angles.carb :: Float2( * getZenithRange ) ( const char * sensorPath ) Gets the zenith angle range of the sensor.Param sensorPath : [in] Path to the sensor in the scene.Return : Zenith range as(min, max) angles.
+Public Members
+Gets the number of columns in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of columns in the scan pattern.
+Gets the number of rows in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of rows in the scan pattern.
+Gets the number of columns processed in the current tick.
+[in] Path to the sensor in the scene.
+Number of columns processed.
+Gets the raw depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the depth data buffer.
+Gets the beam timing data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the beam time data buffer.
+Gets the linear depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the linear depth data buffer.
+Gets the intensity data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the intensity data buffer.
+Gets the zenith angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the zenith angle data buffer.
+Gets the azimuth angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the azimuth angle data buffer.
+Gets the point cloud data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the point cloud data buffer.
+Gets the primitive data for hit objects.
+[in] Path to the sensor in the scene.
+Vector of primitive paths that were hit.
+Checks if a given path refers to a LIDAR sensor.
+[in] Path to check.
+True if path refers to a LIDAR sensor, false otherwise.
+Gets the sequence number of the current scan.
+[in] Path to the sensor in the scene.
+Current sequence number.
+Gets the azimuth angle range of the sensor.
+[in] Path to the sensor in the scene.
+Azimuth range as(min, max) angles.
+Gets the zenith angle range of the sensor.
+[in] Path to the sensor in the scene.
+Zenith range as(min, max) angles.
+previous LidarSensor next LightBeamSensor
+previous LidarSensor
+previous
+LidarSensor
+next LightBeamSensor
+next
+LightBeamSensor
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page
+`isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+`getNumCols`
+`getNumRows`
+`getNumColsTicked`
+`getDepthData`
+`getBeamTimeData`
+`getLinearDepthData`
+`getIntensityData`
+`getZenithData`
+`getAzimuthData`
+`getPointCloud`
+`getPrimData`
+`isLidarSensor`
+`getSequenceNumber`
+`getAzimuthRange`
+`getZenithRange`
+- [3] [merged] Classisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor [rag_isaacsim_api2] (type=api, rel=0.7233150005340576)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/classisaacsim_1_1sensors_1_1physx_1_1_lidar_sensor.html
+  Content:
+Fully qualified name: `isaacsim::sensors::physx::LidarSensor`
+A LiDAR(Light Detection and Ranging) sensor implementation.
+This class simulates a LiDAR sensor with configurable parameters such as rotation rate, field of view, and resolution.It provides both depth and intensity data, along with optional semantic information about detected objects.The sensor performs ray casting in the physics scene to detect objects and measure distances.
+Public Functions explicit LidarSensor( omni :: physx :: IPhysx * physxPtr ) Constructs a new LiDAR sensor instance.Parameters : physxPtr â [in] Pointer to the PhysX interface for physics simulation ~LidarSensor( ) Virtual destructor for proper cleanup.virtual void onStart( ) Initializes the LiDAR sensor when the component starts.Sets up initial parameters, allocates memory for scan data, and prepares the sensor for operation virtual void preTick( ) Performs pre-tick operations before the main sensor update.Updates sensor parameters and prepares for the next scan cycle virtual void tick( ) Performs the main sensor update during each tick.Executes the LiDAR scanning operation, updates sensor data, and processes results virtual void onComponentChange( ) Handles component property changes.Updates sensor configuration when properties are modified through the interface inline int getNumCols( ) const Gets the number of columns(horizontal samples) in the scan pattern.Returns : Number of columns in the scan grid inline int getNumRows( ) const Gets the number of rows(vertical samples) in the scan pattern.Returns : Number of rows in the scan grid inline int getNumColsTicked( ) const Gets the number of columns processed in the last tick.Returns : Number of columns processed in the most recent update inline std :: vector < uint16_t > & getDepthData( ) Gets the latest depth data from the sensor.Returns : Reference to vector containing normalized depth values(0-65535) inline std :: vector < float > & getBeamTimeData( ) Gets the timestamp for each beam in the scan.Returns : Reference to vector containing beam timestamps in seconds inline std :: vector < float > & getLinearDepthData( ) Gets the latest linear depth data in meters.Returns : Reference to vector containing depth values in meters inline std :: vector < uint8_t > & getIntensityData( ) Gets the latest intensity data from the sensor.Returns : Reference to vector containing intensity values(0-255) inline std :: vector < float > & getZenithData( ) Gets the zenith angles for each sensor ray.Returns : Reference to vector containing zenith angles in radians inline std :: vector < float > & getAzimuthData( ) Gets the azimuth angles for each sensor ray.Returns : Reference to vector containing azimuth angles in radians inline std :: vector < std :: string > & getPrimData( ) Gets the primitive data for each hit point.Returns : Reference to vector containing primitive names/identifiers inline carb :: Float2 getAzimuthRange( ) Gets the azimuth angle range of the sensor.Returns : Pair of minimum and maximum azimuth angles in radians inline carb :: Float2 getZenithRange( ) Gets the zenith angle range of the sensor.Returns : Pair of minimum and maximum zenith angles in radians inline virtual void initialize( const PrimType & prim, pxr :: UsdStageWeakPtr stage , ) Initializes various pointers and handles in the component.Must be called after creation, can be overridden to initialize subcomponents Parameters : prim â [in] The USD prim representing this sensor stage â [in] The USD stage containing the sensor prim inline virtual void onPhysicsStep( ) Called after each physics step to update sensor data.This function is called after each physics simulation step to process and update the range sensor data based on the latest physics state inline virtual void onPhysicsStep( float dt ) Called during each physics simulation step.Override this to implement physics-based behavior Parameters : dt â [in] Time step size in seconds inline virtual void draw( ) Called after all sensors have simulated to perform any drawing related tasks.Renders the debug visualization for both points and lines if enabled inline virtual void onStop( ) Run when stop is pressed.Clears all visualization data and ensures itâs properly rendered inline virtual void updateTimestamp( double timeSeconds, double dt, int64_t timeNano , ) Updates timestamps for component.Parameters : timeSeconds â [in] Current simulation time in seconds dt â [in] Time step duration in seconds timeNano â [in] Current simulation time in nanoseconds inline bool getDrawPoints( ) Gets the draw points visualization state.Returns : True if point visualization is enabled, false otherwise inline bool getDrawLines( ) Gets the draw lines visualization state.Returns : True if line visualization is enabled, false otherwise inline std :: vector < carb :: Float3 > & getPointCloud( ) Gets the latest point cloud data from the range sensor.Returns a reference to the vector containing the most recent hit positions detected by the range sensor.Each point represents a detected surface in 3D space.Returns : Reference to vector of 3D points representing the latest point cloud data inline virtual void onRenderEvent( ) Called for each rendered frame.Override this to implement render-specific behavior or visual updates inline PrimType & getPrim( ) Retrieves the componentâs USD prim.Returns : Reference to the componentâs USD prim inline bool getEnabled( ) Checks if the component is enabled.Returns : true if the component is enabled, false otherwise inline uint64_t getSequenceNumber( ) Gets the componentâs sequence number.Returns : The componentâs sequence number
+Public Functions
+Constructs a new LiDAR sensor instance.
+physxPtr â [in] Pointer to the PhysX interface for physics simulation
+Virtual destructor for proper cleanup.
+Initializes the LiDAR sensor when the component starts.
+Sets up initial parameters, allocates memory for scan data, and prepares the sensor for operation
+Performs pre-tick operations before the main sensor update.
+Updates sensor parameters and prepares for the next scan cycle
+Performs the main sensor update during each tick.
+Executes the LiDAR scanning operation, updates sensor data, and processes results
+Handles component property changes.
+Updates sensor configuration when properties are modified through the interface
+Gets the number of columns(horizontal samples) in the scan pattern.
+Number of columns in the scan grid
+Gets the number of rows(vertical samples) in the scan pattern.
+Number of rows in the scan grid
+Gets the number of columns processed in the last tick.
+Number of columns processed in the most recent update
+Gets the latest depth data from the sensor.
+Reference to vector containing normalized depth values(0-65535)
+Gets the timestamp for each beam in the scan.
+Reference to vector containing beam timestamps in seconds
+Gets the latest linear depth data in meters.
+Reference to vector containing depth values in meters
+Gets the latest intensity data from the sensor.
+Reference to vector containing intensity values(0-255)
+Gets the zenith angles for each sensor ray.
+Reference to vector containing zenith angles in radians
+Gets the azimuth angles for each sensor ray.
+Reference to vector containing azimuth angles in radians
+Gets the primitive data for each hit point.
+Reference to vector containing primitive names/identifiers
+Gets the azimuth angle range of the sensor.
+Pair of minimum and maximum azimuth angles in radians
+Gets the zenith angle range of the sensor.
+Pair of minimum and maximum zenith angles in radians
+Initializes various pointers and handles in the component.
+Must be called after creation, can be overridden to initialize subcomponents
+prim â [in] The USD prim representing this sensor
+prim â [in] The USD prim representing this sensor
+stage â [in] The USD stage containing the sensor prim
+stage â [in] The USD stage containing the sensor prim
+Called after each physics step to update sensor data.
+This function is called after each physics simulation step to process and update the range sensor data based on the latest physics state
+Called during each physics simulation step.
+Override this to implement physics-based behavior
+dt â [in] Time step size in seconds
+Called after all sensors have simulated to perform any drawing related tasks.
+Renders the debug visualization for both points and lines if enabled
+Run when stop is pressed.
+Clears all visualization data and ensures itâs properly rendered
+Updates timestamps for component.
+timeSeconds â [in] Current simulation time in seconds
+timeSeconds â [in] Current simulation time in seconds
+dt â [in] Time step duration in seconds
+dt â [in] Time step duration in seconds
+timeNano â [in] Current simulation time in nanoseconds
+timeNano â [in] Current simulation time in nanoseconds
+Gets the draw points visualization state.
+True if point visualization is enabled, false otherwise
+Gets the draw lines visualization state.
+True if line visualization is enabled, false otherwise
+Gets the latest point cloud data from the range sensor.
+Returns a reference to the vector containing the most recent hit positions detected by the range sensor.Each point represents a detected surface in 3D space.
+Reference to vector of 3D points representing the latest point cloud data
+Called for each rendered frame.
+Override this to implement render-specific behavior or visual updates
+Retrieves the componentâs USD prim.
+Reference to the componentâs USD prim
+Checks if the component is enabled.
+true if the component is enabled, false otherwise
+Gets the componentâs sequence number.
+The componentâs sequence number
+Public Members bool mDoStart = true Flag indicating whether onStart should be called.
+Public Members
+Flag indicating whether onStart should be called.
+Protected Attributes bool m_drawPoints = false Flag to enable/disable point visualization.bool m_drawLines = false Flag to enable/disable line visualization.std :: vector < carb :: Float3 > m_lastHitPos Vector storing the most recent hit positions from the sensor.float m_minRange = 0.4f Minimum range of the sensor in meters.float m_maxRange = 100.0f Maximum range of the sensor in meters.float m_metersPerUnit = 1.0 Conversion factor from scene units to meters.pxr :: UsdPrim m_parentPrim Reference to the parent USD prim containing this sensor.omni :: physx :: IPhysx * m_physx = nullptr Pointer to the PhysX interface. :: physx :: PxScene * m_pxScene = nullptr Pointer to the PhysX scene.omni :: timeline :: ITimeline * m_timeline = nullptr Pointer to the timeline interface.omni :: fabric :: IToken * m_token = nullptr Pointer to the fabric token interface.carb :: tasking :: ITasking * m_tasking = nullptr Pointer to the tasking interface.std :: shared_ptr < isaacsim :: util :: debug_draw :: drawing :: PrimitiveDrawingHelper > m_lineDrawing Helper for drawing debug lines.std :: shared_ptr < isaacsim :: util :: debug_draw :: drawing :: PrimitiveDrawingHelper > m_pointDrawing Helper for drawing debug points.pxr :: RangeSensorRangeSensor m_rangeSensorPrim Reference to the range sensor USD prim.pxr :: UsdTimeCode m_parentPrimTimeCode Time code for the parent primâs current state.bool m_isParentPrimTimeSampled = false Flag indicating if the parent prim has time-sampled transforms.bool m_firstFrame = true Flag indicating if this is the first frame.PrimType m_prim USD prim reference storing component settings.pxr :: UsdStageWeakPtr m_stage = nullptr Weak pointer to the USD stage containing the prim.usdrt :: UsdStageRefPtr m_usdrtStage = nullptr Runtime USD stage reference.double m_timeSeconds = 0 Current simulation time in seconds.int64_t m_timeNanoSeconds = 0 Current simulation time in nanoseconds.double m_timeDelta = 0 Time delta for current tick in seconds.uint64_t m_sequenceNumber = 0 Component sequence number for ordering/identification.bool m_enabled = true Component enabled state flag.
+Protected Attributes
+Flag to enable/disable point visualization.
+Flag to enable/disable line visualization.
+Vector storing the most recent hit positions from the sensor.
+Minimum range of the sensor in meters.
+Maximum range of the sensor in meters.
+Conversion factor from scene units to meters.
+Reference to the parent USD prim containing this sensor.
+Pointer to the PhysX interface.
+Pointer to the PhysX scene.
+Pointer to the timeline interface.
+Pointer to the fabric token interface.
+Pointer to the tasking interface.
+Helper for drawing debug lines.
+Helper for drawing debug points.
+Reference to the range sensor USD prim.
+Time code for the parent primâs current state.
+Flag indicating if the parent prim has time-sampled transforms.
+Flag indicating if this is the first frame.
+USD prim reference storing component settings.
+Weak pointer to the USD stage containing the prim.
+Runtime USD stage reference.
+Current simulation time in seconds.
+Current simulation time in nanoseconds.
+Time delta for current tick in seconds.
+Component sequence number for ordering/identification.
+Component enabled state flag.
+previous GenericSensorInterface next LidarSensorInterface
+previous GenericSensorInterface
+previous
+GenericSensorInterface
+next LidarSensorInterface
+next
+LidarSensorInterface
+On this page `isaacsim::sensors::physx::LidarSensor` `LidarSensor()` `~LidarSensor()` `onStart()` `preTick()` `tick()` `onComponentChange()` `getNumCols()` `getNumRows()` `getNumColsTicked()` `getDepthData()` `getBeamTimeData()` `getLinearDepthData()` `getIntensityData()` `getZenithData()` `getAzimuthData()` `getPrimData()` `getAzimuthRange()` `getZenithRange()` `initialize()` `onPhysicsStep()` `onPhysicsStep()` `draw()` `onStop()` `updateTimestamp()` `getDrawPoints()` `getDrawLines()` `getPointCloud()` `onRenderEvent()` `getPrim()` `getEnabled()` `getSequenceNumber()` `mDoStart` `m_drawPoints` `m_drawLines` `m_lastHitPos` `m_minRange` `m_maxRange` `m_metersPerUnit` `m_parentPrim` `m_physx` `m_pxScene` `m_timeline` `m_token` `m_tasking` `m_lineDrawing` `m_pointDrawing` `m_rangeSensorPrim` `m_parentPrimTimeCode` `m_isParentPrimTimeSampled` `m_firstFrame` `m_prim` `m_stage` `m_usdrtStage` `m_timeSeconds` `m_timeNanoSeconds` `m_timeDelta` `m_sequenceNumber` `m_enabled`
+On this page `isaacsim::sensors::physx::LidarSensor` `LidarSensor()` `~LidarSensor()` `onStart()` `preTick()` `tick()` `onComponentChange()` `getNumCols()` `getNumRows()` `getNumColsTicked()` `getDepthData()` `getBeamTimeData()` `getLinearDepthData()` `getIntensityData()` `getZenithData()` `getAzimuthData()` `getPrimData()` `getAzimuthRange()` `getZenithRange()` `initialize()` `onPhysicsStep()` `onPhysicsStep()` `draw()` `onStop()` `updateTimestamp()` `getDrawPoints()` `getDrawLines()` `getPointCloud()` `onRenderEvent()` `getPrim()` `getEnabled()` `getSequenceNumber()` `mDoStart` `m_drawPoints` `m_drawLines` `m_lastHitPos` `m_minRange` `m_maxRange` `m_metersPerUnit` `m_parentPrim` `m_physx` `m_pxScene` `m_timeline` `m_token` `m_tasking` `m_lineDrawing` `m_pointDrawing` `m_rangeSensorPrim` `m_parentPrimTimeCode` `m_isParentPrimTimeSampled` `m_firstFrame` `m_prim` `m_stage` `m_usdrtStage` `m_timeSeconds` `m_timeNanoSeconds` `m_timeDelta` `m_sequenceNumber` `m_enabled`
+On this page `isaacsim::sensors::physx::LidarSensor` `LidarSensor()` `~LidarSensor()` `onStart()` `preTick()` `tick()` `onComponentChange()` `getNumCols()` `getNumRows()` `getNumColsTicked()` `getDepthData()` `getBeamTimeData()` `getLinearDepthData()` `getIntensityData()` `getZenithData()` `getAzimuthData()` `getPrimData()` `getAzimuthRange()` `getZenithRange()` `initialize()` `onPhysicsStep()` `onPhysicsStep()` `draw()` `onStop()` `updateTimestamp()` `getDrawPoints()` `getDrawLines()` `getPointCloud()` `onRenderEvent()` `getPrim()` `getEnabled()` `getSequenceNumber()` `mDoStart` `m_drawPoints` `m_drawLines` `m_lastHitPos` `m_minRange` `m_maxRange` `m_metersPerUnit` `m_parentPrim` `m_physx` `m_pxScene` `m_timeline` `m_token` `m_tasking` `m_lineDrawing` `m_pointDrawing` `m_rangeSensorPrim` `m_parentPrimTimeCode` `m_isParentPrimTimeSampled` `m_firstFrame` `m_prim` `m_stage` `m_usdrtStage` `m_timeSeconds` `m_timeNanoSeconds` `m_timeDelta` `m_sequenceNumber` `m_enabled`
+On this page
+`isaacsim::sensors::physx::LidarSensor` `LidarSensor()` `~LidarSensor()` `onStart()` `preTick()` `tick()` `onComponentChange()` `getNumCols()` `getNumRows()` `getNumColsTicked()` `getDepthData()` `getBeamTimeData()` `getLinearDepthData()` `getIntensityData()` `getZenithData()` `getAzimuthData()` `getPrimData()` `getAzimuthRange()` `getZenithRange()` `initialize()` `onPhysicsStep()` `onPhysicsStep()` `draw()` `onStop()` `updateTimestamp()` `getDrawPoints()` `getDrawLines()` `getPointCloud()` `onRenderEvent()` `getPrim()` `getEnabled()` `getSequenceNumber()` `mDoStart` `m_drawPoints` `m_drawLines` `m_lastHitPos` `m_minRange` `m_maxRange` `m_metersPerUnit` `m_parentPrim` `m_physx` `m_pxScene` `m_timeline` `m_token` `m_tasking` `m_lineDrawing` `m_pointDrawing` `m_rangeSensorPrim` `m_parentPrimTimeCode` `m_isParentPrimTimeSampled` `m_firstFrame` `m_prim` `m_stage` `m_usdrtStage` `m_timeSeconds` `m_timeNanoSeconds` `m_timeDelta` `m_sequenceNumber` `m_enabled`
+`LidarSensor()`
+`~LidarSensor()`
+`onStart()`
+`preTick()`
+`tick()`
+`onComponentChange()`
+`getNumCols()`
+`getNumRows()`
+`getNumColsTicked()`
+`getDepthData()`
+`getBeamTimeData()`
+`getLinearDepthData()`
+`getIntensityData()`
+`getZenithData()`
+`getAzimuthData()`
+`getPrimData()`
+`getAzimuthRange()`
+`getZenithRange()`
+`initialize()`
+`onPhysicsStep()`
+`onPhysicsStep()`
+`draw()`
+`onStop()`
+`updateTimestamp()`
+`getDrawPoints()`
+`getDrawLines()`
+`getPointCloud()`
+`onRenderEvent()`
+`getPrim()`
+`getEnabled()`
+`getSequenceNumber()`
+`mDoStart`
+`m_drawPoints`
+`m_drawLines`
+`m_lastHitPos`
+`m_minRange`
+`m_maxRange`
+`m_metersPerUnit`
+`m_parentPrim`
+`m_physx`
+`m_pxScene`
+`m_timeline`
+`m_token`
+`m_tasking`
+`m_lineDrawing`
+`m_pointDrawing`
+`m_rangeSensorPrim`
+`m_parentPrimTimeCode`
+`m_isParentPrimTimeSampled`
+`m_firstFrame`
+`m_prim`
+`m_stage`
+`m_usdrtStage`
+`m_timeSeconds`
+`m_timeNanoSeconds`
+`m_timeDelta`
+`m_sequenceNumber`
+`m_enabled`
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7178249955177307)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/api.html
+  Content:
+path
+=
+"/Lidar"
+,
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7178249359130859)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/index.html
+  Content:
+path
+=
+"/Lidar"
+,

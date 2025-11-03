@@ -1,0 +1,99 @@
+ID: q42
+Question: How to create a shaped reward that encourages reaching intermediate goals?
+
+Answer:
+The provided documentation does not contain specific information on creating shaped rewards for intermediate goals in the IsaacLab suite. However, I can provide a general guideline on how to create shaped rewards for reaching intermediate goals based on common practices in reinforcement learning:
+
+### Steps to Create a Shaped Reward System
+
+1. **Define Intermediate Goals:**
+   - Clearly identify the intermediate goals within your task. These are the milestones the agent should achieve on its way to the final goal.
+
+2. **Assign Rewards to Intermediate Goals:**
+   - Assign a specific reward value for each intermediate goal. This helps guide the agent towards these goals and provides feedback when they are reached.
+
+3. **Incorporate Rewards in the `compute_rewards` Function:**
+   - Implement the logic for calculating rewards based on the agent's progress towards these goals. This function is usually where you calculate and assign rewards in environments like IsaacGymEnvs or OmniIsaacGymEnvs.
+
+   Example:
+   ```python
+   def compute_rewards(self, env):
+       reward = 0
+
+       # Example of checking an intermediate goal
+       if self.agent_reached_intermediate_goal(env):
+           reward += 10  # Reward for reaching an intermediate goal
+
+       # Final goal reward
+       if self.agent_reached_final_goal(env):
+           reward += 100  # Reward for reaching the final goal
+
+       return reward
+   ```
+
+4. **Use Distance-Based Rewards:**
+   - Optionally, you can also add a distance-based reward that diminishes as the agent gets closer to intermediate goals. This approach provides continuous feedback and encourages the agent to minimize the distance to these goals.
+
+   Example:
+   ```python
+   def compute_rewards(self, env):
+       reward = 0
+
+       # Distance-based reward for moving towards an intermediate goal
+       distance_to_goal = self.calculate_distance_to_goal(env)
+       reward += max(0, 1 - distance_to_goal)  # Reward scales inversely with distance
+
+       return reward
+   ```
+
+5. **Test and Adjust:**
+   - After implementing the shaped rewards, test the agent's performance to ensure it is learning effectively. Adjust the reward values and structure as needed to improve learning outcomes.
+
+### Conclusion
+
+Designing shaped rewards involves a careful balance of rewarding intermediate achievements while ultimately guiding the agent towards the final goal. This encourages exploration and helps in efficient learning. If you have access to more detailed documentation or specific functions, you may tailor the reward logic to fit the environment and task requirements better.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Task Design Workflows (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7485761046409607)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+def
+ 
+compute_rewards(
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7485761046409607)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+def
+ 
+compute_rewards(
+- [3] [merged] Task Design Workflows [rag_isaaclab2] (type=reference, rel=0.7485761046409607)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html
+  Content:
+def
+ 
+compute_rewards(
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6602377891540527)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6602377891540527)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}

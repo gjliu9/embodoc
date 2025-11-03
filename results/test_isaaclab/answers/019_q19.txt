@@ -1,0 +1,382 @@
+ID: q19
+Question: How to implement Cartesian control for end effector manipulation?
+
+Answer:
+To implement Cartesian control for end effector manipulation in a robotic system, you can utilize the concept of inverse kinematics, specifically differential inverse kinematics (IK). Here's a detailed explanation:
+
+### Differential Inverse Kinematics
+
+Differential inverse kinematics is a method used to convert task-space commands (e.g., Cartesian position and orientation of an end effector) into joint-space commands (e.g., joint angles or velocities) for a robotic manipulator.
+
+#### Steps to Implement Cartesian Control
+
+1. **Compute Pose Error:**
+   - The pose error in the task-space, denoted as \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\), is calculated as the Cartesian distance between the desired and current task-space positions and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations.
+
+2. **Use the Geometric Jacobian:**
+   - The geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) relates task-space velocity to joint-space velocities. It is crucial to use this Jacobian for computing the necessary joint movements to achieve the desired end-effector motion.
+
+3. **Design the Control Law:**
+   - The control law to obtain the desired joint positions can be expressed using:
+     \[
+     \dot{q} = J_{eO}^{-1} \Delta \chi_e
+     \]
+     Where \(J_{eO}^{-1}\) is the pseudo-inverse of the Jacobian, which can be computed using various methods:
+     - **Moore-Penrose Pseudo-inverse:**
+       \[
+       A^{-} = A^T(AA^T)^{-1}
+       \]
+     - **Levenberg-Marquardt Pseudo-inverse (Damped Least-Squares):**
+       \[
+       A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}
+       \]
+     - **Transpose Pseudo-inverse:**
+       \[
+       A^{-} = A^T
+       \]
+     - **Adaptive SVD Pseudo-inverse:**
+       - This method can adaptively handle singularities and is implemented from Buss's method.
+
+4. **Implement the Control in Code:**
+   - Use a class or function to encapsulate the inverse kinematics computation. The `DifferentialInverseKinematics` class in the IsaacLab framework provides implementations for these methods.
+   - Example:
+     ```python
+     from isaaclab.controllers import DifferentialIKController
+
+     # Initialize the controller
+     ik_controller = DifferentialIKController()
+
+     # Define desired task-space pose
+     desired_pose = ...
+
+     # Compute joint-space commands
+     joint_commands = ik_controller.compute(desired_pose)
+     ```
+
+5. **Integrate with Robot Control Loop:**
+   - The computed joint commands should then be integrated into the control loop of the robot to adjust the joint positions accordingly.
+
+6. **Considerations:**
+   - Ensure the end-effector frame is correctly defined in the robot's URDF for accurate transformations.
+   - Handle any potential singularities in the Jacobian by choosing an appropriate pseudo-inverse method.
+
+These steps provide a structured approach to implementing Cartesian control for end-effector manipulation using differential inverse kinematics.
+
+Sources:
+  - Bibliography (reference) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Index (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Bibliography [rag_isaaclab3] (type=reference, rel=0.7213873863220215)
+  URL: http://localhost:8090/source/refs/bibliography.html
+  Content:
+Bibliography #
+Arthur Allshire, Mayank Mittal, Varun Lodaya, Viktor Makoviychuk, Denys Makoviichuk, Felix Widmaier, Manuel WÃ¼thrich, Stefan Bauer, Ankur Handa, and Animesh Garg. Transferring dexterous manipulation from gpu simulation to a remote real-world trifinger. In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , 11802â11809. IEEE, 2022.
+Samuel Buss. Introduction to inverse kinematics with jacobian transpose, pseudoinverse and damped least squares methods. IEEE Transactions in Robotics and Automation , 17:, 2004.
+Ching-An Cheng, Mustafa Mukadam, Jan Issac, Stan Birchfield, Dieter Fox, Byron Boots, and Nathan Ratliff. Rmpflow: a geometric framework for generation of multitask motion policies. IEEE Transactions on Automation Science and Engineering , 18(3):968â987, 2021. doi:10.1109/TASE.2021.3053422 .
+Ankur Handa, Arthur Allshire, Viktor Makoviychuk, Aleksei Petrenko, Ritvik Singh, Jingzhou Liu, Denys Makoviichuk, Karl VanÂ Wyk, Alexander Zhurkevich, Balakumar Sundaralingam, Yashraj Narang, Jean-Francois Lafleche, Dieter Fox, and Gavriel State. Dextreme: transfer of agile in-hand manipulation from simulation to reality. arXiv preprint arXiv:2210.13702 , 2022.
+Kaiming He, Xiangyu Zhang, Shaoqing Ren, and Jian Sun. Deep residual learning for image recognition. In Proceedings of the IEEE conference on computer vision and pattern recognition , 770â778. 2016.
+Jemin Hwangbo, Joonho Lee, Alexey Dosovitskiy, Dario Bellicoso, Vassilios Tsounis, Vladlen Koltun, and Marco Hutter. Learning agile and dynamic motor skills for legged robots. Science Robotics , 4(26):eaau5872, 2019.
+O.Â Khatib. A unified approach for motion and force control of robot manipulators: the operational space formulation. IEEE Journal on Robotics and Automation , 3(1):43â53, 1987. doi:10.1109/JRA.1987.1087068 .
+Viktor Makoviychuk, Lukasz Wawrzyniak, Yunrong Guo, Michelle Lu, Kier Storey, Miles Macklin, David Hoeller, Nikita Rudin, Arthur Allshire, Ankur Handa, and Gavriel State. Isaac gym: high performance gpu-based physics simulation for robot learning. arXiv preprint arXiv:2108.10470 , 2021.
+Mayank Mittal, David Hoeller, Farbod Farshidian, Marco Hutter, and Animesh Garg. Articulated object interaction in unknown scenes with whole-body mobile manipulation. IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , 2022.
+Mayank Mittal, Nikita Rudin, Victor Klemm, Arthur Allshire, and Marco Hutter. Symmetry considerations for learning task symmetric robot policies. In 2024 IEEE International Conference on Robotics and Automation (ICRA) , 7433â7439. 2024. doi:10.1109/ICRA57147.2024.10611493 .
+Mayank Mittal, Calvin Yu, Qinxi Yu, Jingzhou Liu, Nikita Rudin, David Hoeller, JiaÂ Lin Yuan, Ritvik Singh, Yunrong Guo, Hammad Mazhar, Ajay Mandlekar, Buck Babich, Gavriel State, Marco Hutter, and Animesh Garg. Orbit: a unified simulation framework for interactive robot learning environments. IEEE Robotics and Automation Letters , 8(6):3740â3747, 2023. doi:10.1109/LRA.2023.3270034 .
+Yashraj Narang, Kier Storey, Iretiayo Akinola, Miles Macklin, Philipp Reist, Lukasz Wawrzyniak, Yunrong Guo, Adam Moravanszky, Gavriel State, Michelle Lu, Ankur Handa, and Dieter Fox. Factory: fast contact for robotic assembly. arXiv preprint arXiv:2205.03532 , 2022.
+Nikita Rudin, David Hoeller, Marko Bjelonic, and Marco Hutter. Advanced skills by learning locomotion and local navigation end-to-end. In 2022 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS) , volume, 2497â2503. 2022. doi:10.1109/IROS47612.2022.9981198 .
+Nikita Rudin, David Hoeller, Philipp Reist, and Marco Hutter. Learning to walk in minutes using massively parallel deep reinforcement learning. In Conference on Robot Learning , 91â100. PMLR, 2022.
+Clemens Schwarke, Victor Klemm, Matthijs vanÂ der Boon, Marko Bjelonic, and Marco Hutter. Curiosity-driven learning of joint locomotion and manipulation tasks. In Proceedings of The 7th Conference on Robot Learning , volume 229 of Proceedings of Machine Learning Research, 2594â2610. PMLR, 2023. URL: https://proceedings.mlr.press/v229/schwarke23a.html .
+Jinghuan Shang, Karl Schmeckpeper, BrandonÂ B May, MariaÂ Vittoria Minniti, Tarik Kelestemur, David Watkins, and Laura Herlant. Theia: distilling diverse vision foundation models for robot learning. arXiv preprint arXiv:2407.20179 , 2024.
+Bruno Siciliano, Lorenzo Sciavicco, Luigi Villani, and Giuseppe Oriolo. Force control . Springer, 2009.
+- [2] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.7178916931152344)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Differential inverse kinematics (IK) #
+Action dimensions: "3" (relative/absolute position), "6" (relative pose), or "7" (absolute pose)
+Inverse kinematics converts the task-space tracking error to joint-space error. In its most typical implementation,
+the pose error in the task-sace, \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\) , is computed as the cartesian
+distance between the desired and current task-space positions, and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations.
+Using the geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) , that relates task-space velocity to joint-space velocities,
+we design the control law to obtain the desired joint positions as:
+where \(\eta\) is a scaling parameter and \(J_{eO}^{-}\) is the pseudo-inverse of the Jacobian.
+It is possible to compute the pseudo-inverse of the Jacobian using different formulations:
+Moore-Penrose pseduo-inverse: \(A^{-} = A^T(AA^T)^{-1}\) .
+Levenberg-Marquardt pseduo-inverse (damped least-squares): \(A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}\) .
+Tanspose pseudo-inverse: \(A^{-} = A^T\) .
+Adaptive singular-vale decomposition (SVD) pseduo-inverse from Buss [ Bus04 ] .
+These implementations are available through the DifferentialInverseKinematics class.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7164135575294495)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.envs.mdp.actions.DifferentialInverseKinematicsAction class
+to account for the offset pose of the end-effector.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7128018736839294)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Simplified the isaaclab.controllers.DifferentialIKController to assume that user provides the
+correct end-effector poses and Jacobians. Earlier it was doing internal frame transformations which made the
+code more complicated and error-prone.
+- [5] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.707744300365448)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/index.html
+  Content:
+Controllers #
+class PickPlaceController
+Bases: BaseController
+A simple pick and place state machine for tutorials
+Each phase runs for 1 second, which is the internal time of the state machine
+Dt of each phase/ event step is defined
+Phase 0: Move end_effector above the cube center at the âend_effector_initial_heightâ.
+Phase 1: Lower end_effector down to encircle the target cube
+Phase 2: Wait for Robotâs inertia to settle.
+Phase 3: close grip.
+Phase 4: Move end_effector up again, keeping the grip tight (lifting the block).
+Phase 5: Smoothly move the end_effector toward the goal xy, keeping the height constant.
+Phase 6: Move end_effector vertically toward goal height at the âend_effector_initial_heightâ.
+Phase 7: loosen the grip.
+Phase 8: Move end_effector vertically up again at the âend_effector_initial_heightâ
+Phase 9: Move end_effector towards the old xy position.
+name ( str ) â Name id of the controller
+cspace_controller ( BaseController ) â a cartesian space controller that returns an ArticulationAction type
+gripper ( Gripper ) â a gripper controller for open/ close actions.
+end_effector_initial_height ( Optional [ float ] , optional ) â end effector initial picking height to start from (more info in phases above). If not defined, set to 0.3 meters. Defaults to None.
+events_dt ( Optional [ List [ float ] ] , optional ) â Dt of each phase/ event step. 10 phases dt has to be defined. Defaults to None.
+Exception â events dt need to be list or numpy array
+Exception â events dt need have length of 10
+forward
+Runs the controller one step.
+picking_position ( np.ndarray ) â The objectâs position to be picked in local frame.
+placing_position ( np.ndarray ) â The objectâs position to be placed in local frame.
+current_joint_positions ( np.ndarray ) â Current joint positions of the robot.
+end_effector_offset ( Optional [ np.ndarray ] , optional ) â offset of the end effector target. Defaults to None.
+end_effector_orientation ( Optional [ np.ndarray ] , optional ) â end effector orientation while picking and placing. Defaults to None.
+action to be executed by the ArticulationController
+ArticulationAction
+get_current_event
+Current event/ phase of the state machine
+int
+is_done
+True if the state machine reached the last phase. Otherwise False.
+bool
+is_paused
+True if the state machine is paused. Otherwise False.
+bool
+pause
+Pauses the state machineâs time and phase.
+reset
+Resets the state machine to start from the first phase/ event
+end_effector_initial_height ( Optional [ float ] , optional ) â end effector initial picking height to start from. If not defined, set to 0.3 meters. Defaults to None.
+events_dt ( Optional [ List [ float ] ] , optional ) â Dt of each phase/ event step. 10 phases dt has to be defined. Defaults to None.
+Exception â events dt need to be list or numpy array
+Exception â events dt need have length of 10
+resume
+Resumes the state machineâs time and phase.
+class StackingController
+Bases: BaseController
+[summary]
+name ( str ) â [description]
+pick_place_controller ( PickPlaceController ) â [description]
+picking_order_cube_names ( List [ str ] ) â [description]
+robot_observation_name ( str ) â [description]
+forward
+ArticulationController.
+observations ( dict ) â [description]
+NotImplementedError â [description]
+[description]
+ArticulationAction
+is_done
+[summary]
+[description]
+bool
+reset
+[summary]
+picking_order_cube_names ( Optional [ List [ str ] ] , optional ) â [description]. Defaults to None.
+- [6] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.707744300365448)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/api.html
+  Content:
+Controllers #
+class PickPlaceController
+Bases: BaseController
+A simple pick and place state machine for tutorials
+Each phase runs for 1 second, which is the internal time of the state machine
+Dt of each phase/ event step is defined
+Phase 0: Move end_effector above the cube center at the âend_effector_initial_heightâ.
+Phase 1: Lower end_effector down to encircle the target cube
+Phase 2: Wait for Robotâs inertia to settle.
+Phase 3: close grip.
+Phase 4: Move end_effector up again, keeping the grip tight (lifting the block).
+Phase 5: Smoothly move the end_effector toward the goal xy, keeping the height constant.
+Phase 6: Move end_effector vertically toward goal height at the âend_effector_initial_heightâ.
+Phase 7: loosen the grip.
+Phase 8: Move end_effector vertically up again at the âend_effector_initial_heightâ
+Phase 9: Move end_effector towards the old xy position.
+name ( str ) â Name id of the controller
+cspace_controller ( BaseController ) â a cartesian space controller that returns an ArticulationAction type
+gripper ( Gripper ) â a gripper controller for open/ close actions.
+end_effector_initial_height ( Optional [ float ] , optional ) â end effector initial picking height to start from (more info in phases above). If not defined, set to 0.3 meters. Defaults to None.
+events_dt ( Optional [ List [ float ] ] , optional ) â Dt of each phase/ event step. 10 phases dt has to be defined. Defaults to None.
+Exception â events dt need to be list or numpy array
+Exception â events dt need have length of 10
+forward
+Runs the controller one step.
+picking_position ( np.ndarray ) â The objectâs position to be picked in local frame.
+placing_position ( np.ndarray ) â The objectâs position to be placed in local frame.
+current_joint_positions ( np.ndarray ) â Current joint positions of the robot.
+end_effector_offset ( Optional [ np.ndarray ] , optional ) â offset of the end effector target. Defaults to None.
+end_effector_orientation ( Optional [ np.ndarray ] , optional ) â end effector orientation while picking and placing. Defaults to None.
+action to be executed by the ArticulationController
+ArticulationAction
+get_current_event
+Current event/ phase of the state machine
+int
+is_done
+True if the state machine reached the last phase. Otherwise False.
+bool
+is_paused
+True if the state machine is paused. Otherwise False.
+bool
+pause
+Pauses the state machineâs time and phase.
+reset
+Resets the state machine to start from the first phase/ event
+end_effector_initial_height ( Optional [ float ] , optional ) â end effector initial picking height to start from. If not defined, set to 0.3 meters. Defaults to None.
+events_dt ( Optional [ List [ float ] ] , optional ) â Dt of each phase/ event step. 10 phases dt has to be defined. Defaults to None.
+Exception â events dt need to be list or numpy array
+Exception â events dt need have length of 10
+resume
+Resumes the state machineâs time and phase.
+class StackingController
+Bases: BaseController
+[summary]
+name ( str ) â [description]
+pick_place_controller ( PickPlaceController ) â [description]
+picking_order_cube_names ( List [ str ] ) â [description]
+robot_observation_name ( str ) â [description]
+forward
+ArticulationController.
+observations ( dict ) â [description]
+NotImplementedError â [description]
+[description]
+ArticulationAction
+is_done
+[summary]
+[description]
+bool
+reset
+[summary]
+picking_order_cube_names ( Optional [ List [ str ] ] , optional ) â [description]. Defaults to None.
+- [7] [merged] Ognholonomiccontroller [rag_isaacsim_api3] (type=reference, rel=0.7076836824417114)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicController.html
+  Content:
+Holonomic Controller #
+Holonomic Controller
+- [8] [merged] Namespace Isaacsim  Robot  Wheeled  Robots [rag_isaacsim_api3] (type=api, rel=0.7074991464614868)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__robot__wheeled__robots.html
+  Content:
+Structs #
+Interface for wheeled robot control functionality.
+- [9] [merged] Manipulators Configure Rmpflow Denso [rag_isaacsim3] (type=reference, rel=0.7351357936859131)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_configure_rmpflow_denso.html
+  Content:
+Creating an End Effector Frame #
+Observe that the chosen end effector frame right_inner_finger does not directly
+represent the position of the robotâs gripper. The frame that RMPflow considers to be the end effector must be present in the robot URDF.
+In this tutorial, you selected a frame near the end of the robot as the best option. To directly control where the center of the gripper is, you have two options:
+Manually compute transforms between the desired target and the target you send to RMPflow at runtime.
+Add a frame to the robotâs URDF.
+This tutorial covers the second option by adding a frame to the Cobotta Pro 900 URDF. Typically, the end effector position is in
+the center of the gripper, with two principal axes aligned with the gripper fingers.
+Investigating the Cobotta Pro 900 URDF, you observe how the âright_inner_fingerâ frame is connected to the robot arm.
+In the URDF, you observe that the âright_inner_fingerâ joint is a grandchild of the âonrobot_rg6_base_linkâ frame, which is at the gripper base.
+```
+ 1<joint name="right_inner_finger_joint" type="revolute">
+ 2    <origin rpy="0 0 0" xyz="0 -0.047334999999999995 0.064495"/>
+ 3    <parent link="right_outer_knuckle"/>
+ 4    <child link="right_inner_finger"/>
+ 5    <axis xyz="1 0 0"/>
+ 6    <limit effort="1000" lower="-0.872665" upper="0.872665" velocity="2.0"/>
+ 7    <mimic joint="finger_joint" multiplier="1" offset="0"/>
+ 8  </joint>
+ 9
+10<joint name="right_outer_knuckle_joint" type="revolute">
+11    <origin rpy="0 0 3.141592653589793" xyz="0 0.024112 0.136813"/>
+12    <parent link="onrobot_rg6_base_link"/>
+13    <child link="right_outer_knuckle"/>
+14    <axis xyz="1 0 0"/>
+15    <limit effort="1000" lower="-0.628319" upper="0.628319" velocity="2.0"/>
+16    <mimic joint="finger_joint" multiplier="-1" offset="0"/>
+17  </joint>
+```
+This tells us that you can create a frame that is offset from the â onrobot_rg6_base_link â frame by a pure Z offset of .064495+.136813=.2013 to represent a point in the center of the gripper, aligned with the â right_inner_finger_joint â and â left_inner_finger_joint â. To get closer with the tips of the fingers, increase the Z offset to .24.
+Add a link to the URDF called âgripper_centerâ, whose offset from the parent link â onrobot_rg6_base_link â is defined by the connection
+â gripper_center_joint â. In the tutorial file, the modified URDF is saved as ./cobotta_pro_900_gripper_frame.urdf .
+```
+1<link name="gripper_center"/>
+2  <joint name="gripper_center_joint" type="fixed">
+3    <origin rpy="0 0 0" xyz="0.0 0.0 .24"/>
+4    <parent link="onrobot_rg6_base_link"/>
+5    <child link="gripper_center"/>
+6  </joint>
+```
+You observe in the video that the Z axis of the target lies along the center of the gripper and that the Y axis of the target is aligned with the gripper plane.
+This video uses three of the provided config files:
+```
+./robot_description.yaml
+./cobotta_pro_900_gripper_frame.urdf
+./rmpflow_configs/cobotta_rmpflow_config_basic.yaml
+```
+- [10] [merged] Tutorial Cortex 5 Ur10 Bin Stacking [rag_isaacsim3] (type=tutorial, rel=0.7091873288154602)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_5_ur10_bin_stacking.html
+  Content:
+Robustness reactivity on placement #
+The bin attachment to the end-effector and the stacking alignment of the bins are both physically
+simulated. Just blindly grasping and moving the bin to a target without adjusting for errors will
+result in slightly misaligned bins which donât rest against each other correctly. Since weâre using
+a reactive motion generator (RMPflow), implementing reactive adjustments is straightforward. In ReachToPlace the adjustments are made every cycle in the step() method:
+```
+class ReachToPlace(MoveWithNavObs):
+    ...
+    def step(self):
+        if self.bin_under is not None:
+            bin_under_p, _ = self.bin_under.bin_obj.get_world_pose()
+            bin_grasped_p, _ = self.context.active_bin.bin_obj.get_world_pose()
+            xy_err = bin_under_p[:2] - bin_grasped_p[:2]
+            if np.linalg.norm(xy_err) < 0.02:
+                self.target_p[:2] += 0.1 * (bin_under_p[:2] - bin_grasped_p[:2])
+
+        target_pose = PosePq(self.target_p, math_util.matrix_to_quat(self.target_R))
+
+        approach_params = ApproachParams(direction=0.15 * np.array([0.0, 0.0, -1.0]), std_dev=0.005)
+        posture_config = self.context.robot.default_config
+        self.update_command(
+            MotionCommand(target_pose=target_pose, approach_params=approach_params, posture_config=posture_config)
+        )
+```
+If weâre placing a bin on top of another bin ( bin_under ) this code adjusts the end-effector
+target based on the xy position alignment error between the bin in the gripper and the bin under
+it. (The orientational alignment generally is already sufficient for successful placement.)
+Additionally, RMPflow is configured to take reactive state feedback from the simulator, and we use
+tight approach parameters for reaching the target ( std_dev=0.005 ) so it needs to follow a narrow
+funnel on approach. If the bin is misaligned on first approach, the bin physics will shove the
+end-effector out of that funnel and itâll attempt the approach again.
+In combination, this gets the robot to reactively adjust the positioning of the bin and retry the
+approach (repeatedly if needed) until it gets it right. Often the adjustment process is sufficient,
+but periodically it needs to retry the approach. Usually a single retry suffices. This is a subtle
+behavior and the code is concise, but itâs the difference between approximately 85% successful bin
+placement and 100% success.
+- [11] [merged] Index [rag_isaacsim3] (type=reference, rel=0.7010220885276794)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Manipulators #
+Motion Generation
+Surface Gripper Extension
+Grasp Editor
+- [12] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6822301149368286)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Joint Level Control #
+Articulation Controller

@@ -1,0 +1,210 @@
+ID: q27
+Question: How to adjust physics solver parameters like tolerance and damping?
+
+Answer:
+Adjusting physics solver parameters such as tolerance and damping in a simulation environment like IsaacSim involves configuring the solver settings. These parameters can influence the precision and stability of the simulation. Here's how you can adjust these parameters:
+
+### Adjusting Solver Parameters
+
+1. **Access the Solver Configuration**: Retrieve the solver configuration object used in the simulation.
+2. **Modify Parameters**: Adjust parameters such as tolerance and damping according to your needs.
+
+### Example Code
+
+Here's an example demonstrating how to adjust these parameters using the MuJoCo-Warp solver configuration:
+
+```python
+from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+# Set up the solver configuration
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,  # Pre-allocated buffer constraints size
+    ls_iterations=10,  # Number of line search iterations
+    cone="pyramidal",  # Friction cone approximation
+    ls_parallel=True,  # Enable parallel line searches
+    impratio=1,  # Frictional-to-normal constraint impedance ratio
+)
+
+# Modify the solver parameters
+solver_cfg.tolerance = 1e-5  # Example tolerance value for convergence
+solver_cfg.damping = 0.1  # Example damping parameter
+
+# Set up the Newton configuration
+newton_cfg = NewtonCfg(
+    solver_cfg=solver_cfg,
+    num_substeps=1,  # Number of substeps for the simulation
+    debug_mode=False,
+)
+
+# Apply the updated configuration to the simulation (not shown here, depends on the simulation framework setup)
+```
+
+### Explanation
+
+- **MJWarpSolverCfg**: This configuration object is used for setting parameters specific to the MuJoCo-Warp solver.
+- **tolerance**: Defines the convergence tolerance for the solver. Lower values result in more precise solutions but may require more iterations.
+- **damping**: Controls the damping applied in the solver, affecting the stability and responsiveness of the simulation.
+
+### Important Considerations
+
+- **Solver-Specific Parameters**: Different solvers may have different parameters. Ensure you are using parameters applicable to the solver in use.
+- **Performance vs. Stability**: Increasing damping can improve stability but might reduce responsiveness. Tuning is often necessary to find a suitable balance.
+- **Simulation Debugging**: Use `debug_mode` if available to help debug and visualize simulation issues, which can guide parameter tuning.
+
+By following these steps, you can adjust important physics solver parameters like tolerance and damping to optimize the performance and accuracy of your simulation in IsaacSim.
+
+Sources:
+  - Solver Transitioning (reference) [rag_isaaclab]
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Rmpflow Tuning Guide (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Solver Transitioning [rag_isaaclab] (type=reference, rel=0.6355835795402527)
+  URL: http://localhost:8090/source/experimental-features/newton-physics-integration/solver-transitioning.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Solver Transitioning Solver Transitioning # Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind. The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters. What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour. For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt : from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg solver_cfg = MJWarpSolverCfg ( nefc_per_env = 35 , ls_iterations = 10 , cone = "pyramidal" , ls_parallel = True , impratio = 1 , ) newton_cfg = NewtonCfg ( solver_cfg = solver_cfg , num_substeps = 1 , debug_mode = False , ) sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 , render_interval = decimation , newton_cfg = newton_cfg ) Here is a very brief explanation of some of the key parameters above: nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed. ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set. cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled. impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example. A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release. previous Limitations next Sim-to-Sim Policy Transfer
+Repository Suggest edit Open issue .rst .pdf Solver Transitioning Solver Transitioning # Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind. The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters. What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour. For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt : from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg solver_cfg = MJWarpSolverCfg ( nefc_per_env = 35 , ls_iterations = 10 , cone = "pyramidal" , ls_parallel = True , impratio = 1 , ) newton_cfg = NewtonCfg ( solver_cfg = solver_cfg , num_substeps = 1 , debug_mode = False , ) sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 , render_interval = decimation , newton_cfg = newton_cfg ) Here is a very brief explanation of some of the key parameters above: nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed. ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set. cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled. impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example. A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release. previous Limitations next Sim-to-Sim Policy Transfer
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Solver Transitioning
+- [2] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.6187182664871216)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#velocity-drive
+  Content:
+For each joint of the robot:
+Start by setting the Stiffness to zero and only tuning the damping.
+Start by setting the Stiffness to zero and only tuning the damping.
+Increase the damping until the joint is able to converge near the target velocity.
+Increase the damping until the joint is able to converge near the target velocity.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally.
+- [3] [merged] Rmpflow Tuning Guide [rag_isaacsim] (type=reference, rel=0.6179450750350952)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/rmpflow_tuning_guide.html
+  Content:
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide RMPflow Tuning Guide # Given the number of parameters involved in fully specifying a complete set of RMPs,
+tuning an RMPflow-based motion policy for a new robot or task can be intimidating.
+In practice, however, parameters that work well for one robot are likely to work well
+for other robots with similar morphology. Furthermore, for a given robot, it is
+generally possible to choose a set of parameters that work well for a wide variety
+of tasks. To review RMPflow and its features see, RMPflow . NVIDIA Isaac Sim includes example RMPflow configuration files for multiple robot arms, including
+the 7-DOF Franka Emika Panda and the 6-DOF Universal Robots UR10. When tuning RMPflow for a
+new manipulator, itâs usually best to start with one of these two files. If the new robot
+is significantly larger or smaller than the one used as a reference, it might be necessary
+to rescale any parameters that have units of length. If the number of joints differ, the c-space_target_rmp/robust_position_term_thresh parameter might also have to be adjusted.
+Often, these steps are sufficient to produce a working motion policy. If adapting an existing RMPflow configuration fails to produce acceptable results, use
+the following procedure to tune a new policy from scratch: Hint It can helpful to play with parameter values for an existing robot (for example, the Franka). Turn off all RMPs. Each RMP has a parameter called either metric_weight or metric_scalar . Setting this parameter to zero will disable the corresponding RMP. For the target RMP, set the parameters min_metric_scalar , max_metric_scalar , and min_metric_alpha all to zero. Set all inertia terms to zero (that is, c-space_target_rmp/inertia and damping_rmp/inertia ). Re-enable RMPs one at a time, in the following suggested order: c-space_target_rmp: To get the robot moving to a configuration in c-space robustly.
+The magnitude of the metric scalar should be kept relatively small (for example, in the range 1 to 100), because
+this sets the global scale of all RMPs.
+Remember to set the default configuration in the robot description file (YAML) to a reasonable natural
+âreadyâ posture. This will be the default posture that the robot will favor while moving from place to place. target_rmp: To get the end effector moving to a target robustly while continuing
+to use the c-space target RMP for redundancy resolution. Set target_rmp/min_metric_alpha to zero and target_rmp/metric_alpha_length_scale to a large value relative to the size of the robot (in meters), such as 100,000. This effectively turns
+off the directional \(S\) term in the metric, reducing \(M\) to a simpler isotropic metric. Set target_rmp/proximity_metric_boost_length_scalar to 1 to turn off priority boosting. Set target_rmp/max_metric_scalar to a large value relative to c-space_target_rmp/metric_scalar so it dominates. This will effectively make the c-space target RMP operate purely in the
+nullspace of the target RMP. Tune target_rmp/accel_p_gain , target_rmp/accel_d_gain , and target_rmp/accel_norm_eps until
+good attractor behavior for the end effector has been achieved. Experiment with reducing target_rmp/max_metric_scalar to ensure that itâs not too large. As max_metric_scalar is increased toward a suitable value, convergence accuracy should progressively
+improve. If convergence accuracy saturates at small constant error before the chosen max_metric_scalar value is reached, then it is probably set too high. This will be relevant when re-enabling the directional
+term in the target RMP metric below, ensuring that it makes a difference when the metric scalar decreases. collision_rmp: Enable the collision avoidance RMP by setting collision_rmp/metric_scalar to a value
+comparable to target_rmp/max_metric_scalar . It can be useful to plot the formulas for the acceleration
+and metric to gain some understanding of the roles of the various parameters. target_rmp (redux): After the collision RMP is enabled, the system will probably drag near obstacles
+more slowly than it usually moves because the target RMP is fighting with the collision RMPs.
+Turning on the directional term in the metric will correct that effect. Plot the target RMP metric (as a function of distance from target)
+to build understanding. Try this first without the boosting term, noting how the metric transitions
+from the reduced-rank far metric to the full-rank near metric. Set target_rmp/min_metric_alpha to a non-zero value and reduce the value of target_rmp/metric_alpha_length_scale until good behavior is achieved. axis_target_rmp: If an orientation target is set, the axis target RMP will be used to bring
+the orientation of the control frame (for example, end effector) into alignment with the target orientation.
+This RMP includes a âpriority boostingâ factor that depends on distance to the current
+position target, if one is set. This allows the robot to make progress toward the position
+target before zeroing in on the desired orientation. joint_limit_rmp: When properly tuned, behavior should be unchanged, except that joint
+limits will be avoided. damping_rmp: Enable the damping RMP as well as target_rmp/inertia to reduce jerk as necessary. Throughout this process, referring to an existing RMPflow configuration file is helpful. previous RMPflow next Lula Robot Description and XRDF Editor
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide RMPflow Tuning Guide # Given the number of parameters involved in fully specifying a complete set of RMPs,
+tuning an RMPflow-based motion policy for a new robot or task can be intimidating.
+In practice, however, parameters that work well for one robot are likely to work well
+for other robots with similar morphology. Furthermore, for a given robot, it is
+generally possible to choose a set of parameters that work well for a wide variety
+of tasks. To review RMPflow and its features see, RMPflow . NVIDIA Isaac Sim includes example RMPflow configuration files for multiple robot arms, including
+the 7-DOF Franka Emika Panda and the 6-DOF Universal Robots UR10. When tuning RMPflow for a
+new manipulator, itâs usually best to start with one of these two files. If the new robot
+is significantly larger or smaller than the one used as a reference, it might be necessary
+to rescale any parameters that have units of length. If the number of joints differ, the c-space_target_rmp/robust_position_term_thresh parameter might also have to be adjusted.
+Often, these steps are sufficient to produce a working motion policy. If adapting an existing RMPflow configuration fails to produce acceptable results, use
+the following procedure to tune a new policy from scratch: Hint It can helpful to play with parameter values for an existing robot (for example, the Franka). Turn off all RMPs. Each RMP has a parameter called either metric_weight or metric_scalar . Setting this parameter to zero will disable the corresponding RMP. For the target RMP, set the parameters min_metric_scalar , max_metric_scalar , and min_metric_alpha all to zero. Set all inertia terms to zero (that is, c-space_target_rmp/inertia and damping_rmp/inertia ). Re-enable RMPs one at a time, in the following suggested order: c-space_target_rmp: To get the robot moving to a configuration in c-space robustly.
+The magnitude of the metric scalar should be kept relatively small (for example, in the range 1 to 100), because
+this sets the global scale of all RMPs.
+Remember to set the default configuration in the robot description file (YAML) to a reasonable natural
+âreadyâ posture. This will be the default posture that the robot will favor while moving from place to place. target_rmp: To get the end effector moving to a target robustly while continuing
+to use the c-space target RMP for redundancy resolution. Set target_rmp/min_metric_alpha to zero and target_rmp/metric_alpha_length_scale to a large value relative to the size of the robot (in meters), such as 100,000. This effectively turns
+off the directional \(S\) term in the metric, reducing \(M\) to a simpler isotropic metric. Set target_rmp/proximity_metric_boost_length_scalar to 1 to turn off priority boosting. Set target_rmp/max_metric_scalar to a large value relative to c-space_target_rmp/metric_scalar so it dominates. This will effectively make the c-space target RMP operate purely in the
+nullspace of the target RMP. Tune target_rmp/accel_p_gain , target_rmp/accel_d_gain , and target_rmp/accel_norm_eps until
+good attractor behavior for the end effector has been achieved. Experiment with reducing target_rmp/max_metric_scalar to ensure that itâs not too large. As max_metric_scalar is increased toward a suitable value, convergence accuracy should progressively
+improve. If convergence accuracy saturates at small constant error before the chosen max_metric_scalar value is reached, then it is probably set too high. This will be relevant when re-enabling the directional
+term in the target RMP metric below, ensuring that it makes a difference when the metric scalar decreases. collision_rmp: Enable the collision avoidance RMP by setting collision_rmp/metric_scalar to a value
+comparable to target_rmp/max_metric_scalar . It can be useful to plot the formulas for the acceleration
+and metric to gain some understanding of the roles of the various parameters. target_rmp (redux): After the collision RMP is enabled, the system will probably drag near obstacles
+more slowly than it usually moves because the target RMP is fighting with the collision RMPs.
+Turning on the directional term in the metric will correct that effect. Plot the target RMP metric (as a function of distance from target)
+to build understanding. Try this first without the boosting term, noting how the metric transitions
+from the reduced-rank far metric to the full-rank near metric. Set target_rmp/min_metric_alpha to a non-zero value and reduce the value of target_rmp/metric_alpha_length_scale until good behavior is achieved. axis_target_rmp: If an orientation target is set, the axis target RMP will be used to bring
+the orientation of the control frame (for example, end effector) into alignment with the target orientation.
+This RMP includes a âpriority boostingâ factor that depends on distance to the current
+position target, if one is set. This allows the robot to make progress toward the position
+target before zeroing in on the desired orientation. joint_limit_rmp: When properly tuned, behavior should be unchanged, except that joint
+limits will be avoided. damping_rmp: Enable the damping RMP as well as target_rmp/inertia to reduce jerk as necessary. Throughout this process, referring to an existing RMPflow configuration file is helpful. previous RMPflow next Lula Robot Description and XRDF Editor
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide
+Robot Simulation Motion Generation Motion Generation RMPflow Tuning Guide

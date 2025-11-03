@@ -136,6 +136,21 @@ class MergedRAGSystem:
         self.merged_index = faiss.IndexFlatIP(self.embed_dim)
         self.merged_index.add(self.merged_embeddings.astype('float32'))
         
+        # 加载嵌入模型（如果尚未提供）
+        if self.model is None:
+            print(f"加载嵌入模型: {self.embed_model}")
+            if self.embed_model and "bge-m3" in self.embed_model:
+                model_path = Path("./bge-m3")
+                if model_path.exists():
+                    model = SentenceTransformer(str(model_path))
+                    print(f"加载本地嵌入模型: {model_path}")
+                else:
+                    model = SentenceTransformer(self.embed_model)
+            else:
+                model = SentenceTransformer(self.embed_model)
+            self.model = model
+            print(f"加载嵌入模型完成: {self.model}")
+
         print(f"✅ 数据加载完成")
         print(f"  - 总页面数: {total_pages}")
         print(f"  - 总分块数: {total_chunks}")
@@ -160,15 +175,7 @@ class MergedRAGSystem:
         if self.merged_index is None:
             raise ValueError("请先加载RAG数据")
         
-        # 加载嵌入模型
-        if self.embed_model and "bge-m3" in self.embed_model:
-            model_path = Path("./bge-m3")
-            if model_path.exists():
-                model = SentenceTransformer(str(model_path))
-            else:
-                model = SentenceTransformer(self.embed_model)
-        else:
-            model = SentenceTransformer(self.embed_model)
+        model = self.model
         
         # 计算查询向量
         query_embedding = model.encode([query], normalize_embeddings=True)
@@ -231,9 +238,9 @@ class MergedRAGSystem:
         seen_urls = set()
         unique_results = []
         for result in all_results:
-            if result.url not in seen_urls:
-                seen_urls.add(result.url)
-                unique_results.append(result)
+            # if result.url not in seen_urls:
+            seen_urls.add(result.url)
+            unique_results.append(result)
         
         # 按相关性排序
         unique_results.sort(key=lambda x: x.relevance, reverse=True)

@@ -1,0 +1,308 @@
+ID: q7
+Question: How to get robot.data.dof_names to identify joint names?
+
+Answer:
+To obtain the joint names using `robot.data.dof_names`, you need to initialize the robot articulation and then access the `dof_names` attribute. Here's how you can do it:
+
+### Steps to Retrieve Joint Names
+
+1. **Initialize the Articulation**: You must first initialize the robot articulation. This ensures that the system is aware of the robot's structure, including its joints.
+
+2. **Access `dof_names`**: Once the articulation is initialized, you can access the `dof_names` attribute, which will give you the names of the joints.
+
+### Example Code
+
+Here's an example of how you can accomplish this:
+
+```python
+from omni.isaac.dynamic_control import _dynamic_control
+
+# Acquire the dynamic control interface
+dc = _dynamic_control.acquire_dynamic_control_interface()
+
+# Get a handle to the robot articulation
+art = dc.get_articulation("/path_to_your_robot")
+
+# Initialize the articulation
+art.initialize()
+
+# Access the dof_names
+joint_names = art.dof_names
+print("Joint Names:", joint_names)
+```
+
+### Key Points
+
+- **Initialization**: It's crucial to initialize the articulation before attempting to access `dof_names`. Without initialization, the system won't have the necessary context to provide the joint names.
+
+- **Correct Path**: Ensure that the path to your robot is correctly specified when acquiring the articulation handle.
+
+- **Printing Joint Names**: The `dof_names` attribute will contain the list of joint names that you can print or use further in your application.
+
+This approach will help you identify and list the joint names associated with your robot's articulation within the IsaacLab framework.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Quickstart Guide (reference) [rag_isaaclab_e5]
+  - Ognisaacarticulationstate (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8062117695808411)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7856027483940125)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Renamed all references of joints in an articulation from âdofâ to âjointâ. This makes it consistent with the
+terminology used in robotics.
+- [3] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7820362448692322)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [4] [merged] Quickstart Guide [rag_isaaclab_e5] (type=reference, rel=0.773871123790741)
+  URL: http://localhost:8090/source/setup/quickstart.html
+  Content:
+Robots #
+Robots are entirely defined as instances of configurations within Isaac Lab.  If you examine source/isaaclab_assets/isaaclab_assets/robots , you will see a number of files, each of which
+contains configurations for the robot in question.  The purpose of these individual files is to better define scope for all the different robots, but there is nothing preventing
+you from adding your own to your project or even to the isaaclab repository! For example, consider the following configuration for
+the Dofbot
+```
+import isaaclab.sim as sim_utils
+from isaaclab.actuators import ImplicitActuatorCfg
+from isaaclab.assets.articulation import ArticulationCfg
+from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
+
+DOFBOT_CONFIG = ArticulationCfg(
+    spawn=sim_utils.UsdFileCfg(
+        usd_path=f"{ISAAC_NUCLEUS_DIR}/Robots/Dofbot/dofbot.usd",
+        rigid_props=sim_utils.RigidBodyPropertiesCfg(
+            disable_gravity=False,
+            max_depenetration_velocity=5.0,
+        ),
+        articulation_props=sim_utils.ArticulationRootPropertiesCfg(
+            enabled_self_collisions=True, solver_position_iteration_count=8, solver_velocity_iteration_count=0
+        ),
+    ),
+    init_state=ArticulationCfg.InitialStateCfg(
+        joint_pos={
+            "joint1": 0.0,
+            "joint2": 0.0,
+            "joint3": 0.0,
+            "joint4": 0.0,
+        },
+        pos=(0.25, -0.25, 0.0),
+    ),
+    actuators={
+        "front_joints": ImplicitActuatorCfg(
+            joint_names_expr=["joint[1-2]"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+        "joint3_act": ImplicitActuatorCfg(
+            joint_names_expr=["joint3"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+        "joint4_act": ImplicitActuatorCfg(
+            joint_names_expr=["joint4"],
+            effort_limit_sim=100.0,
+            velocity_limit_sim=100.0,
+            stiffness=10000.0,
+            damping=100.0,
+        ),
+    },
+)
+```
+This completely defines the dofbot! You could copy this into a .py file and import it as a module and you would be able to use the dofbot in
+your own lab sims. One common feature you will see in any config defining things with state is the presence of an InitialStateCfg .  Remember, the configurations
+are what informs vectorization, and itâs the InitialStateCfg that describes the state of the joints of our robot when it gets created in each environment. The ImplicitActuatorCfg defines the joints of the robot using the default actuation model determined by the joint time.  Not all joints need to be actuated, but you
+will get warnings if you donât.  If you arenât planning on using those undefined joints, you can generally ignore these.
+- [5] [merged] Ognisaacarticulationstate [rag_isaacsim_api_e5] (type=reference, rel=0.7968626022338867)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [6] [merged] Variable Robot  Schema 8H 1A7Ba4850B30A9C2F7E9B81C89Ce5Afbd1 [rag_isaacsim_api_e5] (type=api, rel=0.7937038540840149)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/variable_robot__schema_8h_1a7ba4850b30a9c2f7e9b81c89ce5afbd1.html
+  Content:
+relationNames #
+Fully qualified name: isaacsim::robot::schema::relationNames
+isaacsim::robot::schema:: relationNames
+- [7] [merged] Ognisaacgrippercontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7920586466789246)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/ogn/OgnIsaacGripperController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Names ( outputs:jointNames )
+token[]
+gripper joint names
+None
+Position Commands ( outputs:positionCommands )
+double[]
+joint commands to the articulation controller
+None
+- [8] [merged] Variable Robot  Schema 8H 1Aa4A039990E4910929A184510593D8128 [rag_isaacsim_api_e5] (type=api, rel=0.787417471408844)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/variable_robot__schema_8h_1aa4a039990e4910929a184510593d8128.html
+  Content:
+attributeNames #
+Fully qualified name: isaacsim::robot::schema::attributeNames
+isaacsim::robot::schema:: attributeNames
+- [9] [merged] Kinematics Solver [rag_isaacsim_e5] (type=reference, rel=0.8192214965820312)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html
+  Content:
+Joint Names #
+An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_joint_names() that specifies the joints of interest to the solver, and the order in which it
+expects them.  Think of a robot arm mounted on a moving base.  A KinematicsSolver can use only the URDF for the robot arm without knowing about the robot base.  In this case, many of
+the joints in the robot Articulation would not be recognized by the KinematicsSolver .
+When computing forward kinematics, the joint positions that are passed to the solver must correspond to the output of KinematicsSolver.get_joint_names() .  Likewise, the output of
+inverse kinematics will have the same shape as KinematicsSolver.get_joint_names() .  A mapping layer between the robot Articulation and the KinematicsSolver is provided in the Articulation Kinematics Solver class.
+- [10] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.805784285068512)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Robot Joint Order #
+If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions.
+To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function.
+```
+# Open your USD and PLAY the simulation before running this snippet
+prim = Articulation(prim_path=<your_robot_prim_path>)
+prim.initialize()
+print(str(prim.dof_names))
+```
+Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly.
+The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+- [11] [merged] Kinematics Solver [rag_isaacsim_e5] (type=reference, rel=0.8004717230796814)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html
+  Content:
+Frame Names #
+An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_all_frame_names() to provide a list of frames in the robotâs kinematics chain that can have their positions
+referenced by name when solving either forward or inverse kinematics.  The frame names returned by a KinematicsSolver do not have to match the frames present in the robot Articulation .  Like joint names,
+the frame names come from the individual solverâs config file structure.
+- [12] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.7944902181625366)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Query Articulation #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Get a handle to the Franka articulation
+ 5# This handle will automatically update if simulation is stopped and restarted
+ 6art = dc.get_articulation("/Franka")
+ 7
+ 8# Get information about the structure of the articulation
+ 9num_joints = dc.get_articulation_joint_count(art)
+10num_dofs = dc.get_articulation_dof_count(art)
+11num_bodies = dc.get_articulation_body_count(art)
+12
+13# Get a specific degree of freedom on an articulation
+14dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+15
+16# print the information
+17print("Articulation:", art)
+18print("Joint count:", num_joints)
+19print("DOF count:", num_dofs)
+20print("Body count:", num_bodies)
+21print("DOF pointer for panda_joint2:", dof_ptr)
+```

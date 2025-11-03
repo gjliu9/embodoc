@@ -1,0 +1,1284 @@
+ID: q17
+Question: How to reset robot to initial pose using robot.reset()?
+
+Answer:
+To reset a robot to its initial pose using the `robot.reset()` method in the IsaacLab robotics learning framework, you will need to perform a series of steps to ensure that both the root state and the joint states of the robot are correctly set. Here’s a detailed guide based on the documentation provided:
+
+### Steps to Reset the Robot
+
+1. **Retrieve Default States:**
+   - Obtain the default root state and joint states of the robot. These are typically stored in the robot's data attributes.
+
+2. **Set Root State:**
+   - Adjust the root state's position and orientation to ensure it is correctly placed in the simulation world frame. This typically involves adding an offset to the root state.
+
+3. **Set Joint States:**
+   - Set the joint positions and velocities, possibly adding some random noise or adjustments if needed.
+
+4. **Write States to Simulation:**
+   - Use the appropriate methods to write the root pose, velocity, and joint states to the simulation.
+
+5. **Reset Buffers:**
+   - Finally, call the `robot.reset()` method to clear any internal buffers and caches.
+
+### Example Code
+
+Here is an example code snippet that follows the above steps:
+
+```python
+# Reset the root state
+root_state = robot.data.default_root_state.clone()
+root_state[:, :3] += origins  # Offset the root state by the origin
+robot.write_root_pose_to_sim(root_state[:, :7])
+robot.write_root_velocity_to_sim(root_state[:, 7:])
+
+# Set joint positions with some noise
+joint_pos, joint_vel = robot.data.default_joint_pos.clone(), robot.data.default_joint_vel.clone()
+joint_pos += torch.rand_like(joint_pos) * 0.1  # Add some noise to joint positions
+robot.write_joint_state_to_sim(joint_pos, joint_vel)
+
+# Clear internal buffers
+robot.reset()
+```
+
+### Explanation
+
+- **Root State:** The code sets the root state of the robot in the simulation world frame by applying an offset (`origins`) and writing it to the simulation using `write_root_pose_to_sim` and `write_root_velocity_to_sim`.
+- **Joint States:** The joint positions and velocities are set by cloning the default states and optionally adding some noise.
+- **Reset:** Finally, the `robot.reset()` method is called to reset internal buffers, which ensures the robot starts from the desired initial state.
+
+This approach should effectively reset your robot to the initial pose as defined by your configuration. Adjust the offsets and noise as necessary for your specific simulation requirements.
+
+Sources:
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6814641356468201)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#resetting-the-simulation-state
+  Content:
+To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it.
+We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer.
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+
+```
+ 
+# reset root state
+
+ 
+root_state
+ 
+=
+ 
+cone_object
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+# sample a random position on a cylinder around the origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+math_utils
+.
+sample_cylinder
+(
+
+ 
+radius
+=
+0.1
+,
+ 
+h_range
+=
+(
+0.25
+,
+ 
+0.5
+),
+ 
+size
+=
+cone_object
+.
+num_instances
+,
+ 
+device
+=
+cone_object
+.
+device
+
+ 
+)
+
+ 
+# write root state to simulation
+
+ 
+cone_object
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+cone_object
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# reset buffers
+
+ 
+cone_object
+.
+reset
+()
+
+```
+
+Stepping the simulation # Before stepping the simulation, we perform the assets.RigidObject.write_data_to_sim() method. This method
+writes other data, such as external forces, into the simulation buffer. In this tutorial, we do not apply any
+external forces to the rigid object, so this method is not necessary. However, it is included for completeness. # apply sim data cone_object . write_data_to_sim ()
+- [2] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6678137183189392)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#running-the-simulation-loop
+  Content:
+Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers.
+Resetting the simulation # Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities. To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches. # reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+- [3] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6525298953056335)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#running-the-simulation-loop
+  Content:
+We modify the simulation loop to interact with the rigid object to include three steps â resetting the
+simulation state at fixed intervals, stepping the simulation, and updating the internal buffers of the
+rigid object. For the convenience of this tutorial, we extract the rigid objectâs entity from the scene
+dictionary and store it in a variable.
+Resetting the simulation state # To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it. We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer. # reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+- [4] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6506118774414062)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#resetting-the-simulation
+  Content:
+Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities.
+To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches.
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+
+```
+ 
+# reset the scene entities
+
+ 
+# root state
+
+ 
+# we offset the root state by the origin since the states are written in simulation world frame
+
+ 
+# if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+
+ 
+root_state
+ 
+=
+ 
+robot
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+robot
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+robot
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# set joint positions with some noise
+
+ 
+joint_pos
+,
+ 
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+default_joint_pos
+.
+clone
+(),
+ 
+robot
+.
+data
+.
+default_joint_vel
+.
+clone
+()
+
+ 
+joint_pos
+ 
++=
+ 
+torch
+.
+rand_like
+(
+joint_pos
+)
+ 
+*
+ 
+0.1
+
+ 
+robot
+.
+write_joint_state_to_sim
+(
+joint_pos
+,
+ 
+joint_vel
+)
+
+ 
+# clear internal buffers
+
+ 
+robot
+.
+reset
+()
+
+```
+
+Stepping the simulation # Applying commands to the articulation involves two steps: Setting the joint targets : This sets the desired joint position, velocity, or effort targets for the articulation. Writing the data to the simulation : Based on the articulationâs configuration, this step handles any actuation conversions and writes the converted values to the PhysX buffer. In this tutorial, we control the articulation using joint effort commands. For this to work, we need to set the
+articulationâs stiffness and damping parameters to zero. This is done a-priori inside the cart-poleâs pre-defined
+configuration object. At every step, we randomly sample joint efforts and set them to the articulation by calling the Articulation.set_joint_effort_target() method. After setting the targets, we call the Articulation.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Apply random action # -- generate random joint efforts efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 # -- apply action to the robot robot . set_joint_effort_target ( efforts ) # -- write data to sim robot . write_data_to_sim ()
+- [5] [merged] Adding sensors on a robot [rag_isaaclab] (type=tutorial, rel=0.6391428709030151)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html#the-code
+  Content:
+106
+ 
+# Reset
+
+107
+ 
+if
+ 
+count
+ 
+%
+ 
+500
+ 
+==
+ 
+0
+:
+
+108
+ 
+# reset counter
+
+109
+ 
+count
+ 
+=
+ 
+0
+
+110
+ 
+# reset the scene entities
+
+111
+ 
+# root state
+
+112
+ 
+# we offset the root state by the origin since the states are written in simulation world frame
+
+113
+ 
+# if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+
+114
+ 
+root_state
+ 
+=
+ 
+scene
+[
+"robot"
+]
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+115
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+scene
+.
+env_origins
+
+116
+ 
+scene
+[
+"robot"
+]
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+117
+ 
+scene
+[
+"robot"
+]
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+119
+ 
+joint_pos
+,
+ 
+joint_vel
+ 
+=
+ 
+(
+
+120
+ 
+scene
+[
+"robot"
+]
+.
+data
+.
+default_joint_pos
+.
+clone
+(),
+
+121
+ 
+scene
+[
+"robot"
+]
+.
+data
+.
+default_joint_vel
+.
+clone
+(),
+
+122
+ 
+)
+
+123
+ 
+joint_pos
+ 
++=
+ 
+torch
+.
+rand_like
+(
+joint_pos
+)
+ 
+*
+ 
+0.1
+
+124
+ 
+scene
+[
+"robot"
+]
+.
+write_joint_state_to_sim
+(
+joint_pos
+,
+ 
+joint_vel
+)
+
+125
+ 
+# clear internal buffers
+
+126
+ 
+scene
+.
+reset
+()
+
+127
+ 
+print
+(
+"[INFO]: Resetting robot state..."
+)
+
+128
+ 
+# Apply default actions to the robot
+
+129
+ 
+# -- generate actions/commands
+
+130
+ 
+targets
+ 
+=
+ 
+scene
+[
+"robot"
+]
+.
+data
+.
+default_joint_pos
+
+131
+ 
+# -- apply action to the robot
+
+132
+ 
+scene
+[
+"robot"
+]
+.
+set_joint_position_target
+(
+targets
+)
+
+133
+ 
+# -- write data to sim
+
+134
+ 
+scene
+.
+write_data_to_sim
+()
+
+135
+ 
+# perform step
+
+136
+ 
+sim
+.
+step
+()
+
+137
+ 
+# update sim-time
+
+138
+ 
+sim_time
+ 
++=
+ 
+sim_dt
+
+139
+ 
+count
+ 
++=
+ 
+1
+
+140
+ 
+# update buffers
+
+141
+ 
+scene
+.
+update
+(
+sim_dt
+)
+
+142
+
+143
+ 
+# print information from the sensors
+
+144
+ 
+print
+(
+"-------------------------------"
+)
+
+145
+ 
+print
+(
+scene
+[
+"camera"
+])
+
+146
+ 
+print
+(
+"Received shape of rgb image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data
+.
+output
+[
+"rgb"
+]
+.
+shape
+)
+
+147
+ 
+print
+(
+"Received shape of depth image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data
+.
+output
+[
+"distance_to_image_plane"
+]
+.
+shape
+)
+
+148
+ 
+print
+(
+"-------------------------------"
+)
+
+149
+ 
+print
+(
+scene
+[
+"height_scanner"
+])
+
+150
+ 
+print
+(
+"Received max height value: "
+,
+ 
+torch
+.
+max
+(
+scene
+[
+"height_scanner"
+]
+.
+data
+.
+ray_hits_w
+[
+...
+,
+ 
+-
+1
+])
+.
+item
+())
+
+151
+ 
+print
+(
+"-------------------------------"
+)
+
+152
+ 
+print
+(
+scene
+[
+"contact_forces"
+])
+
+153
+ 
+print
+(
+"Received max contact force of: "
+,
+ 
+torch
+.
+max
+(
+scene
+[
+"contact_forces"
+]
+.
+data
+.
+net_forces_w
+)
+.
+item
+())
+
+154
+
+155
+
+156
+def
+ 
+main
+():
+
+157
+ 
+"""Main function."""
+
+158
+
+159
+ 
+# Initialize the simulation context
+
+160
+ 
+sim_cfg
+ 
+=
+ 
+sim_utils
+.
+SimulationCfg
+(
+dt
+=
+0.005
+,
+ 
+device
+=
+args_cli
+.
+device
+)
+
+161
+ 
+sim
+ 
+=
+ 
+sim_utils
+.
+SimulationContext
+(
+sim_cfg
+)
+
+162
+ 
+# Set main camera
+
+163
+ 
+sim
+.
+set_camera_view
+(
+eye
+=
+[
+3.5
+,
+ 
+3.5
+,
+ 
+3.5
+],
+ 
+target
+=
+[
+0.0
+,
+ 
+0.0
+,
+ 
+0.0
+])
+
+164
+ 
+# Design scene
+
+165
+ 
+scene_cfg
+ 
+=
+ 
+SensorsSceneCfg
+(
+num_envs
+=
+args_cli
+.
+num_envs
+,
+ 
+env_spacing
+=
+2.0
+)
+
+166
+ 
+scene
+ 
+=
+ 
+InteractiveScene
+(
+scene_cfg
+)
+
+167
+ 
+# Play the simulator
+
+168
+ 
+sim
+.
+reset
+()
+
+169
+ 
+# Now we are ready!
+
+170
+ 
+print
+(
+"[INFO]: Setup complete..."
+)
+
+171
+ 
+# Run the simulator
+
+172
+ 
+run_simulator
+(
+sim
+,
+ 
+scene
+)
+
+173
+
+174
+
+175
+if
+ 
+__name__
+ 
+==
+ 
+"__main__"
+:
+
+176
+ 
+# run the main function
+
+177
+ 
+main
+()
+
+178
+ 
+# close sim app
+
+179
+ 
+simulation_app
+.
+close
+()
+
+```
+- [6] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6882249712944031)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#learning-objectives
+  Content:
+In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy.
+Setting initial robot position
+Setting initial robot position
+Setting joint configuration
+Setting joint configuration
+Verifying joint configuration
+Verifying joint configuration
+Note The H1 flat terrain policy environment definition file is available here .
+Note
+The H1 flat terrain policy environment definition file is available here .
+Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again.
+- [7] [merged] Manipulators Rmpflow [rag_isaacsim] (type=reference, rel=0.6443142890930176)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_rmpflow.html#manipulators_rmpflow.html#debugging-features
+  Content:
+82
+ 
+self
+.
+_rmpflow
+.
+set_robot_base_pose
+(
+robot_base_translation
+,
+robot_base_orientation
+)
+
+83
+
+84
+ 
+action
+ 
+=
+ 
+self
+.
+_articulation_rmpflow
+.
+get_next_articulation_action
+(
+step
+)
+
+85
+ 
+self
+.
+_articulation
+.
+apply_action
+(
+action
+)
+
+86
+
+87
+ 
+def
+ 
+reset
+(
+self
+):
+
+88
+ 
+# Rmpflow is stateless unless it is explicitly told not to be
+
+89
+ 
+if
+ 
+self
+.
+_dbg_mode
+:
+
+90
+ 
+# RMPflow was set to roll out robot state internally, assuming that all returned joint targets were hit exactly.
+
+91
+ 
+self
+.
+_rmpflow
+.
+reset
+()
+
+92
+ 
+self
+.
+_rmpflow
+.
+visualize_collision_spheres
+()
+
+93
+
+94
+ 
+self
+.
+_target
+.
+set_world_pose
+(
+np
+.
+array
+([
+.5
+,
+0
+,
+.7
+]),
+euler_angles_to_quats
+([
+0
+,
+np
+.
+pi
+,
+0
+]))
+
+```
+- [8] [merged] Tutorial Ros2 Simulation Control [rag_isaacsim] (type=tutorial, rel=0.6357700228691101)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_simulation_control.html#tutorial_ros2_simulation_control.html#resetsimulation-service
+  Content:
+The ResetSimulation service resets the simulation environment to its initial state.
+ros2 service call /reset_simulation simulation_interfaces/srv/ResetSimulation
+ros2 service call /reset_simulation simulation_interfaces/srv/ResetSimulation
+
+```
+ros2
+ 
+service
+ 
+call
+ 
+/reset_simulation
+ 
+simulation_interfaces/srv/ResetSimulation
+
+```
+
+Notes:
+Stops the simulation timeline
+Stops the simulation timeline
+Finds and removes all prims with simulationInterfacesSpawned attribute
+Finds and removes all prims with simulationInterfacesSpawned attribute
+Uses multiple passes to ensure all spawned entities are removed
+Uses multiple passes to ensure all spawned entities are removed
+Restarts the simulation timeline
+Restarts the simulation timeline
+Returns RESULT_OK if successfully reset
+Returns RESULT_OK if successfully reset
+Returns RESULT_OPERATION_FAILED if error resetting simulation
+Returns RESULT_OPERATION_FAILED if error resetting simulation
+SetEntityState Service # The SetEntityState service sets the state (pose, twist) of a specific entity in the simulation. Only transforms in the world frame are currently accepted. Set only position and orientation: ros2 service call /set_entity_state simulation_interfaces/srv/SetEntityState "{ entity: '/World/Cube', state: { header: {frame_id: 'world'}, pose: { position: {x: 1.0, y: 2.0, z: 3.0}, orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0} }, twist: { linear: {x: 0.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0} } } }" Set position, orientation and velocity (for entities with rigid body physics): ros2 service call /set_entity_state simulation_interfaces/srv/SetEntityState "{ entity: '/World/RigidBody', state: { header: {frame_id: 'world'}, pose: { position: {x: 1.0, y: 2.0, z: 3.0}, orientation: {w: 1.0, x: 0.0, y: 0.0, z: 0.0} }, twist: { linear: {x: 0.5, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.1} } } }" Notes: The position and orientation are always updated for any entity Velocities are only set for entities with a RigidBodyAPI For non-rigid bodies, only position and orientation will be set (velocity settings are ignored) Acceleration settings are not currently supported and will be ignored Returns RESULT_OK if successfully set entity state Returns RESULT_NOT_FOUND if entity does not exist Returns RESULT_OPERATION_FAILED if error setting entity state
+- [9] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6303954720497131)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+- [10] [merged] Tutorial Ros2 Tf [rag_isaacsim] (type=tutorial, rel=0.6268429756164551)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html#tutorial_ros2_tf.html#setting-up-odometry
+  Content:
+To setup odometry for a robot, publish the odometry ROS message and its corresponding transforms.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot. (Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+Ensure the articulation root for your imported Turtlebot3 robot is /World/turtlebot3_burger . Otherwise, remove the articulation root from /World/turtlebot3_burger/base_footprint and add it for /World/turtlebot3_burger . Follow the steps in Articulation Transforms section to change the articulation root of the Turtlebot3 robot.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+(Optional Exercise) Add /World/turtlebot3_burger (the default) to the targetPrims field in any ROS2 Publish Transform Tree node, and observe that the transforms of all the links of the robot, fixed or articulated, will be published on the /tf topic.
+To setup up the odometry publisher, compose an Action Graph that matches the following image. In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+To setup up the odometry publisher, compose an Action Graph that matches the following image.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame. In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree. In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the Isaac Compute Odometry Node : Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the Isaac Compute Odometry Node :
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+Add the Turtlebot prim (that is. /World/turtlebot3_burger ) to its Chassis Prim input field. This node calculates the position of the robot relative to its start location. Its output will be fed into both a publisher for the /odom ROS 2 topic, and a TF publisher that publishes the singular transform from /odom frame to /base_link frame.
+In the Property tab for the ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link . Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the childFrameId input field to base_link .
+Set the childFrameId input field to base_link .
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the parentFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node: Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+In the Property tab for the ROS2 Publish Odometry node:
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link . Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the chassisFrameId input field to base_link .
+Set the chassisFrameId input field to base_link .
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Set the odomFrameId input field to odom . This will now enable publishing odom -> base_link frames in the transform tree.
+Note The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+Note
+The ROS2 Publish Odometry node publishes full 3D velocity information. Both linear velocity and angular velocity are published with all three dimensions (x, y, and z), allowing for a more complete representation of the robotâs motion state.
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+At this point we are publishing odometry data and our transform tree only consists of odom -> base_link . We would also like to add the relevant robot prims under base_link to the transform tree. To do this, add a ROS2 Publish Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node: Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+In the Property tab for the ROS2 Publish Transform Tree node:
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link . Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the parentPrim input field to the path to your base_link inside your Turtlebot Prim: /World/turtlebot3_burger/base_link .
+Set the targetPrims input field to the following prims: /World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+Set the targetPrims input field to the following prims:
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint /World/turtlebot3_burger/base_scan /World/turtlebot3_burger/caster_back_link /World/turtlebot3_burger/base_link/imu_link /World/turtlebot3_burger/wheel_left_link /World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_footprint
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/base_scan
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/caster_back_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/base_link/imu_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_left_link
+/World/turtlebot3_burger/wheel_right_link
+/World/turtlebot3_burger/wheel_right_link
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above. In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Publish a transform tree that consists of odom -> base_link -> <other robot links> . This next step is only required when you want to have ground truth localization of the robot. Usually, a ROS package for localization, such as Nav2 AMCL , would be responsible for setting the transform between a global frame and the odom frame. To setup ground truth localization, add in another ROS2 Publish Raw Transform Tree node to the graph and attach the Exec In , Context , and Timestamp fields similarly to previous nodes above.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node: Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+In the Property tab for the recently added ROS2 Publish Raw Transform Tree node:
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom . Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree. Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Set the childFrameId input field to odom .
+Set the childFrameId input field to odom .
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Set the parentFrameId input field to world . This will now enable publishing world -> odom frames in the transform tree.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Leave Translation and Rotation fields detached as this will use the defaults of (0.0, 0.0, 0.0) translation vector (XYZ) and (1.0, 0.0, 0.0, 0.0) rotation quaternion (IJKR). This rotation and translation corresponds to the robotâs Start pose. If the robot starts in a different position, these fields would have to be updated accordingly to match that pose.
+Verify that Your final graph is similar to the following:
+Press Play and in a new ROS-sourced terminal run the following command:
+ros2 run tf2_tools view_frames
+ros2 run tf2_tools view_frames

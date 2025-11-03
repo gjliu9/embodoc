@@ -1,0 +1,290 @@
+ID: q42
+Question: How to create a shaped reward that encourages reaching intermediate goals?
+
+Answer:
+To create a shaped reward that encourages reaching intermediate goals, you can utilize the `managers.RewardManager` in the IsaacLab framework. The framework allows you to define multiple reward terms, each with its own function, weight, and parameters. This setup can be used to encourage the agent not only to reach the final goal but also to make progress towards intermediate goals.
+
+### Steps to Create a Shaped Reward
+
+1. **Define Intermediate Goals:**
+   - Identify the intermediate goals that you want your agent to reach. These should be milestones or checkpoints on the way to the final goal.
+
+2. **Use Reward Terms:**
+   - For each intermediate goal, define a reward term. You can use the `managers.RewardTermCfg` class to specify functions that compute the reward for reaching these intermediate goals.
+
+3. **Configure Reward Functions:**
+   - Implement or utilize existing functions that calculate how close the agent is to these intermediate goals. This could involve distance measures, alignment checks, or other relevant metrics.
+
+4. **Set Weights:**
+   - Assign appropriate weights to each reward term to balance the importance of intermediate goals relative to each other and the final goal.
+
+5. **Pass Parameters:**
+   - Use the `params` dictionary to pass any specific parameters that your reward functions might need, such as target positions or thresholds for each intermediate goal.
+
+### Example Code
+
+Here is an example structure for defining shaped rewards in a cartpole task, which can be adapted for intermediate goals:
+
+```python
+@configclass
+class RewardsCfg:
+    """Reward terms for the MDP."""
+
+    # (1) Reward for reaching intermediate goal 1
+    intermediate_goal_1 = RewTerm(
+        func=your_function_to_check_goal_1,
+        weight=1.0,
+        params={"target": position_of_goal_1},
+    )
+    
+    # (2) Reward for reaching intermediate goal 2
+    intermediate_goal_2 = RewTerm(
+        func=your_function_to_check_goal_2,
+        weight=1.5,
+        params={"target": position_of_goal_2},
+    )
+
+    # (3) Reward for reaching the final goal
+    final_goal = RewTerm(
+        func=your_function_to_check_final_goal,
+        weight=2.0,
+        params={"target": position_of_final_goal},
+    )
+```
+
+### Considerations
+
+- **Balance Weights:** Ensure that the weights assigned to intermediate goals and the final goal reflect their relative importance.
+- **Avoid Degenerate Solutions:** Be cautious of scenarios where the agent might exploit the reward function. For example, ensure that achieving intermediate goals contributes meaningfully towards the final goal.
+- **Iterate and Tune:** Based on training results, you may need to adjust the reward functions and weights to achieve desired behavior.
+
+By carefully designing and tuning these reward terms, you can encourage the agent to prioritize reaching intermediate goals as part of its learning process.
+
+Sources:
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab_e5]
+  - Additional Resources (reference) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Ogncheckgoal2D (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7048829793930054)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Defining rewards #
+The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called.
+For the cartpole task, we will use the following reward terms:
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Terminating Reward : Similarly penalize the agent for terminating.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+```
+@configclass
+class RewardsCfg:
+    """Reward terms for the MDP."""
+
+    # (1) Constant running reward
+    alive = RewTerm(func=mdp.is_alive, weight=1.0)
+    # (2) Failure penalty
+    terminating = RewTerm(func=mdp.is_terminated, weight=-2.0)
+    # (3) Primary task: keep pole upright
+    pole_pos = RewTerm(
+        func=mdp.joint_pos_target_l2,
+        weight=-1.0,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]), "target": 0.0},
+    )
+    # (4) Shaping tasks: lower cart velocity
+    cart_vel = RewTerm(
+        func=mdp.joint_vel_l1,
+        weight=-0.01,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"])},
+    )
+    # (5) Shaping tasks: lower pole angular velocity
+    pole_vel = RewTerm(
+        func=mdp.joint_vel_l1,
+        weight=-0.005,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"])},
+    )
+```
+- [2] [merged] Additional Resources [rag_isaaclab_e5] (type=reference, rel=0.703795850276947)
+  URL: http://localhost:8090/source/refs/additional_resources.html
+  Content:
+LLM Generated Reward Functions #
+Our research endeavor, Eureka! , has resulted in a pipeline for generating and tuning Reinforcement Learning (RL) reward functions using an LLM. These resources are dedicated to helping you utilize this pipeline to create RL based solutions to tasks that were once thought impossible!
+Isaac Lab Eureka is a github repository where you can setup your own LLM reward generation pipeline for your direct RL environments built in Isaac Lab!
+Eureka! NVIDIA Research Breakthrough Puts New Spin on Robot Learning is a blog post that covers the broad idea of this reward generation process.
+- [3] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7033247351646423)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7024542093276978)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Reward and Observation Tuning #
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible.  This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+
+    dot = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    cross = torch.cross(self.forwards, self.commands, dim=-1)[:,-1].reshape(-1,1)
+    forward_speed = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    obs = torch.hstack((dot, cross, forward_speed))
+
+    observations = {"policy": obs}
+    return observations
+```
+We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed.
+The dot or inner product tells us how aligned two vectors are as a single scalar quantity.  If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative.  If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment.
+The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector.  The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right.
+Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance!
+It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still!
+Another rule of thumb for training is to reduce and simplify the reward function as much as possible.  Terms in the reward behave similarly to
+the logical âORâ operation.  In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*alignment_reward
+    return total_reward
+```
+Now we will only get rewarded for driving forward if our alignment reward is non zero.  Letâs see what kind of result this produces!
+It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function.  In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function.
+Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this!
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*torch.exp(alignment_reward)
+    return total_reward
+```
+Now when we train, the Jetbots will turn to always drive towards the command in the forward direction!
+- [5] [merged] Ogncheckgoal2D [rag_isaacsim_api_e5] (type=reference, rel=0.6864839196205139)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Check Goal 2D #
+Check if wheeled robot has reached goal
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.674790620803833)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [7] [merged] Function  Maths 8H 1Afad1C3D6Ee3B01B74B1415Ef33D11504 [rag_isaacsim_api_e5] (type=api, rel=0.6658695340156555)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1afad1c3d6ee3b01b74b1415ef33d11504.html
+  Content:
+getClosestAxis #
+getClosestAxis
+- [8] [merged] Function  Maths 8H 1Ab7Fff7C3B310A393815A1C92C8005Ab8 [rag_isaacsim_api_e5] (type=api, rel=0.6643871068954468)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1ab7fff7c3b310a393815a1c92c8005ab8.html
+  Content:
+YxyToXYZ #
+YxyToXYZ
+- [9] [merged] Tutorial Ros2 Moveit [rag_isaacsim_e5] (type=tutorial, rel=0.6902233362197876)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_moveit.html
+  Content:
+Learning Objectives #
+Run a manipulation scene in Isaac Sim with MoveIt 2.
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.6856650710105896)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [11] [merged] Tutorial Cortex 4 Franka Block Stacking [rag_isaacsim_e5] (type=tutorial, rel=0.6722607016563416)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_4_franka_block_stacking.html
+  Content:
+The pick RLDS decider #
+The pick RLDS decider has three behaviors in its priority sequence.
+```
+def make_pick_rlds():
+    rlds = DfRldsDecider()
+    ...
+    rlds.append_rlds_node("reach_to_block", reach_to_block_rd)
+    rlds.append_rlds_node("pick_block", PickBlockRd())
+    rlds.append_rlds_node("open_gripper", open_gripper_rd)  # Always open the gripper if it's not.
+
+    return rlds
+```
+Itâs most intuitive to read these nodes in reverse since thatâs the order theyâre processed by the
+RLDS algorithm. In order of highest priority to lowest priority (reverse order) we have:
+Open gripper: If the gripper isnât open, the highest priority action is to open the gripper.
+Pick block: To get here, the gripper must be open. If the block is between the fingers, pick it.
+Reach to block: To get here, the gripper is open but not at the block yet. Reach toward the
+block.
+Each node in the sequence executes an action designed to drive the system toward satisfying the
+runnable condition of the next behavior in the sequence.
+The decision of which block to pick is handled by the reach_to_block_rd node. Itâs constructed
+in the section of code hidden by the ... above:
+```
+open_gripper_rd = OpenGripperRd(dist_thresh_for_open=0.15)
+reach_to_block_rd = ReachToBlockRd()
+choose_block = ChooseNextBlock()
+approach_grasp = DfApproachGrasp()
+
+reach_to_block_rd.link_to("choose_block", choose_block)
+choose_block.link_to("approach_grasp", approach_grasp)
+```
+It first chooses the block in a choose_block node, then passes the chosen block as parameters down to approach_grasp . ChooseNextBlock itself has two possible children ChooseNextBlockForTowerBuildUp and ChooseNextBlockForTowerTeardown , and the decision is made
+based on whether the stack is currently in the right order.
+- [12] [merged] Tutorial Cloner [rag_isaacsim_e5] (type=tutorial, rel=0.6715925335884094)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_cloner.html
+  Content:
+Next Steps #
+Continue on to the next tutorial in our Reinforcement Learning Tutorials series, Instanceable Assets , to learn about instanceable assets for improving memory efficiency.

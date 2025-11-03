@@ -1,0 +1,195 @@
+ID: q51
+Question: How to get current episode step and max episode length?
+
+Answer:
+In reinforcement learning environments, particularly when using frameworks like IsaacLab or similar, it's important to track the current step within an episode and the maximum episode length to manage the agent's interactions with the environment effectively. Here's how you can obtain these values:
+
+### Getting the Current Episode Step
+
+1. **Track Step Count**:
+   - Maintain a counter that increments with each step the agent takes during an episode.
+
+2. **Reset Counter**:
+   - Reset this counter to zero at the start of each new episode.
+
+### Example Implementation
+
+```python
+class EpisodeManager:
+    def __init__(self, max_episode_length):
+        self.current_step = 0
+        self.max_episode_length = max_episode_length
+
+    def reset_episode(self):
+        self.current_step = 0
+
+    def step(self):
+        self.current_step += 1
+        if self.current_step >= self.max_episode_length:
+            self.reset_episode()  # Optionally reset when max length is reached
+
+    def get_current_step(self):
+        return self.current_step
+
+# Example usage
+max_episode_length = 1000
+episode_manager = EpisodeManager(max_episode_length)
+
+# Simulate steps in an episode
+for step in range(1200):
+    episode_manager.step()
+    print(f"Step {step}: Current Episode Step = {episode_manager.get_current_step()}")
+```
+
+### Getting the Maximum Episode Length
+
+1. **Define Maximum Episode Length**:
+   - The maximum episode length is typically predefined based on task requirements or environment settings.
+
+2. **Access via Configuration**:
+   - If using a framework, the maximum episode length might be specified in the environment configuration or settings.
+
+### Example Calculation for Max Episode Length
+
+In some environments, the maximum episode length is determined by parameters like `episode_length_s`, `decimation_rate`, and `physics_time_step`. The formula used is:
+
+\[
+\text{episode_length_steps} = \lceil \frac{\text{episode_length}_s}{\text{decimation_rate} \times \text{physics_time_step}} \rceil
+\]
+
+Where:
+- `episode_length_s` is the desired episode duration in seconds.
+- `decimation_rate` is the number of simulation steps per control step.
+- `physics_time_step` is the duration of each simulation step.
+
+### Example Calculation
+
+```python
+import math
+
+def calculate_episode_length_steps(episode_length_s, decimation_rate, physics_time_step):
+    return math.ceil(episode_length_s / (decimation_rate * physics_time_step))
+
+# Example parameters
+episode_length_s = 10.0  # 10 seconds
+decimation_rate = 1
+physics_time_step = 0.01  # 10 ms per physics step
+
+max_episode_length_steps = calculate_episode_length_steps(episode_length_s, decimation_rate, physics_time_step)
+print(f"Max Episode Length (steps): {max_episode_length_steps}")
+```
+
+### Explanation
+
+- **Current Episode Step**: The `EpisodeManager` class provides a simple mechanism to track the current step within an episode and resets it when the maximum length is reached or at the start of a new episode.
+
+- **Maximum Episode Length**: The maximum episode length can be calculated using the given formula, which considers the episode duration in seconds and the simulation time step settings. This calculation ensures that the episode runs for the intended real-time duration.
+
+### Conclusion
+
+Tracking the current episode step and knowing the maximum episode length are essential for managing episodic tasks in reinforcement learning. By implementing these mechanisms, you can ensure that your agent interacts with the environment correctly and adheres to the designed episode constraints.
+
+Sources:
+  - isaaclab.envs (api) [rag_isaaclab]
+  - isaaclab.envs (api) [rag_isaaclab]
+  - isaaclab_mimic.envs (api) [rag_isaaclab]
+  - isaaclab.envs (api) [rag_isaaclab]
+  - Tutorial Replicator Isaac Snippets (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] isaaclab.envs [rag_isaaclab] (type=api, rel=0.684275209903717)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.html#manager-based-rl-environment
+  Content:
+```
+episode_length_steps
+ 
+=
+ 
+ceil
+(
+episode_length_s
+ 
+/
+ 
+(
+decimation_rate
+ 
+*
+ 
+physics_time_step
+))
+
+```
+- [2] [merged] isaaclab.envs [rag_isaaclab] (type=api, rel=0.684275209903717)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.html#direct-rl-environment
+  Content:
+```
+episode_length_steps
+ 
+=
+ 
+ceil
+(
+episode_length_s
+ 
+/
+ 
+(
+decimation_rate
+ 
+*
+ 
+physics_time_step
+))
+
+```
+- [3] [merged] isaaclab_mimic.envs [rag_isaaclab] (type=api, rel=0.684275209903717)
+  URL: http://localhost:8090/source/api/lab_mimic/isaaclab_mimic.envs.html#franka-cube-stack-ik-rel-mimic-env-cfg
+  Content:
+```
+episode_length_steps
+ 
+=
+ 
+ceil
+(
+episode_length_s
+ 
+/
+ 
+(
+decimation_rate
+ 
+*
+ 
+physics_time_step
+))
+
+```
+- [4] [merged] isaaclab.envs [rag_isaaclab] (type=api, rel=0.684275209903717)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.html#direct-multi-agent-rl-environment
+  Content:
+```
+episode_length_steps
+ 
+=
+ 
+ceil
+(
+episode_length_s
+ 
+/
+ 
+(
+decimation_rate
+ 
+*
+ 
+physics_time_step
+))
+
+```
+- [5] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim] (type=tutorial, rel=0.6102985739707947)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html#tutorial_replicator_isaac_snippets.html#motion-blur
+  Content:
+Subscribers and Events at Custom FPS # Examples of subscribing to various events (such as stage, physics, and render/app), setting custom update rates, and adjusting various related settings. The standalone example can also be run directly (on Windows use python.bat instead of python.sh ): ./python.sh standalone_examples/api/isaacsim.replicator.examples/subscribers_and_events.py Script Editor Subscribers and Events at Custom FPS 1 import asyncio 2 import time 3 4 import carb.eventdispatcher 5 import carb.settings 6 import omni.kit.app 7 import omni.physx 8 import omni.timeline 9 import omni.usd 10 from pxr import PhysxSchema , UsdPhysics 11 12 # TIMELINE / STAGE 13 USE_CUSTOM_TIMELINE_SETTINGS = True 14 USE_FIXED_TIME_STEPPING = True 15 PLAY_EVERY_FRAME = True 16 PLAY_DELAY_COMPENSATION = 0.0 17 SUBSAMPLE_RATE = 1 18 STAGE_FPS = 30.0 19 20 # PHYSX 21 USE_CUSTOM_PHYSX_FPS = False 22 PHYSX_FPS = 60.0 23 MIN_SIM_FPS = 30 24 25 # Simulations can also be enabled/disabled at runtime 26 DISABLE_SIMULATIONS = False 27 28 # APP / RENDER 29 LIMIT_APP_FPS = False 30 APP_FPS = 120 31 32 # Number of app updates to run while collecting events 33 NUM_APP_UPDATES = 100 34 35 # Print the captured events 36 VERBOSE = False 37 38 async def run_subscribers_and_events_async (): 39 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 40 nonlocal timeline_events 41 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 42 timeline_events . append ( event . payload ) 43 if VERBOSE : 44 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 45 46 def on_physics_step ( dt : float ): 47 nonlocal physx_events 48 physx_events . append ( dt ) 49 if VERBOSE : 50 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 51 52 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 53 nonlocal stage_render_events 54 stage_render_events . append ( event . event_name ) 55 if VERBOSE : 56 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 57 58 def on_app_update ( event : carb . eventdispatcher . Event ): 59 nonlocal app_update_events 60 app_update_events . append ( event . event_name ) 61 if VERBOSE : 62 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 63 64 stage = omni . usd . get_context () . get_stage () 65 timeline = omni . timeline . get_timeline_interface () 66 67 if USE_CUSTOM_TIMELINE_SETTINGS : 68 # Ideal to make simulation and animation synchronized. 69 # Default: True in editor, False in standalone. 70 # NOTE: 71 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 72 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 73 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 74 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 75 76 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 77 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 78 # Default: 0.0 79 # NOTE: 80 # - only effective if `useFixedTimeStepping` is set to True 81 # - setting a large value results in long fast playback after a huge lag spike 82 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 83 84 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 85 # Default: False 86 # NOTE: 87 # - only effective if `useFixedTimeStepping` is set to True 88 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 89 # - useful for recording 90 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 91 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 92 93 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 94 # Default: 1 95 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 96 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 97 98 # Time codes per second for the stage 99 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 100 timeline . set_time_codes_per_second ( STAGE_FPS ) 101 102 # Create a PhysX scene to set the physics time step 103 if USE_CUSTOM_PHYSX_FPS : 104 physx_scene = None 105 for prim in stage . Traverse (): 106 if prim . IsA ( UsdPhysics . Scene ): 107 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 108 break 109 if physx_scene is None : 110 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 111 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 112 113 # Time step for the physics simulation 114 # Default: 60.0 115 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 116 117 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 118 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 119 # Default: 30.0 120 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 121 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 122 123 # Throttle Render/UI/Main thread update rate 124 if LIMIT_APP_FPS : 125 # Enable rate limiting of the main run loop (UI, rendering, etc.) 126 # Default: False 127 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 128 129 # FPS limit of the main run loop (UI, rendering, etc.) 130 # Default: 120 131 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 132 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 133 134 # Simulations can be selectively disabled (or toggled at specific times) 135 if DISABLE_SIMULATIONS : 136 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 137 138 print ( "Configuration:" ) 139 print ( f " Timeline:" ) 140 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 141 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 142 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 143 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 144 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 145 print ( f " Physics:" ) 146 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 147 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 148 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 149 print ( f " Rendering:" ) 150 print ( 151 f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" 152 ) 153 154 # Start the timeline 155 print ( f "Starting the timeline..." ) 156 timeline . set_current_time ( 0 ) 157 timeline . set_end_time ( 10000 ) 158 timeline . set_looping ( False ) 159 timeline . play () 160 timeline . commit () 161 wall_start_time = time . time () 162 163 # Subscribe to events 164 print ( f "Subscribing to events..." ) 165 timeline_events = [] 166 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 167 physx_events = [] 168 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 169 stage_render_events = [] 170 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 171 event_name = omni . usd . get_context () . stage_rendering_event_name ( 172 omni . usd . StageRenderingEventType . NEW_FRAME , True 173 ), 174 on_event = on_stage_render_event , 175 observer_name = "subscribers_and_events.on_stage_render_event" , 176 ) 177 app_update_events = [] 178 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 179 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 180 on_event = on_app_update , 181 observer_name = "subscribers_and_events.on_app_update" , 182 ) 183 184 # Run app updates and cache events 185 print ( f "Starting running the application for { NUM_APP_UPDATES } updates..." ) 186 for i in range ( NUM_APP_UPDATES ): 187 if VERBOSE : 188 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 189 await omni . kit . app . get_app () . next_update_async () 190 elapsed_wall_time = time . time () - wall_start_time 191 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 192 193 # Stop timeline and unsubscribe from all events 194 print ( f "Stopping timeline and unsubscribing from all events..." ) 195 timeline . stop () 196 if app_sub : 197 app_sub . reset () 198 app_sub = None 199 if stage_render_sub : 200 stage_render_sub . reset () 201 stage_render_sub = None 202 if physx_sub : 203 physx_sub . unsubscribe () 204 physx_sub = None 205 if timeline_sub : 206 timeline_sub . unsubscribe () 207 timeline_sub = None 208 209 # Print summary statistics 210 print ( " \n Stats:" ) 211 print ( f "- App updates: { NUM_APP_UPDATES } " ) 212 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 213 print ( f "- Timeline events: { len ( timeline_events ) } " ) 214 print ( f "- Physics events: { len ( physx_events ) } " ) 215 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 216 print ( f "- App update events: { len ( app_update_events ) } " ) 217 218 # Calculate and display real-time performance factor 219 if len ( physx_events ) > 0 : 220 sim_time = sum ( physx_events ) 221 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 222 print ( f "- Simulation time: { sim_time : .4f } s" ) 223 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 224 225 asyncio . ensure_future ( run_subscribers_and_events_async ()) Standalone Application Subscribers and Events at Custom FPS 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ({ "headless" : False }) 4 5 import time 6 7 import carb.eventdispatcher 8 import carb.settings 9 import omni.kit.app 10 import omni.physx 11 import omni.timeline 12 import omni.usd 13 from pxr import PhysxSchema , UsdPhysics 14 15 # TIMELINE / STAGE 16 USE_CUSTOM_TIMELINE_SETTINGS = True 17 USE_FIXED_TIME_STEPPING = True 18 PLAY_EVERY_FRAME = True 19 PLAY_DELAY_COMPENSATION = 0.0 20 SUBSAMPLE_RATE = 1 21 STAGE_FPS = 30.0 22 23 # PHYSX 24 USE_CUSTOM_PHYSX_FPS = False 25 PHYSX_FPS = 60.0 26 MIN_SIM_FPS = 30 27 28 # Simulations can also be enabled/disabled at runtime 29 DISABLE_SIMULATIONS = False 30 31 # APP / RENDER 32 LIMIT_APP_FPS = False 33 APP_FPS = 120 34 35 # Number of app updates to run while collecting events 36 NUM_APP_UPDATES = 100 37 38 # Print the captured events 39 VERBOSE = False 40 41 42 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 43 global timeline_events 44 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 45 timeline_events . append ( event . payload ) 46 if VERBOSE : 47 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 48 49 50 def on_physics_step ( dt : float ): 51 global physx_events 52 physx_events . append ( dt ) 53 if VERBOSE : 54 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 55 56 57 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 58 global stage_render_events 59 stage_render_events . append ( event . event_name ) 60 if VERBOSE : 61 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 62 63 64 def on_app_update ( event : carb . eventdispatcher . Event ): 65 global app_update_events 66 app_update_events . append ( event . event_name ) 67 if VERBOSE : 68 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 69 70 71 stage = omni . usd . get_context () . get_stage () 72 timeline = omni . timeline . get_timeline_interface () 73 74 75 if USE_CUSTOM_TIMELINE_SETTINGS : 76 # Ideal to make simulation and animation synchronized. 77 # Default: True in editor, False in standalone. 78 # NOTE: 79 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 80 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 81 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 82 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 83 84 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 85 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 86 # Default: 0.0 87 # NOTE: 88 # - only effective if `useFixedTimeStepping` is set to True 89 # - setting a large value results in long fast playback after a huge lag spike 90 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 91 92 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 93 # Default: False 94 # NOTE: 95 # - only effective if `useFixedTimeStepping` is set to True 96 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 97 # - useful for recording 98 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 99 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 100 101 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 102 # Default: 1 103 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 104 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 105 106 # Time codes per second for the stage 107 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 108 timeline . set_time_codes_per_second ( STAGE_FPS ) 109 110 111 # Create a PhysX scene to set the physics time step 112 if USE_CUSTOM_PHYSX_FPS : 113 physx_scene = None 114 for prim in stage . Traverse (): 115 if prim . IsA ( UsdPhysics . Scene ): 116 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 117 break 118 if physx_scene is None : 119 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 120 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 121 122 # Time step for the physics simulation 123 # Default: 60.0 124 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 125 126 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 127 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 128 # Default: 30.0 129 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 130 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 131 132 133 # Throttle Render/UI/Main thread update rate 134 if LIMIT_APP_FPS : 135 # Enable rate limiting of the main run loop (UI, rendering, etc.) 136 # Default: False 137 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 138 139 # FPS limit of the main run loop (UI, rendering, etc.) 140 # Default: 120 141 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 142 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 143 144 145 # Simulations can be selectively disabled (or toggled at specific times) 146 if DISABLE_SIMULATIONS : 147 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 148 149 print ( "Configuration:" ) 150 print ( f " Timeline:" ) 151 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 152 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 153 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 154 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 155 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 156 print ( f " Physics:" ) 157 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 158 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 159 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 160 print ( f " Rendering:" ) 161 print ( f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" ) 162 163 164 # Start the timeline 165 print ( f "Starting the timeline..." ) 166 timeline . set_current_time ( 0 ) 167 timeline . set_end_time ( 10000 ) 168 timeline . set_looping ( False ) 169 timeline . play () 170 timeline . commit () 171 wall_start_time = time . time () 172 173 # Subscribe to events 174 print ( f "Subscribing to events..." ) 175 timeline_events = [] 176 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 177 physx_events = [] 178 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 179 stage_render_events = [] 180 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 181 event_name = omni . usd . get_context () . stage_rendering_event_name ( omni . usd . StageRenderingEventType . NEW_FRAME , True ), 182 on_event = on_stage_render_event , 183 observer_name = "subscribers_and_events.on_stage_render_event" , 184 ) 185 app_update_events = [] 186 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 187 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 188 on_event = on_app_update , 189 observer_name = "subscribers_and_events.on_app_update" , 190 ) 191 192 # Run app updates and cache events 193 print ( f "Starting running the application for { NUM_APP_UPDATES } updates." ) 194 for i in range ( NUM_APP_UPDATES ): 195 if VERBOSE : 196 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 197 simulation_app . update () 198 elapsed_wall_time = time . time () - wall_start_time 199 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 200 201 # Stop timeline and unsubscribe from all events 202 timeline . stop () 203 if app_sub : 204 app_sub . reset () 205 app_sub = None 206 if stage_render_sub : 207 stage_render_sub . reset () 208 stage_render_sub = None 209 if physx_sub : 210 physx_sub . unsubscribe () 211 physx_sub = None 212 if timeline_sub : 213 timeline_sub . unsubscribe () 214 timeline_sub = None 215 216 217 # Print summary statistics 218 print ( " \n Stats:" ) 219 print ( f "- App updates: { NUM_APP_UPDATES } " ) 220 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 221 print ( f "- Timeline events: { len ( timeline_events ) } " ) 222 print ( f "- Physics events: { len ( physx_events ) } " ) 223 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 224 print ( f "- App update events: { len ( app_update_events ) } " ) 225 226 # Calculate and display real-time performance factor 227 if len ( physx_events ) > 0 : 228 sim_time = sum ( physx_events ) 229 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 230 print ( f "- Simulation time: { sim_time : .4f } s" ) 231 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 232 233 simulation_app . close ()

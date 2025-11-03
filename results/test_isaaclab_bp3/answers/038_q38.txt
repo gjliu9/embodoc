@@ -1,0 +1,75 @@
+ID: q38
+Question: How to read proprioceptive sensor data from robot joints?
+
+Answer:
+To read proprioceptive sensor data from robot joints in the IsaacLab framework, you can access joint positions and velocities using the provided attributes from the robot's data. Here's how you can do it based on the documentation:
+
+### Accessing Joint Positions and Velocities
+
+1. **Joint Positions**: You can access the joint positions using the `joint_pos` attribute.
+2. **Joint Velocities**: You can access the joint velocities using the `joint_vel` attribute.
+
+### Code Example
+
+Here's a code snippet that demonstrates how to read joint positions and velocities for specific arm joints:
+
+```python
+# Assuming you have a robot object and arm_joint_ids defined
+joint_pos = robot.data.joint_pos[:arm_joint_ids]
+joint_vel = robot.data.joint_vel[:arm_joint_ids]
+```
+
+- `robot.data.joint_pos`: This attribute contains the joint positions.
+- `robot.data.joint_vel`: This attribute contains the joint velocities.
+- `arm_joint_ids`: This should be defined to specify which joints you are interested in.
+
+### Note
+
+The documentation provided does not include information on accessing other types of proprioceptive data, such as joint forces or torques. If you need to access those, please refer to additional documentation or resources that might cover this information.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7253047227859497)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot.
+data.
+joint_pos
+[: arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot.
+data.
+joint_vel
+[: arm_joint_ids
+]
+- [2] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7034488320350647)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7034488320350647)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7034488320350647)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers

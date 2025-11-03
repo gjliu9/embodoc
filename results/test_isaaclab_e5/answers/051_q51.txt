@@ -1,0 +1,151 @@
+ID: q51
+Question: How to get current episode step and max episode length?
+
+Answer:
+Based on the provided documentation, here is how you can obtain the current episode step and the maximum episode length in the IsaacLab robotics learning framework:
+
+### Current Episode Step
+
+The documentation does not explicitly mention a direct method or function to obtain the current episode step. However, in reinforcement learning environments, the current episode step is typically managed internally by the environment loop. You would commonly track the step count manually within your environment loop by incrementing a counter at each step. Unfortunately, the provided documentation does not include details on accessing this directly from the framework.
+
+### Max Episode Length
+
+The maximum episode length is defined in terms of time (seconds) rather than steps in the IsaacLab framework, as seen in the following excerpt from Document 4:
+
+```python
+episode_length_s = 5.0  # Example value in seconds
+```
+
+To convert this time-based episode length into steps, you can use the equation provided:
+```
+episode_length_s = dt * decimation * num_steps
+```
+Where:
+- `episode_length_s` is the maximum episode length in seconds.
+- `dt` is the time delta per step (not specified in the provided documentation).
+- `decimation` is a parameter that specifies the control frequency inverse, which replaces `controlFrequencyInv`:
+  ```python
+  decimation = 2  # Example value
+  ```
+
+Without knowing the exact `dt` value, you would need to refer to your specific environment setup to calculate the number of steps from the episode length in seconds.
+
+### Summary
+
+- **Current Episode Step**: Typically tracked manually in your environment loop; no direct method mentioned in the documentation.
+- **Max Episode Length**: Defined in seconds with a conversion formula to steps; specific parameters (`dt`, `decimation`) are needed for conversion.
+
+If these parameters (`dt`, for instance) are part of your specific environment setup or configuration, you would need to refer to your environment's implementation details to complete the conversion. The documentation provided does not include these specifics.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Variable  Platform 8H 1A7Fcd3E59B7C16474977B0E08Dd6B7Dc1 (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7527265548706055)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Moved initialization of episode_length_buf outside of load_managers() of ManagerBasedRLEnv to make it available for mdp functions.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7266842126846313)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added time observation functions to ~isaaclab.envs.mdp.observations module, current_time_s() and remaining_time_s() .
+- [3] [merged] Creating a Manager-Based RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7221665978431702)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Defining termination criteria #
+Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration.
+The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met:
+Episode Length The episode length is greater than the defined max_episode_length
+Cart out of bounds The cart goes outside of the bounds [-3, 3]
+The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation .
+```
+@configclass
+class TerminationsCfg:
+    """Termination terms for the MDP."""
+
+    # (1) Time out
+    time_out = DoneTerm(func=mdp.time_out, time_out=True)
+    # (2) Cart out of bounds
+    cart_out_of_bounds = DoneTerm(
+        func=mdp.joint_pos_out_of_manual_limit,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+    )
+```
+- [4] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7180401682853699)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Task Config #
+Each environment should specify its own config class that holds task specific parameters, such as the dimensions of the
+observation and action buffers. Reward term scaling parameters can also be specified in the config class.
+In Isaac Lab, the controlFrequencyInv parameter has been renamed to decimation ,
+which must be specified as a parameter in the config class.
+In addition, the maximum episode length parameter (now episode_length_s ) is in seconds instead of steps as it was
+in OmniIsaacGymEnvs. To convert between step count to seconds, use the equation: episode_length_s = dt * decimation * num_steps .
+The following parameters must be set for each environment config:
+```
+decimation = 2
+episode_length_s = 5.0
+action_space = 1
+observation_space = 4
+state_space = 0
+```
+- [5] [merged] Variable  Platform 8H 1A7Fcd3E59B7C16474977B0E08Dd6B7Dc1 [rag_isaacsim_api_e5] (type=api, rel=0.7495028972625732)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/variable__platform_8h_1a7fcd3e59b7c16474977b0e08dd6b7dc1.html
+  Content:
+kMaxPathLength #
+kMaxPathLength
+- [6] [merged] Function  Platform 8H 1A2Db57098994370858B5B0C70C38Cd3E6 [rag_isaacsim_api_e5] (type=api, rel=0.7337168455123901)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__platform_8h_1a2db57098994370858b5b0c70c38cd3e6.html
+  Content:
+GetSeconds #
+GetSeconds
+- [7] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7253296375274658)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [8] [merged] Ogncountindices [rag_isaacsim_api_e5] (type=reference, rel=0.722953736782074)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnCountIndices.html
+  Content:
+Count #
+Get length of array
+- [9] [merged] Tutorial Replicator Agent [rag_isaacsim_e5] (type=tutorial, rel=0.7110331058502197)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/tutorial_replicator_agent.html
+  Content:
+Global Properties #
+The random seed that is used in all the randomization features. The same seed guarantees the reproducibility of the same output. If the seed section is left empty, the current system time is used as the seed.
+This specifies the simulation length in the number of frames and thus determines the amount of data to be captured. It assumes that the simulation runs at 30 frames per second (FPS). For example, if simulation_length is set to 300 frames, then 10 seconds of data is generated per camera.
+It also determines the duration of commands for the actors, which are generated after clicking Generate Random Command in the Character Settings panel or the Robot Settings panel. The commands guarantee that actors move for at least simulation_length seconds.
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7059845328330994)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Basics and Getting Started #
+Overview
+Synthetic Data Recorder
+Getting Started Scripts
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7058640718460083)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/index.html
+  Content:
+Snippets #
+Scene Setup Snippets
+Util Snippets
+Robot Simulation Snippets
+- [12] [merged] Preferences [rag_isaacsim_e5] (type=reference, rel=0.7044378519058228)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/gui/preferences.html
+  Content:
+Audio Parameters #
+Option
+Description
+Auto Stream Threshold

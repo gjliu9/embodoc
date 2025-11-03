@@ -1,0 +1,362 @@
+ID: q4
+Question: How to access robot.data.body_state_w to get link positions and orientations?
+
+Answer:
+To access link positions and orientations using `robot.data.body_state_w`, you will need to use the updated APIs in Isaac Lab, as the previous `body_state` API is deprecated. Here’s how you can achieve this based on the available documentation:
+
+### Steps to Access Link Positions and Orientations
+
+1. **Define Your Articulation:**
+   First, ensure that you have created an `Articulation` object for your robot. This is necessary to interact with the robot's state data.
+
+   ```python
+   self._robot = Articulation(self.cfg.robot)
+   ```
+
+2. **Use Updated APIs:**
+   The documentation indicates that the previous `body_state` API has been replaced with more explicit APIs like `body_link_state` and `body_com_state`. You should use these updated APIs to access the states in the link frames.
+
+3. **Retrieve the Data:**
+   You need to index into the `body_link_state` or similar API to access the positions and orientations of specific links.
+
+4. **Use the `SceneEntityCfg` Class:**
+   The `SceneEntityCfg` class can be used to resolve the indices of the bodies (links) you are interested in. This class performs checks to ensure that the provided names are valid, making it safer to use.
+
+   ```python
+   # Example configuration for a robot
+   robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+   robot_entity_cfg.resolve(scene)
+   ```
+
+5. **Access the Specific Indices:**
+   Once you have resolved the indices using `SceneEntityCfg`, you can access the required indices to get the link positions and orientations.
+
+   ```python
+   # Assuming you resolved the correct indices
+   link_positions = self._robot.data.body_link_state[robot_entity_cfg.body_ids, :3]  # Position part
+   link_orientations = self._robot.data.body_link_state[robot_entity_cfg.body_ids, 3:7]  # Orientation part (quaternion)
+   ```
+
+### Important Considerations
+
+- Ensure you have set up the `Articulation` object correctly with your robot configuration.
+- Use the `body_link_state` API instead of the deprecated `body_state_w`.
+- Make sure that your robot configuration and the scene setup are correct to avoid errors when resolving indices.
+
+Unfortunately, the documentation does not provide a direct code example for accessing `body_state_w` specifically. It emphasizes using the updated `body_link_state` API, which fits your requirement for accessing link positions and orientations.
+
+If you encounter any specific issues with this approach or need further examples, please refer to the Isaac Lab API documentation for more detailed guidance.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - Ognquinticpathplanner (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab3] (type=tutorial, rel=0.7212696075439453)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7183215618133545)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Previously, physx returns the rigid bodies and articulations velocities in the com of bodies rather than the
+link frame, while poses are in link frames. We now explicitly provide body_link_state and body_com_state APIs replacing the previous body_state API. Previous APIs are now marked as
+deprecated. Please update any code using the previous pose and velocity APIs to use the new *_link_* or *_com_* APIs in isaaclab.assets.RigidBody , isaaclab.assets.RigidBodyCollection , and isaaclab.assets.Articulation .
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7012938261032104)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Removes old deprecation warning from isaaclab.assets.RigidObectData.body_state_w
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6855496168136597)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Accessing States from Simulation #
+APIs for accessing physics states in Isaac Lab require the creation of an Articulation or RigidObject object. Multiple objects can be initialized for different articulations or rigid bodies in the scene by defining
+corresponding ArticulationCfg or RigidObjectCfg config  as outlined in the section above.
+This approach eliminates the need of retrieving body handles to slice states for specific bodies in the scene.
+```
+self._robot = Articulation(self.cfg.robot)
+self._cabinet = Articulation(self.cfg.cabinet)
+self._object = RigidObject(self.cfg.object_cfg)
+```
+We have also removed acquire and refresh APIs in Isaac Lab. Physics states can be directly applied or retrieved
+using APIs defined for the articulations and rigid objects.
+APIs provided in Isaac Lab no longer require explicit wrapping and un-wrapping of underlying buffers.
+APIs can now work with tensors directly for reading and writing data.
+IsaacGymEnvs
+Isaac Lab
+```
+dof_state_tensor = self.gym.acquire_dof_state_tensor(self.sim)
+self.dof_state = gymtorch.wrap_tensor(dof_state_tensor)
+self.gym.refresh_dof_state_tensor(self.sim)
+```
+```
+self.joint_pos = self._robot.data.joint_pos
+self.joint_vel = self._robot.data.joint_vel
+```
+Note some naming differences between APIs in Isaac Gym Preview Release and Isaac Lab. Most dof related APIs have been
+named to joint in Isaac Lab.
+APIs in Isaac Lab also no longer follow the explicit _tensors or _tensor_indexed suffixes in naming.
+Indexed versions of APIs now happen implicitly through the optional indices parameter.
+Most APIs in Isaac Lab also provide
+the option to specify an indices parameter, which can be used when reading or writing data for a subset
+of environments. Note that when setting states with the indices parameter, the shape of the states buffer
+should match with the dimension of the indices list.
+IsaacGymEnvs
+Isaac Lab
+```
+env_ids_int32 = env_ids.to(dtype=torch.int32)
+self.gym.set_dof_state_tensor_indexed(self.sim,
+    gymtorch.unwrap_tensor(self.dof_state),
+    gymtorch.unwrap_tensor(env_ids_int32), len(env_ids_int32))
+```
+```
+self._robot.write_joint_state_to_sim(joint_pos, joint_vel,
+                                 joint_ids, env_ids)
+```
+- [5] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.7057371735572815)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [6] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.7008052468299866)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+- [7] [merged] Ognstanleycontrolpid [rag_isaacsim_api3] (type=reference, rel=0.6921230554580688)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Current Speed ( inputs:currentSpeed )
+vectord[3]
+Current linear velocity of the robot
+[0.0, 0.0, 0.0]
+Draw Path ( inputs:drawPath )
+bool
+Draw the provided path curve onto the stage
+False
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Gains ( inputs:gains )
+double[3]
+control, velocity and steering gains
+[0.5, 0.1, 0.0872665]
+Max Velocity ( inputs:maxVelocity )
+double
+Maximum linear velocity of the robot
+1.5
+Path Arrays ( inputs:pathArrays )
+double[]
+The path v, x, y, and yaw arrays
+[]
+Reached Goal ( inputs:reachedGoal )
+bool[]
+Position and orientation thresholds at target
+[False, False]
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the centers of the front and rear wheels
+0.4132
+- [8] [merged] Ognisaacreadimu [rag_isaacsim_api3] (type=reference, rel=0.6843194961547852)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [9] [merged] Robot Schema [rag_isaacsim3] (type=reference, rel=0.7118072509765625)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Robot Schema Utility Functions #
+GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot.
+GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot.
+GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index.
+GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system.
+GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint.
+GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links.
+PrintRobotTree(root, indent) : Prints visual representation of robot link tree.
+- [10] [merged] Manipulators Lula Kinematics [rag_isaacsim3] (type=reference, rel=0.700201153755188)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_kinematics.html
+  Content:
+Summary #
+This tutorial reviews how to load the LulaKinematicsSolver class and use it alongside the ArticulationKinematicsSolver helper class to compute forward and inverse kinematics at any frame specified in the robot URDF file.
+- [11] [merged] Robot Schema [rag_isaacsim3] (type=reference, rel=0.6863600015640259)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Link API #
+The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes:
+Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used.
+Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed.
+All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not.
+- [12] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim3] (type=reference, rel=0.6860870718955994)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html
+  Content:
+Example #
+```
+ 1<robot>
+ 2    <link name="root_link"/>
+ 3    <joint name="root_to_base" type="fixed">
+ 4        <parent link="root_link"/>
+ 5        <child link="link_1"/>
+ 6    </joint>
+ 7    <link name="link_1"/>
+ 8
+ 9    <sensor name="custom_lidar" type="ray" update_rate="30" isaac_sim_config="../lidar_sensor_template/lidar_template.json">
+10        <parent link="link_1"/>
+11        <origin xyz="0.5 0.5 0" rpy="0 0 0"/>
+12    </sensor>
+13
+14    <sensor name="preconfigured_lidar" type="ray" update_rate="30" isaac_sim_config="Velodyne_VLS128">
+15        <parent link="link_1"/>
+16        <origin xyz="0.5 1.5 0" rpy="0 0 0"/>
+17    </sensor>
+18</robot>
+```

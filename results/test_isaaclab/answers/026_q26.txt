@@ -1,0 +1,423 @@
+ID: q26
+Question: How to get and modify physics simulation timestep and solver iterations?
+
+Answer:
+To get and modify the physics simulation timestep and solver iterations in the IsaacLab framework, you can follow these steps:
+
+### Modifying the Physics Simulation Timestep
+
+1. **Configuration of Simulation Timestep**:
+   - The simulation timestep can be set when configuring the `SimulationCfg` object. This is done by setting the `dt` parameter, which represents the time interval for each simulation step.
+   - Example: 
+     ```python
+     from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+     from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+     solver_cfg = MJWarpSolverCfg(
+         nefc_per_env=35,
+         ls_iterations=10,
+         cone="pyramidal",
+         ls_parallel=True,
+         impratio=1,
+     )
+     newton_cfg = NewtonCfg(
+         solver_cfg=solver_cfg,
+         num_substeps=1,
+         debug_mode=False,
+     )
+     # Set the timestep to 1/120 seconds
+     sim = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+     ```
+
+### Modifying Solver Iterations
+
+1. **Configuration of Solver Iterations**:
+   - Solver iterations can be modified by adjusting the `ls_iterations` parameter within the `MJWarpSolverCfg`.
+   - This parameter controls the number of line searches performed by the MuJoCo Warp solver.
+   - Example:
+     ```python
+     solver_cfg = MJWarpSolverCfg(
+         nefc_per_env=35,
+         ls_iterations=10,  # Modify this parameter for different iterations
+         cone="pyramidal",
+         ls_parallel=True,
+         impratio=1,
+     )
+     ```
+
+### Explanation of Key Parameters
+
+- **`dt` (Timestep)**: This parameter in the `SimulationCfg` defines the duration of each simulation step. A smaller timestep can increase simulation accuracy but may require more computational resources.
+  
+- **`ls_iterations` (Solver Iterations)**: This parameter in the `MJWarpSolverCfg` determines the number of line searches per solver step. More iterations can improve the stability and accuracy of the simulation but may impact performance.
+
+By adjusting these parameters, you can fine-tune the simulation's timestep and solver behavior to balance between simulation accuracy and performance needs.
+
+Sources:
+  - Simulation Performance (reference) [rag_isaaclab3]
+  - Solver Transitioning (reference) [rag_isaaclab3]
+  - Interacting with a deformable object (tutorial) [rag_isaaclab3]
+  - SkillGen for Automated Demonstration Generation (reference) [rag_isaaclab3]
+  - Ognonphysicsstep (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Simulation Performance [rag_isaaclab3] (type=reference, rel=0.7260224223136902)
+  URL: http://localhost:8090/source/how-to/simulation_performance.html
+  Content:
+Additional Performance Guides #
+Isaac Sim Performance Optimization Handbook
+Omni Physics Simulation Performance Guide
+- [2] [merged] Solver Transitioning [rag_isaaclab3] (type=reference, rel=0.7178882956504822)
+  URL: http://localhost:8090/source/experimental-features/newton-physics-integration/solver-transitioning.html
+  Content:
+Solver Transitioning #
+Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind.
+The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters.
+What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour.
+For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt :
+```
+from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,
+    ls_iterations=10,
+    cone="pyramidal",
+    ls_parallel=True,
+    impratio=1,
+)
+newton_cfg = NewtonCfg(
+    solver_cfg=solver_cfg,
+    num_substeps=1,
+    debug_mode=False,
+)
+sim: SimulationCfg = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+```
+Here is a very brief explanation of some of the key parameters above:
+nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed.
+ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set.
+cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact
+ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled.
+impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio
+num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example.
+A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release.
+- [3] [merged] Interacting with a deformable object [rag_isaaclab3] (type=tutorial, rel=0.7176886796951294)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_deformable_object.html
+  Content:
+Running the simulation loop #
+Continuing from the rigid body tutorial, we reset the simulation at regular intervals, apply kinematic commands
+to the deformable body, step the simulation, and update the deformable objectâs internal buffers.
+- [4] [merged] SkillGen for Automated Demonstration Generation [rag_isaaclab3] (type=reference, rel=0.7114109992980957)
+  URL: http://localhost:8090/source/overview/imitation-learning/skillgen.html
+  Content:
+Step 3: Install Rerun #
+For trajectory visualization during development:
+```
+pip install rerun-sdk==0.23
+```
+- [5] [merged] Ognonphysicsstep [rag_isaacsim_api3] (type=reference, rel=0.7631362676620483)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnOnPhysicsStep.html
+  Content:
+On Physics Step #
+Executes an output execution pulse for every physics Simulation Step
+- [6] [merged] Ognisaacreadsimulationtimeannotator [rag_isaacsim_api3] (type=reference, rel=0.7197999954223633)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadSimulationTimeAnnotator.html
+  Content:
+Isaac Read Simulation Time Annotator #
+Holds values related to simulation timestamps
+- [7] [merged] Ognisaacreadsimulationtime [rag_isaacsim_api3] (type=reference, rel=0.699985921382904)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadSimulationTime.html
+  Content:
+Isaac Read Simulation Time #
+Holds values related to simulation timestamps
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6962015628814697)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/index.html
+  Content:
+API #
+Isaac Sim Core Nodes Module
+This module provides core functionality for simulation time management and tracking.
+It offers methods to query various time metrics in the simulation:
+Simulation time (sim time)
+Monotonic simulation time
+System (real-world) time
+Physics step count
+These time functions can be queried for the current state or for specific
+points in time using RationalTime objects or (deprecated) stage with history (swh) frame numbers.
+# Import the module
+from isaacsim.core.nodes.bindings import _isaacsim_core_nodes
+# Acquire the interface
+core_nodes = _isaacsim_core_nodes.acquire_interface()
+# Get current time metrics
+sim_time = core_nodes.get_sim_time()
+monotonic_time = core_nodes.get_sim_time_monotonic()
+system_time = core_nodes.get_system_time()
+# Get time metrics for a specific frame
+frame_sim_time = core_nodes.get_sim_time_at_time((0, 0))
+# Get physics step count
+steps = core_nodes.get_physics_num_steps()
+# Timeline control affects time metrics and physics steps
+timeline = omni.timeline.get_timeline_interface()
+timeline.play()  # Start simulation, physics steps will increment
+timeline.stop()  # Stop simulation, physics steps reset to 0
+class CoreNodes
+get_physics_num_steps
+Gets the number of physics steps completed since simulation start.
+This counter is reset to zero when the timeline is stopped.
+The number of physics steps completed.
+int
+@deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_num_physics_steps() instead.
+get_sim_time
+Gets the current simulation time in seconds.
+The current simulation time in seconds.
+float
+@deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_time() instead.
+get_sim_time_at_time
+Overloaded function.
+get_sim_time_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: omni::fabric::RationalTime) -> float Gets simulation time in seconds at a specific rational time. Args: time (omni.fabric.RationalTime): The rational time to query. Returns: float: The simulation time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_time_at_time() instead.
+get_sim_time_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: Tuple[int, int]) -> float Gets simulation time in seconds at a specific rational time. Args: time (tuple): A tuple of (numerator, denominator) representing the rational time. Returns: float: The simulation time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_time_at_time() instead.
+get_sim_time_monotonic
+Gets a monotonically increasing simulation time in seconds.
+This time is guaranteed to always increase, unlike regular simulation time
+which can be reset or modified by timeline operations.
+The monotonic simulation time in seconds.
+float
+@deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_monotonic() instead.
+get_sim_time_monotonic_at_time
+Overloaded function.
+get_sim_time_monotonic_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: omni::fabric::RationalTime) -> float Gets monotonic simulation time in seconds at a specific rational time. Args: time (omni.fabric.RationalTime): The rational time to query. Returns: float: The monotonic simulation time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_time_monotonic_at_time() instead.
+get_sim_time_monotonic_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: Tuple[int, int]) -> float Gets monotonic simulation time in seconds at a specific rational time. Args: time (tuple): A tuple of (numerator, denominator) representing the rational time. Returns: float: The monotonic simulation time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_simulation_time_monotonic_at_time() instead.
+get_system_time
+Gets the current system (real-world) time in seconds.
+The current system time in seconds.
+float
+@deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_system_time() instead.
+get_system_time_at_time
+Overloaded function.
+get_system_time_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: omni::fabric::RationalTime) -> float Gets system (real-world) time in seconds at a specific rational time. Args: time (omni.fabric.RationalTime): The rational time to query. Returns: float: The system time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_system_time_at_time() instead.
+get_system_time_at_time(self: isaacsim.core.nodes.bindings._isaacsim_core_nodes.CoreNodes, arg0: Tuple[int, int]) -> float Gets system (real-world) time in seconds at a specific rational time. Args: time (tuple): A tuple of (numerator, denominator) representing the rational time. Returns: float: The system time in seconds at the specified time. @deprecated: This method is deprecated and will be removed in a future release.
+Please use isaacsim.core.simulation_manager.get_system_time_at_time() instead.
+acquire_interface
+release_interface
+- [9] [merged] Editing Tools [rag_isaacsim3] (type=reference, rel=0.7358102798461914)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/editing_tools.html
+  Content:
+Inspector Tools #
+Physics Inspector
+Simulation Data Visualizer
+- [10] [merged] Simulation Fundamentals [rag_isaacsim3] (type=reference, rel=0.721828043460846)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Configuring Simulation Timesteps #
+Simulation steps per second are determined in the Physics Scene. If thereâs no Physics scene in your stage, it uses the default value, which is 60 steps per second.
+To add a Simulation Scene element:
+Click on Create > Physics > Simulation Scene .
+Select the Simulation scene.
+In the Properties panel check the element Simulation Steps per Second .
+For more details on other parameters in the Physics Scene, refer to Omniverse Physics Developer Guide .
+- [11] [merged] Index [rag_isaacsim3] (type=reference, rel=0.7172194123268127)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/index.html
+  Content:
+Tools #
+Physics Simulation Management
+Physics Inspector
+Physics Static Collision Extension
+Simulation Data Visualizer
+Physics Debug Window
+- [12] [merged] Tutorial Replicator Object Based Sdg [rag_isaacsim3] (type=tutorial, rel=0.715968132019043)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_object_based_sdg.html
+  Content:
+# Set the timeline parameters (start, end, no looping) and start the timeline
+ timeline = omni.timeline.get_timeline_interface()
+ timeline.set_start_time(0)
+ timeline.set_end_time(1000000)
+ timeline.set_looping(False)
+ # If no custom physx scene is created, a default one will be created by the physics engine once the timeline starts
+ timeline.play()
+ timeline.commit()
+ await omni.kit.app.get_app().next_update_async()
+
+# Store the wall start time for stats
+ wall_time_start = time.perf_counter()
+
+# Run the simulation and capture data triggering randomizations and actions at custom frame intervals
+ for i in range(num_frames):
+ # Cameras will be moved to a random position and look at a randomly selected labeled asset
+ if i % 3 == 0:
+ print(f"\t Randomizing camera poses")
+ randomize_camera_poses()
+ # Temporarily enable camera colliders and simulate for a few frames to push out any overlapping objects
+ if camera_colliders:
+ await simulate_camera_collision_async(num_frames=4)
+
+# Apply a random velocity towards the origin to the working area to pull the assets closer to the center
+ if i % 10 == 0:
+ print(f"\t Applying velocity towards the origin")
+ apply_velocities_towards_target(chain(labeled_prims, shape_distractors, mesh_distractors))
+
+# Randomize lights locations and colors
+ if i % 5 == 0:
+ print(f"\t Randomizing lights")
+ rep.utils.send_og_event(event_name="randomize_lights")
+
+# Randomize the colors of the primitive shape distractors
+ if i % 15 == 0:
+ print(f"\t Randomizing shape distractors colors")
+ rep.utils.send_og_event(event_name="randomize_shape_distractor_colors")
+
+# Randomize the texture of the dome background
+ if i % 25 == 0:
+ print(f"\t Randomizing dome background")
+ rep.utils.send_og_event(event_name="randomize_dome_background")
+
+# Apply a random velocity on the floating distractors (shapes and meshes)
+ if i % 17 == 0:
+ print(f"\t Randomizing shape distractors velocities")
+ randomize_floating_distractor_velocities(chain(floating_shape_distractors, floating_mesh_distractors))
+
+# Enable render products only at capture time
+ if disable_render_products_between_captures:
+ set_render_products_updates(render_products, True, include_viewport=False)
+
+# Capture the current frame
+ print(f"[SDG] Capturing frame {i}/{num_frames}, at simulation time: {timeline.get_current_time():.2f}")
+ if i % 5 == 0:
+ await capture_with_motion_blur_and_pathtracing_async(duration=0.025, num_samples=8, spp=128)
+ else:
+ await rep.orchestrator.step_async(delta_time=0.0, rt_subframes=rt_subframes, pause_timeline=False)
+
+# Disable render products between captures
+ if disable_render_products_between_captures:
+ set_render_products_updates(render_products, False, include_viewport=False)
+
+# Run the simulation for a given duration between frame captures
+ if sim_duration_between_captures > 0:
+ await run_simulation_loop_async(sim_duration_between_captures)
+ else:
+ await omni.kit.app.get_app().next_update_async()
+
+# Wait for the data to be written (default writer backends are asynchronous)
+ await rep.orchestrator.wait_until_complete_async()
+
+# Get the stats
+ wall_duration = time.perf_counter() - wall_time_start
+ sim_duration = timeline.get_current_time()
+ avg_frame_fps = num_frames / wall_duration
+ num_captures = num_frames * num_cameras
+ avg_capture_fps = num_captures / wall_duration
+ print(
+ f"[SDG] Captured {num_frames} frames, {num_captures} entries (frames * cameras) in {wall_duration:.2f} seconds.\n"
+ f"\t Simulation duration: {sim_duration:.2f}\n"
+ f"\t Simulation duration between captures: {sim_duration_between_captures:.2f}\n"
+ f"\t Average frame FPS: {avg_frame_fps:.2f}\n"
+ f"\t Average capture entries (frames * cameras) FPS: {avg_capture_fps:.2f}\n"
+ )
+
+# Unsubscribe the physics overlap checks and stop the timeline
+ physx_sub.unsubscribe()
+ physx_sub = None
+ await omni.kit.app.get_app().next_update_async()
+ timeline.stop()
+
+config = {
+ "launch_config": {
+ "renderer": "RayTracedLighting",
+ "headless": False,
+ },
+ "env_url": "",
+ "working_area_size": (5, 5, 3),
+ "rt_subframes": 4,
+ "num_frames": 10,
+ "num_cameras": 2,
+ "camera_collider_radius": 1.25,
+ "disable_render_products_between_captures": False,
+ "simulation_duration_between_captures": 0.05,
+ "resolution": (640, 480),
+ "camera_properties_kwargs": {
+ "focalLength": 24.0,
+ "focusDistance": 400,
+ "fStop": 0.0,
+ "clippingRange": (0.01, 10000),
+ },
+ "camera_look_at_target_offset": 0.15,
+ "camera_distance_to_target_min_max": (0.25, 0.75),
+ "writer_type": "PoseWriter",
+ "writer_kwargs": {
+ "output_dir": "_out_obj_based_sdg_pose_writer",
+ "format": None,
+ "use_subfolders": False,
+ "write_debug_images": True,
+ "skip_empty_frames": False,
+ },
+ "labeled_assets_and_properties": [
+ {
+ "url": "/Isaac/Props/YCB/Axis_Aligned/008_pudding_box.usd",
+ "label": "pudding_box",
+ "count": 5,
+ "floating": True,
+ "scale_min_max": (0.85, 1.25),
+ },
+ {
+ "url": "/Isaac/Props/YCB/Axis_Aligned_Physics/006_mustard_bottle.usd",
+ "label": "mustard_bottle",
+ "count": 7,
+ "floating": False,
+ "scale_min_max": (0.85, 3.25),
+ },
+ ],
+ "shape_distractors_types": ["capsule", "cone", "cylinder", "sphere", "cube"],
+ "shape_distractors_scale_min_max": (0.015, 0.15),
+ "shape_distractors_num": 150,
+ "mesh_distractors_urls": [
+ "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_04_1847.usd",
+ "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01_414.usd",
+ "/Isaac/Environments/Simple_Warehouse/Props/S_TrafficCone.usd",
+ "/Isaac/Environments/Simple_Warehouse/Props/S_WetFloorSign.usd",
+ "/Isaac/Environments/Simple_Warehouse/Props/SM_BarelPlastic_B_03.usd",
+ "/Isaac/Environments/Office/Props/SM_Board.usd",
+ "/Isaac/Environments/Office/Props/SM_Book_03.usd",
+ "/Isaac/Environments/Office/Props/SM_Book_34.usd",
+ "/Isaac/Environments/Office/Props/SM_BookOpen_01.usd",
+ "/Isaac/Environments/Office/Props/SM_Briefcase.usd",
+ "/Isaac/Environments/Office/Props/SM_Extinguisher.usd",
+ "/Isaac/Environments/Hospital/Props/SM_GasCart_01b.usd",
+ "/Isaac/Environments/Hospital/Props/SM_MedicalBag_01a.usd",
+ "/Isaac/Environments/Hospital/Props/SM_MedicalBox_01g.usd",
+ "/Isaac/Environments/Hospital/Props/SM_Toweldispenser_01a.usd",
+ ],
+ "mesh_distractors_scale_min_max": (0.35, 1.35),
+ "mesh_distractors_num": 175,
+}
+
+asyncio.ensure_future(run_example_async(config))
+```

@@ -1,0 +1,659 @@
+ID: q36
+Question: How to get sensor noise characteristics and apply noise models?
+
+Answer:
+To get sensor noise characteristics and apply noise models in the IsaacLab robotics learning framework, you can follow these steps based on the provided documentation.
+
+### 1. Understanding Noise Models
+
+IsaacLab provides utility functions to implement noise models. These models can be used to simulate sensor noise by applying them to tensors (data). The noise models are implemented as functions that take in a tensor and a configuration and return a tensor with the noise applied.
+
+### 2. Applying Additive Gaussian Noise
+
+One common noise model is the Additive Gaussian Noise. Here's how you can use it:
+
+```python
+import torch
+from isaaclab.utils.noise import AdditiveGaussianNoiseCfg
+
+# Create a random tensor that simulates sensor data
+my_tensor = torch.rand(128, 128, device="cuda")
+
+# Create a noise configuration for Additive Gaussian Noise
+cfg = AdditiveGaussianNoiseCfg(mean=0.0, std=1.0)
+
+# Apply the noise to the tensor
+my_noisified_tensor = cfg.func(my_tensor, cfg)
+```
+
+### 3. Using Noise Configurations
+
+The `AdditiveGaussianNoiseCfg` is a configuration class that specifies the parameters of the Gaussian noise, such as mean and standard deviation. This configuration is essential for customizing the noise characteristics according to your sensor's expected noise profile.
+
+### 4. Other Noise Models
+
+If you want to apply different types of noise, you can explore other noise model configurations provided by the framework. However, specific details about other noise models are not provided in the available documentation.
+
+### 5. Digital Filters
+
+Additionally, digital filters can be used for noise reduction. The documentation mentions different filters like Moving Average and Recursive Low-Pass filters. These filters can help process signals to reduce noise:
+
+- **Moving Average Filter**: Smooths out noise by calculating the average over a window of time-steps.
+- **Recursive Low-Pass Filter**: Smooths high-frequency noise using a recursive equation.
+
+### 6. Example of Digital Filter Application
+
+An example of using a digital filter (like a low-pass filter) is not explicitly given in the documentation, but you can define filter coefficients and apply them to your data using similar principles as shown for noise models.
+
+### Conclusion
+
+To apply sensor noise models and understand their characteristics, you configure and apply predefined noise models like `AdditiveGaussianNoiseCfg` to your sensor data. For noise reduction, you can explore digital filtering techniques if needed. If additional noise models are required, you may need to refer to further documentation or resources provided by IsaacLab.
+
+Sources:
+  - isaaclab.utils (api) [rag_isaaclab]
+  - isaaclab.utils (api) [rag_isaaclab]
+  - isaaclab.sensors (api) [rag_isaaclab]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab]
+  - Tutorial Ros2 Camera Noise (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] isaaclab.utils [rag_isaaclab] (type=api, rel=0.6750743389129639)
+  URL: http://localhost:8090/source/api/lab/isaaclab.utils.html#module-isaaclab.utils.noise
+  Content:
+Sub-module containing different noise models implementations.
+The noise models are implemented as functions that take in a tensor and a configuration and return a tensor
+with the noise applied. These functions are then used in the NoiseCfg configuration class.
+Usage:
+import torch from isaaclab.utils.noise import AdditiveGaussianNoiseCfg # create a random tensor my_tensor = torch . rand ( 128 , 128 , device = "cuda" ) # create a noise configuration cfg = AdditiveGaussianNoiseCfg ( mean = 0.0 , std = 1.0 ) # apply the noise my_noisified_tensor = cfg . func ( my_tensor , cfg )
+import torch from isaaclab.utils.noise import AdditiveGaussianNoiseCfg # create a random tensor my_tensor = torch . rand ( 128 , 128 , device = "cuda" ) # create a noise configuration cfg = AdditiveGaussianNoiseCfg ( mean = 0.0 , std = 1.0 ) # apply the noise my_noisified_tensor = cfg . func ( my_tensor , cfg )
+
+```
+import
+ 
+torch
+
+from
+ 
+isaaclab.utils.noise
+ 
+import
+ 
+AdditiveGaussianNoiseCfg
+
+# create a random tensor
+
+my_tensor
+ 
+=
+ 
+torch
+.
+rand
+(
+128
+,
+ 
+128
+,
+ 
+device
+=
+"cuda"
+)
+
+# create a noise configuration
+
+cfg
+ 
+=
+ 
+AdditiveGaussianNoiseCfg
+(
+mean
+=
+0.0
+,
+ 
+std
+=
+1.0
+)
+
+# apply the noise
+
+my_noisified_tensor
+ 
+=
+ 
+cfg
+.
+func
+(
+my_tensor
+,
+ 
+cfg
+)
+
+```
+- [2] [merged] isaaclab.utils [rag_isaaclab] (type=api, rel=0.6228379011154175)
+  URL: http://localhost:8090/source/api/lab/isaaclab.utils.html#module-isaaclab.utils.modifiers
+  Content:
+Methods:
+reset ([env_ids]) Resets the Modifier. __call__ (data) Abstract method for defining the modification function.
+reset ([env_ids])
+Resets the Modifier.
+__call__ (data)
+Abstract method for defining the modification function.
+Resets the Modifier.
+env_ids â The environment ids. Defaults to None, in which case
+all environments are considered.
+Abstract method for defining the modification function.
+data â The data to be modified. Shape should match the data_dim passed during initialization.
+Modified data. Shape is the same as the input data.
+Bases: ModifierBase
+Modifier used to apply digital filtering to the input data.
+Digital filters are used to process discrete-time
+signals to extract useful parts of the signal, such as smoothing, noise reduction, or frequency separation.
+The filter can be implemented as a linear difference equation in the time domain. This equation
+can be used to calculate the output at each time-step based on the current and previous inputs and outputs.
+\[y_{i} = X B - Y A = \sum_{j=0}^{N} b_j x_{i-j} - \sum_{j=1}^{M} a_j y_{i-j}\]
+where \(y_{i}\) is the current output of the filter. The array \(Y\) contains previous
+outputs from the filter \(\{y_{i-j}\}_{j=1}^M\) for \(M\) previous time-steps. The array \(X\) contains current \(x_{i}\) and previous inputs to the filter \(\{x_{i-j}\}_{j=1}^N\) for \(N\) previous time-steps respectively.
+The filter coefficients \(A\) and \(B\) are used to design the filter. They are column vectors of
+length \(M\) and \(N + 1\) respectively.
+Different types of filters can be implemented by choosing different values for \(A\) and \(B\) .
+We provide some examples below.
+Examples
+Unit Delay Filter
+A filter that delays the input signal by a single time-step simply outputs the previous input value.
+\[y_{i} = x_{i-1}\]
+This can be implemented as a digital filter with the coefficients \(A = [0.0]\) and \(B = [0.0, 1.0]\) .
+Moving Average Filter
+A moving average filter is used to smooth out noise in a signal. It is similar to a low-pass filter
+but has a finite impulse response (FIR) and is non-recursive.
+The filter calculates the average of the input signal over a window of time-steps. The linear difference
+equation for a moving average filter is:
+\[y_{i} = \frac{1}{N} \sum_{j=0}^{N} x_{i-j}\]
+This can be implemented as a digital filter with the coefficients \(A = [0.0]\) and \(B = [1/N, 1/N, \cdots, 1/N]\) .
+First-order recursive low-pass filter
+A recursive low-pass filter is used to smooth out high-frequency noise in a signal. It is a first-order
+infinite impulse response (IIR) filter which means it has a recursive component (previous output) in the
+linear difference equation.
+A first-order low-pass IIR filter has the difference equation:
+\[y_{i} = \alpha y_{i-1} + (1-\alpha)x_{i}\]
+where \(\alpha\) is a smoothing parameter between 0 and 1. Typically, the value of \(\alpha\) is
+chosen based on the desired cut-off frequency of the filter.
+This filter can be implemented as a digital filter with the coefficients \(A = [-\alpha]\) and \(B = [1 - \alpha]\) .
+Methods:
+reset ([env_ids]) Resets digital filter history. __call__ (data) Applies digital filter modification with a rolling history window inputs and outputs.
+reset ([env_ids])
+Resets digital filter history.
+__call__ (data)
+Applies digital filter modification with a rolling history window inputs and outputs.
+Resets digital filter history.
+env_ids â The environment ids. Defaults to None, in which case
+all environments are considered.
+Applies digital filter modification with a rolling history window inputs and outputs.
+data â The data to apply filter to.
+Filtered data. Shape is the same as data.
+Bases: ModifierCfg
+Configuration parameters for a digital filter modifier.
+For more information, please check the DigitalFilter class.
+Attributes:
+A The coefficients corresponding the the filter's response to past outputs. params The parameters to be passed to the function or callable class as keyword arguments. B The coefficients corresponding the the filter's response to current and past inputs.
+A
+The coefficients corresponding the the filter's response to past outputs.
+params
+The parameters to be passed to the function or callable class as keyword arguments.
+B
+The coefficients corresponding the the filter's response to current and past inputs.
+The coefficients corresponding the the filterâs response to past outputs.
+These correspond to the weights of the past outputs of the filter. The first element is the coefficient
+for the output at the previous time step, the second element is the coefficient for the output at two
+time steps ago, and so on.
+It is the denominator coefficients of the transfer function of the filter.
+The parameters to be passed to the function or callable class as keyword arguments. Defaults to
+an empty dictionary.
+The coefficients corresponding the the filterâs response to current and past inputs.
+These correspond to the weights of the current and past inputs of the filter. The first element is the
+coefficient for the current input, the second element is the coefficient for the input at the previous
+time step, and so on.
+It is the numerator coefficients of the transfer function of the filter.
+Bases: ModifierBase
+Modifier that applies a numerical forward integration based on a middle Reimann sum.
+An integrator is used to calculate the integral of a signal over time. The integral of a signal
+is the area under the curve of the signal. The integral can be approximated using numerical methods
+such as the Riemann sum .
+The middle Riemann sum is a method to approximate the integral of a function by dividing the area
+under the curve into rectangles. The height of each rectangle is the value of the function at the
+midpoint of the interval. The area of each rectangle is the width of the interval multiplied by the
+height of the rectangle.
+This integral method is useful for signals that are sampled at regular intervals. The integral
+can be written as:
+\[\int_{t_0}^{t_n} f(t) dt & \approx \int_{t_0}^{t_{n-1}} f(t) dt + \frac{f(t_{n-1}) + f(t_n)}{2} \Delta t\]
+where \(f(t)\) is the signal to integrate, \(t_i\) is the time at the i-th sample, and \(\Delta t\) is the time step between samples.
+Methods:
+reset ([env_ids]) Resets integrator state to zero. __call__ (data) Applies integral modification to input data.
+reset ([env_ids])
+Resets integrator state to zero.
+__call__ (data)
+Applies integral modification to input data.
+Resets integrator state to zero.
+env_ids â The environment ids. Defaults to None, in which case
+all environments are considered.
+Applies integral modification to input data.
+data â The data to integrate.
+Integral of input signal. Shape is the same as data.
+Bases: ModifierCfg
+Configuration parameters for an integrator modifier.
+For more information, please check the Integrator class.
+Attributes:
+params The parameters to be passed to the function or callable class as keyword arguments. dt The time step of the integrator.
+params
+The parameters to be passed to the function or callable class as keyword arguments.
+dt
+The time step of the integrator.
+The parameters to be passed to the function or callable class as keyword arguments. Defaults to
+an empty dictionary.
+The time step of the integrator.
+Adds a uniform bias to the data.
+data â The data to add bias to.
+data â The data to add bias to.
+value â Value of bias to add to data.
+value â Value of bias to add to data.
+Biased data. Shape is the same as data.
+Clips the data to a minimum and maximum value.
+data â The data to apply the clip to.
+data â The data to apply the clip to.
+bounds â A tuple containing the minimum and maximum values to clip data to.
+If the value is None, that bound is not applied.
+bounds â A tuple containing the minimum and maximum values to clip data to.
+If the value is None, that bound is not applied.
+Clipped data. Shape is the same as data.
+Scales input data by a multiplier.
+data â The data to apply the scale to.
+data â The data to apply the scale to.
+multiplier â Value to scale input by.
+multiplier â Value to scale input by.
+Scaled data. Shape is the same as data.
+Noise operations # Sub-module containing different noise models implementations. The noise models are implemented as functions that take in a tensor and a configuration and return a tensor
+with the noise applied. These functions are then used in the NoiseCfg configuration class. Usage: import torch from isaaclab.utils.noise import AdditiveGaussianNoiseCfg # create a random tensor my_tensor = torch . rand ( 128 , 128 , device = "cuda" ) # create a noise configuration cfg = AdditiveGaussianNoiseCfg ( mean = 0.0 , std = 1.0 ) # apply the noise my_noisified_tensor = cfg . func ( my_tensor , cfg ) Classes: NoiseCfg Base configuration for a noise term. ConstantNoiseCfg Configuration for an additive constant noise term. GaussianNoiseCfg Configuration for an additive gaussian noise term. NoiseModelCfg Configuration for a noise model. NoiseModelWithAdditiveBiasCfg Configuration for an additive gaussian noise with bias model. UniformNoiseCfg Configuration for a additive uniform noise term. NoiseModel Base class for noise models. NoiseModelWithAdditiveBias Noise model with an additive bias. ConstantBiasNoiseCfg alias of ConstantNoiseCfg AdditiveUniformNoiseCfg alias of UniformNoiseCfg AdditiveGaussianNoiseCfg alias of GaussianNoiseCfg Functions: constant_noise (data,Â cfg) Applies a constant noise bias to a given data set. gaussian_noise (data,Â cfg) Applies a gaussian noise to a given data set. uniform_noise (data,Â cfg) Applies a uniform noise to a given data set. class isaaclab.utils.noise. NoiseCfg [source] # Bases: object Base configuration for a noise term. Attributes: operation The operation to apply the noise on the data. operation : Literal [ 'add' , 'scale' , 'abs' ] # The operation to apply the noise on the data. Defaults to âaddâ. class isaaclab.utils.noise. ConstantNoiseCfg [source] # Bases: NoiseCfg Configuration for an additive constant noise term. Attributes: bias The bias to add. operation The operation to apply the noise on the data. bias : torch.Tensor | float # The bias to add. Defaults to 0.0. operation : Literal [ 'add' , 'scale' , 'abs' ] # The operation to apply the noise on the data. Defaults to âaddâ. class isaaclab.utils.noise. GaussianNoiseCfg [source] # Bases: NoiseCfg Configuration for an additive gaussian noise term. Attributes: mean The mean of the noise. std The standard deviation of the noise. operation The operation to apply the noise on the data. mean : torch.Tensor | float # The mean of the noise. Defaults to 0.0. std : torch.Tensor | float # The standard deviation of the noise. Defaults to 1.0. operation : Literal [ 'add' , 'scale' , 'abs' ] # The operation to apply the noise on the data. Defaults to âaddâ. class isaaclab.utils.noise. NoiseModelCfg [source] # Bases: object Configuration for a noise model. Classes: class_type alias of NoiseModel Attributes: noise_cfg The noise configuration to use. class_type # alias of NoiseModel noise_cfg : NoiseCfg # The noise configuration to use. class isaaclab.utils.noise. NoiseModelWithAdditiveBiasCfg [source] # Bases: NoiseModelCfg Configuration for an additive gaussian noise with bias model. Attributes: noise_cfg The noise configuration to use. bias_noise_cfg The noise configuration for the bias. sample_bias_per_component Whether to sample a separate bias for each data component. Classes: class_type alias of NoiseModelWithAdditiveBias noise_cfg : NoiseCfg # The noise configuration to use. class_type # alias of NoiseModelWithAdditiveBias bias_noise_cfg : NoiseCfg # The noise configuration for the bias. Based on this configuration, the bias is sampled at every reset of the noise model. sample_bias_per_component : bool # Whether to sample a separate bias for each data component. Defaults to True. class isaaclab.utils.noise. UniformNoiseCfg [source] # Bases: NoiseCfg Configuration for a additive uniform noise term. Attributes: n_min The minimum value of the noise. n_max The maximum value of the noise. operation The operation to apply the noise on the data. n_min : torch.Tensor | float # The minimum value of the noise. Defaults to -1.0. n_max : torch.Tensor | float # The maximum value of the noise. Defaults to 1.0. operation : Literal [ 'add' , 'scale' , 'abs' ] # The operation to apply the noise on the data. Defaults to âaddâ. class isaaclab.utils.noise. NoiseModel [source] # Bases: object Base class for noise models. Methods: reset ([env_ids]) Reset the noise model. reset ( env_ids : Sequence [ int ] | None = None ) [source] # Reset the noise model. This method can be implemented by derived classes to reset the noise model.
+This is useful when implementing temporal noise models such as random walk. Parameters : env_ids â The environment ids to reset the noise model for. Defaults to None,
+in which case all environments are considered. class isaaclab.utils.noise. NoiseModelWithAdditiveBias [source] # Bases: NoiseModel Noise model with an additive bias. The bias term is sampled from a the specified distribution on reset. Methods: reset ([env_ids]) Reset the noise model. reset ( env_ids : Sequence [ int ] | None = None ) [source] # Reset the noise model. This method resets the bias term for the specified environments. Parameters : env_ids â The environment ids to reset the noise model for. Defaults to None,
+in which case all environments are considered. isaaclab.utils.noise. constant_noise ( data : torch.Tensor , cfg : noise_cfg.ConstantNoiseCfg ) → torch.Tensor [source] # Applies a constant noise bias to a given data set. Parameters : data â The unmodified data set to apply noise to. cfg â The configuration parameters for constant noise. Returns : The data modified by the noise parameters provided. isaaclab.utils.noise. gaussian_noise ( data : torch.Tensor , cfg : noise_cfg.GaussianNoiseCfg ) → torch.Tensor [source] # Applies a gaussian noise to a given data set. Parameters : data â The unmodified data set to apply noise to. cfg â The configuration parameters for gaussian noise. Returns : The data modified by the noise parameters provided. isaaclab.utils.noise. uniform_noise ( data : torch.Tensor , cfg : noise_cfg.UniformNoiseCfg ) → torch.Tensor [source] # Applies a uniform noise to a given data set. Parameters : data â The unmodified data set to apply noise to. cfg â The configuration parameters for uniform noise. Returns : The data modified by the noise parameters provided. isaaclab.utils.noise. ConstantBiasNoiseCfg # alias of ConstantNoiseCfg isaaclab.utils.noise. AdditiveUniformNoiseCfg # alias of UniformNoiseCfg isaaclab.utils.noise. AdditiveGaussianNoiseCfg # alias of GaussianNoiseCfg
+- [3] [merged] isaaclab.sensors [rag_isaaclab] (type=api, rel=0.6175804734230042)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html#contact-sensor
+  Content:
+Number of bodies with contact sensors attached.
+Ordered names of bodies with contact sensors attached.
+View for the rigid bodies captured (PhysX).
+Note Use this view with caution. It requires handling of tensors in a specific way.
+Note
+Use this view with caution. It requires handling of tensors in a specific way.
+Contact reporter view for the bodies (PhysX).
+Note Use this view with caution. It requires handling of tensors in a specific way.
+Note
+Use this view with caution. It requires handling of tensors in a specific way.
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+Find bodies in the articulation based on the name keys.
+name_keys â A regular expression or a list of regular expressions to match the body names.
+name_keys â A regular expression or a list of regular expressions to match the body names.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the body indices and names.
+Checks if bodies that have established contact within the last dt seconds.
+This function checks if the bodies have established contact within the last dt seconds
+by comparing the current contact time with the given time period. If the contact time is less
+than the given time period, then the bodies are considered to be in contact.
+Note The function assumes that dt is a factor of the sensor update time-step. In other
+words \(dt / dt_sensor = n\) , where \(n\) is a natural number. This is always true
+if the sensor is updated by the physics or the environment stepping time-step and the sensor
+is read by the environment stepping time-step.
+Note
+The function assumes that dt is a factor of the sensor update time-step. In other
+words \(dt / dt_sensor = n\) , where \(n\) is a natural number. This is always true
+if the sensor is updated by the physics or the environment stepping time-step and the sensor
+is read by the environment stepping time-step.
+dt â The time period since the contact was established.
+dt â The time period since the contact was established.
+abs_tol â The absolute tolerance for the comparison.
+abs_tol â The absolute tolerance for the comparison.
+A boolean tensor indicating the bodies that have established contact within the last dt seconds. Shape is (N, B), where N is the number of sensors and B is the
+number of bodies in each sensor.
+RuntimeError â If the sensor is not configured to track contact time.
+Checks if bodies that have broken contact within the last dt seconds.
+This function checks if the bodies have broken contact within the last dt seconds
+by comparing the current air time with the given time period. If the air time is less
+than the given time period, then the bodies are considered to not be in contact.
+Note It assumes that dt is a factor of the sensor update time-step. In other words, \(dt / dt_sensor = n\) , where \(n\) is a natural number. This is always true if
+the sensor is updated by the physics or the environment stepping time-step and the sensor
+is read by the environment stepping time-step.
+Note
+It assumes that dt is a factor of the sensor update time-step. In other words, \(dt / dt_sensor = n\) , where \(n\) is a natural number. This is always true if
+the sensor is updated by the physics or the environment stepping time-step and the sensor
+is read by the environment stepping time-step.
+dt â The time period since the contract is broken.
+dt â The time period since the contract is broken.
+abs_tol â The absolute tolerance for the comparison.
+abs_tol â The absolute tolerance for the comparison.
+A boolean tensor indicating the bodies that have broken contact within the last dt seconds.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+RuntimeError â If the sensor is not configured to track contact time.
+Memory device for computation.
+Whether the sensor has a debug visualization implemented.
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+Data container for the contact reporting sensor.
+Attributes:
+pos_w Position of the sensor origin in world frame. contact_pos_w Average of the positions of contact points between sensor body and filter prim in world frame. quat_w Orientation of the sensor origin in quaternion (w, x, y, z) in world frame. net_forces_w The net normal contact forces in world frame. net_forces_w_history The net normal contact forces in world frame. force_matrix_w The normal contact forces filtered between the sensor bodies and filtered bodies in world frame. force_matrix_w_history The normal contact forces filtered between the sensor bodies and filtered bodies in world frame. last_air_time Time spent (in s) in the air before the last contact. current_air_time Time spent (in s) in the air since the last detach. last_contact_time Time spent (in s) in contact before the last detach. current_contact_time Time spent (in s) in contact since the last contact.
+pos_w
+Position of the sensor origin in world frame.
+contact_pos_w
+Average of the positions of contact points between sensor body and filter prim in world frame.
+quat_w
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+net_forces_w
+The net normal contact forces in world frame.
+net_forces_w_history
+The net normal contact forces in world frame.
+force_matrix_w
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+force_matrix_w_history
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+last_air_time
+Time spent (in s) in the air before the last contact.
+current_air_time
+Time spent (in s) in the air since the last detach.
+last_contact_time
+Time spent (in s) in contact before the last detach.
+current_contact_time
+Time spent (in s) in contact since the last contact.
+Position of the sensor origin in world frame.
+Shape is (N, 3), where N is the number of sensors.
+Note If the ContactSensorCfg.track_pose is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_pose is False, then this quantity is None.
+Average of the positions of contact points between sensor body and filter prim in world frame.
+Shape is (N, B, M, 3), where N is the number of sensors, B is number of bodies in each sensor
+and M is the number of filtered bodies.
+Collision pairs not in contact will result in NaN.
+Note If the ContactSensorCfg.track_contact_points is False, then this quantity is None. If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is an empty tensor. If the ContactSensorCfg.max_contact_data_per_prim is not specified or less than 1, then this quantity
+will not be calculated.
+Note
+If the ContactSensorCfg.track_contact_points is False, then this quantity is None.
+If the ContactSensorCfg.track_contact_points is False, then this quantity is None.
+If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is an empty tensor.
+If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is an empty tensor.
+If the ContactSensorCfg.max_contact_data_per_prim is not specified or less than 1, then this quantity
+will not be calculated.
+If the ContactSensorCfg.max_contact_data_per_prim is not specified or less than 1, then this quantity
+will not be calculated.
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+Shape is (N, 4), where N is the number of sensors.
+Note If the ContactSensorCfg.track_pose is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_pose is False, then this quantity is None.
+The net normal contact forces in world frame.
+Shape is (N, B, 3), where N is the number of sensors and B is the number of bodies in each sensor.
+Note This quantity is the sum of the normal contact forces acting on the sensor bodies. It must not be confused
+with the total contact forces acting on the sensor bodies (which also includes the tangential forces).
+Note
+This quantity is the sum of the normal contact forces acting on the sensor bodies. It must not be confused
+with the total contact forces acting on the sensor bodies (which also includes the tangential forces).
+The net normal contact forces in world frame.
+Shape is (N, T, B, 3), where N is the number of sensors, T is the configured history length
+and B is the number of bodies in each sensor.
+In the history dimension, the first index is the most recent and the last index is the oldest.
+Note This quantity is the sum of the normal contact forces acting on the sensor bodies. It must not be confused
+with the total contact forces acting on the sensor bodies (which also includes the tangential forces).
+Note
+This quantity is the sum of the normal contact forces acting on the sensor bodies. It must not be confused
+with the total contact forces acting on the sensor bodies (which also includes the tangential forces).
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+Shape is (N, B, M, 3), where N is the number of sensors, B is number of bodies in each sensor
+and M is the number of filtered bodies.
+Note If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is None.
+Note
+If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is None.
+The normal contact forces filtered between the sensor bodies and filtered bodies in world frame.
+Shape is (N, T, B, M, 3), where N is the number of sensors, T is the configured history length,
+B is number of bodies in each sensor and M is the number of filtered bodies.
+In the history dimension, the first index is the most recent and the last index is the oldest.
+Note If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is None.
+Note
+If the ContactSensorCfg.filter_prim_paths_expr is empty, then this quantity is None.
+Time spent (in s) in the air before the last contact.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+Note If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Time spent (in s) in the air since the last detach.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+Note If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Time spent (in s) in contact before the last detach.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+Note If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Time spent (in s) in contact since the last contact.
+Shape is (N, B), where N is the number of sensors and B is the number of bodies in each sensor.
+Note If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Note
+If the ContactSensorCfg.track_air_time is False, then this quantity is None.
+Bases: SensorBaseCfg
+Configuration for the contact sensor.
+Attributes:
+track_pose Whether to track the pose of the sensor's origin. track_contact_points Whether to track the contact point locations. max_contact_data_count_per_prim The maximum number of contacts across all batches of the sensor to keep track of. prim_path Prim path (or expression) to the sensor. update_period Update period of the sensor buffers (in seconds). history_length Number of past frames to store in the sensor buffers. debug_vis Whether to visualize the sensor. track_air_time Whether to track the air/contact time of the bodies (time between contacts). force_threshold The threshold on the norm of the contact force that determines whether two bodies are in collision or not. filter_prim_paths_expr The list of primitive paths (or expressions) to filter contacts with. visualizer_cfg The configuration object for the visualization markers.
+track_pose
+Whether to track the pose of the sensor's origin.
+track_contact_points
+Whether to track the contact point locations.
+max_contact_data_count_per_prim
+The maximum number of contacts across all batches of the sensor to keep track of.
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+track_air_time
+Whether to track the air/contact time of the bodies (time between contacts).
+force_threshold
+The threshold on the norm of the contact force that determines whether two bodies are in collision or not.
+filter_prim_paths_expr
+The list of primitive paths (or expressions) to filter contacts with.
+visualizer_cfg
+The configuration object for the visualization markers.
+Whether to track the pose of the sensorâs origin. Defaults to False.
+Whether to track the contact point locations. Defaults to False.
+The maximum number of contacts across all batches of the sensor to keep track of. Default is 4.
+This parameter sets the total maximum counts of the simulation across all bodies and environments. The total number
+of contacts allowed is max_contact_data_count_per_prim*num_envs*num_sensor_bodies.
+Note If the environment is very contact rich it is suggested to increase this parameter to avoid out of bounds memory
+errors and loss of contact data leading to inaccurate measurements.
+Note
+If the environment is very contact rich it is suggested to increase this parameter to avoid out of bounds memory
+errors and loss of contact data leading to inaccurate measurements.
+Prim path (or expression) to the sensor.
+Note The expression can contain the environment namespace regex {ENV_REGEX_NS} which
+will be replaced with the environment namespace. Example: {ENV_REGEX_NS}/Robot/sensor will be replaced with /World/envs/env_.*/Robot/sensor .
+Note
+The expression can contain the environment namespace regex {ENV_REGEX_NS} which
+will be replaced with the environment namespace.
+Example: {ENV_REGEX_NS}/Robot/sensor will be replaced with /World/envs/env_.*/Robot/sensor .
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+Whether to visualize the sensor. Defaults to False.
+Whether to track the air/contact time of the bodies (time between contacts). Defaults to False.
+The threshold on the norm of the contact force that determines whether two bodies are in collision or not.
+This value is only used for tracking the mode duration (the time in contact or in air),
+if track_air_time is True.
+The list of primitive paths (or expressions) to filter contacts with. Defaults to an empty list, in which case
+no filtering is applied.
+The contact sensor allows reporting contacts between the primitive specified with prim_path and
+other primitives in the scene. For instance, in a scene containing a robot, a ground plane and an object,
+you can obtain individual contact reports of the base of the robot with the ground plane and the object.
+Note The expression in the list can contain the environment namespace regex {ENV_REGEX_NS} which
+will be replaced with the environment namespace. Example: {ENV_REGEX_NS}/Object will be replaced with /World/envs/env_.*/Object .
+Note
+The expression in the list can contain the environment namespace regex {ENV_REGEX_NS} which
+will be replaced with the environment namespace.
+Example: {ENV_REGEX_NS}/Object will be replaced with /World/envs/env_.*/Object .
+Attention The reporting of filtered contacts only works when the sensor primitive prim_path corresponds to a
+single primitive in that environment. If the sensor primitive corresponds to multiple primitives, the
+filtering will not work as expected. Please check ContactSensor for more details.
+If track_contact_points is true, then filter_prim_paths_expr cannot be an empty list!
+Attention
+The reporting of filtered contacts only works when the sensor primitive prim_path corresponds to a
+single primitive in that environment. If the sensor primitive corresponds to multiple primitives, the
+filtering will not work as expected. Please check ContactSensor for more details.
+If track_contact_points is true, then filter_prim_paths_expr cannot be an empty list!
+The configuration object for the visualization markers. Defaults to CONTACT_SENSOR_MARKER_CFG.
+Note This attribute is only used when debug visualization is enabled.
+Note
+This attribute is only used when debug visualization is enabled.
+Frame Transformer # class isaaclab.sensors. FrameTransformer [source] # Bases: SensorBase A sensor for reporting frame transforms. This class provides an interface for reporting the transform of one or more frames (target frames)
+with respect to another frame (source frame). The source frame is specified by the user as a prim path
+( FrameTransformerCfg.prim_path ) and the target frames are specified by the user as a list of
+prim paths ( FrameTransformerCfg.target_frames ). The source frame and target frames are assumed to be rigid bodies. The transform of the target frames
+with respect to the source frame is computed by first extracting the transform of the source frame
+and target frames from the physics engine and then computing the relative transform between the two. Additionally, the user can specify an offset for the source frame and each target frame. This is useful
+for specifying the transform of the desired frame with respect to the bodyâs center of mass, for instance. A common example of using this sensor is to track the position and orientation of the end effector of a
+robotic manipulator. In this case, the source frame would be the body corresponding to the base frame of the
+manipulator, and the target frame would be the body corresponding to the end effector. Since the end-effector is
+typically a fictitious body, the user may need to specify an offset from the end-effector to the body of the
+manipulator. Attributes: cfg The configuration parameters. data Data from the sensor. num_bodies Returns the number of target bodies being tracked. body_names Returns the names of the target bodies being tracked. device Memory device for computation. has_debug_vis_implementation Whether the sensor has a debug visualization implemented. is_initialized Whether the sensor is initialized. num_instances Number of instances of the sensor. Methods: __init__ (cfg) Initializes the frame transformer object. reset ([env_ids]) Resets the sensor internals. find_bodies (name_keys[,Â preserve_order]) Find bodies in the articulation based on the name keys. set_debug_vis (debug_vis) Sets whether to visualize the sensor data. cfg : FrameTransformerCfg # The configuration parameters. __init__ ( cfg : FrameTransformerCfg ) [source] # Initializes the frame transformer object. Parameters : cfg â The configuration parameters. property data : FrameTransformerData # Data from the sensor. This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used. For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation: # update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data property num_bodies : int # Returns the number of target bodies being tracked. Note This is an alias used for consistency with other sensors. Otherwise, we recommend using len(data.target_frame_names) to access the number of target frames. property body_names : list [ str ] # Returns the names of the target bodies being tracked. Note This is an alias used for consistency with other sensors. Otherwise, we recommend using data.target_frame_names to access the target frame names. reset ( env_ids : Sequence [ int ] | None = None ) [source] # Resets the sensor internals. Parameters : env_ids â The sensor ids to reset. Defaults to None. find_bodies ( name_keys : str | Sequence [ str ] , preserve_order : bool = False ) → tuple [ list [ int ] , list [ str ] ] [source] # Find bodies in the articulation based on the name keys. Parameters : name_keys â A regular expression or a list of regular expressions to match the body names. preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False. Returns : A tuple of lists containing the body indices and names. property device : str # Memory device for computation. property has_debug_vis_implementation : bool # Whether the sensor has a debug visualization implemented. property is_initialized : bool # Whether the sensor is initialized. Returns True if the sensor is initialized, False otherwise. property num_instances : int # Number of instances of the sensor. This is equal to the number of sensors per environment multiplied by the number of environments. set_debug_vis ( debug_vis : bool ) → bool # Sets whether to visualize the sensor data. Parameters : debug_vis â Whether to visualize the sensor data. Returns : Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization. class isaaclab.sensors. FrameTransformerData [source] # Data container for the frame transformer sensor. Attributes: target_frame_names Target frame names (this denotes the order in which that frame data is ordered). target_pos_source Position of the target frame(s) relative to source frame. target_quat_source Orientation of the target frame(s) relative to source frame quaternion (w, x, y, z). target_pos_w Position of the target frame(s) after offset (in world frame). target_quat_w Orientation of the target frame(s) after offset (in world frame) quaternion (w, x, y, z). source_pos_w Position of the source frame after offset (in world frame). source_quat_w Orientation of the source frame after offset (in world frame) quaternion (w, x, y, z). target_frame_names : list [ str ] = None # Target frame names (this denotes the order in which that frame data is ordered). The frame names are resolved from the FrameTransformerCfg.FrameCfg.name field.
+This does not necessarily follow the order in which the frames are defined in the config due to
+the regex matching. target_pos_source : torch.Tensor = None # Position of the target frame(s) relative to source frame. Shape is (N, M, 3), where N is the number of environments, and M is the number of target frames. target_quat_source : torch.Tensor = None # Orientation of the target frame(s) relative to source frame quaternion (w, x, y, z). Shape is (N, M, 4), where N is the number of environments, and M is the number of target frames. target_pos_w : torch.Tensor = None # Position of the target frame(s) after offset (in world frame). Shape is (N, M, 3), where N is the number of environments, and M is the number of target frames. target_quat_w : torch.Tensor = None # Orientation of the target frame(s) after offset (in world frame) quaternion (w, x, y, z). Shape is (N, M, 4), where N is the number of environments, and M is the number of target frames. source_pos_w : torch.Tensor = None # Position of the source frame after offset (in world frame). Shape is (N, 3), where N is the number of environments. source_quat_w : torch.Tensor = None # Orientation of the source frame after offset (in world frame) quaternion (w, x, y, z). Shape is (N, 4), where N is the number of environments. class isaaclab.sensors. FrameTransformerCfg [source] # Bases: SensorBaseCfg Configuration for the frame transformer sensor. Classes: FrameCfg Information specific to a coordinate frame. Attributes: update_period Update period of the sensor buffers (in seconds). history_length Number of past frames to store in the sensor buffers. debug_vis Whether to visualize the sensor. prim_path The prim path of the body to transform from (source frame). source_frame_offset The pose offset from the source prim frame. target_frames A list of the target frames. visualizer_cfg The configuration object for the visualization markers. class FrameCfg [source] # Bases: object Information specific to a coordinate frame. Attributes: prim_path The prim path corresponding to a rigid body. name User-defined name for the new coordinate frame. offset The pose offset from the parent prim frame. prim_path : str # The prim path corresponding to a rigid body. This can be a regex pattern to match multiple prims. For example, â/Robot/.*â will match all prims under â/Robotâ. This means that if the source FrameTransformerCfg.prim_path is â/Robot/baseâ, and the target FrameTransformerCfg.FrameCfg.prim_path is â/Robot/.*â,
+then the frame transformer will track the poses of all the prims under â/Robotâ,
+including â/Robot/baseâ (even though this will result in an identity pose w.r.t. the source frame). name : str | None # User-defined name for the new coordinate frame. Defaults to None. If None, then the name is extracted from the leaf of the prim path. offset : OffsetCfg # The pose offset from the parent prim frame. update_period : float # Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step). history_length : int # Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history). debug_vis : bool # Whether to visualize the sensor. Defaults to False. prim_path : str # The prim path of the body to transform from (source frame). source_frame_offset : OffsetCfg # The pose offset from the source prim frame. target_frames : list [ isaaclab.sensors.frame_transformer.frame_transformer_cfg.FrameTransformerCfg.FrameCfg ] # A list of the target frames. This allows a single FrameTransformer to handle multiple target prims. For example, in a quadruped,
+we can use a single FrameTransformer to track each footâs position and orientation in the body
+frame using four frame offsets. visualizer_cfg : VisualizationMarkersCfg # The configuration object for the visualization markers. Defaults to FRAME_MARKER_CFG. Note This attribute is only used when debug visualization is enabled. class isaaclab.sensors. OffsetCfg [source] # The offset pose of one frame relative to another frame. Attributes: pos Translation w.r.t. rot Quaternion rotation (w, x, y, z) w.r.t. pos : tuple [ float , float , float ] # Translation w.r.t. the parent frame. Defaults to (0.0, 0.0, 0.0). rot : tuple [ float , float , float , float ] # Quaternion rotation (w, x, y, z) w.r.t. the parent frame. Defaults to (1.0, 0.0, 0.0, 0.0).
+- [4] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab] (type=tutorial, rel=0.6163015961647034)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html#action-and-observation-noise
+  Content:
+NoiseModelWithAdditiveBiasCfg can be used to sample both uncorrelated noise
+per step as well as correlated noise that is re-sampled at reset time.
+The noise_cfg term specifies the Gaussian distribution that will be sampled at each
+step for all environments. This noise will be added to the corresponding actions and
+observations buffers at every step.
+The bias_noise_cfg term specifies the Gaussian distribution for the correlated noise
+that will be sampled at reset time for the environments being reset. The same noise
+will be applied each step for the remaining of the episode for the environments and
+resampled at the next reset.
+If only per-step noise is desired, GaussianNoiseCfg can be used
+to specify an additive Gaussian distribution that adds the sampled noise to the input buffer.
+@configclass class MyTaskConfig : action_noise_model : GaussianNoiseCfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.05 , operation = "add" )
+@configclass class MyTaskConfig : action_noise_model : GaussianNoiseCfg = GaussianNoiseCfg ( mean = 0.0 , std = 0.05 , operation = "add" )
+
+```
+@configclass
+
+class
+ 
+MyTaskConfig
+:
+
+action_noise_model
+:
+ 
+GaussianNoiseCfg
+ 
+=
+ 
+GaussianNoiseCfg
+(
+mean
+=
+0.0
+,
+ 
+std
+=
+0.05
+,
+ 
+operation
+=
+"add"
+)
+
+```
+- [5] [merged] Tutorial Ros2 Camera Noise [rag_isaacsim] (type=tutorial, rel=0.6433470249176025)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_noise.html
+  Content:
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera Add Noise to Camera # Learning Objectives # In this example, we will: Have a brief introduction regarding adding an augmentation to sensor images Publish image data with noise added Getting Started # Prerequisites Completed the ROS 2 Cameras tutorial. ROS 2 bridge is enabled. Familiarity with omni.replicator concepts. Set the environment variables needed to enable ROS2 messaging in standalone workflow by completing the steps in Using Terminal . Running the Example # In one terminal source your ROS 2 workspace. In another terminal with your ROS 2 environment sourced, run the sample script: ./python.sh standalone_examples/api/isaacsim.ros2.bridge/camera_noise.py After the scene finishes loading, verify that you observe the viewport scanning a warehouse scene counterclockwise. In a new terminal with your ROS environment sourced, open an empty RViz window by running rviz2 on the command line. Add a Image window by clicking on âAddâ on the bottom left. In the pop-up window, under the âBy display typeâ tab, select âImageâ and click âOKâ. A new image window will appear somewhere on your RViz screen, along with a menu item labeled âImageâ in the Display window. Dock the image window somewhere convenient. Expand the Image in the Display menu and change the âImage Topicâ to /rgb_augmented . Verify that a slightly noisy version of the image in Isaac Sim is now showing in the RViz image window. Code Explained # The first step is to set the camera on the render product we want to use for capturing data.
+There are APIs to set the camera on the viewport, but there are also lower level APIs that use the render product prim directly.
+Both achieve the same. Because we are already working with the render product path, we use set_camera_prim_path for illustrative purposes. # grab our render product and directly set the camera prim render_product_path = get_active_viewport () . get_render_product_path () set_camera_prim_path ( render_product_path , CAMERA_STAGE_PATH ) There are several methods for defining an augmentation within a sensor pipeline: C++ OmniGraph node Python OmniGraph node omni.warp kernel numpy kernel The numpy and omni.warp kernel options are demonstrated below to define a basic noise function.
+For brevity there are no out of bounds checks for the color values. # GPU Noise Kernel for illustrative purposes, input is rgba, outputs rgb @wp . kernel def image_gaussian_noise_warp ( data_in : wp . array3d ( dtype = wp . uint8 ), data_out : wp . array3d ( dtype = wp . uint8 ), seed : int , sigma : float = 0.5 ): i , j = wp . tid () dim_i = data_out . shape [ 0 ] dim_j = data_out . shape [ 1 ] pixel_id = i * dim_i + j state_r = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 0 )) state_g = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 1 )) state_b = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 2 )) data_out [ i , j , 0 ] = wp . uint8 ( float ( data_in [ i , j , 0 ]) + ( 255.0 * sigma * wp . randn ( state_r ))) data_out [ i , j , 1 ] = wp . uint8 ( float ( data_in [ i , j , 1 ]) + ( 255.0 * sigma * wp . randn ( state_g ))) data_out [ i , j , 2 ] = wp . uint8 ( float ( data_in [ i , j , 2 ]) + ( 255.0 * sigma * wp . randn ( state_b ))) # CPU noise kernel def image_gaussian_noise_np ( data_in : np . ndarray , seed : int , sigma : float = 25.0 ): np . random . seed ( seed ) return data_in + sigma * np . random . randn ( * data_in . shape ) Either of the two functions can be used with rep.Augmentation.from_function() to define an augmentation. # register new augmented annotator that adds noise to rgba and then outputs to rgb to the ROS publisher can publish # the image_gaussian_noise_warp variable can be replaced with image_gaussian_noise_np to use the cpu version. Ensure to update device to "cpu" if using the cpu version. rep . annotators . register ( name = "rgb_gaussian_noise" , annotator = rep . annotators . augment_compose ( source_annotator = rep . annotators . get ( "rgb" , device = "cuda" ), augmentations = [ rep . annotators . Augmentation . from_function ( image_gaussian_noise_warp , sigma = 0.1 , seed = 1234 , data_out_shape = ( - 1 , - 1 , 3 ) ), ], ), ) Note seed is an optional predefined Replicator Augmentation argument that can be used with both Python and warp functions. If set to None or < 0 , it will use Replicatorâs global seed together with the node identifier to produce a repeatable unique seed. When used with warp kernels, the seed is used to initialize a random number generator that produces a new integer seed value for each warp kernel call. Next, a new writer is created with the new rgb_gaussian_noise annotator and registered. # Create a new writer with the augmented image rep . writers . register_node_writer ( name = f "CustomROS2PublishImage" , node_type_id = "isaacsim.ros2.bridge.ROS2PublishImage" , annotators = [ "rgb_gaussian_noise" , omni . syntheticdata . SyntheticData . NodeConnectionTemplate ( "IsaacReadSimulationTime" , attributes_mapping = { "outputs:simulationTime" : "inputs:timeStamp" } ), ], category = "custom" , ) # Register writer for Replicator telemetry tracking ( rep . WriterRegistry . _default_writers . append ( "CustomROS2PublishImage" ) if "CustomROS2PublishImage" not in rep . WriterRegistry . _default_writers else None ) The CustomROS2PublishImage writer, which uses our new augmented rgb_gaussian_noise annotator, is registered. We can attach the render product to our replicator writer after initializing. This will begin capturing and publishing data to ROS. # Create the new writer and attach to our render product writer = rep . writers . get ( f "CustomROS2PublishImage" ) writer . initialize ( topicName = "rgb_augmented" , frameId = "sim_camera" ) writer . attach ([ render_product_path ]) Summary # This tutorial covered the basics of adding an augmentation to the ROS sensor pipeline and adding noise to the RGB sensor output. Next Steps # Continue on to the next tutorial in our ROS Tutorials series, Publishing Cameraâs Data . previous ROS 2 Cameras next Publishing Cameraâs Data On this page Learning Objectives Getting Started Running the Example Code Explained Summary Next Steps
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera Add Noise to Camera # Learning Objectives # In this example, we will: Have a brief introduction regarding adding an augmentation to sensor images Publish image data with noise added Getting Started # Prerequisites Completed the ROS 2 Cameras tutorial. ROS 2 bridge is enabled. Familiarity with omni.replicator concepts. Set the environment variables needed to enable ROS2 messaging in standalone workflow by completing the steps in Using Terminal . Running the Example # In one terminal source your ROS 2 workspace. In another terminal with your ROS 2 environment sourced, run the sample script: ./python.sh standalone_examples/api/isaacsim.ros2.bridge/camera_noise.py After the scene finishes loading, verify that you observe the viewport scanning a warehouse scene counterclockwise. In a new terminal with your ROS environment sourced, open an empty RViz window by running rviz2 on the command line. Add a Image window by clicking on âAddâ on the bottom left. In the pop-up window, under the âBy display typeâ tab, select âImageâ and click âOKâ. A new image window will appear somewhere on your RViz screen, along with a menu item labeled âImageâ in the Display window. Dock the image window somewhere convenient. Expand the Image in the Display menu and change the âImage Topicâ to /rgb_augmented . Verify that a slightly noisy version of the image in Isaac Sim is now showing in the RViz image window. Code Explained # The first step is to set the camera on the render product we want to use for capturing data.
+There are APIs to set the camera on the viewport, but there are also lower level APIs that use the render product prim directly.
+Both achieve the same. Because we are already working with the render product path, we use set_camera_prim_path for illustrative purposes. # grab our render product and directly set the camera prim render_product_path = get_active_viewport () . get_render_product_path () set_camera_prim_path ( render_product_path , CAMERA_STAGE_PATH ) There are several methods for defining an augmentation within a sensor pipeline: C++ OmniGraph node Python OmniGraph node omni.warp kernel numpy kernel The numpy and omni.warp kernel options are demonstrated below to define a basic noise function.
+For brevity there are no out of bounds checks for the color values. # GPU Noise Kernel for illustrative purposes, input is rgba, outputs rgb @wp . kernel def image_gaussian_noise_warp ( data_in : wp . array3d ( dtype = wp . uint8 ), data_out : wp . array3d ( dtype = wp . uint8 ), seed : int , sigma : float = 0.5 ): i , j = wp . tid () dim_i = data_out . shape [ 0 ] dim_j = data_out . shape [ 1 ] pixel_id = i * dim_i + j state_r = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 0 )) state_g = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 1 )) state_b = wp . rand_init ( seed , pixel_id + ( dim_i * dim_j * 2 )) data_out [ i , j , 0 ] = wp . uint8 ( float ( data_in [ i , j , 0 ]) + ( 255.0 * sigma * wp . randn ( state_r ))) data_out [ i , j , 1 ] = wp . uint8 ( float ( data_in [ i , j , 1 ]) + ( 255.0 * sigma * wp . randn ( state_g ))) data_out [ i , j , 2 ] = wp . uint8 ( float ( data_in [ i , j , 2 ]) + ( 255.0 * sigma * wp . randn ( state_b ))) # CPU noise kernel def image_gaussian_noise_np ( data_in : np . ndarray , seed : int , sigma : float = 25.0 ): np . random . seed ( seed ) return data_in + sigma * np . random . randn ( * data_in . shape ) Either of the two functions can be used with rep.Augmentation.from_function() to define an augmentation. # register new augmented annotator that adds noise to rgba and then outputs to rgb to the ROS publisher can publish # the image_gaussian_noise_warp variable can be replaced with image_gaussian_noise_np to use the cpu version. Ensure to update device to "cpu" if using the cpu version. rep . annotators . register ( name = "rgb_gaussian_noise" , annotator = rep . annotators . augment_compose ( source_annotator = rep . annotators . get ( "rgb" , device = "cuda" ), augmentations = [ rep . annotators . Augmentation . from_function ( image_gaussian_noise_warp , sigma = 0.1 , seed = 1234 , data_out_shape = ( - 1 , - 1 , 3 ) ), ], ), ) Note seed is an optional predefined Replicator Augmentation argument that can be used with both Python and warp functions. If set to None or < 0 , it will use Replicatorâs global seed together with the node identifier to produce a repeatable unique seed. When used with warp kernels, the seed is used to initialize a random number generator that produces a new integer seed value for each warp kernel call. Next, a new writer is created with the new rgb_gaussian_noise annotator and registered. # Create a new writer with the augmented image rep . writers . register_node_writer ( name = f "CustomROS2PublishImage" , node_type_id = "isaacsim.ros2.bridge.ROS2PublishImage" , annotators = [ "rgb_gaussian_noise" , omni . syntheticdata . SyntheticData . NodeConnectionTemplate ( "IsaacReadSimulationTime" , attributes_mapping = { "outputs:simulationTime" : "inputs:timeStamp" } ), ], category = "custom" , ) # Register writer for Replicator telemetry tracking ( rep . WriterRegistry . _default_writers . append ( "CustomROS2PublishImage" ) if "CustomROS2PublishImage" not in rep . WriterRegistry . _default_writers else None ) The CustomROS2PublishImage writer, which uses our new augmented rgb_gaussian_noise annotator, is registered. We can attach the render product to our replicator writer after initializing. This will begin capturing and publishing data to ROS. # Create the new writer and attach to our render product writer = rep . writers . get ( f "CustomROS2PublishImage" ) writer . initialize ( topicName = "rgb_augmented" , frameId = "sim_camera" ) writer . attach ([ render_product_path ]) Summary # This tutorial covered the basics of adding an augmentation to the ROS sensor pipeline and adding noise to the RGB sensor output. Next Steps # Continue on to the next tutorial in our ROS Tutorials series, Publishing Cameraâs Data . previous ROS 2 Cameras next Publishing Cameraâs Data
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+ROS 2 ROS 2 Tutorials (Linux and Windows) Add Noise to Camera
+- [6] [merged] Isaacsim Sensors Camera [rag_isaacsim] (type=reference, rel=0.627838134765625)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_camera.html
+  Content:
+Sensors Camera Sensors Camera Sensors # Cameras are modeled using the Camera USD prim type. Camera data is acquired from camera prims using render products, which can be created by multiple different extensions in Omniverse,
+including the omni.replicator extension. Note Isaac Sim camera functionality is based on Omniverse cameras . GUI # Creating and Modifying a Camera # Create a cube by selecting Create > Shape > Cube and change its location and scale through the property panel as indicated in the screenshot below. Create a camera prim by selecting Create > Camera and then select it from the stage window to view its field of view as indicated below. To render the frames from the camera, switch the default viewport (which is a render product itself) to the camera prim that you just created.
+Select the video icon at the top of the viewport window and then select the camera prim you just created under the Cameras menu. Standalone Python # There are multiple ways to retrieve data from a render product attached to a camera prim in Isaac Sim. One method is the Camera class
+under the isaacsim.sensors.camera extension. You can run an example using the Camera class using ./python.sh standalone_examples/api/isaacsim.sensors.camera/camera.py .
+The code in that example is provided below, for reference. 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ({ "headless" : False }) 4 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.sensors.camera import Camera 7 from isaacsim.core.api import World 8 import isaacsim.core.utils.numpy.rotations as rot_utils 9 import numpy as np 10 import matplotlib.pyplot as plt 11 12 13 my_world = World ( stage_units_in_meters = 1.0 ) 14 15 cube_2 = my_world . scene . add ( 16 DynamicCuboid ( 17 prim_path = "/new_cube_2" , 18 name = "cube_1" , 19 position = np . array ([ 5.0 , 3 , 1.0 ]), 20 scale = np . array ([ 0.6 , 0.5 , 0.2 ]), 21 size = 1.0 , 22 color = np . array ([ 255 , 0 , 0 ]), 23 ) 24 ) 25 26 cube_3 = my_world . scene . add ( 27 DynamicCuboid ( 28 prim_path = "/new_cube_3" , 29 name = "cube_2" , 30 position = np . array ([ - 5 , 1 , 3.0 ]), 31 scale = np . array ([ 0.1 , 0.1 , 0.1 ]), 32 size = 1.0 , 33 color = np . array ([ 0 , 0 , 255 ]), 34 linear_velocity = np . array ([ 0 , 0 , 0.4 ]), 35 ) 36 ) 37 38 camera = Camera ( 39 prim_path = "/World/camera" , 40 position = np . array ([ 0.0 , 0.0 , 25.0 ]), 41 frequency = 20 , 42 resolution = ( 256 , 256 ), 43 orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), 44 ) 45 46 my_world . scene . add_default_ground_plane () 47 my_world . reset () 48 camera . initialize () 49 50 i = 0 51 camera . add_motion_vectors_to_frame () 52 53 while simulation_app . is_running (): 54 my_world . step ( render = True ) 55 print ( camera . get_current_frame ()) 56 if i == 100 : 57 points_2d = camera . get_image_coords_from_world_points ( 58 np . array ([ cube_3 . get_world_pose ()[ 0 ], cube_2 . get_world_pose ()[ 0 ]]) 59 ) 60 points_3d = camera . get_world_points_from_image_coords ( points_2d , np . array ([ 24.94 , 24.9 ])) 61 print ( points_2d ) 62 print ( points_3d ) 63 imgplot = plt . imshow ( camera . get_rgba ()[:, :, : 3 ]) 64 plt . show () 65 print ( camera . get_current_frame ()[ "motion_vectors" ]) 66 if my_world . is_playing (): 67 if my_world . current_time_step_index == 0 : 68 my_world . reset () 69 i += 1 70 71 72 simulation_app . close () Calibration and Camera Lens Distortion Models # Omniverse cameras support a variety of lens distortion models, described here .
+The isaacsim.sensors.camera.Camera class includes APIs to set lens distortion parameters for each Omniverse camera lens distortion model. Calibration toolkits like OpenCV normally provide the calibration parameters as an intrinsic matrix and distortion coefficients. Omniverse includes native renderer support for the OpenCV pinhole and
+OpenCV fisheye lens distortion models. Isaac Sim provides two standalone examples demonstrating the use of the Camera class with OpenCV lens distortion models,
+located at standalone_examples/api/isaacsim.sensors.camera/camera_opencv_pinhole.py and standalone_examples/api/isaacsim.sensors.camera/camera_opencv_fisheye.py . Portions of these examples are repeated below for reference, and can be run using using Script Editor , opened from Window > Script Editor . Note Previously, the Camera class included APIs to approximate OpenCV pinhole and fisheye models distortion parameters by setting coefficients for the fisheyePolynomial distortion model. Now that OpenCV lens distortion models are natively supported, those APIs have been deprecated. Omniverse RTX Camera Projection Attributes have been deprecated as of Isaac Sim 5.0, in favor of the OmniLensDistortion schemata . The deprecated attributes are still visible in the UI in the Fisheye Lens panel when selecting a Camera prim, but will be ignored if the you have set an OmniLensDistortion schema instead. Follow the instructions in âHow To Add Schemata to Camerasâ to see how to update Camera prim attributes for the new schemata in the UI. OpenCV Fisheye # import isaacsim.core.utils.numpy.rotations as rot_utils import numpy as np from isaacsim.core.api import World from isaacsim.core.api.objects import DynamicCuboid from isaacsim.core.utils.stage import add_reference_to_stage from isaacsim.sensors.camera import Camera from isaacsim.storage.native import get_assets_root_path from PIL import Image , ImageDraw # Desired image resolution, camera intrinsics matrix, and distortion coefficients width , height = 1920 , 1200 camera_matrix = [[ 455.8 , 0.0 , 943.8 ], [ 0.0 , 454.7 , 602.3 ], [ 0.0 , 0.0 , 1.0 ]] distortion_coefficients = [ 0.05 , 0.01 , - 0.003 , - 0.0005 ] # Camera sensor size and optical path parameters. These parameters are not the part of the # OpenCV camera model, but they are nessesary to simulate the depth of field effect. # # Note: To disable the depth of field effect, set the f_stop to 0.0. This is useful for debugging. # Set pixel size (microns) pixel_size = 3 # Set f-number, the ratio of the lens focal length to the diameter of the entrance pupil (unitless) f_stop = 1.8 # Set focus distance (meters) - chosen as distance from camera to cube focus_distance = 1.5 # Add a ground plane to the scene usd_path = get_assets_root_path () + "/Isaac/Environments/Grid/default_environment.usd" add_reference_to_stage ( usd_path = usd_path , prim_path = "/ground_plane" ) # Add some cubes and a Camera to the scene cube_1 = DynamicCuboid ( prim_path = "/new_cube_1" , name = "cube_1" , position = np . array ([ 0 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 255 , 0 , 0 ]), ) cube_2 = DynamicCuboid ( prim_path = "/new_cube_2" , name = "cube_2" , position = np . array ([ 2 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 0 , 255 , 0 ]), ) cube_3 = DynamicCuboid ( prim_path = "/new_cube_3" , name = "cube_3" , position = np . array ([ 0 , 4 , 1 ]), scale = np . array ([ 2.0 , 2.0 , 2.0 ]), size = 1.0 , color = np . array ([ 0 , 0 , 255 ]), ) camera = Camera ( prim_path = "/World/camera" , position = np . array ([ 0.0 , 0.0 , 2.0 ]), # 1 meter away from the side of the cube frequency = 30 , resolution = ( width , height ), orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), ) camera . initialize () # Calculate the focal length and aperture size from the camera matrix (( fx , _ , cx ), ( _ , fy , cy ), ( _ , _ , _ )) = camera_matrix # fx, fy are in pixels, cx, cy are in pixels horizontal_aperture = pixel_size * width * 1e-6 # convert to meters vertical_aperture = pixel_size * height * 1e-6 # convert to meters focal_length_x = pixel_size * fx * 1e-6 # convert to meters focal_length_y = pixel_size * fy * 1e-6 # convert to meters focal_length = ( focal_length_x + focal_length_y ) / 2 # convert to meters # Set the camera parameters, note the unit conversion between Isaac Sim sensor and Kit camera . set_focal_length ( focal_length ) camera . set_focus_distance ( focus_distance ) camera . set_lens_aperture ( f_stop ) camera . set_horizontal_aperture ( horizontal_aperture ) camera . set_vertical_aperture ( vertical_aperture ) camera . set_clipping_range ( 0.05 , 1.0e5 ) # Set the distortion coefficients camera . set_opencv_fisheye_properties ( cx = cx , cy = cy , fx = fx , fy = fy , fisheye = distortion_coefficients ) After running the snippet above and setting the viewport to the newly-created camera, validate that you see an image like the one below. OpenCV Pinhole # import isaacsim.core.utils.numpy.rotations as rot_utils import numpy as np from isaacsim.core.api import World from isaacsim.core.api.objects import DynamicCuboid from isaacsim.core.utils.stage import add_reference_to_stage from isaacsim.sensors.camera import Camera from isaacsim.storage.native import get_assets_root_path from PIL import Image , ImageDraw # Desired image resolution, camera intrinsics matrix, and distortion coefficients width , height = 1920 , 1200 camera_matrix = [[ 958.8 , 0.0 , 957.8 ], [ 0.0 , 956.7 , 589.5 ], [ 0.0 , 0.0 , 1.0 ]] distortion_coefficients = [ 0.14 , - 0.03 , - 0.0002 , - 0.00003 , 0.009 , 0.5 , - 0.07 , 0.017 ] # Camera sensor size and optical path parameters. These parameters are not the part of the # OpenCV camera model, but they are nessesary to simulate the depth of field effect. # # Note: To disable the depth of field effect, set the f_stop to 0.0. This is useful for debugging. # Set pixel size (microns) pixel_size = 3 # Set f-number, the ratio of the lens focal length to the diameter of the entrance pupil (unitless) f_stop = 1.8 # Set focus distance (meters) - chosen as distance from camera to cube focus_distance = 1.5 # Add a ground plane to the scene usd_path = get_assets_root_path () + "/Isaac/Environments/Grid/default_environment.usd" add_reference_to_stage ( usd_path = usd_path , prim_path = "/ground_plane" ) # Add some cubes and a Camera to the scene cube_1 = DynamicCuboid ( prim_path = "/new_cube_1" , name = "cube_1" , position = np . array ([ 0 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 255 , 0 , 0 ]), ) cube_2 = DynamicCuboid ( prim_path = "/new_cube_2" , name = "cube_2" , position = np . array ([ 2 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 0 , 255 , 0 ]), ) cube_3 = DynamicCuboid ( prim_path = "/new_cube_3" , name = "cube_3" , position = np . array ([ 0 , 4 , 1 ]), scale = np . array ([ 2.0 , 2.0 , 2.0 ]), size = 1.0 , color = np . array ([ 0 , 0 , 255 ]), ) camera = Camera ( prim_path = "/World/camera" , position = np . array ([ 0.0 , 0.0 , 2.0 ]), # 1 meter away from the side of the cube frequency = 30 , resolution = ( width , height ), orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), ) camera . initialize () # Calculate the focal length and aperture size from the camera matrix (( fx , _ , cx ), ( _ , fy , cy ), ( _ , _ , _ )) = camera_matrix # fx, fy are in pixels, cx, cy are in pixels horizontal_aperture = pixel_size * width * 1e-6 # convert to meters vertical_aperture = pixel_size * height * 1e-6 # convert to meters focal_length_x = pixel_size * fx * 1e-6 # convert to meters focal_length_y = pixel_size * fy * 1e-6 # convert to meters focal_length = ( focal_length_x + focal_length_y ) / 2 # convert to meters # Set the camera parameters, note the unit conversion between Isaac Sim sensor and Kit camera . set_focal_length ( focal_length ) camera . set_focus_distance ( focus_distance ) camera . set_lens_aperture ( f_stop ) camera . set_horizontal_aperture ( horizontal_aperture ) camera . set_vertical_aperture ( vertical_aperture ) camera . set_clipping_range ( 0.05 , 1.0e5 ) # Set the distortion coefficients camera . set_opencv_pinhole_properties ( cx = cx , cy = cy , fx = fx , fy = fy , pinhole = distortion_coefficients ) After running the snippet above and setting the viewport to the newly-created camera, you should see an image like the one below. Extrinsic Calibration # Extrinsic calibration parameters are normally provided by the calibration toolkits in a form of a transformation matrix. The convention between the axis and rotation order is important and it varies between the toolkits. To set the extrinsic parameters for the individual camera sensor, use the following example to convert the transformation matrix from the calibration toolkit to the Isaac Sim units: 1 import numpy as np 2 import isaacsim.core.utils.numpy.rotations as rot_utils # convenience functions for quaternion operations 3 4 dX , dY , dZ = ... # Extrinsics translation vector from the calibration toolkit 5 rW , rX , rY , rZ = # Note the order of the rotation parameters, it depends on the toolkit 6 7 Camera ( 8 prim_path = "/rig/camera_color" , 9 position = np . array ([ - dZ , dX , dY ]) # Note, translation in the local frame of the prim 10 orientation = np . array ([ rW , - rZ , rX , rY ]) # quaternion orientation in the world/ local frame of the prim 11 # (depends if translation or position is specified) 12 ) As an alternative, the camera sensor can be attached to a prim. In that case, the camera sensor will inherit the position and orientation from the prim. 1 import isaacsim.core.utils.prims as prim_utils 2 3 camera_prim = prim_utils . create_prim ( 4 name , 5 "Xform" , 6 translation = ... 7 orientation = ... 8 ) 9 10 camera = Camera ( 11 prim_path = f " { name } /camera" , 12 ... 13 ) Creating Camera Sensor Rigs # The camera sensor rig is a collection of camera sensors that are attached to a single prim. It can be assembled from the individual sensors, that are either created manually or derived from the calibration parameters. This will be a short discussion on how we created a digital twin of the IntelÂ® RealSenseâ¢ Depth Camera D455. The USD for the camera can be found in the content folder as: `/Isaac/Sensors/Intel/RealSense/rsd455.usd . There are three visual sensors, and one IMU sensor on the RealSense. Their placement relative to the camera origin was taken from the layout diagram in
+the TechSpec document from Intelâs web site . Most camera parameters were also found in the TechSpec, for example, the USD parameter fStop is the denominator of the F Number from the TechSpec; the focalLength is the Focal Length, and the ftheatMaxFov is the Diagonal Field of View. However, some parameters, like the focusDistance were estimated by comparing real output and informed guesses. The horizontalAperture and verticalAperture in that example are derived from the technical specification. From the TechSpec, the left, right, and color sensors are listed as a OmniVision Technologies OV9782, and
+the Tech Spec for that sensor lists the image area as 3896 x 2453 Âµm. We used that as the aperture sizes. The resolution for the depth and color cameras are 1280 x 800, but itâs up to you to attach a render product of that size to the outputs. The Pseudo Depth camera is a stand in for the depth image created by the cameraâs firmware. We donât attempt to copy the algorithms that create the image from stereo, but the Camera_Pseudo_Depth component
+is a convenience camera that can return the scene depth as seen from that camera position between the left and right stereo cameras. It would be more accurate to create a depth image from stereo, and if
+the same algorithm that is used in the RealSense was used then the same results (including artifacts) would be produced. Exposing the Pre-ISP Camera Pipeline # The omni.sensors.nv.camera extension simulates the camera sensor and image signal processor (ISP) pipeline . Isaac Sim 5.1 now includes a standalone example demonstrating how to render and save output from each step of the pre-ISP camera pipeline, including color correction, CFA encoding, and companding, for users who
+would like to test their own ISP using images rendered in Omniverse, or compare the output of their ISP with the output of the Omniverse simulatedISP. Refer to the extension documentation for more details on the camera pipeline. Run the example via: ./ python . sh standalone_examples / api / isaacsim . sensors . camera / camera_pre_isp_pipeline . py -- draw - output The example will render and save output from three pre-ISP steps, by default in the pre_isp_camera_pipeline_outputs directory. The HDR buffer, raw sensor output, and ISP output from the example are shown below: Camera Inspector Extension # The Camera Inspector Extension allows you to: Create multiple viewports for each camera Check camera coverage Get and set camera poses in the desired frames Launching Extension # To open the Camera Inspector extension: Go to the Menu Bar. Select Tools > Sensors > Camera Inspector . After launching the extension, verify that you can see your camera in the dropdown. When adding a new camera, you must click the Refresh button to ensure that the extension finds this new camera. Select the camera you want to inspect. Camera State Textbox # The Camera State textbox near the top of the extension provides a convenient way to copy the position and orientation of your camera directly into code.
+Click the copy icon on the right of the textbox to copy to your clipboard. Creating a Viewport # With the camera selected, you can create a new viewport for your camera. Click on the Create Viewport button to the right of the camera dropdown menu. By default, this creates a new viewport and assigns the current selected Camera to it. Assign different cameras to different viewports using the two dropdown menus and buttons in the extension: After launching your viewport, you can change the resolution using the menu in the top left and going to Viewport . Note When changing the resolution, Omniverse Kit only supports square pixels. This means that the resolution aspect ratio must be the same as the aperture ratio. previous Sensors next Depth Sensors On this page GUI Creating and Modifying a Camera Standalone Python Calibration and Camera Lens Distortion Models OpenCV Fisheye OpenCV Pinhole Extrinsic Calibration Creating Camera Sensor Rigs Exposing the Pre-ISP Camera Pipeline Camera Inspector Extension Launching Extension Camera State Textbox Creating a Viewport
+Sensors Camera Sensors Camera Sensors # Cameras are modeled using the Camera USD prim type. Camera data is acquired from camera prims using render products, which can be created by multiple different extensions in Omniverse,
+including the omni.replicator extension. Note Isaac Sim camera functionality is based on Omniverse cameras . GUI # Creating and Modifying a Camera # Create a cube by selecting Create > Shape > Cube and change its location and scale through the property panel as indicated in the screenshot below. Create a camera prim by selecting Create > Camera and then select it from the stage window to view its field of view as indicated below. To render the frames from the camera, switch the default viewport (which is a render product itself) to the camera prim that you just created.
+Select the video icon at the top of the viewport window and then select the camera prim you just created under the Cameras menu. Standalone Python # There are multiple ways to retrieve data from a render product attached to a camera prim in Isaac Sim. One method is the Camera class
+under the isaacsim.sensors.camera extension. You can run an example using the Camera class using ./python.sh standalone_examples/api/isaacsim.sensors.camera/camera.py .
+The code in that example is provided below, for reference. 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ({ "headless" : False }) 4 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.sensors.camera import Camera 7 from isaacsim.core.api import World 8 import isaacsim.core.utils.numpy.rotations as rot_utils 9 import numpy as np 10 import matplotlib.pyplot as plt 11 12 13 my_world = World ( stage_units_in_meters = 1.0 ) 14 15 cube_2 = my_world . scene . add ( 16 DynamicCuboid ( 17 prim_path = "/new_cube_2" , 18 name = "cube_1" , 19 position = np . array ([ 5.0 , 3 , 1.0 ]), 20 scale = np . array ([ 0.6 , 0.5 , 0.2 ]), 21 size = 1.0 , 22 color = np . array ([ 255 , 0 , 0 ]), 23 ) 24 ) 25 26 cube_3 = my_world . scene . add ( 27 DynamicCuboid ( 28 prim_path = "/new_cube_3" , 29 name = "cube_2" , 30 position = np . array ([ - 5 , 1 , 3.0 ]), 31 scale = np . array ([ 0.1 , 0.1 , 0.1 ]), 32 size = 1.0 , 33 color = np . array ([ 0 , 0 , 255 ]), 34 linear_velocity = np . array ([ 0 , 0 , 0.4 ]), 35 ) 36 ) 37 38 camera = Camera ( 39 prim_path = "/World/camera" , 40 position = np . array ([ 0.0 , 0.0 , 25.0 ]), 41 frequency = 20 , 42 resolution = ( 256 , 256 ), 43 orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), 44 ) 45 46 my_world . scene . add_default_ground_plane () 47 my_world . reset () 48 camera . initialize () 49 50 i = 0 51 camera . add_motion_vectors_to_frame () 52 53 while simulation_app . is_running (): 54 my_world . step ( render = True ) 55 print ( camera . get_current_frame ()) 56 if i == 100 : 57 points_2d = camera . get_image_coords_from_world_points ( 58 np . array ([ cube_3 . get_world_pose ()[ 0 ], cube_2 . get_world_pose ()[ 0 ]]) 59 ) 60 points_3d = camera . get_world_points_from_image_coords ( points_2d , np . array ([ 24.94 , 24.9 ])) 61 print ( points_2d ) 62 print ( points_3d ) 63 imgplot = plt . imshow ( camera . get_rgba ()[:, :, : 3 ]) 64 plt . show () 65 print ( camera . get_current_frame ()[ "motion_vectors" ]) 66 if my_world . is_playing (): 67 if my_world . current_time_step_index == 0 : 68 my_world . reset () 69 i += 1 70 71 72 simulation_app . close () Calibration and Camera Lens Distortion Models # Omniverse cameras support a variety of lens distortion models, described here .
+The isaacsim.sensors.camera.Camera class includes APIs to set lens distortion parameters for each Omniverse camera lens distortion model. Calibration toolkits like OpenCV normally provide the calibration parameters as an intrinsic matrix and distortion coefficients. Omniverse includes native renderer support for the OpenCV pinhole and
+OpenCV fisheye lens distortion models. Isaac Sim provides two standalone examples demonstrating the use of the Camera class with OpenCV lens distortion models,
+located at standalone_examples/api/isaacsim.sensors.camera/camera_opencv_pinhole.py and standalone_examples/api/isaacsim.sensors.camera/camera_opencv_fisheye.py . Portions of these examples are repeated below for reference, and can be run using using Script Editor , opened from Window > Script Editor . Note Previously, the Camera class included APIs to approximate OpenCV pinhole and fisheye models distortion parameters by setting coefficients for the fisheyePolynomial distortion model. Now that OpenCV lens distortion models are natively supported, those APIs have been deprecated. Omniverse RTX Camera Projection Attributes have been deprecated as of Isaac Sim 5.0, in favor of the OmniLensDistortion schemata . The deprecated attributes are still visible in the UI in the Fisheye Lens panel when selecting a Camera prim, but will be ignored if the you have set an OmniLensDistortion schema instead. Follow the instructions in âHow To Add Schemata to Camerasâ to see how to update Camera prim attributes for the new schemata in the UI. OpenCV Fisheye # import isaacsim.core.utils.numpy.rotations as rot_utils import numpy as np from isaacsim.core.api import World from isaacsim.core.api.objects import DynamicCuboid from isaacsim.core.utils.stage import add_reference_to_stage from isaacsim.sensors.camera import Camera from isaacsim.storage.native import get_assets_root_path from PIL import Image , ImageDraw # Desired image resolution, camera intrinsics matrix, and distortion coefficients width , height = 1920 , 1200 camera_matrix = [[ 455.8 , 0.0 , 943.8 ], [ 0.0 , 454.7 , 602.3 ], [ 0.0 , 0.0 , 1.0 ]] distortion_coefficients = [ 0.05 , 0.01 , - 0.003 , - 0.0005 ] # Camera sensor size and optical path parameters. These parameters are not the part of the # OpenCV camera model, but they are nessesary to simulate the depth of field effect. # # Note: To disable the depth of field effect, set the f_stop to 0.0. This is useful for debugging. # Set pixel size (microns) pixel_size = 3 # Set f-number, the ratio of the lens focal length to the diameter of the entrance pupil (unitless) f_stop = 1.8 # Set focus distance (meters) - chosen as distance from camera to cube focus_distance = 1.5 # Add a ground plane to the scene usd_path = get_assets_root_path () + "/Isaac/Environments/Grid/default_environment.usd" add_reference_to_stage ( usd_path = usd_path , prim_path = "/ground_plane" ) # Add some cubes and a Camera to the scene cube_1 = DynamicCuboid ( prim_path = "/new_cube_1" , name = "cube_1" , position = np . array ([ 0 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 255 , 0 , 0 ]), ) cube_2 = DynamicCuboid ( prim_path = "/new_cube_2" , name = "cube_2" , position = np . array ([ 2 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 0 , 255 , 0 ]), ) cube_3 = DynamicCuboid ( prim_path = "/new_cube_3" , name = "cube_3" , position = np . array ([ 0 , 4 , 1 ]), scale = np . array ([ 2.0 , 2.0 , 2.0 ]), size = 1.0 , color = np . array ([ 0 , 0 , 255 ]), ) camera = Camera ( prim_path = "/World/camera" , position = np . array ([ 0.0 , 0.0 , 2.0 ]), # 1 meter away from the side of the cube frequency = 30 , resolution = ( width , height ), orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), ) camera . initialize () # Calculate the focal length and aperture size from the camera matrix (( fx , _ , cx ), ( _ , fy , cy ), ( _ , _ , _ )) = camera_matrix # fx, fy are in pixels, cx, cy are in pixels horizontal_aperture = pixel_size * width * 1e-6 # convert to meters vertical_aperture = pixel_size * height * 1e-6 # convert to meters focal_length_x = pixel_size * fx * 1e-6 # convert to meters focal_length_y = pixel_size * fy * 1e-6 # convert to meters focal_length = ( focal_length_x + focal_length_y ) / 2 # convert to meters # Set the camera parameters, note the unit conversion between Isaac Sim sensor and Kit camera . set_focal_length ( focal_length ) camera . set_focus_distance ( focus_distance ) camera . set_lens_aperture ( f_stop ) camera . set_horizontal_aperture ( horizontal_aperture ) camera . set_vertical_aperture ( vertical_aperture ) camera . set_clipping_range ( 0.05 , 1.0e5 ) # Set the distortion coefficients camera . set_opencv_fisheye_properties ( cx = cx , cy = cy , fx = fx , fy = fy , fisheye = distortion_coefficients ) After running the snippet above and setting the viewport to the newly-created camera, validate that you see an image like the one below. OpenCV Pinhole # import isaacsim.core.utils.numpy.rotations as rot_utils import numpy as np from isaacsim.core.api import World from isaacsim.core.api.objects import DynamicCuboid from isaacsim.core.utils.stage import add_reference_to_stage from isaacsim.sensors.camera import Camera from isaacsim.storage.native import get_assets_root_path from PIL import Image , ImageDraw # Desired image resolution, camera intrinsics matrix, and distortion coefficients width , height = 1920 , 1200 camera_matrix = [[ 958.8 , 0.0 , 957.8 ], [ 0.0 , 956.7 , 589.5 ], [ 0.0 , 0.0 , 1.0 ]] distortion_coefficients = [ 0.14 , - 0.03 , - 0.0002 , - 0.00003 , 0.009 , 0.5 , - 0.07 , 0.017 ] # Camera sensor size and optical path parameters. These parameters are not the part of the # OpenCV camera model, but they are nessesary to simulate the depth of field effect. # # Note: To disable the depth of field effect, set the f_stop to 0.0. This is useful for debugging. # Set pixel size (microns) pixel_size = 3 # Set f-number, the ratio of the lens focal length to the diameter of the entrance pupil (unitless) f_stop = 1.8 # Set focus distance (meters) - chosen as distance from camera to cube focus_distance = 1.5 # Add a ground plane to the scene usd_path = get_assets_root_path () + "/Isaac/Environments/Grid/default_environment.usd" add_reference_to_stage ( usd_path = usd_path , prim_path = "/ground_plane" ) # Add some cubes and a Camera to the scene cube_1 = DynamicCuboid ( prim_path = "/new_cube_1" , name = "cube_1" , position = np . array ([ 0 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 255 , 0 , 0 ]), ) cube_2 = DynamicCuboid ( prim_path = "/new_cube_2" , name = "cube_2" , position = np . array ([ 2 , 0 , 0.5 ]), scale = np . array ([ 1.0 , 1.0 , 1.0 ]), size = 1.0 , color = np . array ([ 0 , 255 , 0 ]), ) cube_3 = DynamicCuboid ( prim_path = "/new_cube_3" , name = "cube_3" , position = np . array ([ 0 , 4 , 1 ]), scale = np . array ([ 2.0 , 2.0 , 2.0 ]), size = 1.0 , color = np . array ([ 0 , 0 , 255 ]), ) camera = Camera ( prim_path = "/World/camera" , position = np . array ([ 0.0 , 0.0 , 2.0 ]), # 1 meter away from the side of the cube frequency = 30 , resolution = ( width , height ), orientation = rot_utils . euler_angles_to_quats ( np . array ([ 0 , 90 , 0 ]), degrees = True ), ) camera . initialize () # Calculate the focal length and aperture size from the camera matrix (( fx , _ , cx ), ( _ , fy , cy ), ( _ , _ , _ )) = camera_matrix # fx, fy are in pixels, cx, cy are in pixels horizontal_aperture = pixel_size * width * 1e-6 # convert to meters vertical_aperture = pixel_size * height * 1e-6 # convert to meters focal_length_x = pixel_size * fx * 1e-6 # convert to meters focal_length_y = pixel_size * fy * 1e-6 # convert to meters focal_length = ( focal_length_x + focal_length_y ) / 2 # convert to meters # Set the camera parameters, note the unit conversion between Isaac Sim sensor and Kit camera . set_focal_length ( focal_length ) camera . set_focus_distance ( focus_distance ) camera . set_lens_aperture ( f_stop ) camera . set_horizontal_aperture ( horizontal_aperture ) camera . set_vertical_aperture ( vertical_aperture ) camera . set_clipping_range ( 0.05 , 1.0e5 ) # Set the distortion coefficients camera . set_opencv_pinhole_properties ( cx = cx , cy = cy , fx = fx , fy = fy , pinhole = distortion_coefficients ) After running the snippet above and setting the viewport to the newly-created camera, you should see an image like the one below. Extrinsic Calibration # Extrinsic calibration parameters are normally provided by the calibration toolkits in a form of a transformation matrix. The convention between the axis and rotation order is important and it varies between the toolkits. To set the extrinsic parameters for the individual camera sensor, use the following example to convert the transformation matrix from the calibration toolkit to the Isaac Sim units: 1 import numpy as np 2 import isaacsim.core.utils.numpy.rotations as rot_utils # convenience functions for quaternion operations 3 4 dX , dY , dZ = ... # Extrinsics translation vector from the calibration toolkit 5 rW , rX , rY , rZ = # Note the order of the rotation parameters, it depends on the toolkit 6 7 Camera ( 8 prim_path = "/rig/camera_color" , 9 position = np . array ([ - dZ , dX , dY ]) # Note, translation in the local frame of the prim 10 orientation = np . array ([ rW , - rZ , rX , rY ]) # quaternion orientation in the world/ local frame of the prim 11 # (depends if translation or position is specified) 12 ) As an alternative, the camera sensor can be attached to a prim. In that case, the camera sensor will inherit the position and orientation from the prim. 1 import isaacsim.core.utils.prims as prim_utils 2 3 camera_prim = prim_utils . create_prim ( 4 name , 5 "Xform" , 6 translation = ... 7 orientation = ... 8 ) 9 10 camera = Camera ( 11 prim_path = f " { name } /camera" , 12 ... 13 ) Creating Camera Sensor Rigs # The camera sensor rig is a collection of camera sensors that are attached to a single prim. It can be assembled from the individual sensors, that are either created manually or derived from the calibration parameters. This will be a short discussion on how we created a digital twin of the IntelÂ® RealSenseâ¢ Depth Camera D455. The USD for the camera can be found in the content folder as: `/Isaac/Sensors/Intel/RealSense/rsd455.usd . There are three visual sensors, and one IMU sensor on the RealSense. Their placement relative to the camera origin was taken from the layout diagram in
+the TechSpec document from Intelâs web site . Most camera parameters were also found in the TechSpec, for example, the USD parameter fStop is the denominator of the F Number from the TechSpec; the focalLength is the Focal Length, and the ftheatMaxFov is the Diagonal Field of View. However, some parameters, like the focusDistance were estimated by comparing real output and informed guesses. The horizontalAperture and verticalAperture in that example are derived from the technical specification. From the TechSpec, the left, right, and color sensors are listed as a OmniVision Technologies OV9782, and
+the Tech Spec for that sensor lists the image area as 3896 x 2453 Âµm. We used that as the aperture sizes. The resolution for the depth and color cameras are 1280 x 800, but itâs up to you to attach a render product of that size to the outputs. The Pseudo Depth camera is a stand in for the depth image created by the cameraâs firmware. We donât attempt to copy the algorithms that create the image from stereo, but the Camera_Pseudo_Depth component
+is a convenience camera that can return the scene depth as seen from that camera position between the left and right stereo cameras. It would be more accurate to create a depth image from stereo, and if
+the same algorithm that is used in the RealSense was used then the same results (including artifacts) would be produced. Exposing the Pre-ISP Camera Pipeline # The omni.sensors.nv.camera extension simulates the camera sensor and image signal processor (ISP) pipeline . Isaac Sim 5.1 now includes a standalone example demonstrating how to render and save output from each step of the pre-ISP camera pipeline, including color correction, CFA encoding, and companding, for users who
+would like to test their own ISP using images rendered in Omniverse, or compare the output of their ISP with the output of the Omniverse simulatedISP. Refer to the extension documentation for more details on the camera pipeline. Run the example via: ./ python . sh standalone_examples / api / isaacsim . sensors . camera / camera_pre_isp_pipeline . py -- draw - output The example will render and save output from three pre-ISP steps, by default in the pre_isp_camera_pipeline_outputs directory. The HDR buffer, raw sensor output, and ISP output from the example are shown below: Camera Inspector Extension # The Camera Inspector Extension allows you to: Create multiple viewports for each camera Check camera coverage Get and set camera poses in the desired frames Launching Extension # To open the Camera Inspector extension: Go to the Menu Bar. Select Tools > Sensors > Camera Inspector . After launching the extension, verify that you can see your camera in the dropdown. When adding a new camera, you must click the Refresh button to ensure that the extension finds this new camera. Select the camera you want to inspect. Camera State Textbox # The Camera State textbox near the top of the extension provides a convenient way to copy the position and orientation of your camera directly into code.
+Click the copy icon on the right of the textbox to copy to your clipboard. Creating a Viewport # With the camera selected, you can create a new viewport for your camera. Click on the Create Viewport button to the right of the camera dropdown menu. By default, this creates a new viewport and assigns the current selected Camera to it. Assign different cameras to different viewports using the two dropdown menus and buttons in the extension: After launching your viewport, you can change the resolution using the menu in the top left and going to Viewport . Note When changing the resolution, Omniverse Kit only supports square pixels. This means that the resolution aspect ratio must be the same as the aperture ratio. previous Sensors next Depth Sensors
+Sensors Camera Sensors
+Sensors Camera Sensors
+Sensors Camera Sensors
+Sensors Camera Sensors
+- [7] [merged] Isaacsim Sensors Physx Generic [rag_isaacsim] (type=reference, rel=0.6104889512062073)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physx_generic.html
+  Content:
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor PhysX SDK Generic Sensor # The PhysX SDK generic sensor in Isaac Sim uses PhysX SDK raycasts to measure depth between two prims. It demonstrates
+how to build a PhysX SDK-based sensor in Isaac Sim to measure ground truth depth. See the Isaac Sim Conventions documentation for a complete list of Isaac Sim conventions. GUI # PhysX SDK Generic Sensor Example # To run the PhysX SDK generic sensor example: Activate Robotics Examples tab from Windows > Examples > Robotics Examples . Click Robotics Examples > Sensors > Custom Pattern Range Sensor . Press the Load Sensor button. Press the Load Scene button. Press the Set Sensor Pattern button to load the example sensor pattern. Press the Open Source Code button to view the source code. The source code illustrates how to create, add, and control the sensor using the Python API. Press the PLAY button to begin simulating. To visualize the pattern, you can save the image imprinted on the wall from the rays that hit it. To do so, select or type out the desired output directory and press Save Pattern Image . Open the saved image file, verify that you have a zigzag pattern. Script Editor # The following sections describe how to customize the PhysX SDK generic sensor through the Script Editor , opened from Window > Script Editor . Customizing Scanning Pattern To customize scanning patterns, these are the parameters that need to be filled or modified: streaming: Set to True if streaming data continuously, False if sending a batch of data once in the beginning and repeating it. sampling_rate: Number of scans per second. batch_size: The number of scans each batch of data contains. The size needs be large enough to run a few rendering frames without running out. For example, if you want to scan at a sampling rate of 2400 scans per second, and your frame rendering rate is at 120 fps, then each frame will render 20 scans. If you send a batch size 12000, you must be able to render 600 frames or five seconds at 120 fps before you run out of data. If batch_size is less than what is needed to satisfy the desired sampling rate (that is, batch_size less than sampling_rate/fps ), then the sensor will scan at a rate that equals the batch_size per frame, which likely means you will be scanning slower than desired. sensor_pattern: a Nx2 size NumPy array. N is batch_size , and the columns are [azimuth, zenith] angles of each scanning ray. Azimuth is the rayâs horizontal angle measured from the x-axis, and zenith angle is the vertical angle measured from the z-axis. origin_offsets: (Optional) an Nx3 size NumPy array, N is the batch size, and each row is the individual rayâs offset from origin in [x,y,z] coordinates. Example Scanning Patterns Letâs take a closer look at our example code to see how to produce the zigzag scanning pattern.
+The pattern in the example is generated programmatically inside the same script that runs the example. Click on the Open Source Code icon in the upper right-hand corner of the example window and open the Python source code for this example. There are two test patterns in the script, one for testing continuous streaming data mode, the other one for testing a repeating pattern mode. Streaming Generated Pattern The pattern is sweeping horizontally 10 times for each round of up and down, resulting in the zigzag. 1 def _test_streaming_data ( self ): 2 # custom pattern generation 3 # send data in a batch that are at least large enough to run a few rendering frames without running out of data. 4 # if batch_size > (sampling rate/rendering rate), the sensor will process all of the batches and ask for the next batch right before it runs out. 5 # if batch_size < (sampling rate/rendering_rate), the sensor will scan only the provided rays in a given frame, which means it will be scanning slower than intended 6 batch_size = int ( 1e6 ) # size of each batch of data being processed 7 half_batch = int ( batch_size / 2 ) 8 # example scanning pattern is a zigzag 9 # each ray specified by an azimuth (horizontal angle measured from x-axis) and a zenith angle (vertical angle measured from z-axis) 10 frequency = 10 11 N_pts = int ( batch_size / frequency / 2 ) 12 # azimuth angle zigzag between the limits (frequency) times every batch 13 azimuth = np . tile ( 14 np . append ( np . linspace ( - np . pi / 4 , np . pi / 4 , N_pts ), np . linspace ( np . pi / 4 , - np . pi / 4 , N_pts )), frequency 15 ) 16 # zenith angle goes up and down once every batch 17 zenith = np . append ( 18 np . linspace ( - np . pi / 4 , np . pi / 4 , half_batch ), np . linspace ( np . pi / 4 , - np . pi / 4 , half_batch ) 19 ) 20 # custom pattern must be sent as an array of [azimuth, zenith] angles. 21 self . sensor_pattern = np . stack (( azimuth , zenith )) Origin offset is optional. For the example, a small random offset was added, as seen below. For no offsets, you can either use an array of zeros or skip setting the origin_offsets parameter. 1 # individual rays can have an offset at the origin 2 # adding random offsets to the origin for the example pattern 3 self . origin_offsets = 5 * np . random . random (( batch_size , 3 )) 4 # self.origin_offsets = np.zeros((batch_size,3)) # no offsets Streaming Pattern Through File If you do not have a programmatic way to generate the scanning pattern from scratch, or if you do not want to disclose the generation method of the scanning pattern, you can also import data from the file. The example below shows importing data from a .csv file and converting it to match the format of the sensor_pattern parameter. 1 ## import data from file 2 sensor_pattern = np . loadtxt ( "filename.csv" , delimiter = "," ) 3 batch_size = np . shape ( sensor_pattern )[ 0 ] 4 sensor_pattern = np . deg2rad ( sensor_pattern ) . T . copy () ## MUST USE .copy() Repeating Pattern To better visualize the repetitiveness of the pattern, you use a zigzag motion, but this time instead a smooth movement going up and down, it is split into two modes, one set scanning high and the other set scanning low. If correctly executed, verify that it repeats itself without any additional data being pulled in. To change the example to run in non-streaming mode, set variable self._streaming = False and save the change. Verify that it then automatically use the following code the generate the pattern. Wait for the example to restart and reload before trying to run it. 1 def _test_repeating_data ( self ): 2 3 batch_size = int ( 1e6 ) # size of each batch of data being processed 4 half_batch = int ( batch_size / 2 ) 5 frequency = 10 6 N_pts = int ( batch_size / frequency / 2 ) 7 azimuth = np . tile ( 8 np . append ( np . linspace ( - np . pi / 4 , np . pi / 4 , N_pts ), np . linspace ( np . pi / 4 , - np . pi / 4 , N_pts )), frequency 9 ) 10 zenith = np . append ( - 0.5 * np . ones ( half_batch ), 0.5 * np . ones ( half_batch )) 11 sensor_pattern = np . stack (( azimuth , zenith )) 12 13 origin_offsets = 0.05 * np . random . random (( batch_size , 3 )) Setting Scanning Pattern When the sensor processes each batch of [azimuth, zenith] pairs, just before it is about to run out of data, it will set the variable send_next_batch() to True , at which point, you can send the next batch through set_next_batch_rays(prim_path, sensor_pattern) , plus set_next_batch_offsets(prim_path, sensor_pattern) if there are any origin offsets. Like shown below. 1 def _on_editor_step ( self , step ): 2 if not self . _timeline . is_playing (): 3 return 4 5 if self . _timeline . is_playing (): 6 if self . _generic : 7 if self . _pattern_set : 8 if self . _sensor . send_next_batch ( 9 self . _genericPath 10 ): # send_next_batch will turn True if the sensor is running out data and needs more 11 self . _sensor . set_next_batch_rays ( 12 self . _genericPath , self . sensor_pattern 13 ) # set the next batch data using set_next_batch_rays() 14 self . _sensor . set_next_batch_offsets ( 15 self . _genericPath , self . origin_offsets 16 ) # (Optional) add individual ray offsets if there are any previous PhysX SDK Sensors next PhysX SDK Lidar On this page GUI PhysX SDK Generic Sensor Example Script Editor
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor PhysX SDK Generic Sensor # The PhysX SDK generic sensor in Isaac Sim uses PhysX SDK raycasts to measure depth between two prims. It demonstrates
+how to build a PhysX SDK-based sensor in Isaac Sim to measure ground truth depth. See the Isaac Sim Conventions documentation for a complete list of Isaac Sim conventions. GUI # PhysX SDK Generic Sensor Example # To run the PhysX SDK generic sensor example: Activate Robotics Examples tab from Windows > Examples > Robotics Examples . Click Robotics Examples > Sensors > Custom Pattern Range Sensor . Press the Load Sensor button. Press the Load Scene button. Press the Set Sensor Pattern button to load the example sensor pattern. Press the Open Source Code button to view the source code. The source code illustrates how to create, add, and control the sensor using the Python API. Press the PLAY button to begin simulating. To visualize the pattern, you can save the image imprinted on the wall from the rays that hit it. To do so, select or type out the desired output directory and press Save Pattern Image . Open the saved image file, verify that you have a zigzag pattern. Script Editor # The following sections describe how to customize the PhysX SDK generic sensor through the Script Editor , opened from Window > Script Editor . Customizing Scanning Pattern To customize scanning patterns, these are the parameters that need to be filled or modified: streaming: Set to True if streaming data continuously, False if sending a batch of data once in the beginning and repeating it. sampling_rate: Number of scans per second. batch_size: The number of scans each batch of data contains. The size needs be large enough to run a few rendering frames without running out. For example, if you want to scan at a sampling rate of 2400 scans per second, and your frame rendering rate is at 120 fps, then each frame will render 20 scans. If you send a batch size 12000, you must be able to render 600 frames or five seconds at 120 fps before you run out of data. If batch_size is less than what is needed to satisfy the desired sampling rate (that is, batch_size less than sampling_rate/fps ), then the sensor will scan at a rate that equals the batch_size per frame, which likely means you will be scanning slower than desired. sensor_pattern: a Nx2 size NumPy array. N is batch_size , and the columns are [azimuth, zenith] angles of each scanning ray. Azimuth is the rayâs horizontal angle measured from the x-axis, and zenith angle is the vertical angle measured from the z-axis. origin_offsets: (Optional) an Nx3 size NumPy array, N is the batch size, and each row is the individual rayâs offset from origin in [x,y,z] coordinates. Example Scanning Patterns Letâs take a closer look at our example code to see how to produce the zigzag scanning pattern.
+The pattern in the example is generated programmatically inside the same script that runs the example. Click on the Open Source Code icon in the upper right-hand corner of the example window and open the Python source code for this example. There are two test patterns in the script, one for testing continuous streaming data mode, the other one for testing a repeating pattern mode. Streaming Generated Pattern The pattern is sweeping horizontally 10 times for each round of up and down, resulting in the zigzag. 1 def _test_streaming_data ( self ): 2 # custom pattern generation 3 # send data in a batch that are at least large enough to run a few rendering frames without running out of data. 4 # if batch_size > (sampling rate/rendering rate), the sensor will process all of the batches and ask for the next batch right before it runs out. 5 # if batch_size < (sampling rate/rendering_rate), the sensor will scan only the provided rays in a given frame, which means it will be scanning slower than intended 6 batch_size = int ( 1e6 ) # size of each batch of data being processed 7 half_batch = int ( batch_size / 2 ) 8 # example scanning pattern is a zigzag 9 # each ray specified by an azimuth (horizontal angle measured from x-axis) and a zenith angle (vertical angle measured from z-axis) 10 frequency = 10 11 N_pts = int ( batch_size / frequency / 2 ) 12 # azimuth angle zigzag between the limits (frequency) times every batch 13 azimuth = np . tile ( 14 np . append ( np . linspace ( - np . pi / 4 , np . pi / 4 , N_pts ), np . linspace ( np . pi / 4 , - np . pi / 4 , N_pts )), frequency 15 ) 16 # zenith angle goes up and down once every batch 17 zenith = np . append ( 18 np . linspace ( - np . pi / 4 , np . pi / 4 , half_batch ), np . linspace ( np . pi / 4 , - np . pi / 4 , half_batch ) 19 ) 20 # custom pattern must be sent as an array of [azimuth, zenith] angles. 21 self . sensor_pattern = np . stack (( azimuth , zenith )) Origin offset is optional. For the example, a small random offset was added, as seen below. For no offsets, you can either use an array of zeros or skip setting the origin_offsets parameter. 1 # individual rays can have an offset at the origin 2 # adding random offsets to the origin for the example pattern 3 self . origin_offsets = 5 * np . random . random (( batch_size , 3 )) 4 # self.origin_offsets = np.zeros((batch_size,3)) # no offsets Streaming Pattern Through File If you do not have a programmatic way to generate the scanning pattern from scratch, or if you do not want to disclose the generation method of the scanning pattern, you can also import data from the file. The example below shows importing data from a .csv file and converting it to match the format of the sensor_pattern parameter. 1 ## import data from file 2 sensor_pattern = np . loadtxt ( "filename.csv" , delimiter = "," ) 3 batch_size = np . shape ( sensor_pattern )[ 0 ] 4 sensor_pattern = np . deg2rad ( sensor_pattern ) . T . copy () ## MUST USE .copy() Repeating Pattern To better visualize the repetitiveness of the pattern, you use a zigzag motion, but this time instead a smooth movement going up and down, it is split into two modes, one set scanning high and the other set scanning low. If correctly executed, verify that it repeats itself without any additional data being pulled in. To change the example to run in non-streaming mode, set variable self._streaming = False and save the change. Verify that it then automatically use the following code the generate the pattern. Wait for the example to restart and reload before trying to run it. 1 def _test_repeating_data ( self ): 2 3 batch_size = int ( 1e6 ) # size of each batch of data being processed 4 half_batch = int ( batch_size / 2 ) 5 frequency = 10 6 N_pts = int ( batch_size / frequency / 2 ) 7 azimuth = np . tile ( 8 np . append ( np . linspace ( - np . pi / 4 , np . pi / 4 , N_pts ), np . linspace ( np . pi / 4 , - np . pi / 4 , N_pts )), frequency 9 ) 10 zenith = np . append ( - 0.5 * np . ones ( half_batch ), 0.5 * np . ones ( half_batch )) 11 sensor_pattern = np . stack (( azimuth , zenith )) 12 13 origin_offsets = 0.05 * np . random . random (( batch_size , 3 )) Setting Scanning Pattern When the sensor processes each batch of [azimuth, zenith] pairs, just before it is about to run out of data, it will set the variable send_next_batch() to True , at which point, you can send the next batch through set_next_batch_rays(prim_path, sensor_pattern) , plus set_next_batch_offsets(prim_path, sensor_pattern) if there are any origin offsets. Like shown below. 1 def _on_editor_step ( self , step ): 2 if not self . _timeline . is_playing (): 3 return 4 5 if self . _timeline . is_playing (): 6 if self . _generic : 7 if self . _pattern_set : 8 if self . _sensor . send_next_batch ( 9 self . _genericPath 10 ): # send_next_batch will turn True if the sensor is running out data and needs more 11 self . _sensor . set_next_batch_rays ( 12 self . _genericPath , self . sensor_pattern 13 ) # set the next batch data using set_next_batch_rays() 14 self . _sensor . set_next_batch_offsets ( 15 self . _genericPath , self . origin_offsets 16 ) # (Optional) add individual ray offsets if there are any previous PhysX SDK Sensors next PhysX SDK Lidar
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor
+Sensors PhysX SDK Sensors PhysX SDK Generic Sensor

@@ -1,0 +1,368 @@
+ID: q42
+Question: How to create a shaped reward that encourages reaching intermediate goals?
+
+Answer:
+Creating a shaped reward that encourages reaching intermediate goals involves designing a reward function that provides incentives for the agent to reach specific waypoints or intermediate states on its path to the final goal. This can help guide the agent through a complex task by providing more frequent feedback and reducing the exploration space. Here's how you can implement such a reward system:
+
+### Steps to Create a Shaped Reward for Intermediate Goals
+
+1. **Define Intermediate Goals**: Identify and specify the intermediate waypoints or states that the agent should reach on its path to the final goal.
+
+2. **Compute Distance to Intermediate Goals**: Calculate the distance from the agent's current position to each intermediate goal.
+
+3. **Design Reward Function**: Create a reward function that assigns rewards based on the agent's proximity to these intermediate goals, as well as the final goal.
+
+4. **Integrate into Simulation Loop**: Continuously compute and update the reward in the simulation loop to guide the agent.
+
+### Detailed Implementation
+
+#### Step 1: Define Intermediate Goals
+
+Specify a series of intermediate goals that the agent should reach. These can be predefined positions or states in the environment.
+
+```python
+import torch
+
+# Define intermediate goals as a list of positions
+intermediate_goals = [
+    torch.tensor([0.5, 0.5, 0.5]),
+    torch.tensor([1.0, 1.0, 1.0]),
+    torch.tensor([1.5, 1.5, 1.5])
+]
+
+# Define the final goal
+final_goal = torch.tensor([2.0, 2.0, 2.0])
+```
+
+#### Step 2: Compute Distance to Intermediate Goals
+
+Calculate the distance from the agent's current position to each intermediate goal and the final goal.
+
+```python
+def compute_distances(current_position, goals):
+    # Compute distances to each goal
+    distances = [torch.norm(current_position - goal) for goal in goals]
+    return distances
+
+# Example current position
+current_position = torch.tensor([0.3, 0.3, 0.3])
+
+# Compute distances to intermediate and final goals
+intermediate_distances = compute_distances(current_position, intermediate_goals)
+final_distance = torch.norm(current_position - final_goal)
+```
+
+#### Step 3: Design Reward Function
+
+Create a reward function that encourages reaching intermediate goals by providing positive rewards when the agent gets closer to these goals.
+
+```python
+def compute_shaped_reward(current_position, intermediate_goals, final_goal):
+    # Compute distances
+    intermediate_distances = compute_distances(current_position, intermediate_goals)
+    final_distance = torch.norm(current_position - final_goal)
+    
+    # Initialize reward
+    reward = 0.0
+    
+    # Reward for reaching intermediate goals
+    for dist in intermediate_distances:
+        if dist < 0.1:  # Threshold for considering an intermediate goal reached
+            reward += 1.0  # Positive reward for reaching an intermediate goal
+    
+    # Additional reward for reaching the final goal
+    if final_distance < 0.1:  # Threshold for final goal
+        reward += 10.0  # Larger reward for reaching the final goal
+    
+    # Negative reward for distance to final goal (encourages overall progress)
+    reward -= final_distance
+    
+    return reward
+
+# Calculate the shaped reward
+reward = compute_shaped_reward(current_position, intermediate_goals, final_goal)
+```
+
+#### Step 4: Integrate into Simulation Loop
+
+Include the reward computation in the simulation loop to provide feedback to the agent during its operation.
+
+```python
+while simulation_app.is_running():
+    # Step the simulation
+    world.step(render=True)
+    
+    # Get the current position from the simulation
+    # current_position = get_current_position_from_simulation()
+    
+    # Compute the shaped reward
+    reward = compute_shaped_reward(current_position, intermediate_goals, final_goal)
+    
+    # Use the reward in your learning algorithm or log it for analysis
+    print(f"Current Shaped Reward: {reward}")
+```
+
+### Important Considerations
+
+- **Thresholds**: Carefully set thresholds for when an intermediate or final goal is considered reached to balance exploration and exploitation.
+- **Reward Scaling**: Adjust reward values to ensure they are balanced with other components of the reward function.
+- **Dynamic Goals**: Consider making intermediate goals dynamic or adaptive based on the agent's performance to further guide learning.
+
+By implementing these steps, you can create a shaped reward function that effectively encourages your agent to reach intermediate goals, facilitating faster and more robust learning in complex environments.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - Additional Resources (reference) [rag_isaaclab]
+  - Task Design Workflows (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5801615118980408)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#rewards
+  Content:
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs Isaac Lab def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset ) def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+IsaacGymEnvs
+Isaac Lab
+def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset )
+def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset )
+- [2] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.5741468071937561)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#the-code-explained
+  Content:
+We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment.
+In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ).
+Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+- [3] [merged] Additional Resources [rag_isaaclab] (type=reference, rel=0.5738715529441833)
+  URL: http://localhost:8090/source/refs/additional_resources.html#sim-to-real-resources
+  Content:
+One of the core goals of the broader Isaac project is to bring real robots to life through the power of NVIDIA technology. There are many ways to do this, and thus, many tools that you could use. These resources are dedicated to helping you navigate these possibilities by providing examples and discussions about closing the Sim-to-Real gap and deploying policies to actual real robots.
+Closing the Sim-to-Real Gap: Training Spot Quadruped Locomotion with NVIDIA Isaac Lab is a detailed guide for training a quadruped locomotion policy for the Spot Quadruped from Boston Dynamics, and deploying it to the real robot.
+Closing the Sim-to-Real Gap: Training Spot Quadruped Locomotion with NVIDIA Isaac Lab is a detailed guide for training a quadruped locomotion policy for the Spot Quadruped from Boston Dynamics, and deploying it to the real robot.
+LLM Generated Reward Functions # Our research endeavor, Eureka! , has resulted in a pipeline for generating and tuning Reinforcement Learning (RL) reward functions using an LLM. These resources are dedicated to helping you utilize this pipeline to create RL based solutions to tasks that were once thought impossible! Isaac Lab Eureka is a github repository where you can setup your own LLM reward generation pipeline for your direct RL environments built in Isaac Lab! Eureka! NVIDIA Research Breakthrough Puts New Spin on Robot Learning is a blog post that covers the broad idea of this reward generation process.
+- [4] [merged] Task Design Workflows [rag_isaaclab] (type=reference, rel=0.5713356137275696)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html#manager-based-environments
+  Content:
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [5] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5706713199615479)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+post_physics_step
+ |-- _get_dones()
+ |-- _get_rewards()
+ |-- _reset_idx()
+ |-- _get_observations() In Isaac Lab, we also separate the pre_physics_step API for processing actions from the policy with
+the apply_action API, which sets the actions into the simulation. This provides more flexibility in controlling
+when actions should be written to simulation when decimation is used. pre_physics_step will be called once per step before stepping simulation. apply_actions will be called decimation number of times for each RL step, once before each simulation step call. With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets. We have also performed some renamings of APIs: create_sim(self) â> _setup_scene(self) pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self) reset_idx(self, env_ids) â> _reset_idx(self, env_ids) compute_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs} compute_reward(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer post_physics_step(self) â> moved to the base class In addition, Isaac Lab requires the implementation of _is_done(self) , which should return two buffers: the reset buffer and the time_out buffer. Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the IsaacGymEnvs implementation and the Isaac Lab implementation. Task Config # IsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 asset : assetRoot : "../../assets" assetFileName : "urdf/cartpole.urdf" enableCameraSensors : False sim : dt : 0.0166 # 1/60 s substeps : 2 up_axis : "z" use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] physx : num_threads : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${contains:"cuda",${....sim_device}} num_position_iterations : 4 num_velocity_iterations : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 max_depenetration_velocity : 100.0 default_buffer_size_multiplier : 2.0 max_gpu_contact_pairs : 1048576 # 1024*1024 num_subscenes : ${....num_subscenes} contact_collection : 0 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 Task Setup # Isaac Lab no longer requires pre-initialization of buffers through the acquire_* APIs that were used in IsaacGymEnvs.
+It is also no longer necessary to wrap and unwrap tensors. IsaacGymEnvs Isaac Lab class Cartpole ( VecTask ): def __init__ ( self , cfg , rl_device , sim_device , graphics_device_id , headless , virtual_screen_capture , force_render ): self . cfg = cfg self . reset_dist = self . cfg [ "env" ][ "resetDist" ] self . max_push_effort = self . cfg [ "env" ][ "maxEffort" ] self . max_episode_length = 500 self . cfg [ "env" ][ "numObservations" ] = 4 self . cfg [ "env" ][ "numActions" ] = 1 super () . __init__ ( config = self . cfg , rl_device = rl_device , sim_device = sim_device , graphics_device_id = graphics_device_id , headless = headless , virtual_screen_capture = virtual_screen_capture , force_render = force_render ) dof_state_tensor = self . gym . acquire_dof_state_tensor ( self . sim ) self . dof_state = gymtorch . wrap_tensor ( dof_state_tensor ) self . dof_pos = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 0 ] self . dof_vel = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 1 ] class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # Scene setup is now done through the Cloner API and by specifying actor attributes in config objects.
+This eliminates the need to loop through the number of environments to set up the environments and avoids
+the need to set simulation parameters for actors in the task implementation. IsaacGymEnvs Isaac Lab def create_sim ( self ): # set the up axis to be z-up given that assets are y-up by default self . up_axis = self . cfg [ "sim" ][ "up_axis" ] self . sim = super () . create_sim ( self . device_id , self . graphics_device_id , self . physics_engine , self . sim_params ) self . _create_ground_plane () self . _create_envs ( self . num_envs , self . cfg [ "env" ][ 'envSpacing' ], int ( np . sqrt ( self . num_envs ))) def _create_ground_plane ( self ): plane_params = gymapi . PlaneParams () # set the normal force to be z dimension plane_params . normal = ( gymapi . Vec3 ( 0.0 , 0.0 , 1.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.0 , 1.0 , 0.0 )) self . gym . add_ground ( self . sim , plane_params ) def _create_envs ( self , num_envs , spacing , num_per_row ): # define plane on which environments are initialized lower = ( gymapi . Vec3 ( 0.5 * - spacing , - spacing , 0.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.5 * - spacing , 0.0 , - spacing )) upper = gymapi . Vec3 ( 0.5 * spacing , spacing , spacing ) asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), "../../assets" ) asset_file = "urdf/cartpole.urdf" if "asset" in self . cfg [ "env" ]: asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), self . cfg [ "env" ][ "asset" ] . get ( "assetRoot" , asset_root )) asset_file = self . cfg [ "env" ][ "asset" ] . get ( "assetFileName" , asset_file ) asset_path = os . path . join ( asset_root , asset_file ) asset_root = os . path . dirname ( asset_path ) asset_file = os . path . basename ( asset_path ) asset_options = gymapi . AssetOptions () asset_options . fix_base_link = True cartpole_asset = self . gym . load_asset ( self . sim , asset_root , asset_file , asset_options ) self . num_dof = self . gym . get_asset_dof_count ( cartpole_asset ) pose = gymapi . Transform () if self . up_axis == 'z' : pose . p . z = 2.0 pose . r = gymapi . Quat ( 0.0 , 0.0 , 0.0 , 1.0 ) else : pose . p . y = 2.0 pose . r = gymapi . Quat ( - np . sqrt ( 2 ) / 2 , 0.0 , 0.0 , np . sqrt ( 2 ) / 2 ) self . cartpole_handles = [] self . envs = [] for i in range ( self . num_envs ): # create env instance env_ptr = self . gym . create_env ( self . sim , lower , upper , num_per_row ) cartpole_handle = self . gym . create_actor ( env_ptr , cartpole_asset , pose , "cartpole" , i , 1 , 0 ) dof_props = self . gym . get_actor_dof_properties ( env_ptr , cartpole_handle ) dof_props [ 'driveMode' ][ 0 ] = gymapi . DOF_MODE_EFFORT dof_props [ 'driveMode' ][ 1 ] = gymapi . DOF_MODE_NONE dof_props [ 'stiffness' ][:] = 0.0 dof_props [ 'damping' ][:] = 0.0 self . gym . set_actor_dof_properties ( env_ptr , c artpole_handle , dof_props ) self . envs . append ( env_ptr ) self . cartpole_handles . append ( cartpole_handle ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Pre and Post Physics Step # In IsaacGymEnvs, due to limitations of the GPU APIs, observations had stale data when environments had to perform resets.
+This restriction has been eliminated in Isaac Lab, and thus, tasks follow the correct workflow of applying actions, stepping simulation,
+collecting states, computing dones, calculating rewards, performing resets, and finally computing observations.
+This workflow is done automatically by the framework such that a post_physics_step API is not required in the task.
+However, individual tasks can override the step() API to control the workflow. IsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ): actions_tensor = torch . zeros ( self . num_envs * self . num_dof , device = self . device , dtype = torch . float ) actions_tensor [:: self . num_dof ] = actions . to ( self . device ) . squeeze () * self . max_push_effort forces = gymtorch . unwrap_tensor ( actions_tensor ) self . gym . set_dof_actuation_force_tensor ( self . sim , forces ) def post_physics_step ( self ): self . progress_buf += 1 env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( env_ids ) > 0 : self . reset_idx ( env_ids ) self . compute_observations () self . compute_reward () def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, dones are computed in the _get_dones() method and should return two variables: resets and time_out .
+Tracking of the progress_buf has been moved to the base class and is now automatically incremented and reset by the framework.
+The progress_buf variable has also been renamed to episode_length_buf . IsaacGymEnvs Isaac Lab def reset_idx ( self , env_ids ): positions = 0.2 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) velocities = 0.5 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) self . dof_pos [ env_ids , :] = positions [:] self . dof_vel [ env_ids , :] = velocities [:] env_ids_int32 = env_ids . to ( dtype = torch . int32 ) self . gym . set_dof_state_tensor_indexed ( self . sim , gymtorch . unwrap_tensor ( self . dof_state ), gymtorch . unwrap_tensor ( env_ids_int32 ), len ( env_ids_int32 )) self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Observations # In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer. IsaacGymEnvs Isaac Lab def compute_observations ( self , env_ids = None ): if env_ids is None : env_ids = np . arange ( self . num_envs ) self . gym . refresh_dof_state_tensor ( self . sim ) self . obs_buf [ env_ids , 0 ] = self . dof_pos [ env_ids , 0 ] self . obs_buf [ env_ids , 1 ] = self . dof_vel [ env_ids , 0 ] self . obs_buf [ env_ids , 2 ] = self . dof_pos [ env_ids , 1 ] self . obs_buf [ env_ids , 3 ] = self . dof_vel [ env_ids , 1 ] return self . obs_buf def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations Rewards # In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation. IsaacGymEnvs Isaac Lab def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset ) def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Launching Training # To launch a training in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/train.py --task = Isaac-Cartpole-Direct-v0 --headless Launching Inferencing # To launch inferencing in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/play.py --task = Isaac-Cartpole-Direct-v0 --num_envs = 25 --checkpoint = <path/to/checkpoint> previous IO Descriptors 101 next From OmniIsaacGymEnvs
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+From IsaacGymEnvs Contents Task Config Setup Simulation Config Scene Config Task Config RL Config Setup Environment Creation Ground Plane Actors Simulation Parameters for Actors Cloner Accessing States from Simulation Quaternion Convention Articulation Joint Order Creating a New Environment Task Logic Putting It All Together Task Config Task Setup Scene Setup Pre and Post Physics Step Dones and Resets Observations Rewards Launching Training Launching Inferencing

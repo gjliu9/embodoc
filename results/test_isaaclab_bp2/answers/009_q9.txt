@@ -1,0 +1,565 @@
+ID: q9
+Question: How to check if joints are within limits using torch.clamp or comparison operators?
+
+Answer:
+To check if the joint positions are within their specified limits using PyTorch, you can use either `torch.clamp` to enforce the limits or comparison operators to check if they are within the range. Here’s how you can do both:
+
+### Using `torch.clamp` to Enforce Limits
+
+`torch.clamp` can be used to ensure that each joint position stays within its lower and upper limits. This method modifies the joint positions to be within the limits:
+
+```python
+import torch
+
+# Example joint positions as a PyTorch tensor
+joint_positions = torch.tensor([0.5, -1.2, 2.0, 3.5])  # Example values
+
+# Example lower and upper limits for the joints
+lower_limits = torch.tensor([-1.0, -1.5, 0.0, 1.0])
+upper_limits = torch.tensor([1.0, 1.5, 2.5, 3.0])
+
+# Clamp joint positions to be within the limits
+clamped_positions = torch.clamp(joint_positions, min=lower_limits, max=upper_limits)
+
+print("Clamped Joint Positions:", clamped_positions)
+```
+
+### Using Comparison Operators to Check Limits
+
+You can use comparison operators to check which joints are within their limits without modifying them:
+
+```python
+import torch
+
+# Example joint positions as a PyTorch tensor
+joint_positions = torch.tensor([0.5, -1.2, 2.0, 3.5])  # Example values
+
+# Example lower and upper limits for the joints
+lower_limits = torch.tensor([-1.0, -1.5, 0.0, 1.0])
+upper_limits = torch.tensor([1.0, 1.5, 2.5, 3.0])
+
+# Check if each joint is within its limits
+within_lower_limit = joint_positions >= lower_limits
+within_upper_limit = joint_positions <= upper_limits
+within_limits = within_lower_limit & within_upper_limit  # Logical AND operation
+
+print("Joints within limits:", within_limits)
+```
+
+### Considerations
+
+- **Batch Processing**: If you are working with batches of joint positions, ensure that your tensors are correctly shaped and that broadcasting works as expected.
+- **Performance**: Using these methods with PyTorch allows for efficient computation on the GPU if needed.
+- **Data Types**: Ensure that the data types of your tensors are compatible, especially if you are using GPU acceleration.
+
+These approaches will allow you to either enforce the joint limits or verify whether the joints are within their allowable range effectively.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - isaaclab.actuators (api) [rag_isaaclab]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - Omnigraph Shortcuts (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.6291771531105042)
+  URL: http://localhost:8090/source/refs/changelog.html#id32
+  Content:
+Fixed # Fixed isaaclab.envs.mdp.terminations.joint_effort_out_of_limit() so that it correctly reports whether a joint
+effort limit has been violated. Previously, the implementation marked a violation when the applied and computed
+torques were equal; in fact, equality should indicate no violation, and vice versa.
+- [2] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.612982988357544)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-joint-configuration
+  Content:
+The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint.
+To set the joint configurations:
+Left click on a joint such as left_hip_yaw for example.
+Left click on a joint such as left_hip_yaw for example.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+Note Remember to convert stiffness and damping to degrees.
+Note
+Remember to convert stiffness and damping to degrees.
+The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas:
+\[S_{deg} = S_{rad} \times \frac{\pi}{180}\]
+\[D_{deg} = D_{rad} \times \frac{\pi}{180}\]
+The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API.
+Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file.
+For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees.
+\[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\]
+Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Note
+Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+- [3] [merged] isaaclab.actuators [rag_isaaclab] (type=api, rel=0.6125943660736084)
+  URL: http://localhost:8090/source/api/lab/isaaclab.actuators.html#delayed-pd-actuator
+  Content:
+Bases: IdealPDActuator
+Ideal PD actuator with delayed command application.
+This class extends the IdealPDActuator class by adding a delay to the actuator commands. The delay
+is implemented using a circular buffer that stores the actuator commands for a certain number of physics steps.
+The most recent actuation value is pushed to the buffer at every physics step, but the final actuation value
+applied to the simulation is lagged by a certain number of physics steps.
+The amount of time lag is configurable and can be set to a random value between the minimum and maximum time
+lag bounds at every reset. The minimum and maximum time lag values are set in the configuration instance passed
+to the class.
+Attributes:
+cfg The configuration for the actuator model. is_implicit_model Flag indicating if the actuator is an implicit or explicit actuator model. joint_indices Articulation's joint indices that are part of the group. joint_names Articulation's joint names that are part of the group. num_joints Number of actuators in the group. computed_effort The computed effort for the actuator group. applied_effort The applied effort for the actuator group. effort_limit The effort limit for the actuator group. effort_limit_sim The effort limit for the actuator group in the simulation. velocity_limit The velocity limit for the actuator group. velocity_limit_sim The velocity limit for the actuator group in the simulation. stiffness The stiffness (P gain) of the PD controller. damping The damping (D gain) of the PD controller. armature The armature of the actuator joints. friction The joint static friction of the actuator joints. dynamic_friction The joint dynamic friction of the actuator joints. viscous_friction The joint viscous friction of the actuator joints.
+cfg
+The configuration for the actuator model.
+is_implicit_model
+Flag indicating if the actuator is an implicit or explicit actuator model.
+joint_indices
+Articulation's joint indices that are part of the group.
+joint_names
+Articulation's joint names that are part of the group.
+num_joints
+Number of actuators in the group.
+computed_effort
+The computed effort for the actuator group.
+applied_effort
+The applied effort for the actuator group.
+effort_limit
+The effort limit for the actuator group.
+effort_limit_sim
+The effort limit for the actuator group in the simulation.
+velocity_limit
+The velocity limit for the actuator group.
+velocity_limit_sim
+The velocity limit for the actuator group in the simulation.
+stiffness
+The stiffness (P gain) of the PD controller.
+damping
+The damping (D gain) of the PD controller.
+armature
+The armature of the actuator joints.
+friction
+The joint static friction of the actuator joints.
+dynamic_friction
+The joint dynamic friction of the actuator joints.
+viscous_friction
+The joint viscous friction of the actuator joints.
+Methods:
+__init__ (cfg,Â *args,Â **kwargs) Initialize the actuator. reset (env_ids) Reset the internals within the group. compute (control_action,Â joint_pos,Â joint_vel) Process the actuator group actions and compute the articulation actions.
+__init__ (cfg,Â *args,Â **kwargs)
+Initialize the actuator.
+reset (env_ids)
+Reset the internals within the group.
+compute (control_action,Â joint_pos,Â joint_vel)
+Process the actuator group actions and compute the articulation actions.
+The configuration for the actuator model.
+Initialize the actuator.
+The actuator parameters are parsed from the configuration and stored as buffers. If the parameters
+are not specified in the configuration, then their values provided in the constructor are used.
+Note The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model.
+Note
+The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model.
+cfg â The configuration of the actuator model.
+cfg â The configuration of the actuator model.
+joint_names â The joint names in the articulation.
+joint_names â The joint names in the articulation.
+joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group.
+joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group.
+num_envs â Number of articulations in the view.
+num_envs â Number of articulations in the view.
+device â Device used for processing.
+device â Device used for processing.
+stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints).
+effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints).
+Reset the internals within the group.
+env_ids â List of environment IDs to reset.
+Process the actuator group actions and compute the articulation actions.
+It computes the articulation actions based on the actuator model type
+control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts.
+control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts.
+joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints).
+joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints).
+joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints).
+joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints).
+The computed desired joint positions, joint velocities and joint efforts.
+Flag indicating if the actuator is an implicit or explicit actuator model.
+If a class inherits from ImplicitActuator , then this flag should be set to True .
+Articulationâs joint indices that are part of the group.
+Note If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons.
+Note
+If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons.
+Articulationâs joint names that are part of the group.
+Number of actuators in the group.
+The computed effort for the actuator group. Shape is (num_envs, num_joints).
+The applied effort for the actuator group. Shape is (num_envs, num_joints).
+This is the effort obtained after clipping the computed_effort based on the
+actuator characteristics.
+The effort limit for the actuator group. Shape is (num_envs, num_joints).
+For implicit actuators, the effort_limit and effort_limit_sim are the same.
+The effort limit for the actuator group in the simulation. Shape is (num_envs, num_joints).
+For implicit actuators, the effort_limit and effort_limit_sim are the same.
+The velocity limit for the actuator group. Shape is (num_envs, num_joints).
+For implicit actuators, the velocity_limit and velocity_limit_sim are the same.
+The velocity limit for the actuator group in the simulation. Shape is (num_envs, num_joints).
+For implicit actuators, the velocity_limit and velocity_limit_sim are the same.
+The stiffness (P gain) of the PD controller. Shape is (num_envs, num_joints).
+The damping (D gain) of the PD controller. Shape is (num_envs, num_joints).
+The armature of the actuator joints. Shape is (num_envs, num_joints).
+The joint static friction of the actuator joints. Shape is (num_envs, num_joints).
+The joint dynamic friction of the actuator joints. Shape is (num_envs, num_joints).
+The joint viscous friction of the actuator joints. Shape is (num_envs, num_joints).
+Bases: IdealPDActuatorCfg
+Configuration for a delayed PD actuator.
+Attributes:
+joint_names_expr Articulation's joint names that are part of the group. effort_limit Force/Torque limit of the joints in the group. velocity_limit Velocity limit of the joints in the group. effort_limit_sim Effort limit of the joints in the group applied to the simulation physics solver. velocity_limit_sim Velocity limit of the joints in the group applied to the simulation physics solver. stiffness Stiffness gains (also known as p-gain) of the joints in the group. damping Damping gains (also known as d-gain) of the joints in the group. armature Armature of the joints in the group. friction The static friction coefficient of the joints in the group. dynamic_friction The dynamic friction coefficient of the joints in the group. viscous_friction The viscous friction coefficient of the joints in the group. min_delay Minimum number of physics time-steps with which the actuator command may be delayed. max_delay Maximum number of physics time-steps with which the actuator command may be delayed.
+joint_names_expr
+Articulation's joint names that are part of the group.
+effort_limit
+Force/Torque limit of the joints in the group.
+velocity_limit
+Velocity limit of the joints in the group.
+effort_limit_sim
+Effort limit of the joints in the group applied to the simulation physics solver.
+velocity_limit_sim
+Velocity limit of the joints in the group applied to the simulation physics solver.
+stiffness
+Stiffness gains (also known as p-gain) of the joints in the group.
+damping
+Damping gains (also known as d-gain) of the joints in the group.
+armature
+Armature of the joints in the group.
+friction
+The static friction coefficient of the joints in the group.
+dynamic_friction
+The dynamic friction coefficient of the joints in the group.
+viscous_friction
+The viscous friction coefficient of the joints in the group.
+min_delay
+Minimum number of physics time-steps with which the actuator command may be delayed.
+max_delay
+Maximum number of physics time-steps with which the actuator command may be delayed.
+Articulationâs joint names that are part of the group.
+Note This can be a list of joint names or a list of regex expressions (e.g. â.*â).
+Note
+This can be a list of joint names or a list of regex expressions (e.g. â.*â).
+Force/Torque limit of the joints in the group. Defaults to None.
+This limit is used to clip the computed torque sent to the simulation. If None, the
+limit is set to the value specified in the USD joint prim.
+Attention The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver. The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Attention
+The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver.
+The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Note For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive.
+Note
+For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive.
+Velocity limit of the joints in the group. Defaults to None.
+This limit is used by the actuator model. If None, the limit is set to the value specified
+in the USD joint prim.
+Attention The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver. The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Attention
+The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver.
+The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator .
+Note For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API.
+Note
+For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API.
+Effort limit of the joints in the group applied to the simulation physics solver. Defaults to None.
+The effort limit is used to constrain the computed joint efforts in the physics engine. If the
+computed effort exceeds this limit, the physics engine will clip the effort to this value.
+Since explicit actuators (e.g. DC motor), compute and clip the effort in the actuator model, this
+limit is by default set to a large value to prevent the physics engine from any additional clipping.
+However, at times, it may be necessary to set this limit to a smaller value as a safety measure.
+If None, the limit is resolved based on the type of actuator model:
+For implicit actuators, the limit is set to the value specified in the USD joint prim.
+For implicit actuators, the limit is set to the value specified in the USD joint prim.
+For explicit actuators, the limit is set to 1.0e9.
+For explicit actuators, the limit is set to 1.0e9.
+Velocity limit of the joints in the group applied to the simulation physics solver. Defaults to None.
+The velocity limit is used to constrain the joint velocities in the physics engine. The joint will only
+be able to reach this velocity if the jointâs effort limit is sufficiently large. If the joint is moving
+faster than this velocity, the physics engine will actually try to brake the joint to reach this velocity.
+If None, the limit is set to the value specified in the USD joint prim for both implicit and explicit actuators.
+Tip If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated.
+Tip
+If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated.
+Stiffness gains (also known as p-gain) of the joints in the group.
+The behavior of the stiffness is different for implicit and explicit actuators. For implicit actuators,
+the stiffness gets set into the physics engine directly. For explicit actuators, the stiffness is used
+by the actuator model to compute the joint efforts.
+If None, the stiffness is set to the value from the USD joint prim.
+Damping gains (also known as d-gain) of the joints in the group.
+The behavior of the damping is different for implicit and explicit actuators. For implicit actuators,
+the damping gets set into the physics engine directly. For explicit actuators, the damping gain is used
+by the actuator model to compute the joint efforts.
+If None, the damping is set to the value from the USD joint prim.
+Armature of the joints in the group. Defaults to None.
+The armature is directly added to the corresponding joint-space inertia. It helps improve the
+simulation stability by reducing the joint velocities.
+It is a physics engine solver parameter that gets set into the simulation.
+If None, the armature is set to the value from the USD joint prim.
+The static friction coefficient of the joints in the group. Defaults to None.
+The joint static friction is a unitless quantity. It relates the magnitude of the spatial force transmitted
+from the parent body to the child body to the maximal static friction force that may be applied by the solver
+to resist the joint motion.
+Mathematically, this means that: \(F_{resist} \leq \mu F_{spatial}\) , where \(F_{resist}\) is the resisting force applied by the solver and \(F_{spatial}\) is the spatial force
+transmitted from the parent body to the child body. The simulated static friction effect is therefore
+similar to static and Coulomb static friction.
+If None, the joint static friction is set to the value from the USD joint prim.
+The dynamic friction coefficient of the joints in the group. Defaults to None.
+The viscous friction coefficient of the joints in the group. Defaults to None.
+Minimum number of physics time-steps with which the actuator command may be delayed. Defaults to 0.
+Maximum number of physics time-steps with which the actuator command may be delayed. Defaults to 0.
+Remotized PD Actuator # class isaaclab.actuators. RemotizedPDActuator [source] # Bases: DelayedPDActuator Ideal PD actuator with angle-dependent torque limits. This class extends the DelayedPDActuator class by adding angle-dependent torque limits to the actuator.
+The torque limits are applied by querying a lookup table describing the relationship between the joint angle
+and the maximum output torque. The lookup table is provided in the configuration instance passed to the class. The torque limits are interpolated based on the current joint positions and applied to the actuator commands. Methods: __init__ (cfg,Â joint_names,Â joint_ids,Â ...[,Â ...]) Initialize the actuator. reset (env_ids) Reset the internals within the group. compute (control_action,Â joint_pos,Â joint_vel) Process the actuator group actions and compute the articulation actions. Attributes: is_implicit_model Flag indicating if the actuator is an implicit or explicit actuator model. joint_indices Articulation's joint indices that are part of the group. joint_names Articulation's joint names that are part of the group. num_joints Number of actuators in the group. cfg The configuration for the actuator model. computed_effort The computed effort for the actuator group. applied_effort The applied effort for the actuator group. effort_limit The effort limit for the actuator group. effort_limit_sim The effort limit for the actuator group in the simulation. velocity_limit The velocity limit for the actuator group. velocity_limit_sim The velocity limit for the actuator group in the simulation. stiffness The stiffness (P gain) of the PD controller. damping The damping (D gain) of the PD controller. armature The armature of the actuator joints. friction The joint static friction of the actuator joints. dynamic_friction The joint dynamic friction of the actuator joints. viscous_friction The joint viscous friction of the actuator joints. __init__ ( cfg : RemotizedPDActuatorCfg , joint_names : list [ str ] , joint_ids : Sequence [ int ] , num_envs : int , device : str , stiffness : torch.Tensor | float = 0.0 , damping : torch.Tensor | float = 0.0 , armature : torch.Tensor | float = 0.0 , friction : torch.Tensor | float = 0.0 , dynamic_friction : torch.Tensor | float = 0.0 , viscous_friction : torch.Tensor | float = 0.0 , effort_limit : torch.Tensor | float = torch.inf , velocity_limit : torch.Tensor | float = torch.inf ) [source] # Initialize the actuator. The actuator parameters are parsed from the configuration and stored as buffers. If the parameters
+are not specified in the configuration, then their values provided in the constructor are used. Note The values in the constructor are typically obtained through the USD schemas corresponding
+to the joints in the actuator model. Parameters : cfg â The configuration of the actuator model. joint_names â The joint names in the articulation. joint_ids â The joint indices in the articulation. If slice(None) , then all
+the joints in the articulation are part of the group. num_envs â Number of articulations in the view. device â Device used for processing. stiffness â The default joint stiffness (P gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). damping â The default joint damping (D gain). Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). armature â The default joint armature. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). friction â The default joint static friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). dynamic_friction â The default joint dynamic friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). viscous_friction â The default joint viscous friction. Defaults to 0.0.
+If a tensor, then the shape is (num_envs, num_joints). effort_limit â The default effort limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints). velocity_limit â The default velocity limit. Defaults to infinity.
+If a tensor, then the shape is (num_envs, num_joints). is_implicit_model : ClassVar [ bool ] = False # Flag indicating if the actuator is an implicit or explicit actuator model. If a class inherits from ImplicitActuator , then this flag should be set to True . property joint_indices : slice | torch.Tensor # Articulationâs joint indices that are part of the group. Note If slice(None) is returned, then the group contains all the joints in the articulation.
+We do this to avoid unnecessary indexing of the joints for performance reasons. property joint_names : list [ str ] # Articulationâs joint names that are part of the group. property num_joints : int # Number of actuators in the group. reset ( env_ids : Sequence [ int ] ) # Reset the internals within the group. Parameters : env_ids â List of environment IDs to reset. cfg : DelayedPDActuatorCfg # The configuration for the actuator model. computed_effort : torch.Tensor # The computed effort for the actuator group. Shape is (num_envs, num_joints). applied_effort : torch.Tensor # The applied effort for the actuator group. Shape is (num_envs, num_joints). This is the effort obtained after clipping the computed_effort based on the
+actuator characteristics. effort_limit : torch.Tensor # The effort limit for the actuator group. Shape is (num_envs, num_joints). For implicit actuators, the effort_limit and effort_limit_sim are the same. effort_limit_sim : torch.Tensor # The effort limit for the actuator group in the simulation. Shape is (num_envs, num_joints). For implicit actuators, the effort_limit and effort_limit_sim are the same. velocity_limit : torch.Tensor # The velocity limit for the actuator group. Shape is (num_envs, num_joints). For implicit actuators, the velocity_limit and velocity_limit_sim are the same. velocity_limit_sim : torch.Tensor # The velocity limit for the actuator group in the simulation. Shape is (num_envs, num_joints). For implicit actuators, the velocity_limit and velocity_limit_sim are the same. stiffness : torch.Tensor # The stiffness (P gain) of the PD controller. Shape is (num_envs, num_joints). damping : torch.Tensor # The damping (D gain) of the PD controller. Shape is (num_envs, num_joints). armature : torch.Tensor # The armature of the actuator joints. Shape is (num_envs, num_joints). friction : torch.Tensor # The joint static friction of the actuator joints. Shape is (num_envs, num_joints). dynamic_friction : torch.Tensor # The joint dynamic friction of the actuator joints. Shape is (num_envs, num_joints). viscous_friction : torch.Tensor # The joint viscous friction of the actuator joints. Shape is (num_envs, num_joints). compute ( control_action : ArticulationActions , joint_pos : torch.Tensor , joint_vel : torch.Tensor ) → ArticulationActions [source] # Process the actuator group actions and compute the articulation actions. It computes the articulation actions based on the actuator model type Parameters : control_action â The joint action instance comprising of the desired joint positions, joint velocities
+and (feed-forward) joint efforts. joint_pos â The current joint positions of the joints in the group. Shape is (num_envs, num_joints). joint_vel â The current joint velocities of the joints in the group. Shape is (num_envs, num_joints). Returns : The computed desired joint positions, joint velocities and joint efforts. class isaaclab.actuators. RemotizedPDActuatorCfg [source] # Bases: DelayedPDActuatorCfg Configuration for a remotized PD actuator. Note The torque output limits for this actuator is derived from a linear interpolation of a lookup table
+in joint_parameter_lookup . This table describes the relationship between joint angles and
+the output torques. Attributes: joint_names_expr Articulation's joint names that are part of the group. effort_limit Force/Torque limit of the joints in the group. velocity_limit Velocity limit of the joints in the group. effort_limit_sim Effort limit of the joints in the group applied to the simulation physics solver. velocity_limit_sim Velocity limit of the joints in the group applied to the simulation physics solver. stiffness Stiffness gains (also known as p-gain) of the joints in the group. damping Damping gains (also known as d-gain) of the joints in the group. armature Armature of the joints in the group. friction The static friction coefficient of the joints in the group. dynamic_friction The dynamic friction coefficient of the joints in the group. viscous_friction The viscous friction coefficient of the joints in the group. min_delay Minimum number of physics time-steps with which the actuator command may be delayed. max_delay Maximum number of physics time-steps with which the actuator command may be delayed. joint_parameter_lookup Joint parameter lookup table. joint_names_expr : list [ str ] # Articulationâs joint names that are part of the group. Note This can be a list of joint names or a list of regex expressions (e.g. â.*â). effort_limit : dict [ str , float ] | float | None # Force/Torque limit of the joints in the group. Defaults to None. This limit is used to clip the computed torque sent to the simulation. If None, the
+limit is set to the value specified in the USD joint prim. Attention The effort_limit_sim attribute should be used to set the effort limit for
+the simulation physics solver. The effort_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator . Note For implicit actuators, the attributes effort_limit and effort_limit_sim are equivalent. However, we suggest using the effort_limit_sim attribute because
+it is more intuitive. velocity_limit : dict [ str , float ] | float | None # Velocity limit of the joints in the group. Defaults to None. This limit is used by the actuator model. If None, the limit is set to the value specified
+in the USD joint prim. Attention The velocity_limit_sim attribute should be used to set the velocity limit for
+the simulation physics solver. The velocity_limit attribute is used for clipping the effort output of the
+actuator model only in the case of explicit actuators, such as the IdealPDActuator . Note For implicit actuators, the attribute velocity_limit is not used. This is to stay
+backwards compatible with previous versions of the Isaac Lab, where this parameter was
+unused since PhysX did not support setting the velocity limit for the joints using the
+PhysX Tensor API. effort_limit_sim : dict [ str , float ] | float | None # Effort limit of the joints in the group applied to the simulation physics solver. Defaults to None. The effort limit is used to constrain the computed joint efforts in the physics engine. If the
+computed effort exceeds this limit, the physics engine will clip the effort to this value. Since explicit actuators (e.g. DC motor), compute and clip the effort in the actuator model, this
+limit is by default set to a large value to prevent the physics engine from any additional clipping.
+However, at times, it may be necessary to set this limit to a smaller value as a safety measure. If None, the limit is resolved based on the type of actuator model: For implicit actuators, the limit is set to the value specified in the USD joint prim. For explicit actuators, the limit is set to 1.0e9. velocity_limit_sim : dict [ str , float ] | float | None # Velocity limit of the joints in the group applied to the simulation physics solver. Defaults to None. The velocity limit is used to constrain the joint velocities in the physics engine. The joint will only
+be able to reach this velocity if the jointâs effort limit is sufficiently large. If the joint is moving
+faster than this velocity, the physics engine will actually try to brake the joint to reach this velocity. If None, the limit is set to the value specified in the USD joint prim for both implicit and explicit actuators. Tip If the velocity limit is too tight, the physics engine may have trouble converging to a solution.
+In such cases, we recommend either keeping this value sufficiently large or tuning the stiffness and
+damping parameters of the joint to ensure the limits are not violated. stiffness : dict [ str , float ] | float | None # Stiffness gains (also known as p-gain) of the joints in the group. The behavior of the stiffness is different for implicit and explicit actuators. For implicit actuators,
+the stiffness gets set into the physics engine directly. For explicit actuators, the stiffness is used
+by the actuator model to compute the joint efforts. If None, the stiffness is set to the value from the USD joint prim. damping : dict [ str , float ] | float | None # Damping gains (also known as d-gain) of the joints in the group. The behavior of the damping is different for implicit and explicit actuators. For implicit actuators,
+the damping gets set into the physics engine directly. For explicit actuators, the damping gain is used
+by the actuator model to compute the joint efforts. If None, the damping is set to the value from the USD joint prim. armature : dict [ str , float ] | float | None # Armature of the joints in the group. Defaults to None. The armature is directly added to the corresponding joint-space inertia. It helps improve the
+simulation stability by reducing the joint velocities. It is a physics engine solver parameter that gets set into the simulation. If None, the armature is set to the value from the USD joint prim. friction : dict [ str , float ] | float | None # The static friction coefficient of the joints in the group. Defaults to None. The joint static friction is a unitless quantity. It relates the magnitude of the spatial force transmitted
+from the parent body to the child body to the maximal static friction force that may be applied by the solver
+to resist the joint motion. Mathematically, this means that: \(F_{resist} \leq \mu F_{spatial}\) , where \(F_{resist}\) is the resisting force applied by the solver and \(F_{spatial}\) is the spatial force
+transmitted from the parent body to the child body. The simulated static friction effect is therefore
+similar to static and Coulomb static friction. If None, the joint static friction is set to the value from the USD joint prim. dynamic_friction : dict [ str , float ] | float | None # The dynamic friction coefficient of the joints in the group. Defaults to None. viscous_friction : dict [ str , float ] | float | None # The viscous friction coefficient of the joints in the group. Defaults to None. min_delay : int # Minimum number of physics time-steps with which the actuator command may be delayed. Defaults to 0. max_delay : int # Maximum number of physics time-steps with which the actuator command may be delayed. Defaults to 0. joint_parameter_lookup : list [ list [ float ] ] # Joint parameter lookup table. Shape is (num_lookup_points, 3). This tensor describes the relationship between the joint angle (rad), the transmission ratio (in/out),
+and the output torque (N*m). The table is used to interpolate the output torque based on the joint angle.
+- [4] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6105621457099915)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#verify-joint-configuration
+  Content:
+To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration.
+Play the simulation.
+Play the simulation.
+Open the script editor by clicking on Window > Script Editor .
+Open the script editor by clicking on Window > Script Editor .
+Copy and paste the following snippet into the script editor.
+Copy and paste the following snippet into the script editor.
+Run the snippet by clicking on the Run button.
+Run the snippet by clicking on the Run button.
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties )
+
+```
+1
+from
+ 
+isaacsim.core.prims
+ 
+import
+ 
+SingleArticulation
+
+2
+
+3
+prim_path
+ 
+=
+ 
+"/h1"
+
+4
+prim
+ 
+=
+ 
+SingleArticulation
+(
+prim_path
+=
+prim_path
+,
+ 
+name
+=
+"h1"
+)
+
+5
+print
+(
+prim
+.
+dof_names
+)
+
+6
+print
+(
+prim
+.
+dof_properties
+)
+
+```
+
+```
+['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow']
+
+[(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191)
+
+(0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198)
+
+(0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198)
+
+(0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263)
+
+(0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191)
+
+(0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191)
+
+(0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+
+(0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381)
+]
+
+```
+
+The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file.
+For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 .
+Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+Note
+The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .
+Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+- [5] [merged] Omnigraph Shortcuts [rag_isaacsim] (type=reference, rel=0.610199511051178)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html#omnigraph_shortcuts.html#use-the-gripper-controller
+  Content:
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately:
+Remove the joints that control the gripper from the arm controller graph.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+Validate that there is no conflict between the two graphs.
+previous Omnigraph next Custom Python Nodes
+previous Omnigraph
+previous
+Omnigraph
+next Custom Python Nodes
+next
+Custom Python Nodes
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+On this page
+Controller Graphs Articulation Controllers Use the Articulation Controller Differential Controller Use the Differential Controller Gripper Controller Use the Gripper Controller
+Articulation Controllers Use the Articulation Controller
+Use the Articulation Controller
+Differential Controller Use the Differential Controller
+Use the Differential Controller
+Gripper Controller Use the Gripper Controller
+Use the Gripper Controller

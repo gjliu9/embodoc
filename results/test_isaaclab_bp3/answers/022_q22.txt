@@ -1,0 +1,57 @@
+ID: q22
+Question: How to detect collisions using contact sensors or contact flags?
+
+Answer:
+Based on the provided documentation, here is how you can detect collisions using contact sensors or contact flags in the IsaacLab framework:
+
+### Using Contact Sensors
+
+1. **Contact Sensor Activation**:
+   - You can activate contact sensors for your assets by setting the appropriate parameter. In the context of spawning assets, you can use the `activate_contact_sensors` parameter and set it to `True`. This will ensure that contact sensors are active and ready to detect collisions.
+   ```python
+   activate_contact_sensors = True
+   ```
+
+2. **Accessing Contact Sensor Data**:
+   - Once the contact sensors are activated, you can utilize them to gather information about collisions. The `contact_forces` parameter is an example of a contact sensor that can be used to detect and analyze collision forces. This sensor will provide data when a collision occurs.
+
+### Using Contact Flags
+
+The documentation provided does not specifically mention contact flags. Therefore, it is unclear how contact flags are utilized in this context. If the framework supports contact flags, it might be worth checking other parts of the documentation or supplementary resources for more information.
+
+### Additional API Functionality for Collision Detection
+
+- **Collision Enabled Check**:
+  - You can check if collision detection is enabled for a primitive using the `prim.get_collision_enabled()` function. This can be useful to ensure that your setup is correctly configured to detect collisions.
+  ```python
+  collision_enabled = prim.get_collision_enabled()
+  ```
+
+### Summary
+
+To detect collisions in the IsaacLab framework, you primarily rely on contact sensors by setting `activate_contact_sensors` to `True` and utilizing parameters like `contact_forces` to gather collision data. If you need additional functionality related to contact flags, you might need to refer to other sections of the documentation or additional resources.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Spawning Multiple Assets (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.8108186721801758)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+contact_forces: (ContactSensor) Contact sensor.
+- [2] [merged] Spawning Multiple Assets [rag_isaaclab2] (type=reference, rel=0.787998378276825)
+  URL: http://localhost:8090/source/how-to/multi_asset_spawning.html
+  Content:
+activate_contact_sensors
+=
+True
+,
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7365085482597351)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+prim.
+get_collision_enabled()

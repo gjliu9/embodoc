@@ -1,0 +1,172 @@
+ID: q3
+Question: 如何加载并控制一个关节型机器人（如 Franka Panda）？
+
+Answer:
+要在 Isaac Sim 中加载并控制一个关节型机器人（例如 Franka Panda），可以按照以下步骤进行：
+
+### 1. 加载机器人模型
+
+首先，需要加载机器人模型的 USD 文件，并将其应用于场景中的一个 `prim`。可以使用 `SingleArticulation` 类来实现这一点。
+
+```python
+import isaacsim.core.utils.stage as stage_utils
+from isaacsim.core.prims import SingleArticulation
+
+# 指定 USD 文件路径和场景中的 prim 路径
+usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd"
+prim_path = "/World/envs/env_0/panda"
+
+# 加载 Franka Panda 机器人 USD 文件
+stage_utils.add_reference_to_stage(usd_path, prim_path)
+
+# 将 prim 包装为一个 articulation
+franka_robot = SingleArticulation(prim_path=prim_path, name="franka_panda")
+```
+
+### 2. 创建关节控制器
+
+接下来，创建一个关节控制器以便控制机器人的运动。可以使用 `ArticulationController` 类。
+
+```python
+from isaacsim.core.api.controllers.articulation_controller import ArticulationController
+
+# 创建关节控制器
+articulation_controller = ArticulationController(articulation=franka_robot)
+```
+
+### 3. 控制机器人
+
+现在，你可以通过关节控制器来控制机器人的关节位置、速度或力矩。例如，要设置某个关节的位置，你可以这样做：
+
+```python
+import numpy as np
+
+# 假设你想设置第一个关节的位置
+joint_positions = np.zeros(franka_robot.get_dof_count())
+joint_positions[0] = np.pi / 4  # 设置第一个关节为 45 度
+
+# 通过控制器设置位置
+articulation_controller.set_joint_positions(joint_positions, joint_indices=[0])
+```
+
+### 4. 运行仿真
+
+确保仿真在运行状态，以便应用控制器的指令并观察机器人的运动。
+
+```python
+# 启动仿真
+sim.start()
+
+# 在仿真循环中更新控制器
+while sim.is_running():
+    articulation_controller.update()
+```
+
+通过这些步骤，你可以加载并控制 Franka Panda 关节型机器人。在实际应用中，可能需要根据特定的任务需求进一步调整关节控制策略和仿真参数。
+
+Sources:
+  - Tutorial Core Adding Manipulator (tutorial) [rag_isaacsim]
+  - Tutorial Core Adding Manipulator (tutorial) [rag_isaacsim]
+  - Articulation Controller (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Tutorial Core Adding Manipulator [rag_isaacsim] (type=tutorial, rel=0.6978201866149902)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_adding_manipulator.html#tutorial_core_adding_manipulator.html#learning-objectives
+  Content:
+This tutorial introduces a second robot to the simulation, a Franka Panda manipulator.
+It describes how to add the robot to the scene and use its PickAndPlaceController class.
+After this tutorial, you will have more experience using different robot and controller classes
+in NVIDIA Isaac Sim.
+15-20 Minute Tutorial
+Getting Started # Prerequisites Review Adding a Controller prior to beginning this tutorial. Begin with the source code open from the Adding a Controller tutorial, by clicking the Open Source Code button in the Hello World Example window. Note Pressing STOP , then PLAY in this workflow might not reset the world properly. Use
+the RESET button instead.
+- [2] [merged] Tutorial Core Adding Manipulator [rag_isaacsim] (type=tutorial, rel=0.6787076592445374)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_adding_manipulator.html#tutorial_core_adding_manipulator.html#adding-a-manipulator-robot
+  Content:
+Learning Objectives # This tutorial introduces a second robot to the simulation, a Franka Panda manipulator.
+It describes how to add the robot to the scene and use its PickAndPlaceController class.
+After this tutorial, you will have more experience using different robot and controller classes
+in NVIDIA Isaac Sim. 15-20 Minute Tutorial
+- [3] [merged] Articulation Controller [rag_isaacsim] (type=reference, rel=0.6785739064216614)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/articulation_controller.html#articulation_controller.html#create-the-articulation-controller
+  Content:
+There are several ways to create the articulation controller. The articulation controller is usually created implicitly by applying articulation on a robot prim through the SingleArticulation class.
+However, the articulation controller can be created directly by importing the controller class before the simulation starts, but this approach will require you to create or pass in the Articulation during initialization.
+Single Articulation The snippet below will load and apply articulation on a franka robot. 1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" ) Articulation Controller 1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.api.controllers.articulation_controller import ArticulationController 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # Create the articulation controller 9 articulation_controller = ArticulationController ()
+The snippet below will load and apply articulation on a franka robot. 1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" )
+The snippet below will load and apply articulation on a franka robot. 1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" )
+The snippet below will load and apply articulation on a franka robot. 1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" )
+The snippet below will load and apply articulation on a franka robot.
+1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" )
+1 import isaacsim.core.utils.stage as stage_utils 2 from isaacsim.core.prims import SingleArticulation 3 usd_path = "/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd" 4 prim_path = "/World/envs/env_0/panda" 5 6 # load the Franka Panda robot USD file 7 stage_utils . add_reference_to_stage ( usd_path , prim_path ) 8 # wrap the prim as an articulation 9 prim = SingleArticulation ( prim_path = prim_path , name = "franka_panda" )
+
+```
+1
+import
+ 
+isaacsim.core.utils.stage
+ 
+as
+ 
+stage_utils
+
+2
+from
+ 
+isaacsim.core.prims
+ 
+import
+ 
+SingleArticulation
+
+3
+usd_path
+ 
+=
+ 
+"/Path/To/Robots/FrankaRobotics/FrankaPanda/franka.usd"
+
+4
+prim_path
+ 
+=
+ 
+"/World/envs/env_0/panda"
+
+5
+
+6
+# load the Franka Panda robot USD file
+
+7
+stage_utils
+.
+add_reference_to_stage
+(
+usd_path
+,
+ 
+prim_path
+)
+
+8
+# wrap the prim as an articulation
+
+9
+prim
+ 
+=
+ 
+SingleArticulation
+(
+prim_path
+=
+prim_path
+,
+ 
+name
+=
+"franka_panda"
+)
+
+```

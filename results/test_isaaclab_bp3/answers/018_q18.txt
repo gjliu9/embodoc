@@ -1,0 +1,115 @@
+ID: q18
+Question: How to get and set robot root pose directly?
+
+Answer:
+To get and set the robot's root pose directly in the IsaacLab framework, you can follow these steps based on the provided documentation:
+
+### Getting the Robot Root Pose
+
+1. **Access the Root State:**
+   - You can clone the default root state of the robot using the following code:
+     ```python
+     root_state = robot.data.default_root_state.clone()
+     ```
+   - This will give you a copy of the robot's current root state.
+
+2. **Extract the Root Pose:**
+   - The root pose is part of the `root_state` and can be accessed using slicing. The specific indices to extract the pose are not explicitly given, but you typically extract the position and orientation from the root state tensor.
+
+### Setting the Robot Root Pose
+
+1. **Modify the Root Pose:**
+   - You can modify the pose values in the cloned `root_state`. For example, to adjust the position, you could add an offset:
+     ```python
+     root_state[:3] += origins  # Assuming `origins` is a predefined position offset
+     ```
+
+2. **Write the New Root Pose to Simulation:**
+   - Use the `write_root_pose_to_sim` method to apply the new root pose to the simulation:
+     ```python
+     robot.write_root_pose_to_sim(root_state[:7])
+     ```
+   - The above method assumes the first 7 elements of `root_state` contain the necessary information for position and orientation. Adjust the slicing as needed based on your data structure.
+
+### Additional Information
+
+- **Root Pose and Velocity Data Types:**
+  - The root pose and velocity are represented as `torch.Tensor` objects, as indicated in the documentation.
+
+By following these steps, you can effectively get and set the robot's root pose directly within the simulation environment. If you need to make further modifications or have specific use cases, ensure that you adjust the indices and methods according to your requirements.
+
+Sources:
+  - Interacting with an articulation (tutorial) [rag_isaaclab2]
+  - isaaclab.scene (api) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Interacting with an articulation [rag_isaaclab2] (type=tutorial, rel=0.7949914932250977)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html
+  Content:
+root_state
+ 
+=
+ 
+robot.
+data.
+default_root_state.
+clone()
+
+root_state
+[: :
+3
+]
+ 
++=
+ 
+origins
+
+robot.
+write_root_pose_to_sim(
+root_state
+[: :
+7
+])
+
+robot.
+write_root_velocity_to_sim(
+root_state
+[: 7
+:])
+- [2] [merged] isaaclab.scene [rag_isaaclab2] (type=api, rel=0.7916215062141418)
+  URL: http://localhost:8090/source/api/lab/isaaclab.scene.html
+  Content:
+"root_pose"
+:
+ 
+torch.
+Tensor
+,
+
+"root_velocity"
+:
+ 
+torch.
+Tensor
+,
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7478724122047424)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+```
+>>> 
+# set all the robot joints
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7478724122047424)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+```
+>>> 
+# set all the robot joints
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7478724122047424)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+```
+>>> 
+# set all the robot joints

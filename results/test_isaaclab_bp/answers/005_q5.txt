@@ -1,0 +1,362 @@
+ID: q5
+Question: 如何在 IsaacLab 中进行强化学习训练的基本流程？
+
+Answer:
+在 IsaacLab 中进行强化学习训练的基本流程通常包括以下几个步骤：
+
+### 1. 安装并设置环境
+
+确保 IsaacLab 已正确安装，并且已配置好所需的环境和依赖项。可以使用以下命令来快速验证安装并开始训练：
+
+```bash
+# 验证安装（以训练一个四足机器人为例）
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+```
+
+### 2. 配置训练任务
+
+选择一个预定义的任务或创建自定义任务。任务定义了环境、奖励函数、观测和动作空间。例如，可以选择 `Isaac-Ant-v0` 或 `Isaac-Velocity-Rough-Anymal-C-v0` 作为训练任务。
+
+### 3. 选择强化学习库
+
+IsaacLab 支持多种强化学习库，如 `RSL-RL`、`RL-Games`、`SKRL` 和 `Stable-Baselines3`。根据项目需求选择合适的库。
+
+### 4. 运行训练脚本
+
+根据选择的库和任务运行相应的训练脚本。例如，使用 `RSL-RL` 库训练 `Isaac-Ant-v0` 任务：
+
+```bash
+# 使用 RSL-RL 训练
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+```
+
+### 5. 监控训练进程
+
+在训练过程中，可以监控训练的进度和性能指标。通常，训练脚本会输出奖励、损失和其他性能指标。
+
+### 6. 验证和测试学习策略
+
+在训练完成后，可以使用测试脚本来验证和测试学习到的策略。可以加载训练好的模型并在仿真环境中运行其策略：
+
+```bash
+# 使用 RSL-RL 库测试已训练的模型
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task=Isaac-Ant-v0 --num_envs=32 --use_pretrained_checkpoint
+```
+
+### 7. 调整和优化
+
+根据测试结果和性能指标调整训练参数和任务配置，以进一步优化学习策略。这可能包括调整奖励函数、改变网络架构或修改超参数。
+
+### 注意事项
+
+- 使用 `--headless` 参数可以加快训练速度，因为它禁用了图形界面渲染。
+- 确保所有依赖项已正确安装，特别是用于 GPU 加速的库。
+- 根据需要调整环境和任务参数，以满足特定项目需求。
+
+通过这些步骤，你可以在 IsaacLab 中设置和运行强化学习训练，并进一步调整和优化学习策略。
+
+Sources:
+  - Verifying the Isaac Lab installation (reference) [rag_isaaclab]
+  - Reinforcement Learning Scripts (reference) [rag_isaaclab]
+  - Installation using Isaac Sim Pip Package (reference) [rag_isaaclab]
+  - Installation using Isaac Sim Source Code (reference) [rag_isaaclab]
+  - Installation using Isaac Sim Pre-built Binaries (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Verifying the Isaac Lab installation [rag_isaaclab] (type=reference, rel=0.7059286236763)
+  URL: http://localhost:8090/source/setup/installation/include/src_verify_isaaclab.html#train-a-robot
+  Content:
+You can now use Isaac Lab to train a robot through Reinforcement Learning! The quickest way to use Isaac Lab is through the predefined workflows using one of our Batteries-included robot tasks. Execute the following command to quickly train an ant to walk!
+We recommend adding --headless for faster training.
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Ant-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+
+â¦ Or a robot dog!
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Velocity-Rough-Anymal-C-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+
+Isaac Lab provides the tools youâll need to create your own Tasks and Workflows for whatever your project needs may be. Take a look at our How-to Guides guides like Adding your own learning Library or Wrapping Environments for details.
+Contents Verifying the Isaac Lab installation Train a robot!
+Contents Verifying the Isaac Lab installation Train a robot!
+Contents Verifying the Isaac Lab installation Train a robot!
+Contents
+Verifying the Isaac Lab installation
+Train a robot!
+By The Isaac Lab Project Developers. Â© Copyright 2022-2025, The Isaac Lab Project Developers.. Last updated on Oct 24, 2025.
+By The Isaac Lab Project Developers.
+By The Isaac Lab Project Developers.
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Last updated on Oct 24, 2025.
+Last updated on Oct 24, 2025.
+- [2] [merged] Reinforcement Learning Scripts [rag_isaaclab] (type=reference, rel=0.6931282877922058)
+  URL: http://localhost:8090/source/overview/reinforcement-learning/rl_existing_scripts.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Reinforcement Learning Scripts Contents RL-Games RSL-RL SKRL Stable-Baselines3 Reinforcement Learning Scripts # We provide wrappers to different reinforcement libraries. These wrappers convert the data
+from the environments into the respective libraries function argument and return types. RL-Games # Training an agent with RL-Games on Isaac-Ant-v0 : Linux # install python module (for rl-games) ./isaaclab.sh -i rl_games # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/train.py --task Isaac-Ant-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --num_envs 32 --checkpoint /PATH/TO/model.pth # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --headless --video --video_length 200 Windows : : install python module (for rl-games) isaaclab.bat -i rl_games : : run script for training isaaclab.bat -p scripts\reinforcement_learning\rl_games\train.py --task Isaac-Ant-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --num_envs 32 --checkpoint /PATH/TO/model.pth : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --headless --video --video_length 200 RSL-RL # Training an agent with RSL-RL on Isaac-Reach-Franka-v0 : Linux # install python module (for rsl-rl) ./isaaclab.sh -i rsl_rl # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Reach-Franka-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --load_run run_folder_name --checkpoint /PATH/TO/model.pt # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Windows : : install python module (for rsl-rl) isaaclab.bat -i rsl_rl : : run script for training isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Reach-Franka-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --load_run run_folder_name --checkpoint /PATH/TO/model.pt : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Training and distilling an agent with RSL-RL on Isaac-Velocity-Flat-Anymal-D-v0 : Linux # install python module (for rsl-rl) ./isaaclab.sh -i rsl_rl # run script for rl training of the teacher agent ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless # run script for distilling the teacher agent into a student agent ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless --agent rsl_rl_distillation_cfg_entry_point --load_run teacher_run_folder_name # run script for playing the student with 64 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Velocity-Flat-Anymal-D-v0 --num_envs 64 --agent rsl_rl_distillation_cfg_entry_point Windows : : install python module (for rsl-rl) isaaclab.bat -i rsl_rl : : run script for rl training of the teacher agent isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless : : run script for distilling the teacher agent into a student agent isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless --agent rsl_rl_distillation_cfg_entry_point --load_run teacher_run_folder_name : : run script for playing the student with 64 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Velocity-Flat-Anymal-D-v0 --num_envs 64 --agent rsl_rl_distillation_cfg_entry_point SKRL # Training an agent with SKRL on Isaac-Reach-Franka-v0 : PyTorch Linux # install python module (for skrl) ./isaaclab.sh -i skrl # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Reach-Franka-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --checkpoint /PATH/TO/model.pt # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Windows : : install python module (for skrl) isaaclab.bat -i skrl : : run script for training isaaclab.bat -p scripts\reinforcement_learning\skrl\train.py --task Isaac-Reach-Franka-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --checkpoint /PATH/TO/model.pt : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 JAX Warning It is recommended to install JAX manually before proceeding to install skrl and its dependencies, as JAX installs its CPU version by default.
+Visit the skrl installation page for more details.
+Note that JAX GPU support is only available on Linux. JAX 0.6.0 or higher (built on CuDNN v9.8) is incompatible with Isaac Labâs PyTorch 2.7 (built on CuDNN v9.7), and therefore not supported.
+To install a compatible version of JAX for CUDA 12 use pip install "jax[cuda12]<0.6.0" , for example. # install python module (for skrl) ./isaaclab.sh -i skrl # install skrl dependencies for JAX ./isaaclab.sh -p -m pip install skrl [ "jax" ] # install jax<0.6.0 for torch 2.7 ./isaaclab.sh -p -m pip install "jax[cuda12]<0.6.0" # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Reach-Franka-v0 --headless --ml_framework jax # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --ml_framework jax --checkpoint /PATH/TO/model.pt # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --headless --ml_framework jax --video --video_length 200 Training the multi-agent environment Isaac-Shadow-Hand-Over-Direct-v0 with skrl: Linux # install python module (for skrl) ./isaaclab.sh -i skrl # run script for training with the MAPPO algorithm (IPPO is also supported) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Shadow-Hand-Over-Direct-v0 --headless --algorithm MAPPO # run script for playing with 32 environments with the MAPPO algorithm (IPPO is also supported) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Shadow-Hand-Over-Direct-v0 --num_envs 32 --algorithm MAPPO --checkpoint /PATH/TO/model.pt Windows : : install python module (for skrl) isaaclab.bat -i skrl : : run script for training with the MAPPO algorithm (IPPO is also supported) isaaclab.bat -p scripts\reinforcement_learning\skrl\train.py --task Isaac-Shadow-Hand-Over-Direct-v0 --headless --algorithm MAPPO : : run script for playing with 32 environments with the MAPPO algorithm (IPPO is also supported) isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Shadow-Hand-Over-Direct-v0 --num_envs 32 --algorithm MAPPO --checkpoint /PATH/TO/model.pt Stable-Baselines3 # Training an agent with Stable-Baselines3 on Isaac-Velocity-Flat-Unitree-A1-v0 : Linux # install python module (for stable-baselines3) ./isaaclab.sh -i sb3 # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/sb3/train.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --checkpoint /PATH/TO/model.zip # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless --video --video_length 200 Windows : : install python module (for stable-baselines3) isaaclab.bat -i sb3 : : run script for training isaaclab.bat -p scripts\reinforcement_learning\sb3\train.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --checkpoint /PATH/TO/model.zip : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless --video --video_length 200 All the scripts above log the training progress to Tensorboard in the logs directory in the root of
+the repository. The logs directory follows the pattern logs/<library>/<task>/<date-time> , where <library> is the name of the learning framework, <task> is the task name, and <date-time> is the timestamp at
+which the training script was executed. To view the logs, run: Linux # execute from the root directory of the repository ./isaaclab.sh -p -m tensorboard.main --logdir = logs Windows : : execute from the root directory of the repository isaaclab.bat -p -m tensorboard.main --logdir=logs previous Reinforcement Learning next Reinforcement Learning Library Comparison Contents RL-Games RSL-RL SKRL Stable-Baselines3
+Repository Suggest edit Open issue .rst .pdf Reinforcement Learning Scripts Contents RL-Games RSL-RL SKRL Stable-Baselines3 Reinforcement Learning Scripts # We provide wrappers to different reinforcement libraries. These wrappers convert the data
+from the environments into the respective libraries function argument and return types. RL-Games # Training an agent with RL-Games on Isaac-Ant-v0 : Linux # install python module (for rl-games) ./isaaclab.sh -i rl_games # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/train.py --task Isaac-Ant-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --num_envs 32 --checkpoint /PATH/TO/model.pth # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/rl_games/play.py --task Isaac-Ant-v0 --headless --video --video_length 200 Windows : : install python module (for rl-games) isaaclab.bat -i rl_games : : run script for training isaaclab.bat -p scripts\reinforcement_learning\rl_games\train.py --task Isaac-Ant-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --num_envs 32 --checkpoint /PATH/TO/model.pth : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\rl_games\play.py --task Isaac-Ant-v0 --headless --video --video_length 200 RSL-RL # Training an agent with RSL-RL on Isaac-Reach-Franka-v0 : Linux # install python module (for rsl-rl) ./isaaclab.sh -i rsl_rl # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Reach-Franka-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --load_run run_folder_name --checkpoint /PATH/TO/model.pt # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Windows : : install python module (for rsl-rl) isaaclab.bat -i rsl_rl : : run script for training isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Reach-Franka-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --load_run run_folder_name --checkpoint /PATH/TO/model.pt : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Training and distilling an agent with RSL-RL on Isaac-Velocity-Flat-Anymal-D-v0 : Linux # install python module (for rsl-rl) ./isaaclab.sh -i rsl_rl # run script for rl training of the teacher agent ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless # run script for distilling the teacher agent into a student agent ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless --agent rsl_rl_distillation_cfg_entry_point --load_run teacher_run_folder_name # run script for playing the student with 64 environments ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/play.py --task Isaac-Velocity-Flat-Anymal-D-v0 --num_envs 64 --agent rsl_rl_distillation_cfg_entry_point Windows : : install python module (for rsl-rl) isaaclab.bat -i rsl_rl : : run script for rl training of the teacher agent isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless : : run script for distilling the teacher agent into a student agent isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\train.py --task Isaac-Velocity-Flat-Anymal-D-v0 --headless --agent rsl_rl_distillation_cfg_entry_point --load_run teacher_run_folder_name : : run script for playing the student with 64 environments isaaclab.bat -p scripts\reinforcement_learning\rsl_rl\play.py --task Isaac-Velocity-Flat-Anymal-D-v0 --num_envs 64 --agent rsl_rl_distillation_cfg_entry_point SKRL # Training an agent with SKRL on Isaac-Reach-Franka-v0 : PyTorch Linux # install python module (for skrl) ./isaaclab.sh -i skrl # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Reach-Franka-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --checkpoint /PATH/TO/model.pt # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 Windows : : install python module (for skrl) isaaclab.bat -i skrl : : run script for training isaaclab.bat -p scripts\reinforcement_learning\skrl\train.py --task Isaac-Reach-Franka-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --checkpoint /PATH/TO/model.pt : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Reach-Franka-v0 --headless --video --video_length 200 JAX Warning It is recommended to install JAX manually before proceeding to install skrl and its dependencies, as JAX installs its CPU version by default.
+Visit the skrl installation page for more details.
+Note that JAX GPU support is only available on Linux. JAX 0.6.0 or higher (built on CuDNN v9.8) is incompatible with Isaac Labâs PyTorch 2.7 (built on CuDNN v9.7), and therefore not supported.
+To install a compatible version of JAX for CUDA 12 use pip install "jax[cuda12]<0.6.0" , for example. # install python module (for skrl) ./isaaclab.sh -i skrl # install skrl dependencies for JAX ./isaaclab.sh -p -m pip install skrl [ "jax" ] # install jax<0.6.0 for torch 2.7 ./isaaclab.sh -p -m pip install "jax[cuda12]<0.6.0" # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Reach-Franka-v0 --headless --ml_framework jax # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --num_envs 32 --ml_framework jax --checkpoint /PATH/TO/model.pt # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Reach-Franka-v0 --headless --ml_framework jax --video --video_length 200 Training the multi-agent environment Isaac-Shadow-Hand-Over-Direct-v0 with skrl: Linux # install python module (for skrl) ./isaaclab.sh -i skrl # run script for training with the MAPPO algorithm (IPPO is also supported) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/train.py --task Isaac-Shadow-Hand-Over-Direct-v0 --headless --algorithm MAPPO # run script for playing with 32 environments with the MAPPO algorithm (IPPO is also supported) ./isaaclab.sh -p scripts/reinforcement_learning/skrl/play.py --task Isaac-Shadow-Hand-Over-Direct-v0 --num_envs 32 --algorithm MAPPO --checkpoint /PATH/TO/model.pt Windows : : install python module (for skrl) isaaclab.bat -i skrl : : run script for training with the MAPPO algorithm (IPPO is also supported) isaaclab.bat -p scripts\reinforcement_learning\skrl\train.py --task Isaac-Shadow-Hand-Over-Direct-v0 --headless --algorithm MAPPO : : run script for playing with 32 environments with the MAPPO algorithm (IPPO is also supported) isaaclab.bat -p scripts\reinforcement_learning\skrl\play.py --task Isaac-Shadow-Hand-Over-Direct-v0 --num_envs 32 --algorithm MAPPO --checkpoint /PATH/TO/model.pt Stable-Baselines3 # Training an agent with Stable-Baselines3 on Isaac-Velocity-Flat-Unitree-A1-v0 : Linux # install python module (for stable-baselines3) ./isaaclab.sh -i sb3 # run script for training ./isaaclab.sh -p scripts/reinforcement_learning/sb3/train.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless # run script for playing with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --checkpoint /PATH/TO/model.zip # run script for playing a pre-trained checkpoint with 32 environments ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --use_pretrained_checkpoint # run script for recording video of a trained agent (requires installing `ffmpeg`) ./isaaclab.sh -p scripts/reinforcement_learning/sb3/play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless --video --video_length 200 Windows : : install python module (for stable-baselines3) isaaclab.bat -i sb3 : : run script for training isaaclab.bat -p scripts\reinforcement_learning\sb3\train.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless : : run script for playing with 32 environments isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --checkpoint /PATH/TO/model.zip : : run script for playing a pre-trained checkpoint with 32 environments isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --num_envs 32 --use_pretrained_checkpoint : : run script for recording video of a trained agent (requires installing `ffmpeg`) isaaclab.bat -p scripts\reinforcement_learning\sb3\play.py --task Isaac-Velocity-Flat-Unitree-A1-v0 --headless --video --video_length 200 All the scripts above log the training progress to Tensorboard in the logs directory in the root of
+the repository. The logs directory follows the pattern logs/<library>/<task>/<date-time> , where <library> is the name of the learning framework, <task> is the task name, and <date-time> is the timestamp at
+which the training script was executed. To view the logs, run: Linux # execute from the root directory of the repository ./isaaclab.sh -p -m tensorboard.main --logdir = logs Windows : : execute from the root directory of the repository isaaclab.bat -p -m tensorboard.main --logdir=logs previous Reinforcement Learning next Reinforcement Learning Library Comparison
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Reinforcement Learning Scripts Contents RL-Games RSL-RL SKRL Stable-Baselines3
+- [3] [merged] Installation using Isaac Sim Pip Package [rag_isaaclab] (type=reference, rel=0.6916334629058838)
+  URL: http://localhost:8090/source/setup/installation/pip_installation.html#train-a-robot
+  Content:
+You can now use Isaac Lab to train a robot through Reinforcement Learning! The quickest way to use Isaac Lab is through the predefined workflows using one of our Batteries-included robot tasks. Execute the following command to quickly train an ant to walk!
+We recommend adding --headless for faster training.
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Ant-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+
+â¦ Or a robot dog!
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Velocity-Rough-Anymal-C-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+- [4] [merged] Installation using Isaac Sim Source Code [rag_isaaclab] (type=reference, rel=0.6916334629058838)
+  URL: http://localhost:8090/source/setup/installation/source_installation.html#train-a-robot
+  Content:
+You can now use Isaac Lab to train a robot through Reinforcement Learning! The quickest way to use Isaac Lab is through the predefined workflows using one of our Batteries-included robot tasks. Execute the following command to quickly train an ant to walk!
+We recommend adding --headless for faster training.
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Ant-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+
+â¦ Or a robot dog!
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Velocity-Rough-Anymal-C-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+- [5] [merged] Installation using Isaac Sim Pre-built Binaries [rag_isaaclab] (type=reference, rel=0.6916334629058838)
+  URL: http://localhost:8090/source/setup/installation/binaries_installation.html#train-a-robot
+  Content:
+You can now use Isaac Lab to train a robot through Reinforcement Learning! The quickest way to use Isaac Lab is through the predefined workflows using one of our Batteries-included robot tasks. Execute the following command to quickly train an ant to walk!
+We recommend adding --headless for faster training.
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Ant-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Ant-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Ant-v0 --headless
+
+```
+
+â¦ Or a robot dog!
+Linux ./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless Windows isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+./isaaclab.sh -p scripts/reinforcement_learning/rsl_rl/train.py --task = Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+./isaaclab.sh
+ 
+-p
+ 
+scripts/reinforcement_learning/rsl_rl/train.py
+ 
+--task
+=
+Isaac-Velocity-Rough-Anymal-C-v0
+ 
+--headless
+
+```
+
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```
+isaaclab.bat -p scripts/reinforcement_learning/rsl_rl/train.py --task=Isaac-Velocity-Rough-Anymal-C-v0 --headless
+
+```

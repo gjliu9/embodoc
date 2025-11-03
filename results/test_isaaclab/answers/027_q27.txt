@@ -1,0 +1,236 @@
+ID: q27
+Question: How to adjust physics solver parameters like tolerance and damping?
+
+Answer:
+The provided documentation does not explicitly mention adjusting physics solver parameters like tolerance and damping directly. However, it provides some insights into related configurations and tuning approaches:
+
+### Adjusting Solver Parameters
+
+1. **Using the MuJoCo-Warp Solver:**
+   The documentation mentions transitioning to the MuJoCo-Warp solver, which is part of the Newton physics engine. While specific parameters like "tolerance" aren't detailed, several solver parameters can be adjusted:
+
+   ```python
+   from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+   from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+   solver_cfg = MJWarpSolverCfg(
+       nefc_per_env=35,
+       ls_iterations=10,
+       cone="pyramidal",
+       ls_parallel=True,
+       impratio=1,
+   )
+   newton_cfg = NewtonCfg(
+       solver_cfg=solver_cfg,
+       num_substeps=1,
+       debug_mode=False,
+   )
+   sim: SimulationCfg = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+   ```
+
+   - **ls_iterations:** Controls the number of line searches, which can indirectly affect the precision of the solver.
+   - **num_substeps:** Affects the granularity of the simulation steps, which can influence accuracy and stability.
+
+2. **Joint Damping:**
+   For joint damping, the documentation suggests tuning the damping as part of the joint properties:
+
+   - **Damping and Stiffness:**
+     - **High Stiffness and Low Damping:** Recommended for pure position drives.
+     - **Zero Stiffness and Non-zero Damping:** For velocity drives.
+
+   Example for tuning damping and stiffness for a Turtlebot robot:
+   ```python
+   # Set damping and stiffness for Turtlebot joints
+   damping_value = 10000000.0
+   stiffness_value = 0.0
+   ```
+
+### Conclusion
+
+While specific parameters like "tolerance" are not explicitly mentioned in the documentation, you can adjust solver-related parameters using the `MJWarpSolverCfg` and `NewtonCfg` classes. Tuning joint damping and stiffness is also possible and can influence the behavior of the simulation. For more detailed tuning, further documentation or resources might be needed.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Solver Transitioning (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Ognonphysicsstep (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7401427626609802)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.envs.mdp.events.randomize_rigid_body_material() function to
+correctly sample friction and restitution from the given ranges.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7386096715927124)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [3] [merged] Solver Transitioning [rag_isaaclab3] (type=reference, rel=0.7285935282707214)
+  URL: http://localhost:8090/source/experimental-features/newton-physics-integration/solver-transitioning.html
+  Content:
+Solver Transitioning #
+Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind.
+The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters.
+What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour.
+For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt :
+```
+from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,
+    ls_iterations=10,
+    cone="pyramidal",
+    ls_parallel=True,
+    impratio=1,
+)
+newton_cfg = NewtonCfg(
+    solver_cfg=solver_cfg,
+    num_substeps=1,
+    debug_mode=False,
+)
+sim: SimulationCfg = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+```
+Here is a very brief explanation of some of the key parameters above:
+nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed.
+ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set.
+cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact
+ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled.
+impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio
+num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example.
+A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release.
+- [4] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.7282444834709167)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Reverts the setting of joint velocity limits for implicit actuators
+Removes disable_contact_processing flag from SimulationContext
+Reverts to old render settings in kit experience files
+- [5] [merged] Ognonphysicsstep [rag_isaacsim_api3] (type=reference, rel=0.7077652215957642)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnOnPhysicsStep.html
+  Content:
+On Physics Step #
+Executes an output execution pulse for every physics Simulation Step
+- [6] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Mjcf 1 1 Import Config [rag_isaacsim_api3] (type=api, rel=0.679277241230011)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1mjcf_1_1_import_config.html
+  Content:
+ImportConfig #
+Fully qualified name: isaacsim::asset::importer::mjcf::ImportConfig
+ImportConfig
+Configuration settings for importing MJCF files.
+This structure contains various options and parameters that control how MJCF files are imported and converted into USD format. It includes physics settings, visual options, and optimization flags.
+Public Members
+mergeFixedJoints
+Whether to merge fixed joints during import.
+convexDecomp
+Whether to perform convex decomposition on meshes.
+importInertiaTensor
+Whether to import inertia tensor information.
+fixBase
+Whether to fix the base of the imported model.
+selfCollision
+Whether to enable self-collision detection.
+density
+Default density used for objects without mass/inertia in kg/mÂ³.
+defaultDriveStrength
+Default drive strength value for joints.
+distanceScale
+Scaling factor for distances in the imported model.
+createPhysicsScene
+Whether to create a physics scene during import.
+makeDefaultPrim
+Whether to make the imported model the default prim.
+createBodyForFixedJoint
+Whether to create bodies for fixed joints.
+overrideCoM
+Whether to override center of mass calculations.
+overrideInertia
+Whether to override inertia calculations.
+visualizeCollisionGeoms
+Whether to visualize collision geometries.
+importSites
+Whether to import MJCF site elements.
+makeInstanceable
+Whether to make meshes instanceable for optimization.
+instanceableMeshUsdPath
+USD file path for instanceable meshes.
+- [7] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6785101890563965)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+[isaacsim.util.physics] Isaac Sim Physics API Editor #
+Version : 1.1.5
+Collision and Physics Utils
+- [8] [merged] Ognisaacreadeffortsensor [rag_isaacsim_api3] (type=reference, rel=0.6721131801605225)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadEffortSensor.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physics in the Extension Manager.
+- [9] [merged] Tutorial Intro Assemble Robot [rag_isaacsim3] (type=tutorial, rel=0.7560737133026123)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Adding Contact and Friction Parameters #
+For modifying frictional properties, you must create a different physics material and then assign it to the desired object.
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+To apply the assigned physics material to an object:
+Select the object in the stage tree.
+Find the menu item Materials on Selected Model in the Property tab.
+Select the desired material in the drop-down menu.
+- [10] [merged] Tutorial Ros2 Turtlebot [rag_isaacsim3] (type=tutorial, rel=0.7489133477210999)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_turtlebot.html
+  Content:
+Tune the Robot #
+Importing the URDF automatically imports material, physical, and joint properties whenever it is available and has matching categories in NVIDIA Isaac Sim. However, in cases there are no available or matching categories, or if the units are different between the two systems, what gets automatically filled in might not be accurate and changes the robotâs behavior. Here are some properties that can be tuned to correct the robotâs behavior.
+Frictional Properties
+If your robotâs wheels are slipping, try changing the friction coefficients of the wheels and potentially the ground as well following steps in Tutorial 2: Assemble a Simple Robot .
+Physical Properties
+If no explicit mass or inertial properties are given, the physics engine will estimate them from the geometry mesh. To update the mass and inertial properties, find the prim that contains the rigid body for the given link. You can verify this by finding Physics > Rigid Body under its property tab. If it already has a âMassâ category under its Physics property tab, modify them accordingly. If there isnât already a âMassâ category, you can add it by clicking on the +Add button on top of the Property tab, and select Physics > Mass .
+Joint Properties
+If your robot is oscillating at the joint or moving too slow, take a look at the stiffness and damping parameters for the joints. High stiffness makes the joints snap faster and harder to the desire target, and higher damping smooths but also slows down the jointâs movement to target. For pure position drives, set relatively high stiffness and low damping. For velocity drives, stiffness must be set to zero with a non-zero damping.
+For this Turtlebot robot, try setting the Damping to a value of 10000000.0 and Stiffness to a value of 0.0 .
+- [11] [merged] Robot Simulation Tips [rag_isaacsim3] (type=reference, rel=0.7314589619636536)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/robot_simulation_tips.html
+  Content:
+Robot Simulation Tips #
+You can speed up the simulation by reducing the number of objects in the scene, reducing the complexity of the objects in the scene, or reducing the number of simulation steps. For more information, see Isaac Sim Performance Optimization Handbook for more details.
+You can try to add and adjust friction parameters to both the wheels and the ground. See Adding Contact and Friction Parameters for instructions.
+You can increase the friction parameters on both the fingers and object. See Adding Contact and Friction Parameters for instructions.
+Use the Physics Authoring Toolbar (Tools > Physics Toolbar), especially the Mass Distribution Tool to make sure the weight of the object and weight of the arms are reasonable.
+Increase the stiffness of your joints at the gripper.
+- [12] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.7256356477737427)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Position Drive #
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.

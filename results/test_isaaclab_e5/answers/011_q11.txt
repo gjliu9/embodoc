@@ -1,0 +1,390 @@
+ID: q11
+Question: How to set joint position targets using robot.set_joint_position_targets()?
+
+Answer:
+To set joint position targets using `robot.set_joint_position_targets()`, you need to follow these steps:
+
+### Steps to Set Joint Position Targets
+
+1. **Compute the Desired Joint Positions:**
+   Before setting the joint positions, you typically need to compute the desired joint position targets. This can be done using an inverse kinematics (IK) controller or any other method that determines the desired positions based on your application requirements.
+
+   Example code snippet for computing joint positions using an IK controller:
+   ```python
+   # reset controller
+   diff_ik_controller.reset()
+   diff_ik_controller.set_command(ik_commands)
+   
+   # obtain quantities from simulation
+   jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+   ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+   root_pose_w = robot.data.root_pose_w
+   joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+   
+   # compute frame in root frame
+   ee_pos_b, ee_quat_b = subtract_frame_transforms(
+       root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+   )
+   
+   # compute the joint commands
+   joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+   ```
+
+2. **Set Joint Position Targets:**
+   Once you have the desired joint positions, you can set these targets on the robot using `robot.set_joint_position_targets()` method. You need to specify which joints you are targeting by providing their IDs.
+
+   Example code snippet for setting joint position targets:
+   ```python
+   # apply actions
+   robot.set_joint_position_targets(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+   scene.write_data_to_sim()
+   ```
+
+### Key Points:
+- **Joint IDs:** Ensure that you provide the correct joint IDs for the joints you want to control.
+- **Scene Update:** After setting the joint position targets, make sure to update the simulation scene using `scene.write_data_to_sim()` to apply the changes.
+
+This method is suitable for controlling the robot's joints directly in position control mode, ensuring the robot's joints move to the specified target positions.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Ognisaacarticulationstate (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8317965865135193)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [2] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8114153146743774)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Computing robot command #
+The OSC separates the operation of setting the desired command and computing the desired joint positions.
+To set the desired command, the user should provide command vector, which  includes the target commands
+(i.e., in the order they appear in the target_types argument of the OSC configuration),
+and the desired stiffness and damping ratio values if the impedance_mode is set to "variable_kp" or "variable" .
+They should be all in the same coordinate frame as the task frame (e.g., indicated with _task subscript) and
+concatanated together.
+In this tutorial, the desired wrench is already defined w.r.t. the task frame, and the desired pose is transformed
+to the task frame as the following:
+```
+# Convert the target commands to the task frame
+def convert_to_task_frame(osc: OperationalSpaceController, command: torch.tensor, ee_target_pose_b: torch.tensor):
+    """Converts the target commands to the task frame.
+
+    Args:
+        osc: OperationalSpaceController object.
+        command: Command to be converted.
+        ee_target_pose_b: Target pose in the body frame.
+
+    Returns:
+        command (torch.tensor): Target command in the task frame.
+        task_frame_pose_b (torch.tensor): Target pose in the task frame.
+
+    Raises:
+        ValueError: Undefined target_type.
+    """
+    command = command.clone()
+    task_frame_pose_b = ee_target_pose_b.clone()
+
+    cmd_idx = 0
+    for target_type in osc.cfg.target_types:
+        if target_type == "pose_abs":
+            command[:, :3], command[:, 3:7] = subtract_frame_transforms(
+                task_frame_pose_b[:, :3], task_frame_pose_b[:, 3:], command[:, :3], command[:, 3:7]
+            )
+            cmd_idx += 7
+        elif target_type == "wrench_abs":
+            # These are already defined in target frame for ee_goal_wrench_set_tilted_task (since it is
+            # easier), so not transforming
+            cmd_idx += 6
+        else:
+            raise ValueError("Undefined target_type within _convert_to_task_frame().")
+
+    return command, task_frame_pose_b
+```
+The OSC command is set with the command vector in the task frame, the end-effector pose in the base frame, and the
+task (reference) frame pose in the base frame as the following. This information is needed, as the internal
+computations are done in the base frame.
+```
+            # set the osc command
+            osc.reset()
+            command, task_frame_pose_b = convert_to_task_frame(osc, command=command, ee_target_pose_b=ee_target_pose_b)
+            osc.set_command(command=command, current_ee_pose_b=ee_pose_b, current_task_frame_pose_b=task_frame_pose_b)
+```
+The joint effort/torque values are computed using the provided robot states and the desired command as the following:
+```
+            # compute the joint commands
+            joint_efforts = osc.compute(
+                jacobian_b=jacobian_b,
+                current_ee_pose_b=ee_pose_b,
+                current_ee_vel_b=ee_vel_b,
+                current_ee_force_b=ee_force_b,
+                mass_matrix=mass_matrix,
+                gravity=gravity,
+                current_joint_pos=joint_pos,
+                current_joint_vel=joint_vel,
+                nullspace_joint_pos_target=joint_centers,
+            )
+```
+The computed joint effort/torque targets can then be applied on the robot.
+```
+            # apply actions
+            robot.set_joint_effort_target(joint_efforts, joint_ids=arm_joint_ids)
+            robot.write_data_to_sim()
+```
+- [3] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.8007242679595947)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [4] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.800300657749176)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Using a task-space controller #
+In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions.
+In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command.
+- [5] [merged] Ognisaacarticulationstate [rag_isaacsim_api_e5] (type=reference, rel=0.7974334955215454)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationState.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+Queried joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+Queried joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Robot Path ( inputs:robotPath )
+string
+Path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7956678867340088)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+rmpflow_supported_robots #
+rmpflow_supported_robots/supported_robot_follow_target_example.py
+- [7] [merged] Ognisaacgrippercontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7949758768081665)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/ogn/OgnIsaacGripperController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Names ( outputs:jointNames )
+token[]
+gripper joint names
+None
+Position Commands ( outputs:positionCommands )
+double[]
+joint commands to the articulation controller
+None
+- [8] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7946842908859253)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [9] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.8444049954414368)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Setting initial robot position
+Setting joint configuration
+Verifying joint configuration
+- [10] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8310807347297668)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Position Control #
+```
+1from omni.isaac.dynamic_control import _dynamic_control
+2import numpy as np
+3dc = _dynamic_control.acquire_dynamic_control_interface()
+4articulation = dc.get_articulation("/Franka")
+5# Call this each frame of simulation step if the state of the articulation is changing.
+6dc.wake_up_articulation(articulation)
+7joint_angles = [np.random.rand(9) * 2 - 1]
+8dc.set_articulation_dof_position_targets(articulation, joint_angles)
+```
+- [11] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.8230558633804321)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Single DOF Position Control #
+```
+1from omni.isaac.dynamic_control import _dynamic_control
+2import numpy as np
+3dc = _dynamic_control.acquire_dynamic_control_interface()
+4articulation = dc.get_articulation("/Franka")
+5dc.wake_up_articulation(articulation)
+6dof_ptr = dc.find_articulation_dof(articulation, "panda_joint2")
+7dc.set_dof_position_target(dof_ptr, -1.5)
+```
+- [12] [merged] Tutorial Rig Legged Robot [rag_isaacsim_e5] (type=tutorial, rel=0.8093373775482178)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Setting Initial Robot Position #
+The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard.
+```
+ 1robot:
+ 2  init_state:
+ 3    joint_pos:
+ 4      .*_hip_yaw: 0.0
+ 5      .*_hip_roll: 0.0
+ 6      .*_hip_pitch: -0.28
+ 7      .*_knee: 0.79
+ 8      .*_ankle: -0.52
+ 9      torso: 0.0
+10      .*_shoulder_pitch: 0.28
+11      .*_shoulder_roll: 0.0
+12      .*_shoulder_yaw: 0.0
+13      .*_elbow: 0.52
+14    joint_vel:
+15      .*: 0.0
+```
+To store the initial state of the robot:
+Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 .
+Create a joint state api for reporting the robot joint position and velocity.
+On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list.
+Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints.
+Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints
+Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints
+Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute.
+Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute.
+Make sure you convert the joint positions and velocities from radians to degrees.
+Left click on the joint you are changing.
+In the property panel below, scroll down to the Target Position attribute.
+Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute
+Repeat the same for the Target Velocity attribute
+Press play.
+Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API.
+To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint .
+To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop.
+On the top left corner of the stage, click on the Edit and click Preferences .
+Select the Preferences window at the bottom, on the left side, click on the Physics tab.
+Uncheck Reset Simulation on Stop .
+Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state.
+Delete the Fixed Joint between the robot and the world.
+Press Ctrl+S to save the USD file.
+Check Reset Simulation on Stop again.

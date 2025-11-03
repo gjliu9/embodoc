@@ -1,0 +1,10 @@
+ID: q56
+Question: How to implement custom reset distributions for randomization?
+
+Answer:
+
+
+RAG Results:
+(no RAG results)
+
+Error: OpenAI API调用失败: HTTPConnectionPool(host='35.220.164.252', port=3888): Read timed out. (read timeout=30)

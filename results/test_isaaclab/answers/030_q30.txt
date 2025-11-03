@@ -1,0 +1,546 @@
+ID: q30
+Question: How to compute penetration depth for collision response in rewards?
+
+Answer:
+The provided documentation does not contain specific information on how to compute the penetration depth for collision response in the context of rewards within the IsaacLab framework.
+
+If you are looking to implement such functionality, you might need to explore additional resources or libraries related to physics simulations, such as PhysX or PyBullet, which might offer functions to calculate penetration depths during collisions. Additionally, you could consider using the ray casting or sensors API mentioned in the documentation to indirectly determine proximity or overlap, which might help infer penetration depth. However, this would require custom implementation beyond the information provided here.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab3]
+  - Ognisaaccomputertxlidarflatscan (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7013101577758789)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed penetration issue for negative border height in TerrainGeneratorCfg .
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6907245516777039)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added isaaclab.scene.InteractiveSceneCfg.filter_collisions to allow specifying whether collision masking across environments is desired.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6645663976669312)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.envs.mdp.events.randomize_rigid_body_material() function to
+correctly sample friction and restitution from the given ranges.
+- [4] [merged] From OmniIsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6571899652481079)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [5] [merged] Ognisaaccomputertxlidarflatscan [rag_isaacsim_api3] (type=reference, rel=0.657751202583313)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx/docs/ogn/OgnIsaacComputeRTXLidarFlatScan.html
+  Content:
+Isaac Compute RTX Lidar Flat Scan #
+Extracts depth and intensity values from returns of accumulated scan of 2D RTX Lidar.
+- [6] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.6482598185539246)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.utils/docs/api.html
+  Content:
+Collisions Utils #
+ray_cast
+Projects a raycast forward along x axis with specified offset
+If a hit is found within the maximum distance, then the objectâs prim path and distance to it is returned.
+Otherwise, a None and 10000 is returned.
+position ( np.array ) â originâs position for ray cast
+orientation ( np.array ) â originâs orientation for ray cast
+offset ( np.array ) â offset for ray cast
+max_dist ( float , optional ) â maximum distance to test for collisions in stage units. Defaults to 100.0.
+path to geometry that was hit and hit distance, returns None, 10000 if no hit occurred
+Tuple [ Union [None, str], float]
+- [7] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6482598185539246)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.utils/docs/index.html
+  Content:
+Collisions Utils #
+ray_cast
+Projects a raycast forward along x axis with specified offset
+If a hit is found within the maximum distance, then the objectâs prim path and distance to it is returned.
+Otherwise, a None and 10000 is returned.
+position ( np.array ) â originâs position for ray cast
+orientation ( np.array ) â originâs orientation for ray cast
+offset ( np.array ) â offset for ray cast
+max_dist ( float , optional ) â maximum distance to test for collisions in stage units. Defaults to 100.0.
+path to geometry that was hit and hit distance, returns None, 10000 if no hit occurred
+Tuple [ Union [None, str], float]
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6323062777519226)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/index.html
+  Content:
+Sensors #
+class ProximitySensor
+Bases: object
+check_for_overlap
+get_active_zones
+Returns a list of the prim paths of all the collision meshes the tracker is inside of.
+prim paths as strings
+list(str)
+get_data
+Returns dictionary of overlapped geometry and respective metadata.
+key: prim_path of overlapped geometry
+val: dictionary of metadata:
+âdurationâ: float of time since overlap
+âdistanceâ: distance from origin of tracker to origin of overlapped geometry
+overlapped geometry and metadata
+Dict[str, Dict[str, float]]
+get_entered_zones
+Returns a list of the prim paths of all the collision meshes the tracker just entered.
+prim paths as strings
+list(str)
+get_exited_zones
+Returns a list of the prim paths of all the collision meshes the tracker just exited.
+prim paths as strings
+list(str)
+is_overlapping
+report_hit
+reset
+status
+to_string
+update
+class RotatingLidarPhysX
+Bases: BaseSensor
+add_azimuth_data_to_frame
+add_depth_data_to_frame
+add_intensity_data_to_frame
+add_linear_depth_data_to_frame
+add_point_cloud_data_to_frame
+add_semantics_data_to_frame
+add_zenith_data_to_frame
+apply_visual_material
+Apply visual material to the held prim and optionally its descendants.
+visual_material ( VisualMaterial ) â visual material to be applied to the held prim. Currently supports
+PreviewSurface, OmniPBR and OmniGlass.
+weaker_than_descendants ( bool , optional ) â True if the material shouldnât override the descendants
+materials, otherwise False. Defaults to False.
+Example:
+```
+>>> from isaacsim.core.api.materials import OmniGlass
+>>>
+>>> # create a dark-red glass visual material
+>>> material = OmniGlass(
+... prim_path="/World/material/glass", # path to the material prim to create
+... ior=1.25,
+... depth=0.001,
+... thin_walled=False,
+... color=np.array([0.5, 0.0, 0.0])
+... )
+>>> prim.apply_visual_material(material)
+```
+disable_semantics
+disable_visualization
+enable_semantics
+enable_visualization
+get_applied_visual_material
+Return the current applied visual material in case it was applied using apply_visual_material
+or itâs one of the following materials that was already applied before: PreviewSurface, OmniPBR and OmniGlass.
+the current applied visual material if its type is currently supported.
+VisualMaterial
+Example:
+```
+>>> # given a visual material applied
+>>> prim.get_applied_visual_material()
+<isaacsim.core.api.materials.omni_glass.OmniGlass object at 0x7f36263106a0>
+```
+get_current_frame
+get_default_state
+Get the default prim states (spatial position and orientation).
+an object that contains the default state of the prim (position and orientation)
+XFormPrimState
+Example:
+```
+>>> state = prim.get_default_state()
+>>> state
+<isaacsim.core.utils.types.XFormPrimState object at 0x7f33addda650>
+>>>
+>>> state.position
+[-4.5299529e-08 -1.8347054e-09 -2.8610229e-08]
+>>> state.orientation
+[1. 0. 0. 0.]
+```
+get_fov
+get_local_pose
+Get primâs pose with respect to the local frame (the primâs parent frame)
+first index is the position in the local frame (with shape (3, )).
+Second index is quaternion orientation (with shape (4, )) in the local frame
+Tuple[np.ndarray, np.ndarray]
+Example:
+```
+>>> # if the prim is in position (1.0, 0.5, 0.0) with respect to the world frame
+>>> position, orientation = prim.get_local_pose()
+>>> position
+[0. 0. 0.]
+>>> orientation
+[0. 0. 0.]
+```
+get_local_scale
+Get primâs scale with respect to the local frame (the parentâs frame)
+scale applied to the primâs dimensions in the local frame. shape is (3, ).
+np.ndarray
+Example:
+```
+>>> prim.get_local_scale()
+[1. 1. 1.]
+```
+get_num_cols
+get_num_cols_in_last_step
+get_num_rows
+get_resolution
+get_rotation_frequency
+get_valid_range
+get_visibility
+true if the prim is visible in stage. false otherwise.
+bool
+Example:
+```
+>>> # get the visible state of an visible prim on the stage
+>>> prim.get_visibility()
+True
+```
+get_world_pose
+Get primâs pose with respect to the worldâs frame
+first index is the position in the world frame (with shape (3, )).
+Second index is quaternion orientation (with shape (4, )) in the world frame
+Tuple[np.ndarray, np.ndarray]
+Example:
+```
+>>> # if the prim is in position (1.0, 0.5, 0.0) with respect to the world frame
+>>> position, orientation = prim.get_world_pose()
+>>> position
+[1. 0.5 0. ]
+>>> orientation
+[1. 0. 0. 0.]
+```
+get_world_scale
+Get primâs scale with respect to the worldâs frame
+scale applied to the primâs dimensions in the world frame. shape is (3, ).
+np.ndarray
+Example:
+```
+>>> prim.get_world_scale()
+[1. 1. 1.]
+```
+initialize
+Create a physics simulation view if not passed and using PhysX tensor API
+physics_sim_view ( omni.physics.tensors.SimulationView , optional ) â current physics simulation view. Defaults to None.
+Example:
+```
+>>> prim.initialize()
+```
+is_paused
+is_semantics_enabled
+is_valid
+Check if the prim path has a valid USD Prim at it
+True is the current prim path corresponds to a valid prim in stage. False otherwise.
+bool
+Example:
+```
+>>> # given an existing and valid prim
+>>> prims.is_valid()
+True
+```
+is_visual_material_applied
+Check if there is a visual material applied
+True if there is a visual material applied. False otherwise.
+bool
+Example:
+```
+>>> # given a visual material applied
+>>> prim.is_visual_material_applied()
+True
+```
+pause
+post_reset
+Reset the prim to its default state (position and orientation).
+Example:
+```
+>>> prim.post_reset()
+```
+remove_azimuth_data_from_frame
+remove_depth_data_from_frame
+remove_intensity_data_from_frame
+remove_linear_depth_data_from_frame
+remove_point_cloud_data_from_frame
+remove_semantics_data_from_frame
+remove_zenith_data_from_frame
+resume
+set_default_state
+Set the default state of the prim (position and orientation), that will be used after each reset.
+position ( Optional [ Sequence [ float ] ] , optional ) â position in the world frame of the prim. shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the world frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> # configure default state
+>>> prim.set_default_state(position=np.array([1.0, 0.5, 0.0]), orientation=np.array([1, 0, 0, 0]))
+>>>
+>>> # set default states during post-reset
+>>> prim.post_reset()
+```
+set_fov
+set_local_pose
+Set primâs pose with respect to the local frame (the primâs parent frame).
+translation ( Optional [ Sequence [ float ] ] , optional ) â translation in the local frame of the prim
+(with respect to its parent prim). shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the local frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> prim.set_local_pose(translation=np.array([1.0, 0.5, 0.0]), orientation=np.array([1., 0., 0., 0.]))
+```
+set_local_scale
+Set primâs scale with respect to the local frame (the primâs parent frame).
+scale ( Optional [ Sequence [ float ] ] ) â scale to be applied to the primâs dimensions. shape is (3, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> # scale prim 10 times smaller
+>>> prim.set_local_scale(np.array([0.1, 0.1, 0.1]))
+```
+set_resolution
+set_rotation_frequency
+set_valid_range
+set_visibility
+Set the visibility of the prim in stage
+visible ( bool ) â flag to set the visibility of the usd prim in stage.
+Example:
+```
+>>> # make prim not visible in the stage
+>>> prim.set_visibility(visible=False)
+```
+set_world_pose
+Ses primâs pose with respect to the worldâs frame
+position ( Optional [ Sequence [ float ] ] , optional ) â position in the world frame of the prim. shape is (3, ).
+Defaults to None, which means left unchanged.
+orientation ( Optional [ Sequence [ float ] ] , optional ) â quaternion orientation in the world frame of the prim.
+quaternion is scalar-first (w, x, y, z). shape is (4, ).
+Defaults to None, which means left unchanged.
+Example:
+```
+>>> prim.set_world_pose(position=np.array([1.0, 0.5, 0.0]), orientation=np.array([1., 0., 0., 0.]))
+```
+property name
+Returns:
+str: name given to the prim when instantiating it. Otherwise None.
+property non_root_articulation_link
+Used to query if the prim is a non root articulation link
+True if the prim itself is a non root link
+bool
+Example:
+```
+>>> # for a wrapped articulation (where the root prim has the Physics Articulation Root property applied)
+>>> prim.non_root_articulation_link
+False
+```
+property prim
+Returns:
+Usd.Prim: USD Prim object that this object holds.
+property prim_path
+Returns:
+str: prim path in the stage
+- [9] [merged] Manipulators Lula Rrt [rag_isaacsim3] (type=reference, rel=0.6844120621681213)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_rrt.html
+  Content:
+Summary #
+This tutorial reviews using the RRT class to generate a collision-free path through an environment from a starting position to a task-space target.
+- [10] [merged] Rig Closed Loop Structures [rag_isaacsim3] (type=reference, rel=0.6569325923919678)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Collision Meshes #
+The default setting for collision meshes at import is Convex Hull . This is a good balance between performance and accuracy. However, for grippers, you often want the fingertips to have a collision mesh that closely follows the contour of fingertipsâ geometry, so that there wonât be any gaps between the fingertips and the objects being grasped.
+To visualize the collision meshes:
+Find the eye icon on top of the viewport, and click Show By Type > Physics > Colliders > All .
+Verify that outlines show up surrounding any objects that have collision meshes.
+Optionally, to change any collision meshes, select the part of the object associated with that mesh by clicking on it in the viewport, and then in the Physics section of the Property panel, change the Collider Approximation type to Convex Decomposition , or any other type thatâs appropriate for your use case.
+If you donât see a Physics or Collider section, then you might need to go down or up the stage tree from the selected item.
+The collision API can be applied to a nested child Xform, or the parent of the selected object.
+- [11] [merged] Manipulators Rmpflow [rag_isaacsim3] (type=reference, rel=0.6549532413482666)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_rmpflow.html
+  Content:
+Debugging Features #
+The RmpFlow class has contains debugging features that are not generally available in the Motion Policy Algorithm interface.
+These debugging features allow decoupling of the simulator from the RmpFlow algorithm to help diagnose any undesirable behaviors
+that are encountered ( RMPflow Debugging Features ).
+RmpFlow uses collision spheres internally to avoid collisions with external objects.  These spheres can be visualized with
+the RmpFlow.visualize_collision_spheres() function.  This helps to determine whether RmpFlow has a reasonable representation
+of the simulated robot.
+The visualization can be used alongside a flag RmpFlow.set_ignore_state_updates(True) to ignore state updates from the robot Articulation and instead assume that robot joint targets returned by RmpFlow are always perfectly achieved.  This causes RmpFlow to compute a robot path over time that is independent of the simulated robot Articulation .  At each timestep, RmpFlow returns joint
+targets that are passed to the robot Articulation .
+```
+ 1import numpy as np
+ 2import os
+ 3
+ 4from isaacsim.core.utils.extensions import get_extension_path_from_name
+ 5from isaacsim.core.utils.stage import add_reference_to_stage
+ 6from isaacsim.core.prims import SingleArticulation as Articulation
+ 7from isaacsim.core.utils.nucleus import get_assets_root_path
+ 8from isaacsim.core.prims import SingleXFormPrim as XFormPrim
+ 9from isaacsim.core.utils.numpy.rotations import euler_angles_to_quats
+10from isaacsim.core.api.objects.cuboid import FixedCuboid
+11
+12from isaacsim.robot_motion.motion_generation import RmpFlow, ArticulationMotionPolicy
+13
+14from isaacsim.robot_motion.motion_generation.interface_config_loader import (
+15    get_supported_robot_policy_pairs,
+16    load_supported_motion_policy_config,
+17)
+18
+19class FrankaRmpFlowExample():
+20    def __init__(self):
+21        self._rmpflow = None
+22        self._articulation_rmpflow = None
+23
+24        self._articulation = None
+25        self._target = None
+26
+27        self._dbg_mode = True
+28
+29    def load_example_assets(self):
+30        # Add the Franka and target to the stage
+31        # The position in which things are loaded is also the position in which they
+32
+33        robot_prim_path = "/panda"
+34        path_to_robot_usd = get_assets_root_path() + "/Isaac/Robots/FrankaRobotics/FrankaPanda/franka.usd"
+35
+36        add_reference_to_stage(path_to_robot_usd, robot_prim_path)
+37        self._articulation = Articulation(robot_prim_path)
+38
+39        add_reference_to_stage(get_assets_root_path() + "/Isaac/Props/UIElements/frame_prim.usd", "/World/target")
+40        self._target = XFormPrim("/World/target", scale=[.04,.04,.04])
+41
+42        self._obstacle = FixedCuboid("/World/obstacle",size=.05,position=np.array([0.4, 0.0, 0.65]),color=np.array([0.,0.,1.]))
+43
+44        # Return assets that were added to the stage so that they can be registered with the core.World
+45        return self._articulation, self._target, self._obstacle
+46
+47    def setup(self):
+48        # Loading RMPflow can be done quickly for supported robots
+49        print("Supported Robots with a Provided RMPflow Config:", list(get_supported_robot_policy_pairs().keys()))
+50        rmp_config = load_supported_motion_policy_config("Franka","RMPflow")
+51
+52        #Initialize an RmpFlow object
+53        self._rmpflow = RmpFlow(**rmp_config)
+54        self._rmpflow.add_obstacle(self._obstacle)
+55
+56        if self._dbg_mode:
+57            self._rmpflow.set_ignore_state_updates(True)
+58            self._rmpflow.visualize_collision_spheres()
+59
+60            # Set the robot gains to be deliberately poor
+61            bad_proportional_gains = self._articulation.get_articulation_controller().get_gains()[0]/50
+62            self._articulation.get_articulation_controller().set_gains(kps = bad_proportional_gains)
+63
+64        #Use the ArticulationMotionPolicy wrapper object to connect rmpflow to the Franka robot articulation.
+65        self._articulation_rmpflow = ArticulationMotionPolicy(self._articulation,self._rmpflow)
+66
+67        self._target.set_world_pose(np.array([.5,0,.7]),euler_angles_to_quats([0,np.pi,0]))
+68
+69    def update(self, step: float):
+70        # Step is the time elapsed on this frame
+71        target_position, target_orientation = self._target.get_world_pose()
+72
+73        self._rmpflow.set_end_effector_target(
+74            target_position, target_orientation
+75        )
+76
+77        # Track any movements of the cube obstacle
+78        self._rmpflow.update_world()
+79
+80        #Track any movements of the robot base
+81        robot_base_translation,robot_base_orientation = self._articulation.get_world_pose()
+82        self._rmpflow.set_robot_base_pose(robot_base_translation,robot_base_orientation)
+83
+84        action = self._articulation_rmpflow.get_next_articulation_action(step)
+85        self._articulation.apply_action(action)
+86
+87    def reset(self):
+88        # Rmpflow is stateless unless it is explicitly told not to be
+89        if self._dbg_mode:
+90            # RMPflow was set to roll out robot state internally, assuming that all returned joint targets were hit exactly.
+91            self._rmpflow.reset()
+92            self._rmpflow.visualize_collision_spheres()
+93
+94        self._target.set_world_pose(np.array([.5,0,.7]),euler_angles_to_quats([0,np.pi,0]))
+```
+The collision sphere visualization can be very helpful to distinguish between behaviors that are coming from the simulator, and behaviors that are coming from RmpFlow .
+In the video below, the Franka robot is given weak proportional gains (lines 43-44).  Using the debugging visualization, it is easy to
+determine that RmpFlow is producing reasonable motions, but the simulated robot is simply not able to follow the motions.  When RMPflow moves the robot quickly,
+the Franka robot Articulation lags significantly behind the commanded position.
+- [12] [merged] Reference Architecture [rag_isaacsim3] (type=reference, rel=0.6536902189254761)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/introduction/reference_architecture.html
+  Content:
+Assigning Collision Settings #
+Collision enables rigid bodies to interact with each other in an environment. The
+geometry of the object can be approximated by convex hull, convex decomposition,
+bounding sphere, bounding box, and SDF collision meshes. Each of them
+approximates the geometry using different methods and may be better suited for
+specific use cases. PhysX supports exact representations for Cube, Capsule, and
+Sphere shapes. Cones and Cylinders are supported through the custom geometry
+flag and are particularly useful when setting collision approximations for wheels of
+robots. Rigid-body physics materials provide friction, restitution (a.k.a. âbouncinessâ), and material density properties

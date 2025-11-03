@@ -1,0 +1,106 @@
+ID: q28
+Question: How to enable or disable self-collision detection?
+
+Answer:
+To enable or disable self-collision detection in the IsaacLab robotics learning framework, you can use the `set_enabled_self_collisions` method from the API. Here's how you can do it:
+
+### Enabling Self-Collision Detection
+
+To enable self-collision detection, you should call the `set_enabled_self_collisions` method with the parameter `True`. Here is a code example:
+
+```python
+prim.set_enabled_self_collisions(True)
+```
+
+### Disabling Self-Collision Detection
+
+Similarly, to disable self-collision detection, you should call the method with the parameter `False`:
+
+```python
+prim.set_enabled_self_collisions(False)
+```
+
+### Summary
+
+- Use `prim.set_enabled_self_collisions(True)` to enable self-collision detection.
+- Use `prim.set_enabled_self_collisions(False)` to disable it.
+
+Make sure to replace `prim` with the specific primitive or object on which you want to set the collision detection.
+
+This method allows you to control whether self-collisions are detected for a particular asset or object in your simulation environment.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Spawning Multiple Assets (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.8699789047241211)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+enable_self_collisions
+:
+ 
+False
+
+enable_gyroscopic_forces
+:
+ 
+True
+- [2] [merged] Spawning Multiple Assets [rag_isaaclab2] (type=reference, rel=0.8551313877105713)
+  URL: http://localhost:8090/source/how-to/multi_asset_spawning.html
+  Content:
+enabled_self_collisions
+=
+True, solver_position_iteration_count
+=
+4, solver_velocity_iteration_count
+=
+0
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8895485401153564)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+```
+>>> 
+prim.
+set_enabled_self_collisions(
+True
+)
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8895485401153564)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.manipulators/docs/api.html
+  Content:
+```
+>>> 
+prim.
+set_enabled_self_collisions(
+True
+)
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8895484805107117)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/api.html
+  Content:
+```
+>>> 
+prim.
+set_enabled_self_collisions(
+True
+)
+- [6] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8895484805107117)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+```
+>>> 
+prim.
+set_enabled_self_collisions(
+True
+)
+- [7] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8895484805107117)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+prim.
+set_enabled_self_collisions(
+True
+)

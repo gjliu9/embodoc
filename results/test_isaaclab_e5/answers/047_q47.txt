@@ -1,0 +1,455 @@
+ID: q47
+Question: How to implement time-dependent rewards that change over episode?
+
+Answer:
+To implement time-dependent rewards that change over the course of an episode in the Isaac Lab framework, you can follow these steps:
+
+### 1. Modify the Reward Function
+You need to incorporate a time-dependent factor into your reward computation. This can be achieved by using the `progress_buf` or any other time-related variable that tracks the current step or progress within an episode.
+
+### 2. Access the Progress Buffer
+The `progress_buf` is typically used to track the number of steps taken in an episode. You can use this buffer to scale or modify rewards based on how far along the episode is.
+
+### 3. Implement the Time-Dependent Logic
+Here's a simple example of how to modify the reward function to include a time-dependent component:
+
+```python
+import torch
+
+def compute_time_dependent_reward(
+    pole_angle, pole_vel, cart_vel, cart_pos,
+    reset_dist, reset_buf, progress_buf, max_episode_length
+):
+    # Base reward computation
+    reward = (1.0 - pole_angle * pole_angle -
+              0.01 * torch.abs(cart_vel) -
+              0.005 * torch.abs(pole_vel))
+    
+    # Time-dependent factor
+    time_factor = progress_buf / max_episode_length
+    
+    # Modify reward with time factor
+    reward *= (1 + time_factor)
+    
+    # Adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+                         torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > torch.tensor(np.pi / 2),
+                         torch.ones_like(reward) * -2.0, reward)
+    
+    # Determine resets
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+                        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > torch.tensor(np.pi / 2),
+                        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+                        torch.ones_like(reset_buf), reset)
+    
+    return reward, reset
+
+class YourEnvironment:
+    def compute_reward(self):
+        # Retrieve environment observations from buffer
+        pole_angle = self.obs_buf[:, 2]
+        pole_vel = self.obs_buf[:, 3]
+        cart_vel = self.obs_buf[:, 1]
+        cart_pos = self.obs_buf[:, 0]
+
+        # Compute rewards with time-dependent logic
+        self.rew_buf[:], self.reset_buf[:] = compute_time_dependent_reward(
+            pole_angle, pole_vel, cart_vel, cart_pos,
+            self.reset_dist, self.reset_buf,
+            self.progress_buf, self.max_episode_length
+        )
+```
+
+### 4. Explanation of the Code
+- **Base Reward**: The reward is calculated based on the pole's angle, velocity, and the cart's position and velocity.
+- **Time Factor**: A `time_factor` is computed as the ratio of `progress_buf` to `max_episode_length`. This factor increases as the episode progresses.
+- **Modify Reward**: The reward is scaled by `(1 + time_factor)`, making it grow as time progresses.
+- **Reset Logic**: The reset conditions are included as before, ensuring that the environment resets when necessary.
+
+This approach allows the reward to change over time, encouraging behaviors that may be more beneficial towards the end of an episode. Adjust the time-dependent logic as necessary to fit your specific task requirements.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.787263035774231)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7853025794029236)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7811104655265808)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7747807502746582)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Reward and Observation Tuning #
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible.  This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+
+    dot = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    cross = torch.cross(self.forwards, self.commands, dim=-1)[:,-1].reshape(-1,1)
+    forward_speed = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    obs = torch.hstack((dot, cross, forward_speed))
+
+    observations = {"policy": obs}
+    return observations
+```
+We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed.
+The dot or inner product tells us how aligned two vectors are as a single scalar quantity.  If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative.  If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment.
+The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector.  The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right.
+Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance!
+It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still!
+Another rule of thumb for training is to reduce and simplify the reward function as much as possible.  Terms in the reward behave similarly to
+the logical âORâ operation.  In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*alignment_reward
+    return total_reward
+```
+Now we will only get rewarded for driving forward if our alignment reward is non zero.  Letâs see what kind of result this produces!
+It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function.  In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function.
+Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this!
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward*torch.exp(alignment_reward)
+    return total_reward
+```
+Now when we train, the Jetbots will turn to always drive towards the command in the forward direction!
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.740680456161499)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7273465991020203)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [7] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7169036269187927)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.replicator.domain_randomization
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.replicator.domain_randomization" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.replicator.domain_randomization .
+Then, toggle the enable control button if it is not already active.
+- [8] [merged] Ognwritephysicsarticulationview [rag_isaacsim_api_e5] (type=reference, rel=0.7164878249168396)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnWritePhysicsArticulationView.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7707488536834717)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [10] [merged] Tutorial Cloner [rag_isaacsim_e5] (type=tutorial, rel=0.7571540474891663)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_cloner.html
+  Content:
+Next Steps #
+Continue on to the next tutorial in our Reinforcement Learning Tutorials series, Instanceable Assets , to learn about instanceable assets for improving memory efficiency.
+- [11] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7280580997467041)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_observation #
+This function must be overload by the inherited class and it is called by advance() during every physics step. The purpose of this function is to create an observation tensor in the format expected by the policy.
+For example, the code snippet below creates the observation tensor for the H1 flat terrain policy.
+```
+obs = np.zeros(69)
+# Base lin vel
+obs[:3] = self._base_vel_lin_scale * lin_vel_b
+# Base ang vel
+obs[3:6] = self._base_vel_ang_scale * ang_vel_b
+# Gravity
+obs[6:9] = gravity_b
+# Command
+obs[9] = self._base_vel_lin_scale * command[0]
+obs[10] = self._base_vel_lin_scale * command[1]
+obs[11] = self._base_vel_ang_scale * command[2]
+# Joint states
+current_joint_pos = self.get_joint_positions()
+current_joint_vel = self.get_joint_velocities()
+obs[12:31] = current_joint_pos - self._default_joint_pos
+obs[31:50] = current_joint_vel
+# Previous Action
+obs[50:69] = self._previous_action
+```
+- [12] [merged] Tutorial Cortex 3 Example Peck Games [rag_isaacsim_e5] (type=tutorial, rel=0.7200231552124023)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_3_example_peck_games.html
+  Content:
+State machine implementation #
+The peck_state_machine module implements this simple peck behavior as a
+state machine. Run the behavior using:
+```
+isaac_python franka_examples_main.py --behavior=peck_state_machine
+```
+The Franka robot will peck at the ground avoiding the blocks. You can move the blocks around to see
+how that affects where the robot chooses to peck.
+The implementation is straightforward:
+```
+class PeckState(DfState):
+    ...
+    def enter(self):
+        # On entry, sample a target.
+        target_p = self.sample_target_p_away_from_obs()
+        target_q = make_target_rotation(target_p)
+        self.target = PosePq(target_p, target_q)
+        approach_params = ApproachParams(direction=np.array([0.0, 0.0, -0.1]), std_dev=0.04)
+        self.context.robot.arm.send_end_effector(self.target, approach_params=approach_params)
+
+    def step(self):
+        target_dist = np.linalg.norm(self.context.robot.arm.get_fk_p() - self.target.p)
+        if target_dist < 0.01:
+            return None  # Exit
+        return self  # Keep going
+
+def make_decider_network(robot):
+    root = DfStateMachineDecider(
+        DfStateSequence(
+            [
+                DfCloseGripper(width=0.0),
+                PeckState(),
+                DfTimedDeciderState(DfLift(height=0.05), activity_duration=0.25)
+            ],
+            loop=True,
+        )
+    )
+    return DfNetwork(root, context=PeckContext(robot))
+```
+With the simple state machine implementation, however, thereâs an error case in reactivity. Try
+moving a block directly into the path of a current peck. The behavior will hang trying
+unsuccessfully to get the end-effector to the target.
+The state machine chooses the target on entry and keeps it fixed throughout the behavior. It,
+therefore, doesnât react to the changing environment. State machines, by themselves, arenât great at
+modeling reactive behavior. Weâll use decider networks to fix this problem.

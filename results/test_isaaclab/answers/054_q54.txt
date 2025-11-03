@@ -1,0 +1,278 @@
+ID: q54
+Question: How to get and use observation dictionary from environment?
+
+Answer:
+To get and use the observation dictionary from an environment in Isaac Lab, you should focus on the `_get_observations` method, which is responsible for constructing and returning the observation dictionary. This method is crucial for creating the observation buffer that policies require for decision-making.
+
+### Steps to Get and Use Observation Dictionary
+
+1. **Define the Observation Method:**
+   Implement the `_get_observations(self)` function in your environment class. This function should construct the observation buffer and return it as a dictionary.
+
+   ```python
+   def _get_observations(self) -> dict:
+       obs = torch.cat(
+           (
+               self.joint_pos[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+               self.joint_vel[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+               self.joint_pos[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+               self.joint_vel[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+           ),
+           dim=-1,
+       )
+       observations = {"policy": obs}
+       return observations
+   ```
+
+2. **Structure of the Observation Dictionary:**
+   - The dictionary should at least contain the key `policy`, with the observation buffer as the value.
+   - If using asymmetric actor-critic models, you might also include a `critic` key with its corresponding state buffer.
+
+3. **Usage of Observation Dictionary:**
+   - The observation dictionary can be accessed and used in your reinforcement learning pipeline to feed observations into the policy.
+   - Typically, this dictionary is used every time the environment's state is updated, allowing the policy to make informed decisions based on the latest observations.
+
+4. **Handling Asymmetric Policies:**
+   - If your environment supports asymmetric policies, ensure that both `policy` and `critic` keys are included with their respective buffers.
+
+### Example Usage in Code
+
+Here's a snippet on how you might use the observation dictionary:
+
+```python
+# Example integration in a learning loop
+observations = environment._get_observations()
+policy_obs = observations["policy"]
+# Feed 'policy_obs' to your policy model
+action = policy_model(policy_obs)
+```
+
+### Summary
+
+- Implement `_get_observations(self)` to construct and return the observation dictionary.
+- Ensure the dictionary contains necessary keys (`policy`, optionally `critic`) with their respective buffers.
+- Use the observation dictionary in your learning loop to provide the policy with the current state of the environment.
+
+This approach ensures that your environment is correctly providing observations needed for reinforcement learning tasks. If you have specific requirements or additional elements in your observations, you can extend the observation buffer accordingly.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab3]
+  - Namespace Isaacsim  Sensors  Rtx (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab3] (type=tutorial, rel=0.7937402129173279)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Observations #
+The observation buffer should be computed in the _get_observations(self) function,
+which constructs the observation buffer for the environment. At the end of this API,
+a dictionary should be returned that contains policy as the key, and the full
+observation buffer as the value. For asymmetric policies, the dictionary should also
+include the key critic and the states buffer as the value.
+```
+    def _get_observations(self) -> dict:
+        obs = torch.cat(
+            (
+                self.joint_pos[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_vel[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_pos[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_vel[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+            ),
+            dim=-1,
+        )
+        observations = {"policy": obs}
+        return observations
+```
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.763261616230011)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Observations #
+In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_observations(self, env_ids=None):
+    if env_ids is None:
+        env_ids = np.arange(self.num_envs)
+
+    self.gym.refresh_dof_state_tensor(self.sim)
+
+    self.obs_buf[env_ids, 0] = self.dof_pos[env_ids, 0]
+    self.obs_buf[env_ids, 1] = self.dof_vel[env_ids, 0]
+    self.obs_buf[env_ids, 2] = self.dof_pos[env_ids, 1]
+    self.obs_buf[env_ids, 3] = self.dof_vel[env_ids, 1]
+
+    return self.obs_buf
+```
+```
+def _get_observations(self) -> dict:
+    obs = torch.cat(
+        (
+            self.joint_pos[:, self._pole_dof_idx[0]],
+            self.joint_vel[:, self._pole_dof_idx[0]],
+            self.joint_pos[:, self._cart_dof_idx[0]],
+            self.joint_vel[:, self._cart_dof_idx[0]],
+        ),
+        dim=-1,
+    )
+    observations = {"policy": obs}
+    return observations
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7436681985855103)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Removed #
+Removed TensorDict usage in favor of Python dictionary in sensors
+- [4] [merged] From OmniIsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.7414182424545288)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Observations #
+In Isaac Lab, the _get_observations() API must return a dictionary with the key policy that has the observation buffer as the value.
+When working with asymmetric actor-critic states, the states for the critic should have the key critic and be returned
+with the observation buffer in the same dictionary.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def get_observations(self) -> dict:
+    dof_pos = self._cartpoles.get_joint_positions(clone=False)
+    dof_vel = self._cartpoles.get_joint_velocities(clone=False)
+
+    self.cart_pos = dof_pos[:, self._cart_dof_idx]
+    self.cart_vel = dof_vel[:, self._cart_dof_idx]
+    self.pole_pos = dof_pos[:, self._pole_dof_idx]
+    self.pole_vel = dof_vel[:, self._pole_dof_idx]
+    self.obs_buf[:, 0] = self.cart_pos
+    self.obs_buf[:, 1] = self.cart_vel
+    self.obs_buf[:, 2] = self.pole_pos
+    self.obs_buf[:, 3] = self.pole_vel
+
+    observations = {self._cartpoles.name:
+        {"obs_buf": self.obs_buf}}
+    return observations
+```
+```
+def _get_observations(self) -> dict:
+    obs = torch.cat(
+                 (
+           self.joint_pos[:, self._pole_dof_idx[0]],
+           self.joint_vel[:, self._pole_dof_idx[0]],
+           self.joint_pos[:, self._cart_dof_idx[0]],
+           self.joint_vel[:, self._cart_dof_idx[0]],
+        ),
+        dim=-1,
+    )
+    observations = {"policy": obs}
+    return observations
+```
+- [5] [merged] Namespace Isaacsim  Sensors  Rtx [rag_isaacsim_api3] (type=api, rel=0.6653386354446411)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__sensors__rtx.html
+  Content:
+Classes #
+Helper class for managing LiDAR sensor configuration.
+- [6] [merged] Namespace Sensors [rag_isaacsim_api3] (type=api, rel=0.6446886658668518)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_sensors.html
+  Content:
+sensors #
+sensors
+Namespace containing sensor-related functionality.
+- [7] [merged] Namespace Physics [rag_isaacsim_api3] (type=api, rel=0.6437259912490845)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_physics.html
+  Content:
+physics #
+physics
+Namespace containing physics-based sensor implementations.
+- [8] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.6408842206001282)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.rtx #
+inspect_lidar_metadata.py
+inspect_radar_metadata.py
+resolve_object_ids_from_gmo.py
+rotating_lidar_rtx.py
+specify_non_visual_materials.py
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6551739573478699)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Observations Parameters #
+The observation parameters describes the observations required by the policy, as well as scale or clipping factors that need to be applied to the observation.
+```
+observations:
+    policy:
+        concatenate_terms: true
+        enable_corruption: true
+        base_lin_vel:
+        func: omni.isaac.lab.envs.mdp.observations:base_lin_vel
+        params: {}
+        noise:
+            func: omni.isaac.lab.utils.noise.noise_model:uniform_noise
+            operation: add
+            n_min: -0.1
+            n_max: 0.1
+        clip: null
+        scale: null
+```
+- [10] [merged] Tutorial Ros2 Multi Navigation [rag_isaacsim3] (type=tutorial, rel=0.6541022658348083)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_multi_navigation.html
+  Content:
+Running in Python Directly #
+Alternatively, to load this sample environment from Python directly, follow the steps outlined here .
+- [11] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6491942405700684)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_observation #
+This function must be overload by the inherited class and it is called by advance() during every physics step. The purpose of this function is to create an observation tensor in the format expected by the policy.
+For example, the code snippet below creates the observation tensor for the H1 flat terrain policy.
+```
+obs = np.zeros(69)
+# Base lin vel
+obs[:3] = self._base_vel_lin_scale * lin_vel_b
+# Base ang vel
+obs[3:6] = self._base_vel_ang_scale * ang_vel_b
+# Gravity
+obs[6:9] = gravity_b
+# Command
+obs[9] = self._base_vel_lin_scale * command[0]
+obs[10] = self._base_vel_lin_scale * command[1]
+obs[11] = self._base_vel_ang_scale * command[2]
+# Joint states
+current_joint_pos = self.get_joint_positions()
+current_joint_vel = self.get_joint_velocities()
+obs[12:31] = current_joint_pos - self._default_joint_pos
+obs[31:50] = current_joint_vel
+# Previous Action
+obs[50:69] = self._previous_action
+```
+- [12] [merged] Isaacsim Sensors Physics Effort [rag_isaacsim3] (type=reference, rel=0.6421773433685303)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_effort.html
+  Content:
+Reading Sensor Output with Python #
+get_sensor_reading(self, interpolation_function = None, use_latest_data = False)
+The get sensor reading function takes in two parameters:
+an interpolation function (optional) to use in place of the default linear interpolation function
+a use latest data flag (optional) for retrieving the data point from the current physics step, if the sensor is running at a slower rate than physics rate
+The function will return an EsSensorReading object which contains is_valid , time , and value .
+After you created the effort sensor, press PLAY to start the simulation and call the function below to get the sensor reading for the current frame:
+```
+1from isaacsim.sensors.physics.scripts.effort_sensor import EffortSensor
+2
+3# get sensor reading
+4reading = sensor.get_sensor_reading(use_latest_data = True)
+```
+Sample usage with custom interpolation function:
+```
+ 1from isaacsim.sensors.physics.scripts.effort_sensor import EffortSensor
+ 2
+ 3# Input Param: List of past EsSensorReading, time of the expected sensor reading
+ 4def interpolation_function(data, time):
+ 5    interpolated_reading = EsSensorReading()
+ 6    # do interpolation
+ 7    return interpolated_reading
+ 8
+ 9# get sensor readings
+10reading = sensor.get_sensor_reading(interpolation_function)
+```

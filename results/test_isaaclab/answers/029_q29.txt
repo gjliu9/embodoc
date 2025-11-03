@@ -1,0 +1,397 @@
+ID: q29
+Question: How to modify material properties like friction and restitution coefficients?
+
+Answer:
+To modify material properties such as friction and restitution coefficients in IsaacLab, you need to create and assign a physics material to the desired object. The following steps outline how to do this:
+
+### Creating a Physics Material
+
+1. **Create a New Physics Material:**
+   - Navigate to the Menu Bar and select `Create > Physics > Physics Material`.
+   - Choose `Rigid Body Material` in the popup box. This will create a new `PhysicsMaterial` in the stage tree.
+
+2. **Configure Material Properties:**
+   - In the properties tab of the newly created material, you can set various parameters:
+     - **Static Friction Coefficient:** Determines the friction when the object is at rest.
+     - **Dynamic Friction Coefficient:** Determines the friction when the object is in motion.
+     - **Restitution Coefficient:** Determines the bounciness of the material.
+     - **Friction Combine Mode:** How friction is combined during collisions (options include 'average', 'min', 'multiply', 'max').
+     - **Restitution Combine Mode:** How restitution is combined during collisions (same options as friction).
+
+### Assigning the Physics Material
+
+1. **Select the Object:**
+   - In the stage tree, select the object you want to apply the material to.
+
+2. **Assign the Material:**
+   - Find the menu item `Materials on Selected Model` in the Property tab.
+   - From the drop-down menu, select the desired physics material you created.
+
+### Additional Information
+
+- The physics materials are applied to the Collider Geometry of a rigid body, similar to how render materials are applied.
+- You can override materials set on the collider children by assigning a material to the rigid body prim.
+
+### Example Code
+
+If you are using the API to programmatically create and assign materials, you might use the `RigidBodyMaterialCfg` class to define these properties and then use the `spawn_rigid_body_material()` function to apply them. Here is a basic example:
+
+```python
+from isaaclab.sim.spawners.materials import RigidBodyMaterialCfg, spawn_rigid_body_material
+
+# Define the material configuration
+material_cfg = RigidBodyMaterialCfg(
+    static_friction=0.6,
+    dynamic_friction=0.5,
+    restitution=0.3,
+    friction_combine_mode='average',
+    restitution_combine_mode='average'
+)
+
+# Spawn the material at a specific prim path
+spawn_rigid_body_material(prim_path="/World/YourObjectPath", cfg=material_cfg)
+```
+
+This approach allows you to set up custom friction and restitution properties for specific objects in your simulation.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - isaaclab.sim.spawners (api) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Dynamics (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7761660814285278)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.envs.mdp.events.randomize_rigid_body_material() function to
+correctly sample friction and restitution from the given ranges.
+- [2] [merged] isaaclab.sim.spawners [rag_isaaclab3] (type=api, rel=0.7117012143135071)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.spawners.html
+  Content:
+Physical Materials #
+class isaaclab.sim.spawners.materials. PhysicsMaterialCfg
+Configuration parameters for creating a physics material.
+Physics material are PhysX schemas that can be applied to a USD material prim to define the
+physical properties related to the material. For example, the friction coefficient, restitution
+coefficient, etc. For more information on physics material, please refer to the PhysX documentation .
+isaaclab.sim.spawners.materials. spawn_rigid_body_material
+Create material with rigid-body physics properties.
+Rigid body materials are used to define the physical properties to meshes of a rigid body. These
+include the friction, restitution, and their respective combination modes. For more information on
+rigid body material, please refer to the documentation on PxMaterial .
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+cfg â The configuration for the physics material.
+The spawned rigid body material prim.
+ValueError â When a prim already exists at the specified prim path and is not a material.
+class isaaclab.sim.spawners.materials. RigidBodyMaterialCfg
+Physics material parameters for rigid bodies.
+See spawn_rigid_body_material() for more information.
+Attributes:
+static_friction
+The static friction coefficient.
+dynamic_friction
+The dynamic friction coefficient.
+restitution
+The restitution coefficient.
+friction_combine_mode
+Determines the way friction will be combined during collisions.
+restitution_combine_mode
+Determines the way restitution coefficient will be combined during collisions.
+compliant_contact_stiffness
+Spring stiffness for a compliant contact model using implicit springs.
+compliant_contact_damping
+Damping coefficient for a compliant contact model using implicit springs.
+:float static_friction
+The static friction coefficient. Defaults to 0.5.
+:float dynamic_friction
+The dynamic friction coefficient. Defaults to 0.5.
+:float restitution
+The restitution coefficient. Defaults to 0.0.
+:Literal['average','min','multiply','max'] friction_combine_mode
+Determines the way friction will be combined during collisions. Defaults to âaverageâ .
+:Literal['average','min','multiply','max'] restitution_combine_mode
+Determines the way restitution coefficient will be combined during collisions. Defaults to âaverageâ .
+:float compliant_contact_stiffness
+Spring stiffness for a compliant contact model using implicit springs. Defaults to 0.0.
+A higher stiffness results in behavior closer to a rigid contact. The compliant contact model is only enabled
+if the stiffness is larger than 0.
+:float compliant_contact_damping
+Damping coefficient for a compliant contact model using implicit springs. Defaults to 0.0.
+Irrelevant if compliant contacts are disabled when compliant_contact_stiffness is set to zero and
+rigid contacts are active.
+isaaclab.sim.spawners.materials. spawn_deformable_body_material
+Create material with deformable-body physics properties.
+Deformable body materials are used to define the physical properties to meshes of a deformable body. These
+include the friction and deformable body properties. For more information on deformable body material,
+please refer to the documentation on PxFEMSoftBodyMaterial .
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+cfg â The configuration for the physics material.
+The spawned deformable body material prim.
+ValueError â When a prim already exists at the specified prim path and is not a material.
+class isaaclab.sim.spawners.materials. DeformableBodyMaterialCfg
+Physics material parameters for deformable bodies.
+See spawn_deformable_body_material() for more information.
+Attributes:
+density
+The material density.
+dynamic_friction
+The dynamic friction.
+youngs_modulus
+The Young's modulus, which defines the body's stiffness.
+poissons_ratio
+The Poisson's ratio which defines the body's volume preservation.
+elasticity_damping
+The elasticity damping for the deformable material.
+damping_scale
+The damping scale for the deformable material.
+:float|None density
+The material density. Defaults to None, in which case the simulation decides the default density.
+:float dynamic_friction
+The dynamic friction. Defaults to 0.25.
+:float youngs_modulus
+The Youngâs modulus, which defines the bodyâs stiffness. Defaults to 50000000.0.
+The Youngâs modulus is a measure of the materialâs ability to deform under stress. It is measured in Pascals (Pa).
+:float poissons_ratio
+The Poissonâs ratio which defines the bodyâs volume preservation. Defaults to 0.45.
+The Poissonâs ratio is a measure of the materialâs ability to expand in the lateral direction when compressed
+in the axial direction. It is a dimensionless number between 0 and 0.5. Using a value of 0.5 will make the
+material incompressible.
+:float elasticity_damping
+The elasticity damping for the deformable material. Defaults to 0.005.
+:float damping_scale
+The damping scale for the deformable material. Defaults to 1.0.
+A scale of 1 corresponds to default damping. A value of 0 will only apply damping to certain motions leading
+to special effects that look similar to water filled soft bodies.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6901518702507019)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed write_joint_friction_coefficient_to_sim() to set the friction coefficients in the simulation.
+Fixed write_joint_dynamic_friction_coefficient_to_sim() to set the friction coefficients in the simulation.* Added export_io_descriptors() to toggle the export of the IO descriptors.
+Fixed write_joint_viscous_friction_coefficient_to_sim() to set the friction coefficients in the simulation.
+- [4] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.6723001599311829)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Reverts the setting of joint velocity limits for implicit actuators
+Removes disable_contact_processing flag from SimulationContext
+Reverts to old render settings in kit experience files
+- [5] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Dynamics [rag_isaacsim_api3] (type=api, rel=0.6542039513587952)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_dynamics.html
+  Content:
+UrdfDynamics #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfDynamics
+UrdfDynamics
+Joint dynamics properties for URDF joints.
+Specifies the physical properties that affect joint motion including damping, friction, and stiffness coefficients used in simulation.
+Public Members
+damping
+Damping coefficient for joint motion.
+friction
+Friction coefficient for joint motion.
+stiffness
+Stiffness coefficient for joint springs.
+- [6] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Mjcf 1 1 Import Config [rag_isaacsim_api3] (type=api, rel=0.619441568851471)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1mjcf_1_1_import_config.html
+  Content:
+ImportConfig #
+Fully qualified name: isaacsim::asset::importer::mjcf::ImportConfig
+ImportConfig
+Configuration settings for importing MJCF files.
+This structure contains various options and parameters that control how MJCF files are imported and converted into USD format. It includes physics settings, visual options, and optimization flags.
+Public Members
+mergeFixedJoints
+Whether to merge fixed joints during import.
+convexDecomp
+Whether to perform convex decomposition on meshes.
+importInertiaTensor
+Whether to import inertia tensor information.
+fixBase
+Whether to fix the base of the imported model.
+selfCollision
+Whether to enable self-collision detection.
+density
+Default density used for objects without mass/inertia in kg/mÂ³.
+defaultDriveStrength
+Default drive strength value for joints.
+distanceScale
+Scaling factor for distances in the imported model.
+createPhysicsScene
+Whether to create a physics scene during import.
+makeDefaultPrim
+Whether to make the imported model the default prim.
+createBodyForFixedJoint
+Whether to create bodies for fixed joints.
+overrideCoM
+Whether to override center of mass calculations.
+overrideInertia
+Whether to override inertia calculations.
+visualizeCollisionGeoms
+Whether to visualize collision geometries.
+importSites
+Whether to import MJCF site elements.
+makeInstanceable
+Whether to make meshes instanceable for optimization.
+instanceableMeshUsdPath
+USD file path for instanceable meshes.
+- [7] [merged] Ognsurfacegripper [rag_isaacsim_api3] (type=reference, rel=0.6155868768692017)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.surface_gripper/docs/ogn/OgnSurfaceGripper.html
+  Content:
+Surface Gripper #
+Surface Gripper
+- [8] [merged] Classisaacsim 1 1Robot 1 1Surface  Gripper 1 1 Surface Gripper Component [rag_isaacsim_api3] (type=api, rel=0.6126992106437683)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/classisaacsim_1_1robot_1_1surface__gripper_1_1_surface_gripper_component.html
+  Content:
+SurfaceGripperComponent #
+Fully qualified name: isaacsim::robot::surface_gripper::SurfaceGripperComponent
+SurfaceGripperComponent
+Component class for managing Surface Gripper functionality.
+This class represents a surface gripper component that can be attached to a robot to enable gripping functionality. It manages the D6 joints that act as attachment points for the gripper.
+Public Functions
+SurfaceGripperComponent
+Default constructor.
+~SurfaceGripperComponent
+Virtual destructor.
+initialize
+Initializes the surface gripper component.
+prim â [in] USD prim representing the surface gripper
+stage â [in] USD stage containing the prim
+onComponentChange
+Called when component properties change.
+Updates the gripperâs configuration when component properties are modified
+onStart
+Called when the gripper starts.
+onPhysicsStep
+Called each physics step to update gripper state.
+preTick
+Called before each tick to prepare sensor state.
+tick
+Called each tick to update the gripper state.
+onStop
+Called when the gripper stops.
+setGripperStatus
+Sets the gripper status.
+status â [in] New status for the gripper.
+True if the status was changed successfully.
+consumePhysxActions
+Drains this componentâs queued PhysX actions into the provided vector.
+outActions â [out] Destination vector where actions will be appended.
+consumeUsdActions
+Drains this componentâs queued USD actions into the provided vector.
+outActions â [out] Destination vector where actions will be appended.
+getGripperStatus
+Gets the current status of the gripper.
+Current status.
+getPrimPath
+Gets the prim path of this gripper.
+The USD prim path as a string
+getGrippedObjects
+Gets the list of currently gripped objects.
+Vector of prim paths for gripped objects
+setWriteToUsd
+Sets whether to write to USD or keep state in memory only.
+writeToUsd â [in] Whether to write to USD or keep state in memory only
+hasPhysxActions
+hasUsdActions
+initialize
+Initializes the component with USD prim and stage references.
+Sets up the componentâs USD context and prepares it for execution
+prim â [in] The USD prim to attach this component to
+stage â [in] The USD stage containing the prim
+Component is initialized with valid USD prim and stage references
+mDoStart is set to true, indicating the component is ready to start
+onPhysicsStep
+Called during each physics simulation step.
+Override this to implement physics-based behavior
+dt â [in] Time step size in seconds
+onRenderEvent
+Called for each rendered frame.
+Override this to implement render-specific behavior or visual updates
+updateTimestamp
+Updates the componentâs internal timing information.
+Maintains synchronized timing state across the component
+timeSeconds â [in] Current simulation time in seconds
+dt â [in] Time step size in seconds
+timeNano â [in] Current simulation time in nanoseconds
+getPrim
+Retrieves the componentâs USD prim.
+Reference to the componentâs USD prim
+getEnabled
+Checks if the component is enabled.
+true if the component is enabled, false otherwise
+getSequenceNumber
+Gets the componentâs sequence number.
+The componentâs sequence number
+Public Members
+mDoStart
+Flag indicating whether onStart should be called.
+Protected Attributes
+m_prim
+USD prim reference storing component settings.
+m_stage
+Weak pointer to the USD stage containing the prim.
+m_usdrtStage
+Runtime USD stage reference.
+m_timeSeconds
+Current simulation time in seconds.
+m_timeNanoSeconds
+Current simulation time in nanoseconds.
+m_timeDelta
+Time delta for current tick in seconds.
+m_sequenceNumber
+Component sequence number for ordering/identification.
+m_enabled
+Component enabled state flag.
+- [9] [merged] Tutorial Intro Assemble Robot [rag_isaacsim3] (type=tutorial, rel=0.8645487427711487)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Adding Contact and Friction Parameters #
+For modifying frictional properties, you must create a different physics material and then assign it to the desired object.
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+To apply the assigned physics material to an object:
+Select the object in the stage tree.
+Find the menu item Materials on Selected Model in the Property tab.
+Select the desired material in the drop-down menu.
+- [10] [merged] Simulation Fundamentals [rag_isaacsim3] (type=reference, rel=0.7278404831886292)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Contacts and Friction #
+Besides making sure that object do not interpenetrate, collisions can transfer or dissipate energy as modeled by restitution and friction.
+The parameters for the contact model are  available in Physics materials. To create a Physics material:
+Go to Create > Physics > Physics Material .
+Select Rigid Body Material.
+Physics materials are typically assigned to Collider Geometry but behave analogous to USD render materials otherwise; see Physics Materials for a full explanation of USD material resolution logic. For example, you may assign different materials to different collision geometry of a rigid body, or you may assign a material to the rigid body prim and configure it to override any materials set on the collider children.
+To assign a physics material:
+Select the collider prim.
+Scroll to the Collider settings.
+In Physics Materials on Selected Models, select the desired material. The list only allows picking materials that have physics properties.
+Note that you may also add a physics material to a render material with âAddâ > Physics > Rigid Body Material and assign the material in the render material section; the physics properties will be picked up.
+- [11] [merged] Tutorial Ros2 Turtlebot [rag_isaacsim3] (type=tutorial, rel=0.7195194363594055)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_turtlebot.html
+  Content:
+Tune the Robot #
+Importing the URDF automatically imports material, physical, and joint properties whenever it is available and has matching categories in NVIDIA Isaac Sim. However, in cases there are no available or matching categories, or if the units are different between the two systems, what gets automatically filled in might not be accurate and changes the robotâs behavior. Here are some properties that can be tuned to correct the robotâs behavior.
+Frictional Properties
+If your robotâs wheels are slipping, try changing the friction coefficients of the wheels and potentially the ground as well following steps in Tutorial 2: Assemble a Simple Robot .
+Physical Properties
+If no explicit mass or inertial properties are given, the physics engine will estimate them from the geometry mesh. To update the mass and inertial properties, find the prim that contains the rigid body for the given link. You can verify this by finding Physics > Rigid Body under its property tab. If it already has a âMassâ category under its Physics property tab, modify them accordingly. If there isnât already a âMassâ category, you can add it by clicking on the +Add button on top of the Property tab, and select Physics > Mass .
+Joint Properties
+If your robot is oscillating at the joint or moving too slow, take a look at the stiffness and damping parameters for the joints. High stiffness makes the joints snap faster and harder to the desire target, and higher damping smooths but also slows down the jointâs movement to target. For pure position drives, set relatively high stiffness and low damping. For velocity drives, stiffness must be set to zero with a non-zero damping.
+For this Turtlebot robot, try setting the Damping to a value of 10000000.0 and Stiffness to a value of 0.0 .
+- [12] [merged] Tutorial Intro Assemble Robot [rag_isaacsim3] (type=tutorial, rel=0.695283830165863)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Learning Objectives #
+This tutorial covers how to:
+Add and manipulate basic shapes
+Enable physics properties in objects
+Examine collision properties
+Edit physics properties such as friction
+Edit material properties such as color and reflectivity

@@ -1,0 +1,68 @@
+ID: q29
+Question: How to modify material properties like friction and restitution coefficients?
+
+Answer:
+Based on the provided documentation, here's how you can modify material properties such as friction and restitution coefficients within the IsaacLab framework:
+
+### Modifying Friction and Restitution
+
+1. **Randomizing Material Properties:**
+   - The function `randomize_rigid_body_material()` can be used to sample friction and restitution values from specified ranges. This function is part of the `isaaclab.envs.mdp.events` module and allows you to randomize these properties for a more dynamic simulation environment.
+
+2. **Using `modify_fn`:**
+   - The `modify_fn` utility includes a function `resample_friction`, which can be used to resample friction values. This implies that you can adjust friction coefficients dynamically, possibly within a curriculum learning setup.
+
+3. **Setting Specific Values:**
+   - If you want to set specific values for dynamic and static friction, as well as restitution, you can directly specify these in your code. For example:
+     ```python
+     dynamic_friction = 0.4
+     static_friction = 1.1
+     restitution = 0.1
+     ```
+   - These values can be set when defining or modifying the material properties of objects in your simulation.
+
+### Summary
+
+To modify material properties like friction and restitution in IsaacLab, consider using the `randomize_rigid_body_material()` function for randomization, `resample_friction` for friction adjustments, or directly setting the desired values in your simulation setup. This allows you to control how objects interact with each other in terms of sliding resistance and bounciness.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab2]
+  - Curriculum Utilities (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab2] (type=reference, rel=0.7777266502380371)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed Fixed the `isaaclab.envs.mdp.events.randomize_rigid_body_material()` function to
+correctly sample friction and restitution from the given ranges.
+- [2] [merged] Curriculum Utilities [rag_isaaclab2] (type=reference, rel=0.7711940407752991)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+"modify_fn"
+:
+ 
+resample_friction
+,
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7394075989723206)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+... 
+ 
+dynamic_friction
+=
+0.4
+,
+
+... 
+ 
+static_friction
+=
+1.1
+,
+
+... 
+ 
+restitution
+=
+0.1

@@ -1,0 +1,112 @@
+ID: q55
+Question: How to access action space and observation space properties?
+
+Answer:
+Based on the provided documentation, here's how you can access the action space and observation space properties:
+
+### Accessing Action Space
+The action space property is represented by an integer value which defines the dimensionality or the number of possible actions in the environment.
+
+- **Document 1 Example**:
+  ```python
+  action_space = 2
+  ```
+
+- **Document 2 Example**:
+  ```python
+  action_space = 19
+  ```
+
+These examples indicate that the action space for a particular environment can vary depending on how the environment is defined or modified.
+
+### Accessing Observation Space
+Similarly, the observation space property is represented by an integer value indicating the dimensionality of the observation vector returned by the environment.
+
+- **Document 1 Example**:
+  ```python
+  observation_space = 3
+  ```
+
+- **Document 2 Example**:
+  ```python
+  observation_space = 69
+  ```
+
+### Summary
+The action space and observation space properties are simple integer values that can be accessed directly as part of the environment's configuration or definition. They represent the number of actions available and the size of the observation vector, respectively. The specific values depend on how the environment is set up or modified.
+
+Unfortunately, the documentation provided does not include specific Python code or API calls for accessing these properties dynamically from an environment object. If you need more detailed operations or specific API usage, additional documentation or context would be required.
+
+Sources:
+  - Environment Design (reference) [rag_isaaclab2]
+  - Modifying an existing Direct RL Environment (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Environment Design [rag_isaaclab2] (type=reference, rel=0.7862648963928223)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html
+  Content:
+action_space
+ 
+=
+ 
+2
+
+observation_space
+ 
+=
+ 
+3
+
+state_space
+ 
+=
+ 
+0
+- [2] [merged] Modifying an existing Direct RL Environment [rag_isaaclab2] (type=tutorial, rel=0.778031051158905)
+  URL: http://localhost:8090/source/tutorials/03_envs/modify_direct_rl_env.html
+  Content:
+```
+action_space
+ 
+=
+ 
+19
+
+observation_space
+ 
+=
+ 
+69
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7023308873176575)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+```
+>>> 
+# get properties for all DOFs
+
+>>> 
+prim.
+dof_properties
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7023308873176575)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+```
+>>> 
+# get properties for all DOFs
+
+>>> 
+prim.
+dof_properties
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7023308873176575)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+```
+>>> 
+# get properties for all DOFs
+
+>>> 
+prim.
+dof_properties

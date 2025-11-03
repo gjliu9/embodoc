@@ -1,0 +1,823 @@
+ID: q1
+Question: How to access robot.data.dof_pos to get joint positions?
+
+Answer:
+To access the joint positions using `robot.data.dof_pos`, you can follow the approach demonstrated in the provided documentation. Here's a detailed explanation of how you can do this based on the available information:
+
+### Accessing Joint Positions
+
+1. **Identify the Joint Indices**:
+   You need to know the specific joint indices you are interested in. The documentation shows accessing joint positions using specific joint IDs.
+
+2. **Accessing `robot.data.dof_pos`**:
+   The joint positions can be accessed directly from the `robot.data.joint_pos` attribute. In the context given, it appears as:
+   
+   ```python
+   joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+   ```
+
+### Explanation
+
+- `robot.data.joint_pos`: This contains the joint positions for the robot.
+- `[:, robot_entity_cfg.joint_ids]`: This indexing is used to select the joint positions corresponding to specific joint IDs defined in `robot_entity_cfg.joint_ids`.
+
+You can adjust the indices based on your specific robot and its configuration. Ensure that you have the correct joint IDs to access the desired joint positions.
+
+If you have any specific robot configuration or additional context about the robot's setup, you might need to adjust the code accordingly to match those configurations.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - IO Descriptors 101 (reference) [rag_isaaclab]
+  - Using a task-space controller (tutorial) [rag_isaaclab]
+  - Using a task-space controller (tutorial) [rag_isaaclab]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.6100720167160034)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html#dones-and-resets
+  Content:
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+]
+.
+shape
+,
+
+joint_pos
+.
+device
+,
+
+)
+
+joint_vel
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+default_joint_vel
+[
+env_ids
+]
+
+default_root_state
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+default_root_state
+[
+env_ids
+]
+
+default_root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+self
+.
+scene
+.
+env_origins
+[
+env_ids
+]
+
+self
+.
+joint_pos
+[
+env_ids
+]
+ 
+=
+ 
+joint_pos
+
+self
+.
+joint_vel
+[
+env_ids
+]
+ 
+=
+ 
+joint_vel
+
+self
+.
+cartpole
+.
+write_root_pose_to_sim
+(
+
+default_root_state
+[:,
+ 
+:
+7
+],
+ 
+env_ids
+)
+
+self
+.
+cartpole
+.
+write_root_velocity_to_sim
+(
+
+default_root_state
+[:,
+ 
+7
+:],
+ 
+env_ids
+)
+
+self
+.
+cartpole
+.
+write_joint_state_to_sim
+(
+
+joint_pos
+,
+ 
+joint_vel
+,
+ 
+None
+,
+ 
+env_ids
+)
+
+```
+- [2] [merged] IO Descriptors 101 [rag_isaaclab] (type=reference, rel=0.6083223223686218)
+  URL: http://localhost:8090/source/policy_deployment/01_io_descriptors/io_descriptors_101.html#attaching-io-descriptors-to-custom-observation-terms
+  Content:
+```
+def
+ 
+record_joint_pos_offsets
+(
+output
+:
+ 
+torch
+.
+Tensor
+,
+ 
+descriptor
+:
+ 
+GenericObservationIODescriptor
+,
+ 
+**
+kwargs
+):
+
+"""Record the joint position offsets of the output tensor.
+
+Expects the `asset_cfg` keyword argument to be set.
+
+Args:
+
+output: The output tensor.
+
+descriptor: The descriptor to record the joint position offsets to.
+
+**kwargs: Additional keyword arguments.
+
+"""
+
+asset
+:
+ 
+Articulation
+ 
+=
+ 
+kwargs
+[
+"env"
+]
+.
+scene
+[
+kwargs
+[
+"asset_cfg"
+]
+.
+name
+]
+
+ids
+ 
+=
+ 
+kwargs
+[
+"asset_cfg"
+]
+.
+joint_ids
+
+# Get the offsets of the joints for the first robot in the scene.
+
+# This assumes that all robots have the same joint offsets.
+
+descriptor
+.
+joint_pos_offsets
+ 
+=
+ 
+asset
+.
+data
+.
+default_joint_pos
+[:,
+ 
+ids
+][
+0
+]
+
+```
+- [3] [merged] Using a task-space controller [rag_isaaclab] (type=tutorial, rel=0.598475456237793)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html#computing-robot-command
+  Content:
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+# reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands )
+# reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands )
+
+```
+ 
+# reset controller
+
+ 
+diff_ik_controller
+.
+reset
+()
+
+ 
+diff_ik_controller
+.
+set_command
+(
+ik_commands
+)
+
+```
+
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+# obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos )
+# obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos )
+
+```
+ 
+# obtain quantities from simulation
+
+ 
+jacobian
+ 
+=
+ 
+robot
+.
+root_physx_view
+.
+get_jacobians
+()[:,
+ 
+ee_jacobi_idx
+,
+ 
+:,
+ 
+robot_entity_cfg
+.
+joint_ids
+]
+
+ 
+ee_pose_w
+ 
+=
+ 
+robot
+.
+data
+.
+body_pose_w
+[:,
+ 
+robot_entity_cfg
+.
+body_ids
+[
+0
+]]
+
+ 
+root_pose_w
+ 
+=
+ 
+robot
+.
+data
+.
+root_pose_w
+
+ 
+joint_pos
+ 
+=
+ 
+robot
+.
+data
+.
+joint_pos
+[:,
+ 
+robot_entity_cfg
+.
+joint_ids
+]
+
+ 
+# compute frame in root frame
+
+ 
+ee_pos_b
+,
+ 
+ee_quat_b
+ 
+=
+ 
+subtract_frame_transforms
+(
+
+ 
+root_pose_w
+[:,
+ 
+0
+:
+3
+],
+ 
+root_pose_w
+[:,
+ 
+3
+:
+7
+],
+ 
+ee_pose_w
+[:,
+ 
+0
+:
+3
+],
+ 
+ee_pose_w
+[:,
+ 
+3
+:
+7
+]
+
+ 
+)
+
+ 
+# compute the joint commands
+
+ 
+joint_pos_des
+ 
+=
+ 
+diff_ik_controller
+.
+compute
+(
+ee_pos_b
+,
+ 
+ee_quat_b
+,
+ 
+jacobian
+,
+ 
+joint_pos
+)
+
+```
+
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+# apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim ()
+# apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim ()
+
+```
+ 
+# apply actions
+
+ 
+robot
+.
+set_joint_position_target
+(
+joint_pos_des
+,
+ 
+joint_ids
+=
+robot_entity_cfg
+.
+joint_ids
+)
+
+ 
+scene
+.
+write_data_to_sim
+()
+
+```
+
+The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py --robot franka_panda --num_envs 128 The script will start a simulation with 128 robots. The robots will be controlled using the IK controller.
+The current and desired end-effector poses should be displayed using frame markers. When the robot reaches
+the desired pose, the command should cycle through to the next pose specified in the script. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal.
+- [4] [merged] Using a task-space controller [rag_isaaclab] (type=tutorial, rel=0.5879021883010864)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Using a task-space controller Contents The Code The Code Explained Creating an IK controller Obtaining the robotâs joint and body indices Computing robot command The Code Execution Using a task-space controller # In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions. In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command. The Code # The tutorial corresponds to the run_diff_ik.py script in the scripts/tutorials/05_controllers directory. Code for run_diff_ik.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to use the differential inverse kinematics controller with the simulator. 8 9 The differential IK controller can be configured in different modes. It uses the Jacobians computed by 10 PhysX. This helps perform parallelized computation of the inverse kinematics. 11 12 .. code-block:: bash 13 14 # Usage 15 ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py 16 17 """ 18 19 """Launch Isaac Sim Simulator first.""" 20 21 import argparse 22 23 from isaaclab.app import AppLauncher 24 25 # add argparse arguments 26 parser = argparse . ArgumentParser ( description = "Tutorial on using the differential IK controller." ) 27 parser . add_argument ( "--robot" , type = str , default = "franka_panda" , help = "Name of the robot." ) 28 parser . add_argument ( "--num_envs" , type = int , default = 128 , help = "Number of environments to spawn." ) 29 # append AppLauncher cli args 30 AppLauncher . add_app_launcher_args ( parser ) 31 # parse the arguments 32 args_cli = parser . parse_args () 33 34 # launch omniverse app 35 app_launcher = AppLauncher ( args_cli ) 36 simulation_app = app_launcher . app 37 38 """Rest everything follows.""" 39 40 import torch 41 42 import isaaclab.sim as sim_utils 43 from isaaclab.assets import AssetBaseCfg 44 from isaaclab.controllers import DifferentialIKController , DifferentialIKControllerCfg 45 from isaaclab.managers import SceneEntityCfg 46 from isaaclab.markers import VisualizationMarkers 47 from isaaclab.markers.config import FRAME_MARKER_CFG 48 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 49 from isaaclab.utils import configclass 50 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 51 from isaaclab.utils.math import subtract_frame_transforms 52 53 ## 54 # Pre-defined configs 55 ## 56 from isaaclab_assets import FRANKA_PANDA_HIGH_PD_CFG , UR10_CFG # isort:skip 57 58 59 @configclass 60 class TableTopSceneCfg ( InteractiveSceneCfg ): 61 """Configuration for a cart-pole scene.""" 62 63 # ground plane 64 ground = AssetBaseCfg ( 65 prim_path = "/World/defaultGroundPlane" , 66 spawn = sim_utils . GroundPlaneCfg (), 67 init_state = AssetBaseCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , - 1.05 )), 68 ) 69 70 # lights 71 dome_light = AssetBaseCfg ( 72 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 73 ) 74 75 # mount 76 table = AssetBaseCfg ( 77 prim_path = " {ENV_REGEX_NS} /Table" , 78 spawn = sim_utils . UsdFileCfg ( 79 usd_path = f " { ISAAC_NUCLEUS_DIR } /Props/Mounts/Stand/stand_instanceable.usd" , scale = ( 2.0 , 2.0 , 2.0 ) 80 ), 81 ) 82 83 # articulation 84 if args_cli . robot == "franka_panda" : 85 robot = FRANKA_PANDA_HIGH_PD_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 86 elif args_cli . robot == "ur10" : 87 robot = UR10_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 88 else : 89 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 90 91 92 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 # note: we only do this here for readability. 96 robot = scene [ "robot" ] 97 98 # Create controller 99 diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) 100 diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) 101 102 # Markers 103 frame_marker_cfg = FRAME_MARKER_CFG . copy () 104 frame_marker_cfg . markers [ "frame" ] . scale = ( 0.1 , 0.1 , 0.1 ) 105 ee_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_current" )) 106 goal_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_goal" )) 107 108 # Define goals for the arm 109 ee_goals = [ 110 [ 0.5 , 0.5 , 0.7 , 0.707 , 0 , 0.707 , 0 ], 111 [ 0.5 , - 0.4 , 0.6 , 0.707 , 0.707 , 0.0 , 0.0 ], 112 [ 0.5 , 0 , 0.5 , 0.0 , 1.0 , 0.0 , 0.0 ], 113 ] 114 ee_goals = torch . tensor ( ee_goals , device = sim . device ) 115 # Track the given command 116 current_goal_idx = 0 117 # Create buffers to store actions 118 ik_commands = torch . zeros ( scene . num_envs , diff_ik_controller . action_dim , device = robot . device ) 119 ik_commands [:] = ee_goals [ current_goal_idx ] 120 121 # Specify robot-specific parameters 122 if args_cli . robot == "franka_panda" : 123 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) 124 elif args_cli . robot == "ur10" : 125 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) 126 else : 127 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 128 # Resolving the scene entities 129 robot_entity_cfg . resolve ( scene ) 130 # Obtain the frame index of the end-effector 131 # For a fixed base robot, the frame index is one less than the body index. This is because 132 # the root body is not included in the returned Jacobians. 133 if robot . is_fixed_base : 134 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 135 else : 136 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] 137 138 # Define simulation stepping 139 sim_dt = sim . get_physics_dt () 140 count = 0 141 # Simulation loop 142 while simulation_app . is_running (): 143 # reset 144 if count % 150 == 0 : 145 # reset time 146 count = 0 147 # reset joint state 148 joint_pos = robot . data . default_joint_pos . clone () 149 joint_vel = robot . data . default_joint_vel . clone () 150 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 151 robot . reset () 152 # reset actions 153 ik_commands [:] = ee_goals [ current_goal_idx ] 154 joint_pos_des = joint_pos [:, robot_entity_cfg . joint_ids ] . clone () 155 # reset controller 156 diff_ik_controller . reset () 157 diff_ik_controller . set_command ( ik_commands ) 158 # change goal 159 current_goal_idx = ( current_goal_idx + 1 ) % len ( ee_goals ) 160 else : 161 # obtain quantities from simulation 162 jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] 163 ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] 164 root_pose_w = robot . data . root_pose_w 165 joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] 166 # compute frame in root frame 167 ee_pos_b , ee_quat_b = subtract_frame_transforms ( 168 root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] 169 ) 170 # compute the joint commands 171 joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) 172 173 # apply actions 174 robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) 175 scene . write_data_to_sim () 176 # perform step 177 sim . step () 178 # update sim-time 179 count += 1 180 # update buffers 181 scene . update ( sim_dt ) 182 183 # obtain quantities from simulation 184 ee_pose_w = robot . data . body_state_w [:, robot_entity_cfg . body_ids [ 0 ], 0 : 7 ] 185 # update marker positions 186 ee_marker . visualize ( ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ]) 187 goal_marker . visualize ( ik_commands [:, 0 : 3 ] + scene . env_origins , ik_commands [:, 3 : 7 ]) 188 189 190 def main (): 191 """Main function.""" 192 # Load kit helper 193 sim_cfg = sim_utils . SimulationCfg ( dt = 0.01 , device = args_cli . device ) 194 sim = sim_utils . SimulationContext ( sim_cfg ) 195 # Set main camera 196 sim . set_camera_view ([ 2.5 , 2.5 , 2.5 ], [ 0.0 , 0.0 , 0.0 ]) 197 # Design scene 198 scene_cfg = TableTopSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 199 scene = InteractiveScene ( scene_cfg ) 200 # Play the simulator 201 sim . reset () 202 # Now we are ready! 203 print ( "[INFO]: Setup complete..." ) 204 # Run the simulator 205 run_simulator ( sim , scene ) 206 207 208 if __name__ == "__main__" : 209 # run the main function 210 main () 211 # close sim app 212 simulation_app . close () The Code Explained # While using any task-space controller, it is important to ensure that the provided
+quantities are in the correct frames. When parallelizing environment instances, they are
+all existing in the same unique simulation world frame. However, typically, we want each
+environment itself to have its own local frame. This is accessible through the scene.InteractiveScene.env_origins attribute. In our APIs, we use the following notation for frames: The simulation world frame (denoted as w ), which is the frame of the entire simulation. The local environment frame (denoted as e ), which is the frame of the local environment. The robotâs base frame (denoted as b ), which is the frame of the robotâs base link. Since the asset instances are not âawareâ of the local environment frame, they return
+their states in the simulation world frame. Thus, we need to convert the obtained
+quantities to the local environment frame. This is done by subtracting the local environment
+origin from the obtained quantities. Creating an IK controller # The DifferentialIKController class computes the desired joint
+positions for a robot to reach a desired end-effector pose. The included implementation
+performs the computation in a batched format and uses PyTorch operations. It supports
+different types of inverse kinematics solvers, including the damped least-squares method
+and the pseudo-inverse method. These solvers can be specified using the ik_method argument.
+Additionally, the controller can handle commands as both relative and absolute poses. In this tutorial, we will use the damped least-squares method to compute the desired
+joint positions. Additionally, since we want to track desired end-effector poses, we
+will use the absolute pose command mode. # Create controller diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) Obtaining the robotâs joint and body indices # The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix. While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities. For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices. While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class. # Specify robot-specific parameters if args_cli . robot == "franka_panda" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) elif args_cli . robot == "ur10" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) else : raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) # Resolving the scene entities robot_entity_cfg . resolve ( scene ) # Obtain the frame index of the end-effector # For a fixed base robot, the frame index is one less than the body index. This is because # the root body is not included in the returned Jacobians. if robot . is_fixed_base : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 else : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] Computing robot command # The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency. The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame. # reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands ) We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine. # obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials. # apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim () The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py --robot franka_panda --num_envs 128 The script will start a simulation with 128 robots. The robots will be controlled using the IK controller.
+The current and desired end-effector poses should be displayed using frame markers. When the robot reaches
+the desired pose, the command should cycle through to the next pose specified in the script. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. previous Adding sensors on a robot next Using an operational space controller Contents The Code The Code Explained Creating an IK controller Obtaining the robotâs joint and body indices Computing robot command The Code Execution
+Repository Suggest edit Open issue .rst .pdf Using a task-space controller Contents The Code The Code Explained Creating an IK controller Obtaining the robotâs joint and body indices Computing robot command The Code Execution Using a task-space controller # In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions. In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command. The Code # The tutorial corresponds to the run_diff_ik.py script in the scripts/tutorials/05_controllers directory. Code for run_diff_ik.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to use the differential inverse kinematics controller with the simulator. 8 9 The differential IK controller can be configured in different modes. It uses the Jacobians computed by 10 PhysX. This helps perform parallelized computation of the inverse kinematics. 11 12 .. code-block:: bash 13 14 # Usage 15 ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py 16 17 """ 18 19 """Launch Isaac Sim Simulator first.""" 20 21 import argparse 22 23 from isaaclab.app import AppLauncher 24 25 # add argparse arguments 26 parser = argparse . ArgumentParser ( description = "Tutorial on using the differential IK controller." ) 27 parser . add_argument ( "--robot" , type = str , default = "franka_panda" , help = "Name of the robot." ) 28 parser . add_argument ( "--num_envs" , type = int , default = 128 , help = "Number of environments to spawn." ) 29 # append AppLauncher cli args 30 AppLauncher . add_app_launcher_args ( parser ) 31 # parse the arguments 32 args_cli = parser . parse_args () 33 34 # launch omniverse app 35 app_launcher = AppLauncher ( args_cli ) 36 simulation_app = app_launcher . app 37 38 """Rest everything follows.""" 39 40 import torch 41 42 import isaaclab.sim as sim_utils 43 from isaaclab.assets import AssetBaseCfg 44 from isaaclab.controllers import DifferentialIKController , DifferentialIKControllerCfg 45 from isaaclab.managers import SceneEntityCfg 46 from isaaclab.markers import VisualizationMarkers 47 from isaaclab.markers.config import FRAME_MARKER_CFG 48 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 49 from isaaclab.utils import configclass 50 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 51 from isaaclab.utils.math import subtract_frame_transforms 52 53 ## 54 # Pre-defined configs 55 ## 56 from isaaclab_assets import FRANKA_PANDA_HIGH_PD_CFG , UR10_CFG # isort:skip 57 58 59 @configclass 60 class TableTopSceneCfg ( InteractiveSceneCfg ): 61 """Configuration for a cart-pole scene.""" 62 63 # ground plane 64 ground = AssetBaseCfg ( 65 prim_path = "/World/defaultGroundPlane" , 66 spawn = sim_utils . GroundPlaneCfg (), 67 init_state = AssetBaseCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , - 1.05 )), 68 ) 69 70 # lights 71 dome_light = AssetBaseCfg ( 72 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 73 ) 74 75 # mount 76 table = AssetBaseCfg ( 77 prim_path = " {ENV_REGEX_NS} /Table" , 78 spawn = sim_utils . UsdFileCfg ( 79 usd_path = f " { ISAAC_NUCLEUS_DIR } /Props/Mounts/Stand/stand_instanceable.usd" , scale = ( 2.0 , 2.0 , 2.0 ) 80 ), 81 ) 82 83 # articulation 84 if args_cli . robot == "franka_panda" : 85 robot = FRANKA_PANDA_HIGH_PD_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 86 elif args_cli . robot == "ur10" : 87 robot = UR10_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 88 else : 89 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 90 91 92 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 # note: we only do this here for readability. 96 robot = scene [ "robot" ] 97 98 # Create controller 99 diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) 100 diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) 101 102 # Markers 103 frame_marker_cfg = FRAME_MARKER_CFG . copy () 104 frame_marker_cfg . markers [ "frame" ] . scale = ( 0.1 , 0.1 , 0.1 ) 105 ee_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_current" )) 106 goal_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_goal" )) 107 108 # Define goals for the arm 109 ee_goals = [ 110 [ 0.5 , 0.5 , 0.7 , 0.707 , 0 , 0.707 , 0 ], 111 [ 0.5 , - 0.4 , 0.6 , 0.707 , 0.707 , 0.0 , 0.0 ], 112 [ 0.5 , 0 , 0.5 , 0.0 , 1.0 , 0.0 , 0.0 ], 113 ] 114 ee_goals = torch . tensor ( ee_goals , device = sim . device ) 115 # Track the given command 116 current_goal_idx = 0 117 # Create buffers to store actions 118 ik_commands = torch . zeros ( scene . num_envs , diff_ik_controller . action_dim , device = robot . device ) 119 ik_commands [:] = ee_goals [ current_goal_idx ] 120 121 # Specify robot-specific parameters 122 if args_cli . robot == "franka_panda" : 123 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) 124 elif args_cli . robot == "ur10" : 125 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) 126 else : 127 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 128 # Resolving the scene entities 129 robot_entity_cfg . resolve ( scene ) 130 # Obtain the frame index of the end-effector 131 # For a fixed base robot, the frame index is one less than the body index. This is because 132 # the root body is not included in the returned Jacobians. 133 if robot . is_fixed_base : 134 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 135 else : 136 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] 137 138 # Define simulation stepping 139 sim_dt = sim . get_physics_dt () 140 count = 0 141 # Simulation loop 142 while simulation_app . is_running (): 143 # reset 144 if count % 150 == 0 : 145 # reset time 146 count = 0 147 # reset joint state 148 joint_pos = robot . data . default_joint_pos . clone () 149 joint_vel = robot . data . default_joint_vel . clone () 150 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 151 robot . reset () 152 # reset actions 153 ik_commands [:] = ee_goals [ current_goal_idx ] 154 joint_pos_des = joint_pos [:, robot_entity_cfg . joint_ids ] . clone () 155 # reset controller 156 diff_ik_controller . reset () 157 diff_ik_controller . set_command ( ik_commands ) 158 # change goal 159 current_goal_idx = ( current_goal_idx + 1 ) % len ( ee_goals ) 160 else : 161 # obtain quantities from simulation 162 jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] 163 ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] 164 root_pose_w = robot . data . root_pose_w 165 joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] 166 # compute frame in root frame 167 ee_pos_b , ee_quat_b = subtract_frame_transforms ( 168 root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] 169 ) 170 # compute the joint commands 171 joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) 172 173 # apply actions 174 robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) 175 scene . write_data_to_sim () 176 # perform step 177 sim . step () 178 # update sim-time 179 count += 1 180 # update buffers 181 scene . update ( sim_dt ) 182 183 # obtain quantities from simulation 184 ee_pose_w = robot . data . body_state_w [:, robot_entity_cfg . body_ids [ 0 ], 0 : 7 ] 185 # update marker positions 186 ee_marker . visualize ( ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ]) 187 goal_marker . visualize ( ik_commands [:, 0 : 3 ] + scene . env_origins , ik_commands [:, 3 : 7 ]) 188 189 190 def main (): 191 """Main function.""" 192 # Load kit helper 193 sim_cfg = sim_utils . SimulationCfg ( dt = 0.01 , device = args_cli . device ) 194 sim = sim_utils . SimulationContext ( sim_cfg ) 195 # Set main camera 196 sim . set_camera_view ([ 2.5 , 2.5 , 2.5 ], [ 0.0 , 0.0 , 0.0 ]) 197 # Design scene 198 scene_cfg = TableTopSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 199 scene = InteractiveScene ( scene_cfg ) 200 # Play the simulator 201 sim . reset () 202 # Now we are ready! 203 print ( "[INFO]: Setup complete..." ) 204 # Run the simulator 205 run_simulator ( sim , scene ) 206 207 208 if __name__ == "__main__" : 209 # run the main function 210 main () 211 # close sim app 212 simulation_app . close () The Code Explained # While using any task-space controller, it is important to ensure that the provided
+quantities are in the correct frames. When parallelizing environment instances, they are
+all existing in the same unique simulation world frame. However, typically, we want each
+environment itself to have its own local frame. This is accessible through the scene.InteractiveScene.env_origins attribute. In our APIs, we use the following notation for frames: The simulation world frame (denoted as w ), which is the frame of the entire simulation. The local environment frame (denoted as e ), which is the frame of the local environment. The robotâs base frame (denoted as b ), which is the frame of the robotâs base link. Since the asset instances are not âawareâ of the local environment frame, they return
+their states in the simulation world frame. Thus, we need to convert the obtained
+quantities to the local environment frame. This is done by subtracting the local environment
+origin from the obtained quantities. Creating an IK controller # The DifferentialIKController class computes the desired joint
+positions for a robot to reach a desired end-effector pose. The included implementation
+performs the computation in a batched format and uses PyTorch operations. It supports
+different types of inverse kinematics solvers, including the damped least-squares method
+and the pseudo-inverse method. These solvers can be specified using the ik_method argument.
+Additionally, the controller can handle commands as both relative and absolute poses. In this tutorial, we will use the damped least-squares method to compute the desired
+joint positions. Additionally, since we want to track desired end-effector poses, we
+will use the absolute pose command mode. # Create controller diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) Obtaining the robotâs joint and body indices # The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix. While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities. For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices. While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class. # Specify robot-specific parameters if args_cli . robot == "franka_panda" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) elif args_cli . robot == "ur10" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) else : raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) # Resolving the scene entities robot_entity_cfg . resolve ( scene ) # Obtain the frame index of the end-effector # For a fixed base robot, the frame index is one less than the body index. This is because # the root body is not included in the returned Jacobians. if robot . is_fixed_base : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 else : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] Computing robot command # The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency. The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame. # reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands ) We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine. # obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials. # apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim () The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py --robot franka_panda --num_envs 128 The script will start a simulation with 128 robots. The robots will be controlled using the IK controller.
+The current and desired end-effector poses should be displayed using frame markers. When the robot reaches
+the desired pose, the command should cycle through to the next pose specified in the script. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. previous Adding sensors on a robot next Using an operational space controller
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Using a task-space controller Contents The Code The Code Explained Creating an IK controller Obtaining the robotâs joint and body indices Computing robot command The Code Execution
+- [5] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6493597030639648)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-initial-robot-position
+  Content:
+The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard.
+1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0
+1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0
+
+```
+ 1
+robot
+:
+
+2
+ 
+init_state
+:
+
+3
+ 
+joint_pos
+:
+
+4
+ 
+.*_hip_yaw
+:
+ 
+0.0
+
+5
+ 
+.*_hip_roll
+:
+ 
+0.0
+
+6
+ 
+.*_hip_pitch
+:
+ 
+-0.28
+
+7
+ 
+.*_knee
+:
+ 
+0.79
+
+8
+ 
+.*_ankle
+:
+ 
+-0.52
+
+9
+ 
+torso
+:
+ 
+0.0
+
+10
+ 
+.*_shoulder_pitch
+:
+ 
+0.28
+
+11
+ 
+.*_shoulder_roll
+:
+ 
+0.0
+
+12
+ 
+.*_shoulder_yaw
+:
+ 
+0.0
+
+13
+ 
+.*_elbow
+:
+ 
+0.52
+
+14
+ 
+joint_vel
+:
+
+15
+ 
+.*
+:
+ 
+0.0
+
+```
+- [6] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6378506422042847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#run-the-actuator-network
+  Content:
+In the advance function, insert the position outputs from the locomotion policy into the actuator network and apply the torque to the robot using the snippet below:
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+
+```
+current_joint_pos
+ 
+=
+ 
+self
+.
+get_joint_positions
+()
+
+current_joint_vel
+ 
+=
+ 
+self
+.
+get_joint_velocities
+()
+
+joint_torques
+,
+ 
+_
+ 
+=
+ 
+self
+.
+_actuator_network
+.
+compute_torques
+(
+
+ 
+current_joint_pos
+,
+ 
+current_joint_vel
+,
+ 
+self
+.
+_action_scale
+ 
+*
+ 
+self
+.
+action
+
+)
+
+self
+.
+set_joint_efforts
+(
+joint_torques
+)
+
+```
+
+Debugging Tips # If your robot doesnât work right away, you can use the following tips to start debugging: Verify Your Policy # You can start by verifying that your policy is working properly by playing it in Isaac Lab. Remember to use the correct play.py for your workflow and select the correct task. Verify the Robot Joint Properties # Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over. Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ. Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement. Verify the Simulation Environment # If the robot matches exactly and the inference examples are still not working, then itâs time to check the simulation parameters. Physics Scene # Physics scene describes the time stepping with Time Steps Per Second (Hz) , so take the inverse of the dt parameter in the env.yaml and set this correctly.
+Also match the physics scene properties with the physx section of the env.yaml file. For example, in the video below, time step was set to 60Hz, instead of the 500Hz expected by the controller. Verify the Observation and Action Tensor # Finally, verify the observation and action tensors, and make sure your tensor structures are correct, the data passed in to the tensors are correct, and the correct scale factors are applied to the input and outputs. Also, make sure the actions output from the policy matches the expected type of inputs of articulation and are in the correct order to correctly power the robot.
+- [7] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6373709440231323)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#robot-joint-order
+  Content:
+If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions.
+To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function.
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+
+```
+# Open your USD and PLAY the simulation before running this snippet
+
+prim
+ 
+=
+ 
+Articulation
+(
+prim_path
+=<
+your_robot_prim_path
+>
+)
+
+prim
+.
+initialize
+()
+
+print
+(
+str
+(
+prim
+.
+dof_names
+))
+
+```
+
+Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly.
+The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+- [8] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.632446825504303)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#verify-your-policy
+  Content:
+You can start by verifying that your policy is working properly by playing it in Isaac Lab.
+Remember to use the correct play.py for your workflow and select the correct task.
+Verify the Robot Joint Properties # Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over. Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ. Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement.
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6313169002532959)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#default-joint-position
+  Content:
+After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position.
+For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement.

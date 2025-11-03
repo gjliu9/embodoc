@@ -1,0 +1,66 @@
+ID: q17
+Question: How to reset robot to initial pose using robot.reset()?
+
+Answer:
+Based on the provided documentation, the `robot.reset()` function is used to reset the robot to its initial pose. However, the documentation snippets provided are very brief and do not include detailed information about the `robot.reset()` function, such as its parameters or specific usage examples.
+
+### General Steps for Using `robot.reset()`
+
+1. **Initialization**: Ensure that your robot is initialized in your environment. This typically involves creating a robot object or instance from your simulation environment or robotics framework.
+
+2. **Reset Function**: Call the `reset()` method on your robot instance. This method is expected to reset the robot's joints and position to their initial state or pose when the simulation started.
+
+   ```python
+   robot.reset()
+   ```
+
+### Additional Considerations
+
+- **Robot Initial Pose**: The initial pose is usually predefined in your simulation setup or configuration. Make sure your robot's initial pose is correctly set up in your simulation environment.
+
+- **Simulation State**: Ensure your simulation is in a state that allows for resetting, such as being paused or stopped. Resetting during certain simulation states might not work as expected.
+
+Unfortunately, the snippets do not provide detailed parameters or additional context for the `robot.reset()` function. If you need more specific information or examples, I recommend checking the official documentation of your robotics framework or simulation environment for additional details.
+
+Sources:
+  - Interacting with an articulation (tutorial) [rag_isaaclab2]
+  - Using a task-space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Interacting with an articulation [rag_isaaclab2] (type=tutorial, rel=0.884904682636261)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html
+  Content:
+robot.
+reset()
+- [2] [merged] Using a task-space controller [rag_isaaclab2] (type=tutorial, rel=0.8098387122154236)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+151
+ 
+robot.
+reset()
+
+152
+ 
+# reset actions
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7567993402481079)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+```
+>>> 
+# set all the robot joints
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7567993402481079)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+```
+>>> 
+# set all the robot joints
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7567993402481079)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+```
+>>> 
+# set all the robot joints

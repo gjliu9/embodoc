@@ -1,0 +1,45 @@
+ID: q34
+Question: How to access tactile sensor readings from force sensors?
+
+Answer:
+The provided documentation does not contain specific information on accessing tactile sensor readings from force sensors. The references mention contact sensors and measuring joint force and torque, but there are no detailed instructions or examples on how to specifically access tactile sensor readings.
+
+If you are looking for information on using contact sensors or measuring joint forces and torques in the context of the IsaacLab or IsaacSim, you might need to refer to additional documentation or tutorials specific to those platforms. If you have access to the implementation or API documentation, you should look for any classes or methods related to `ContactSensor` or how they might be configured and used to read tactile or force data.
+
+If you have any other questions or need further assistance, please let me know!
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Contact Sensor (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7680535316467285)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+contact_forces: (ContactSensor) Contact sensor.
+- [2] [merged] Contact Sensor [rag_isaaclab2] (type=reference, rel=0.7435072064399719)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/contact_sensor.html
+  Content:
+contact_forces_LF
+ 
+=
+ 
+ContactSensorCfg(
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7735245227813721)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7735245227813721)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7735245227813721)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+>>> 
+# get measured joint force and torque for the fingers

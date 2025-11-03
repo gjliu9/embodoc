@@ -1,0 +1,31 @@
+ID: q30
+Question: How to compute penetration depth for collision response in rewards?
+
+Answer:
+The provided documentation does not contain specific information about computing penetration depth for collision response in rewards within the IsaacLab framework. The documents mention aspects related to collision geometries and filtering collisions but do not provide details on calculating penetration depth.
+
+If you're working within the IsaacLab framework and need to compute penetration depth, you might need to explore additional resources or consult the broader IsaacSim or IsaacGym documentation, which might cover collision handling and physics simulations in more detail. Alternatively, consider reaching out to the community forums or support for specific guidance on this topic.
+
+Sources:
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab2]
+  - Simulation Performance (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab2] (type=tutorial, rel=0.7218129634857178)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+# we need to explicitly filter collisions for CPU simulation
+- [2] [merged] Simulation Performance [rag_isaaclab2] (type=reference, rel=0.7204996347427368)
+  URL: http://localhost:8090/source/how-to/simulation_performance.html
+  Content:
+Contents Collision Geometries Additional Performance Guides
+Contents Collision Geometries Additional Performance Guides
+Contents
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7342529296875)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+prim.
+get_collision_approximation()

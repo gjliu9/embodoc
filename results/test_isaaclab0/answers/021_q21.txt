@@ -1,0 +1,179 @@
+ID: q21
+Question: How to access contact forces using sensor.get_net_contact_forces()?
+
+Answer:
+To access contact forces using `sensor.get_net_contact_forces()`, you first need to ensure that you have set up the contact sensor correctly in your environment. This involves configuring the sensor to monitor specific rigid bodies and ensuring the contact reporting is enabled. Here are the steps to achieve this:
+
+### Step-by-Step Guide
+
+1. **Enable Contact Sensors on Rigid Bodies:**
+   Ensure that you have activated the contact sensors on the rigid bodies of interest. This can be done by setting the appropriate configuration in your asset spawner:
+   ```python
+   isaaclab.sim.spawner.RigidObjectSpawnerCfg.activate_contact_sensors = True
+   ```
+
+2. **Configure the Contact Sensor:**
+   Define a contact sensor configuration, specifying the rigid body to monitor and any filters for specific interactions:
+   ```python
+   from isaacsim.core.api.objects import ContactSensorCfg
+
+   contact_sensor_cfg = ContactSensorCfg(
+       prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT",
+       update_period=0.0,
+       history_length=6,
+       debug_vis=True,
+       filter_prim_paths_expr=["{ENV_REGEX_NS}/Cube"]
+   )
+   ```
+
+3. **Initialize the Contact Sensor:**
+   Create a contact sensor object using the configuration:
+   ```python
+   from isaaclab.sensors import ContactSensor
+
+   sensor = ContactSensor(cfg=contact_sensor_cfg)
+   ```
+
+4. **Access Net Contact Forces:**
+   Once your simulation is running, you can access the net contact forces from the sensor. Make sure the simulation context is initialized and updated:
+   ```python
+   net_contact_forces = sensor.get_net_contact_forces()
+   print("Net contact forces:", net_contact_forces)
+   ```
+
+### Additional Notes
+
+- **Filter Configuration:** The filter defined in `filter_prim_paths_expr` allows you to specify which other objects' contact forces should be reported. Ensure the expression matches the target objects correctly.
+  
+- **Simulation Context:** The function `get_net_contact_forces()` should be called within a simulation loop or after ensuring that the simulation is correctly initialized and running, as it relies on updated simulation data.
+
+- **Debug and Visualization:** Use `debug_vis=True` in your configuration if you want to visualize the contact forces for debugging purposes.
+
+This method will give you the net contact forces acting on the specified body according to the configuration, summed across all relevant contact points.
+
+Sources:
+  - isaaclab.sensors (api) [rag_isaaclab]
+  - Contact Sensor (reference) [rag_isaaclab]
+  - Environment Setup (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] isaaclab.sensors [rag_isaaclab] (type=api, rel=0.675391435623169)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html#contact-sensor
+  Content:
+Bases: SensorBase
+A contact reporting sensor.
+The contact sensor reports the normal contact forces on a rigid body in the world frame.
+It relies on the PhysX ContactReporter API to be activated on the rigid bodies.
+To enable the contact reporter on a rigid body, please make sure to enable the isaaclab.sim.spawner.RigidObjectSpawnerCfg.activate_contact_sensors on your
+asset spawner configuration. This will enable the contact reporter on all the rigid bodies
+in the asset.
+The sensor can be configured to report the contact forces on a set of bodies with a given
+filter pattern using the ContactSensorCfg.filter_prim_paths_expr . This is useful
+when you want to report the contact forces between the sensor bodies and a specific set of
+bodies in the scene. The data can be accessed using the ContactSensorData.force_matrix_w .
+Please check the documentation on RigidContact for more details.
+The reporting of the filtered contact forces is only possible as one-to-many. This means that only one
+sensor body in an environment can be filtered against multiple bodies in that environment. If you need to
+filter multiple sensor bodies against multiple bodies, you need to create separate sensors for each sensor
+body.
+As an example, suppose you want to report the contact forces for all the feet of a robot against an object
+exclusively. In that case, setting the ContactSensorCfg.prim_path and ContactSensorCfg.filter_prim_paths_expr with {ENV_REGEX_NS}/Robot/.*_FOOT and {ENV_REGEX_NS}/Object respectively will not work. Instead, you need to create a separate sensor for each foot and filter
+it against the object.
+Attributes:
+cfg The configuration parameters. num_instances Number of instances of the sensor. data Data from the sensor. num_bodies Number of bodies with contact sensors attached. body_names Ordered names of bodies with contact sensors attached. body_physx_view View for the rigid bodies captured (PhysX). contact_physx_view Contact reporter view for the bodies (PhysX). device Memory device for computation. has_debug_vis_implementation Whether the sensor has a debug visualization implemented. is_initialized Whether the sensor is initialized.
+cfg
+The configuration parameters.
+num_instances
+Number of instances of the sensor.
+data
+Data from the sensor.
+num_bodies
+Number of bodies with contact sensors attached.
+body_names
+Ordered names of bodies with contact sensors attached.
+body_physx_view
+View for the rigid bodies captured (PhysX).
+contact_physx_view
+Contact reporter view for the bodies (PhysX).
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg) Initializes the contact sensor object. reset ([env_ids]) Resets the sensor internals. find_bodies (name_keys[,Â preserve_order]) Find bodies in the articulation based on the name keys. compute_first_contact (dt[,Â abs_tol]) Checks if bodies that have established contact within the last dt seconds. compute_first_air (dt[,Â abs_tol]) Checks if bodies that have broken contact within the last dt seconds. set_debug_vis (debug_vis) Sets whether to visualize the sensor data.
+__init__ (cfg)
+Initializes the contact sensor object.
+reset ([env_ids])
+Resets the sensor internals.
+find_bodies (name_keys[,Â preserve_order])
+Find bodies in the articulation based on the name keys.
+compute_first_contact (dt[,Â abs_tol])
+Checks if bodies that have established contact within the last dt seconds.
+compute_first_air (dt[,Â abs_tol])
+Checks if bodies that have broken contact within the last dt seconds.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+The configuration parameters.
+Initializes the contact sensor object.
+cfg â The configuration parameters.
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+# update sensors if needed self . _update_outdated_buffers () # return the data (where `_data` is the data for the sensor) return self . _data
+- [2] [merged] Contact Sensor [rag_isaaclab] (type=reference, rel=0.6636231541633606)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/contact_sensor.html#contact-sensor
+  Content:
+The contact sensor is designed to return the net contact force acting on a given ridgid body. The sensor is written to behave as a physical object, and so the âscopeâ of the contact sensor is limited to the body (or bodies) that defines it. There are multiple ways to define this scope, depending on your need to filter the forces coming from the contact.
+By default, the reported force is the total contact force, but your application may only care about contact forces due to specific objects. Retrieving contact forces from specific objects requires filtering, and this can only be done in a âmany-to-oneâ way. A multi-legged robot that needs filterable contact information for its feet would require one sensor per foot to be defined in the environment, but a robotic hand with contact sensors on the tips of each finger can be defined with a single sensor.
+Consider a simple environment with an Anymal Quadruped and a block
+@configclass class ContactSensorSceneCfg ( InteractiveSceneCfg ): """Design the scene with sensors on the robot.""" # ground plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot robot = ANYMAL_C_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) # Rigid Object cube = RigidObjectCfg ( prim_path = " {ENV_REGEX_NS} /Cube" , spawn = sim_utils . CuboidCfg ( size = ( 0.5 , 0.5 , 0.1 ), rigid_props = sim_utils . RigidBodyPropertiesCfg (), mass_props = sim_utils . MassPropertiesCfg ( mass = 100.0 ), collision_props = sim_utils . CollisionPropertiesCfg (), physics_material = sim_utils . RigidBodyMaterialCfg ( static_friction = 1.0 ), visual_material = sim_utils . PreviewSurfaceCfg ( diffuse_color = ( 0.0 , 1.0 , 0.0 ), metallic = 0.2 ), ), init_state = RigidObjectCfg . InitialStateCfg ( pos = ( 0.5 , 0.5 , 0.05 )), ) contact_forces_LF = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/LF_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , filter_prim_paths_expr = [ " {ENV_REGEX_NS} /Cube" ], ) contact_forces_RF = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/RF_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , filter_prim_paths_expr = [ " {ENV_REGEX_NS} /Cube" ], ) contact_forces_H = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/.*H_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , )
+@configclass class ContactSensorSceneCfg ( InteractiveSceneCfg ): """Design the scene with sensors on the robot.""" # ground plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot robot = ANYMAL_C_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) # Rigid Object cube = RigidObjectCfg ( prim_path = " {ENV_REGEX_NS} /Cube" , spawn = sim_utils . CuboidCfg ( size = ( 0.5 , 0.5 , 0.1 ), rigid_props = sim_utils . RigidBodyPropertiesCfg (), mass_props = sim_utils . MassPropertiesCfg ( mass = 100.0 ), collision_props = sim_utils . CollisionPropertiesCfg (), physics_material = sim_utils . RigidBodyMaterialCfg ( static_friction = 1.0 ), visual_material = sim_utils . PreviewSurfaceCfg ( diffuse_color = ( 0.0 , 1.0 , 0.0 ), metallic = 0.2 ), ), init_state = RigidObjectCfg . InitialStateCfg ( pos = ( 0.5 , 0.5 , 0.05 )), ) contact_forces_LF = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/LF_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , filter_prim_paths_expr = [ " {ENV_REGEX_NS} /Cube" ], ) contact_forces_RF = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/RF_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , filter_prim_paths_expr = [ " {ENV_REGEX_NS} /Cube" ], ) contact_forces_H = ContactSensorCfg ( prim_path = " {ENV_REGEX_NS} /Robot/.*H_FOOT" , update_period = 0.0 , history_length = 6 , debug_vis = True , )
+
+```
+@configclass
+
+class
+ 
+ContactSensorSceneCfg
+(
+InteractiveSceneCfg
+):
+
+"""Design the scene with sensors on the robot."""
+
+# ground plane
+
+ground
+ 
+=
+ 
+AssetBaseCfg
+(
+prim_path
+=
+"/World/defaultGroundPlane"
+,
+ 
+spawn
+=
+sim_utils
+.
+GroundPlaneCfg
+())
+
+# lights
+- [3] [merged] Environment Setup [rag_isaacsim] (type=reference, rel=0.6832844018936157)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/environment_setup.html#environment_setup.html#create-rigidcontactview
+  Content:
+More detailed information about the friction and contact forces can be obtained from the get_friction_data and get_contact_force_data respectively.
+These APIs provide all the contact forces and contact points between pairs of the sensor prims and filter prims. get_contact_force_data API provides the contact distances and contact normal vectors as well.
+In the example below, we add three boxes to the scene and apply a tangential force of magnitude 10 to each. Then we use the aforementioned APIs to receive all the contact information and sum across all the contact points to find the friction/normal forces between the boxes and the ground plane.
+1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.core.api.materials.physics_material import PhysicsMaterial 7 from isaacsim.core.utils.stage import create_new_stage_async , update_stage_async 8 9 async def contact_force_example (): 10 g = 10 11 await create_new_stage_async () 12 if World . instance (): 13 World . instance () . clear_instance () 14 world = World () 15 world . scene . add_default_ground_plane () 16 await world . initialize_simulation_context_async () 17 material = PhysicsMaterial ( 18 prim_path = "/World/PhysicsMaterials" , 19 static_friction = 0.5 , 20 dynamic_friction = 0.5 , 21 ) 22 # create three rigid cubes sitting on top of three others 23 for i in range ( 3 ): 24 DynamicCuboid ( 25 prim_path = f "/World/Box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 26 ) . apply_physics_material ( material ) 27 28 # Creating RigidPrim with contact relevant keywords allows receiving contact information 29 # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane 30 box_view = RigidPrim ( 31 prim_paths_expr = "/World/Box_*" , 32 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 33 contact_filter_prim_paths_expr = [ "/World/defaultGroundPlane/GroundPlane/CollisionPlane" ], 34 max_contact_count = 3 * 10 , # we don't expect more than 10 contact points for each box 35 ) 36 37 world . scene . add ( box_view ) 38 await world . reset_async () 39 40 forces = np . array ([[ g , 0 , 0 ], [ g , 0 , 0 ], [ g , 0 , 0 ]]) 41 box_view . apply_forces ( forces ) 42 await update_stage_async () 43 44 # tangential forces 45 friction_forces , friction_points , friction_pair_contacts_count , friction_pair_contacts_start_indices = box_view . get_friction_data ( dt = 1 / 60 ) 46 # normal forces 47 forces , points , normals , distances , pair_contacts_count , pair_contacts_start_indices = box_view . get_contact_force_data ( dt = 1 / 60 ) 48 # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters 49 # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters 50 # use the following tensors to sum across all the contact points 51 force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 52 friction_force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 53 54 # process contacts for each pair i, j 55 for i in range ( pair_contacts_count . shape [ 0 ]): 56 for j in range ( pair_contacts_count . shape [ 1 ]): 57 start_idx = pair_contacts_start_indices [ i , j ] 58 friction_start_idx = friction_pair_contacts_start_indices [ i , j ] 59 count = pair_contacts_count [ i , j ] 60 friction_count = friction_pair_contacts_count [ i , j ] 61 # sum/average across all the contact points for each pair 62 pair_forces = forces [ start_idx : start_idx + count ] 63 pair_normals = normals [ start_idx : start_idx + count ] 64 force_aggregate [ i , j ] = np . sum ( pair_forces * pair_normals , axis = 0 ) 65 66 # sum/average across all the friction pairs 67 pair_forces = friction_forces [ friction_start_idx : friction_start_idx + friction_count ] 68 friction_force_aggregate [ i , j ] = np . sum ( pair_forces , axis = 0 ) 69 70 print ( "friction forces: \n " , friction_force_aggregate ) 71 print ( "contact forces: \n " , force_aggregate ) 72 # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above 73 print ( "contact force matrix: \n " , box_view . get_contact_force_matrix ( dt = 1 / 60 )) 74 # get_net_contact_forces API is the summation of the all forces 75 # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane) 76 # the following is similar to the reduction of the contact force matrix above across the filters 77 print ( "net contact force: \n " , box_view . get_net_contact_forces ( dt = 1 / 60 )) 78 79 80 asyncio . ensure_future ( contact_force_example ())
+1 import asyncio 2 import numpy as np 3 from isaacsim.core.api.world import World 4 from isaacsim.core.prims import RigidPrim 5 from isaacsim.core.api.objects import DynamicCuboid 6 from isaacsim.core.api.materials.physics_material import PhysicsMaterial 7 from isaacsim.core.utils.stage import create_new_stage_async , update_stage_async 8 9 async def contact_force_example (): 10 g = 10 11 await create_new_stage_async () 12 if World . instance (): 13 World . instance () . clear_instance () 14 world = World () 15 world . scene . add_default_ground_plane () 16 await world . initialize_simulation_context_async () 17 material = PhysicsMaterial ( 18 prim_path = "/World/PhysicsMaterials" , 19 static_friction = 0.5 , 20 dynamic_friction = 0.5 , 21 ) 22 # create three rigid cubes sitting on top of three others 23 for i in range ( 3 ): 24 DynamicCuboid ( 25 prim_path = f "/World/Box_ { i + 1 } " , size = 2 , color = np . array ([ 0 , 0 , 0.5 ]), mass = 1.0 26 ) . apply_physics_material ( material ) 27 28 # Creating RigidPrim with contact relevant keywords allows receiving contact information 29 # In the following we indicate that we are interested in receiving up to 30 contact points data between the boxes and the ground plane 30 box_view = RigidPrim ( 31 prim_paths_expr = "/World/Box_*" , 32 positions = np . array ([[ 0 , 0 , 1.0 ], [ - 5.0 , 0 , 1.0 ], [ 5.0 , 0 , 1.0 ]]), 33 contact_filter_prim_paths_expr = [ "/World/defaultGroundPlane/GroundPlane/CollisionPlane" ], 34 max_contact_count = 3 * 10 , # we don't expect more than 10 contact points for each box 35 ) 36 37 world . scene . add ( box_view ) 38 await world . reset_async () 39 40 forces = np . array ([[ g , 0 , 0 ], [ g , 0 , 0 ], [ g , 0 , 0 ]]) 41 box_view . apply_forces ( forces ) 42 await update_stage_async () 43 44 # tangential forces 45 friction_forces , friction_points , friction_pair_contacts_count , friction_pair_contacts_start_indices = box_view . get_friction_data ( dt = 1 / 60 ) 46 # normal forces 47 forces , points , normals , distances , pair_contacts_count , pair_contacts_start_indices = box_view . get_contact_force_data ( dt = 1 / 60 ) 48 # pair_contacts_count, pair_contacts_start_indices are tensors of size num_sensors x num_filters 49 # friction_pair_contacts_count, friction_pair_contacts_start_indices are tensors of size num_sensors x num_filters 50 # use the following tensors to sum across all the contact points 51 force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 52 friction_force_aggregate = np . zeros (( box_view . _contact_view . num_shapes , box_view . _contact_view . num_filters , 3 )) 53 54 # process contacts for each pair i, j 55 for i in range ( pair_contacts_count . shape [ 0 ]): 56 for j in range ( pair_contacts_count . shape [ 1 ]): 57 start_idx = pair_contacts_start_indices [ i , j ] 58 friction_start_idx = friction_pair_contacts_start_indices [ i , j ] 59 count = pair_contacts_count [ i , j ] 60 friction_count = friction_pair_contacts_count [ i , j ] 61 # sum/average across all the contact points for each pair 62 pair_forces = forces [ start_idx : start_idx + count ] 63 pair_normals = normals [ start_idx : start_idx + count ] 64 force_aggregate [ i , j ] = np . sum ( pair_forces * pair_normals , axis = 0 ) 65 66 # sum/average across all the friction pairs 67 pair_forces = friction_forces [ friction_start_idx : friction_start_idx + friction_count ] 68 friction_force_aggregate [ i , j ] = np . sum ( pair_forces , axis = 0 ) 69 70 print ( "friction forces: \n " , friction_force_aggregate ) 71 print ( "contact forces: \n " , force_aggregate ) 72 # get_contact_force_matrix API is equivalent to the summation of the individual contact forces computed above 73 print ( "contact force matrix: \n " , box_view . get_contact_force_matrix ( dt = 1 / 60 )) 74 # get_net_contact_forces API is the summation of the all forces 75 # in the current example because all the potential contacts are captured by the choice of our filter prims (/World/defaultGroundPlane/GroundPlane/CollisionPlane) 76 # the following is similar to the reduction of the contact force matrix above across the filters 77 print ( "net contact force: \n " , box_view . get_net_contact_forces ( dt = 1 / 60 )) 78 79 80 asyncio . ensure_future ( contact_force_example ())

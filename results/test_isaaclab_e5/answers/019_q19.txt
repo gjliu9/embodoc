@@ -1,0 +1,366 @@
+ID: q19
+Question: How to implement Cartesian control for end effector manipulation?
+
+Answer:
+To implement Cartesian control for end-effector manipulation in IsaacLab, you can use a task-space controller, such as the Differential IK Controller. Here's a step-by-step guide based on the provided documentation:
+
+### Step-by-Step Implementation
+
+1. **Initialize the Differential IK Controller:**
+   - The `DifferentialIKController` class is used to track a desired end-effector pose command. This is useful for controlling the robot in Cartesian space.
+
+   ```python
+   from controllers import DifferentialIKController
+
+   # Initialize the controller
+   diff_ik_controller = DifferentialIKController()
+   ```
+
+2. **Set the Desired End-Effector Pose:**
+   - Use the `set_command()` method to input the desired end-effector pose. This pose should be specified in the robot's base frame.
+
+   ```python
+   # Example desired end-effector pose (in the robot's base frame)
+   ik_commands = [desired_x, desired_y, desired_z, desired_qx, desired_qy, desired_qz, desired_qw]
+
+   # Reset and set the command for the controller
+   diff_ik_controller.reset()
+   diff_ik_controller.set_command(ik_commands)
+   ```
+
+3. **Compute Desired Joint Positions:**
+   - Use the `compute()` method to calculate the joint positions that achieve the desired end-effector pose. This method requires the current end-effector pose, the Jacobian, and the current joint positions.
+
+   ```python
+   # Obtain quantities from the simulation
+   jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+   ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+   root_pose_w = robot.data.root_pose_w
+   joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+
+   # Compute the end-effector position and orientation in the base frame
+   ee_pos_b, ee_quat_b = subtract_frame_transforms(
+       root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+   )
+
+   # Compute the joint commands
+   joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+   ```
+
+4. **Apply the Computed Joint Commands:**
+   - Apply the computed joint position targets to the robot.
+
+   ```python
+   # Apply joint position targets
+   robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+   scene.write_data_to_sim()
+   ```
+
+### Summary
+
+This basic implementation involves setting up the `DifferentialIKController`, specifying the desired end-effector pose, computing the necessary joint positions using the robot's Jacobian, and then applying these joint positions to control the robot's end-effector in Cartesian space. This method separates the high-level Cartesian control from the low-level joint position control, making it more intuitive to specify tasks based on the end-effector position and orientation.
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7756856679916382)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Using a task-space controller #
+In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions.
+In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command.
+- [2] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7692110538482666)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [3] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7638446092605591)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Using an operational space controller #
+Sometimes, controlling the end-effector pose of the robot using a differential IK controller is not sufficient.
+For example, we might want to enforce a very specific pose tracking error dynamics in the task space, actuate the robot
+with joint effort/torque commands, or apply a contact force at a specific direction while controlling the motion of
+the other directions (e.g., washing the surface of the table with a cloth). In such tasks, we can use an
+operational space controller (OSC).
+References for the operational space control:
+O Khatib. A unified approach for motion and force control of robot manipulators:
+The operational space formulation. IEEE Journal of Robotics and Automation, 3(1):43â53, 1987. URL http://dx.doi.org/10.1109/JRA.1987.1087068 .
+Robot Dynamics Lecture Notes by Marco Hutter (ETH Zurich). URL https://ethz.ch/content/dam/ethz/special-interest/mavt/robotics-n-intelligent-systems/rsl-dam/documents/RobotDynamics2017/RD_HS2017script.pdf
+In this tutorial, we will learn how to use an OSC to control the robot.
+We will use the controllers.OperationalSpaceController class to apply a constant force perpendicular to a
+tilted wall surface while tracking a desired end-effector pose in all the other directions.
+- [4] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7606754302978516)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Creating an Operational Space Controller #
+The OperationalSpaceController class computes the joint
+efforts/torques for a robot to do simultaneous motion and force control in task space.
+The reference frame of this task space could be an arbitrary coordinate frame in Euclidean space. By default,
+it is the robotâs base frame. However, in certain cases, it could be easier to define target coordinates w.r.t. a
+different frame. In such cases, the pose of this task reference frame, w.r.t. to the robotâs base frame, should be
+provided in the set_command methodâs current_task_frame_pose_b argument. For example, in this tutorial, it
+makes sense to define the target commands w.r.t. a frame that is parallel to the wall surface, as the force control
+direction would be then only nonzero in the z-axis of this frame. The target pose, which is set to have the same
+orientation as the wall surface, is such a candidate and is used as the task frame in this tutorial. Therefore, all
+the arguments to the OperationalSpaceControllerCfg should be set with this task reference frame
+in mind.
+For the motion control, the task space targets could be given as absolute (i.e., defined w.r.t. the robot base, target_types: "pose_abs" ) or relative the the end-effectorâs current pose (i.e., target_types: "pose_rel" ).
+For the force control, the task space targets could be given as absolute (i.e., defined w.r.t. the robot base, target_types: "force_abs" ). If it is desired to apply pose and force control simultaneously, the target_types should be a list such as ["pose_abs", "wrench_abs"] or ["pose_rel", "wrench_abs"] .
+The axes that the motion and force control will be applied can be specified using the motion_control_axes_task and force_control_axes_task arguments, respectively. These lists should consist of 0/1 for all six axes (position and
+rotation) and be complementary to each other (e.g., for the x-axis, if the motion_control_axes_task is 0 , the force_control_axes_task should be 1 ).
+For the motion control axes, desired stiffness, and damping ratio values can be specified using the motion_control_stiffness and motion_damping_ratio_task arguments, which can be a scalar (same value for all
+axes) or a list of six scalars, one value corresponding to each axis. If desired, the stiffness and damping ratio
+values could be a command parameter (e.g., to learn the values using RL or change them on the go). For this, impedance_mode should be either "variable_kp" to include the stiffness values within the command or "variable" to include both the stiffness and damping ratio values. In these cases, motion_stiffness_limits_task and motion_damping_limits_task should be set as well, which puts bounds on the stiffness and damping ratio values.
+For contact force control, it is possible to apply an open-loop force control by not setting the contact_wrench_stiffness_task , or apply a closed-loop force control (with the feed-forward term) by setting
+the desired stiffness values using the contact_wrench_stiffness_task argument, which can be a scalar or a list
+of six scalars. Please note that, currently, only the linear part of the contact wrench (hence the first three
+elements of the contact_wrench_stiffness_task ) is considered in the closed-loop control, as the rotational part
+cannot be measured with the contact sensors.
+For the motion control, inertial_dynamics_decoupling should be set to True to use the robotâs inertia matrix
+to decouple the desired accelerations in the task space. This is important for the motion control to be accurate,
+especially for rapid movements. This inertial decoupling accounts for the coupling between all the six motion axes.
+If desired, the inertial coupling between the translational and rotational axes could be ignored by setting the partial_inertial_dynamics_decoupling to True .
+If it is desired to include the gravity compensation in the operational space command, the gravity_compensation should be set to True .
+A final consideration regarding the operational space control is what to do with the null-space of redundant robots.
+The null-space is the subspace of the joint space that does not affect the task space coordinates. If nothing is done
+to control the null-space, the robot joints will float without moving the end-effector. This might be undesired (e.g.,
+the robot joints might get close to their limits), and one might want to control the robot behaviour within its
+null-space. One way to do is to set nullspace_control to "position" (by default it is "none" ) which
+integrates a null-space PD controller to attract the robot joints to desired targets without affecting the task
+space. The behaviour of this null-space controller can be defined using the nullspace_stiffness and nullspace_damping_ratio arguments. Please note that theoretical decoupling of the null-space and task space
+accelerations is only possible when inertial_dynamics_decoupling is set to True and partial_inertial_dynamics_decoupling is set to False .
+The included OSC implementation performs the computation in a batched format and uses PyTorch operations.
+In this tutorial, we will use "pose_abs" for controlling the motion in all axes except the z-axis and "wrench_abs" for controlling the force in the z-axis. Moreover, we will include the full inertia decoupling in
+the motion control and not include the gravity compensation, as the gravity is disabled from the robot configuration.
+We set the impedance mode to "variable_kp" to dynamically change the stiffness values
+( motion_damping_ratio_task is set to 1 : the kd values adapt according to kp values to maintain a critically
+damped response). Finally, nullspace_control is set to use "position" where the joint set points are provided
+to be the center of the joint position limits.
+```
+    # Create the OSC
+    osc_cfg = OperationalSpaceControllerCfg(
+        target_types=["pose_abs", "wrench_abs"],
+        impedance_mode="variable_kp",
+        inertial_dynamics_decoupling=True,
+        partial_inertial_dynamics_decoupling=False,
+        gravity_compensation=False,
+        motion_damping_ratio_task=1.0,
+        contact_wrench_stiffness_task=[0.0, 0.0, 0.1, 0.0, 0.0, 0.0],
+        motion_control_axes_task=[1, 1, 0, 1, 1, 1],
+        contact_wrench_control_axes_task=[0, 0, 1, 0, 0, 0],
+        nullspace_control="position",
+    )
+    osc = OperationalSpaceController(osc_cfg, num_envs=scene.num_envs, device=sim.device)
+```
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7729570269584656)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+omni.isaac.dynamic_control #
+franka_articulation.py
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7552566528320312)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+Controllers #
+class DifferentialController
+Bases: BaseController
+This controller uses a unicycle model of a differential drive. The Controller consumes a command in the form of a linear and angular velocity, and then computes the circular arc that satisfies this command given the distance between the wheels.  This can then be used to compute the necessary angular velocities of the joints that will propell the midpoint between the wheels along the curve. The conversion is
+where \(\omega\) is the desired angular velocity, \(V\) is the desired linear velocity, \(r\) is the radius of the wheels, and \(b\) is the distance between them.
+name ( str ) â [description]
+wheel_radius ( float ) â Radius of left and right wheels in cms
+wheel_base ( float ) â Distance between left and right wheels in cms
+max_linear_speed ( float ) â OPTIONAL: limits the maximum linear speed that will be produced by the controller. Defaults to 1E20.
+max_angular_speed ( float ) â OPTIONAL: limits the maximum angular speed that will be produced by the controller. Defaults to 1E20.
+max_wheel_speed ( float ) â OPTIONAL: limits the maximum wheel speed that will be produced by the controller. Defaults to 1E20.
+forward
+convert from desired [signed linear speed, signed angular speed] to [Left Drive, Right Drive] joint targets.
+command ( np.ndarray ) â desired vehicle [forward, rotation] speed
+the articulation action to be applied to the robot.
+ArticulationAction
+reset
+Resets state of the controller.
+class HolonomicController
+Bases: BaseController
+This controller computes the joint drive commands required to produce the commanded forward, lateral, and yaw speeds of the robot. The problem is framed as a quadratic program to minimize the residual ânet forceâ acting on the center of mass.
+name ( str ) â [description]
+wheel_radius ( np.ndarray ) â radius of the wheels, array of 1 can be used if all wheels are the same size
+wheel_positions ( np.ndarray ) â position of the wheels relative to center of mass of the vehicle. number of wheels x [x,y,z]
+wheel_orientations ( np.ndarray ) â orientation of the wheels in quaternions relative to center of mass frame of the vehicle. number of wheels x [quaternions]
+mecanum_angles ( np.ndarray ) â mecanum wheel angles. Array of 1 can be used if all wheels have the same angle.
+wheel_axis ( np.ndarray ) â the spinning axis of the wheels. Defaults to [1,0,0]
+up_axis ( np.ndarray ) â Defaults to z- axis
+max_linear_speed ( float ) â maximum âforwardâ speed (default: 1.0e20)
+max_angular_speed ( float ) â maximum âturningâ speed (default: 1.0e20)
+max_wheel_speed ( float ) â maximum âtwistingâ speed (default: 1.0e20)
+linear_gain ( float ) â Multiplicative factor. How much the solver should âcareâ about the linear components of the solution. (default: 1.0)
+linear_gain â Multiplicative factor. How much the solver should âcareâ about the angular components of the solution. (default: 1.0)
+build_base
+forward
+Calculate wheel speeds given the desired signed vehicle speeds.
+command ( np.ndarray ) â [forward speed, lateral speed, yaw speed].
+[description]
+ArticulationAction
+reset
+[summary]
+class WheelBasePoseController
+Bases: BaseController
+This controller closes the control loop, returning the wheel commands that will drive the robot to a desired pose. It does this by exploiting an open loop controller for the robot passed at class initialization.
+name ( str ) â [description]
+open_loop_wheel_controller ( BaseController ) â A controller that takes in a command of
+[longitudinal velocity, steering angle] and returns the
+ArticulationAction to be applied to the wheels if non holonomic.
+and [longitudinal velocity, latitude velocity, steering angle]
+if holonomic.
+is_holonomic ( bool , optional ) â [description]. Defaults to False.
+forward
+Use the specified open loop controller to compute speed commands to the wheel joints of the robot that will move it towards the specified goal position
+start_position ( np.ndarray ) â The current position of the robot, (X, Y, Z)
+start_orientation ( np.ndarray ) â The current orientation quaternion of the robot, (W, X, Y, Z)
+goal_position ( np.ndarray ) â The desired target position, (X, Y, Z)
+lateral_velocity ( float , optional ) â How fast the robot will move forward. Defaults to 20.0.
+yaw_velocity ( float , optional ) â How fast the robot will turn. Defaults to 0.5.
+heading_tol ( float , optional ) â The heading tolerance. Defaults to 0.05.
+position_tol ( float , optional ) â The position tolerance. Defaults to 4.0.
+[description]
+ArticulationAction
+reset
+[summary]
+- [7] [merged] Api [rag_isaacsim_api_e5] (type=reference, rel=0.7552566528320312)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+Controllers #
+class DifferentialController
+Bases: BaseController
+This controller uses a unicycle model of a differential drive. The Controller consumes a command in the form of a linear and angular velocity, and then computes the circular arc that satisfies this command given the distance between the wheels.  This can then be used to compute the necessary angular velocities of the joints that will propell the midpoint between the wheels along the curve. The conversion is
+where \(\omega\) is the desired angular velocity, \(V\) is the desired linear velocity, \(r\) is the radius of the wheels, and \(b\) is the distance between them.
+name ( str ) â [description]
+wheel_radius ( float ) â Radius of left and right wheels in cms
+wheel_base ( float ) â Distance between left and right wheels in cms
+max_linear_speed ( float ) â OPTIONAL: limits the maximum linear speed that will be produced by the controller. Defaults to 1E20.
+max_angular_speed ( float ) â OPTIONAL: limits the maximum angular speed that will be produced by the controller. Defaults to 1E20.
+max_wheel_speed ( float ) â OPTIONAL: limits the maximum wheel speed that will be produced by the controller. Defaults to 1E20.
+forward
+convert from desired [signed linear speed, signed angular speed] to [Left Drive, Right Drive] joint targets.
+command ( np.ndarray ) â desired vehicle [forward, rotation] speed
+the articulation action to be applied to the robot.
+ArticulationAction
+reset
+Resets state of the controller.
+class HolonomicController
+Bases: BaseController
+This controller computes the joint drive commands required to produce the commanded forward, lateral, and yaw speeds of the robot. The problem is framed as a quadratic program to minimize the residual ânet forceâ acting on the center of mass.
+name ( str ) â [description]
+wheel_radius ( np.ndarray ) â radius of the wheels, array of 1 can be used if all wheels are the same size
+wheel_positions ( np.ndarray ) â position of the wheels relative to center of mass of the vehicle. number of wheels x [x,y,z]
+wheel_orientations ( np.ndarray ) â orientation of the wheels in quaternions relative to center of mass frame of the vehicle. number of wheels x [quaternions]
+mecanum_angles ( np.ndarray ) â mecanum wheel angles. Array of 1 can be used if all wheels have the same angle.
+wheel_axis ( np.ndarray ) â the spinning axis of the wheels. Defaults to [1,0,0]
+up_axis ( np.ndarray ) â Defaults to z- axis
+max_linear_speed ( float ) â maximum âforwardâ speed (default: 1.0e20)
+max_angular_speed ( float ) â maximum âturningâ speed (default: 1.0e20)
+max_wheel_speed ( float ) â maximum âtwistingâ speed (default: 1.0e20)
+linear_gain ( float ) â Multiplicative factor. How much the solver should âcareâ about the linear components of the solution. (default: 1.0)
+linear_gain â Multiplicative factor. How much the solver should âcareâ about the angular components of the solution. (default: 1.0)
+build_base
+forward
+Calculate wheel speeds given the desired signed vehicle speeds.
+command ( np.ndarray ) â [forward speed, lateral speed, yaw speed].
+[description]
+ArticulationAction
+reset
+[summary]
+class WheelBasePoseController
+Bases: BaseController
+This controller closes the control loop, returning the wheel commands that will drive the robot to a desired pose. It does this by exploiting an open loop controller for the robot passed at class initialization.
+name ( str ) â [description]
+open_loop_wheel_controller ( BaseController ) â A controller that takes in a command of
+[longitudinal velocity, steering angle] and returns the
+ArticulationAction to be applied to the wheels if non holonomic.
+and [longitudinal velocity, latitude velocity, steering angle]
+if holonomic.
+is_holonomic ( bool , optional ) â [description]. Defaults to False.
+forward
+Use the specified open loop controller to compute speed commands to the wheel joints of the robot that will move it towards the specified goal position
+start_position ( np.ndarray ) â The current position of the robot, (X, Y, Z)
+start_orientation ( np.ndarray ) â The current orientation quaternion of the robot, (W, X, Y, Z)
+goal_position ( np.ndarray ) â The desired target position, (X, Y, Z)
+lateral_velocity ( float , optional ) â How fast the robot will move forward. Defaults to 20.0.
+yaw_velocity ( float , optional ) â How fast the robot will turn. Defaults to 0.5.
+heading_tol ( float , optional ) â The heading tolerance. Defaults to 0.05.
+position_tol ( float , optional ) â The position tolerance. Defaults to 4.0.
+[description]
+ArticulationAction
+reset
+[summary]
+- [8] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7548320293426514)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [9] [merged] Tutorial Ros2 Moveit [rag_isaacsim_e5] (type=tutorial, rel=0.7919521927833557)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_moveit.html
+  Content:
+Learning Objectives #
+Run a manipulation scene in Isaac Sim with MoveIt 2.
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.776984453201294)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Joint Level Control #
+Articulation Controller
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7753500938415527)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Manipulators #
+Motion Generation
+Surface Gripper Extension
+Grasp Editor
+- [12] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim_e5] (type=reference, rel=0.7720577716827393)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html
+  Content:
+Further Learning #
+The Tutorial 11: Tuning Joint Drive Gains tutorial for detailed instructions on how to use the Gain Tuner.
+Use Adding a Controller , if you want to send direct effort commands and implement your own joint drives.

@@ -1,0 +1,253 @@
+ID: q16
+Question: How to implement compliant control with robot.set_gains()?
+
+Answer:
+To implement compliant control using `robot.set_gains()`, you need to focus on setting the proportional (`k_p`) and derivative (`k_d`) gains for the joints of your robot. These gains are essential for defining the compliance characteristics of the robot's control system. Here's how you can achieve this:
+
+### Steps to Implement Compliant Control
+
+1. **Understand PD Control**: 
+   - In compliant control, a Proportional-Derivative (PD) control law is often employed. The proportional gain (`k_p`) determines the stiffness of the control, and the derivative gain (`k_d`) influences the damping.
+
+2. **Set the Gains**:
+   - Use the `set_gains()` method to configure these gains for your robot's joints. You would typically adjust these values to achieve the desired compliance or stiffness in the robot's response.
+   - Critical damping is achieved when the damping ratio `D = 1`, overcritical when `D > 1`, and undercritical when `D < 1`.
+
+3. **Configuration**:
+   - If using a fixed impedance model, you can parse the `k_p` values from a configuration and compute `k_d` considering the system as a decoupled point-mass oscillator.
+   - For variable stiffness control, the `k_p` values are part of the input commands, and you can implement this using the `JointImpedanceController` class by setting the impedance mode to `"variable_kp"`.
+
+### Example Code
+
+Here's a simplified example of setting gains programmatically:
+
+```python
+# Assuming `robot` is your robot instance and `joint_ids` are the IDs of the joints you're controlling
+kp_values = [100.0] * len(joint_ids)  # Example stiffness values
+kd_values = [20.0] * len(joint_ids)   # Example damping values
+
+# Set the gains for the robot
+robot.set_gains(kp_values, kd_values, joint_ids=joint_ids)
+```
+
+### Additional Considerations
+
+- **Tuning Gains**: Start by setting the damping to zero and only tuning the stiffness. Increase stiffness until the joint converges near the target position, then adjust damping to achieve the desired response without overshooting.
+- **Gain Tuner**: If you need assistance in finding the right gains, consider using the Gain Tuner extension in Isaac Sim. It provides utilities for manually tuning and testing the gains.
+
+### Documentation References
+
+The above steps are based on the information provided in documents about motion generators and gain tuning. If you are using the Gain Tuner extension, refer to its specific instructions to facilitate the tuning process. 
+
+If you need more detailed guidance or examples, please consult the relevant sections in the IsaacLab documentation.
+
+Sources:
+  - Motion Generators (reference) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Using an operational space controller (tutorial) [rag_isaaclab_e5]
+  - Motion Generators (reference) [rag_isaaclab_e5]
+  - Index (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Motion Generators [rag_isaaclab_e5] (type=reference, rel=0.7718315720558167)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Position control with fixed impedance #
+Action dimensions: "n" (number of joints)
+In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as:
+where \(k_p\) and \(k_d\) are the gains parsed from configuration.
+In its simplest above form,  the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" .
+However, a more complete formulation which considers the dynamics of the articulation would be:
+where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e.,
+where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) .
+Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively.
+- [2] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7706341743469238)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [3] [merged] Using an operational space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7669947147369385)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Creating an Operational Space Controller #
+The OperationalSpaceController class computes the joint
+efforts/torques for a robot to do simultaneous motion and force control in task space.
+The reference frame of this task space could be an arbitrary coordinate frame in Euclidean space. By default,
+it is the robotâs base frame. However, in certain cases, it could be easier to define target coordinates w.r.t. a
+different frame. In such cases, the pose of this task reference frame, w.r.t. to the robotâs base frame, should be
+provided in the set_command methodâs current_task_frame_pose_b argument. For example, in this tutorial, it
+makes sense to define the target commands w.r.t. a frame that is parallel to the wall surface, as the force control
+direction would be then only nonzero in the z-axis of this frame. The target pose, which is set to have the same
+orientation as the wall surface, is such a candidate and is used as the task frame in this tutorial. Therefore, all
+the arguments to the OperationalSpaceControllerCfg should be set with this task reference frame
+in mind.
+For the motion control, the task space targets could be given as absolute (i.e., defined w.r.t. the robot base, target_types: "pose_abs" ) or relative the the end-effectorâs current pose (i.e., target_types: "pose_rel" ).
+For the force control, the task space targets could be given as absolute (i.e., defined w.r.t. the robot base, target_types: "force_abs" ). If it is desired to apply pose and force control simultaneously, the target_types should be a list such as ["pose_abs", "wrench_abs"] or ["pose_rel", "wrench_abs"] .
+The axes that the motion and force control will be applied can be specified using the motion_control_axes_task and force_control_axes_task arguments, respectively. These lists should consist of 0/1 for all six axes (position and
+rotation) and be complementary to each other (e.g., for the x-axis, if the motion_control_axes_task is 0 , the force_control_axes_task should be 1 ).
+For the motion control axes, desired stiffness, and damping ratio values can be specified using the motion_control_stiffness and motion_damping_ratio_task arguments, which can be a scalar (same value for all
+axes) or a list of six scalars, one value corresponding to each axis. If desired, the stiffness and damping ratio
+values could be a command parameter (e.g., to learn the values using RL or change them on the go). For this, impedance_mode should be either "variable_kp" to include the stiffness values within the command or "variable" to include both the stiffness and damping ratio values. In these cases, motion_stiffness_limits_task and motion_damping_limits_task should be set as well, which puts bounds on the stiffness and damping ratio values.
+For contact force control, it is possible to apply an open-loop force control by not setting the contact_wrench_stiffness_task , or apply a closed-loop force control (with the feed-forward term) by setting
+the desired stiffness values using the contact_wrench_stiffness_task argument, which can be a scalar or a list
+of six scalars. Please note that, currently, only the linear part of the contact wrench (hence the first three
+elements of the contact_wrench_stiffness_task ) is considered in the closed-loop control, as the rotational part
+cannot be measured with the contact sensors.
+For the motion control, inertial_dynamics_decoupling should be set to True to use the robotâs inertia matrix
+to decouple the desired accelerations in the task space. This is important for the motion control to be accurate,
+especially for rapid movements. This inertial decoupling accounts for the coupling between all the six motion axes.
+If desired, the inertial coupling between the translational and rotational axes could be ignored by setting the partial_inertial_dynamics_decoupling to True .
+If it is desired to include the gravity compensation in the operational space command, the gravity_compensation should be set to True .
+A final consideration regarding the operational space control is what to do with the null-space of redundant robots.
+The null-space is the subspace of the joint space that does not affect the task space coordinates. If nothing is done
+to control the null-space, the robot joints will float without moving the end-effector. This might be undesired (e.g.,
+the robot joints might get close to their limits), and one might want to control the robot behaviour within its
+null-space. One way to do is to set nullspace_control to "position" (by default it is "none" ) which
+integrates a null-space PD controller to attract the robot joints to desired targets without affecting the task
+space. The behaviour of this null-space controller can be defined using the nullspace_stiffness and nullspace_damping_ratio arguments. Please note that theoretical decoupling of the null-space and task space
+accelerations is only possible when inertial_dynamics_decoupling is set to True and partial_inertial_dynamics_decoupling is set to False .
+The included OSC implementation performs the computation in a batched format and uses PyTorch operations.
+In this tutorial, we will use "pose_abs" for controlling the motion in all axes except the z-axis and "wrench_abs" for controlling the force in the z-axis. Moreover, we will include the full inertia decoupling in
+the motion control and not include the gravity compensation, as the gravity is disabled from the robot configuration.
+We set the impedance mode to "variable_kp" to dynamically change the stiffness values
+( motion_damping_ratio_task is set to 1 : the kd values adapt according to kp values to maintain a critically
+damped response). Finally, nullspace_control is set to use "position" where the joint set points are provided
+to be the center of the joint position limits.
+```
+    # Create the OSC
+    osc_cfg = OperationalSpaceControllerCfg(
+        target_types=["pose_abs", "wrench_abs"],
+        impedance_mode="variable_kp",
+        inertial_dynamics_decoupling=True,
+        partial_inertial_dynamics_decoupling=False,
+        gravity_compensation=False,
+        motion_damping_ratio_task=1.0,
+        contact_wrench_stiffness_task=[0.0, 0.0, 0.1, 0.0, 0.0, 0.0],
+        motion_control_axes_task=[1, 1, 0, 1, 1, 1],
+        contact_wrench_control_axes_task=[0, 0, 1, 0, 0, 0],
+        nullspace_control="position",
+    )
+    osc = OperationalSpaceController(osc_cfg, num_envs=scene.num_envs, device=sim.device)
+```
+- [4] [merged] Motion Generators [rag_isaaclab_e5] (type=reference, rel=0.7649843692779541)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Position control with variable stiffness #
+Action dimensions: "2n" (number of joints)
+In stiffness control, the same formulation as above is employed, however, the gains \(k_p\) are part of
+the input commands. This implementation is available through the JointImpedanceController class by
+setting the impedance mode to "variable_kp" .
+- [5] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7837492823600769)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_setup.gain_tuner/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.robot_setup.gain_tuner
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.robot_setup.gain_tuner" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.robot_setup.gain_tuner .
+Then, toggle the enable control button if it is not already active.
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7789387702941895)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_setup.gain_tuner/docs/index.html
+  Content:
+Actions in isaacsim.robot_setup.gain_tuner #
+ID
+Display Name
+Description
+CreateUIExtension:Gain Tuner
+Add Gain Tuner Extension to UI toolbar
+- [7] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7651271224021912)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_setup.gain_tuner/docs/index.html
+  Content:
+[isaacsim.robot_setup.gain_tuner] Gain Tuner #
+Version : 3.0.6
+Gain Tuner for Articulation PD Gains
+- [8] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7633817791938782)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [9] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim_e5] (type=reference, rel=0.7911863327026367)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html
+  Content:
+Further Learning #
+The Tutorial 11: Tuning Joint Drive Gains tutorial for detailed instructions on how to use the Gain Tuner.
+Use Adding a Controller , if you want to send direct effort commands and implement your own joint drives.
+- [10] [merged] Joint Tuning [rag_isaacsim_e5] (type=reference, rel=0.7825263738632202)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Position Drive #
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+- [11] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim_e5] (type=reference, rel=0.7792142629623413)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html
+  Content:
+Overview #
+The purpose of the Gain Tuner is to find a pair of stiffness and damping gains for each robot joint so that the robot is able to follow commanded trajectories according to the robotâs expected behavior.
+The Gain Tuner offers a set of tests that allow you to quickly assess the quality of the current set of gains and a utility for tuning gains manually.
+Tuning Gains: A utility for tuning the gains for the robot.
+Gains Test: A utility for testing the robotâs behavior with a continuous sinusoidal or Step Function trajectory for each joint within the Robotâs Limits, maximum velocities, and accelerations.
+Test Results: A plot of the results of the gains tests on the tracked Joint Positions and Velocities, compared against the commanded trajectory.
+- [12] [merged] Joint Tuning [rag_isaacsim_e5] (type=reference, rel=0.7759692072868347)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Prerequisite #
+If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim.
+The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied.
+We also encourage you to setup your robot based on recommended Asset Structure .
+This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner .
+To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu.
+You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links.

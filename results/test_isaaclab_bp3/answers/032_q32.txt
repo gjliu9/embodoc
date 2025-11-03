@@ -1,0 +1,310 @@
+ID: q32
+Question: How to access depth sensor data from depth cameras?
+
+Answer:
+To access depth sensor data from depth cameras in the IsaacLab robotics framework, you can follow these steps:
+
+### Accessing Depth Sensor Data
+
+1. **Extract Depth Image Data:**
+   You can extract the depth data from the camera by accessing the `distance_to_image_plane` output from the camera's data. Here's an example of how to print the shape of the depth image:
+
+   ```python
+   # Assume 'scene' is your scene object and 'camera' is your camera object within the scene
+   print("Received shape of depth image:", scene["camera"].data.output["distance_to_image_plane"].shape)
+   ```
+
+2. **Batch Access of Depth Data:**
+   If you want to retrieve depth data for all cameras at once, you can fetch it as a batch of images. The depth data is available as a `torch.Tensor` with the shape `(num_cameras, height, width, 1)` and type `torch.float32`.
+
+   ```python
+   # Retrieve depth data as a batch of images
+   depth_data = scene.get_depth_data(device="cpu")  # or device="cuda" for GPU
+   print("Depth data shape:", depth_data.shape)
+   ```
+
+3. **Handling the Data:**
+   The depth data can be processed using standard libraries such as NumPy or PyTorch. It can be converted to other formats or analyzed as needed for further applications.
+
+### Additional Information
+
+- **Device Specification:**
+  You can specify whether to return the data on the CPU or GPU (`"cpu"` or `"cuda"`) depending on your processing needs.
+
+- **Output Formats:**
+  The output can be stored in a pre-allocated array or tensor using either `np.ndarray` or `torch.Tensor`.
+
+This information provides a basic guide to accessing and handling depth data from depth cameras in the IsaacLab framework.
+
+Sources:
+  - Saving rendered images and 3D re-projection (reference) [rag_isaaclab2]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Class Structisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor Interface (api) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Saving rendered images and 3D re-projection [rag_isaaclab2] (type=reference, rel=0.7449595332145691)
+  URL: http://localhost:8090/source/how-to/save_camera_output.html
+  Content:
+227
+ 
+# Extract camera data
+- [2] [merged] Adding sensors on a robot [rag_isaaclab2] (type=tutorial, rel=0.7436583042144775)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+```
+ 
+# print information from the sensors
+
+print(
+"-------------------------------"
+)
+
+print(
+scene
+[
+"camera"
+])
+
+print(
+"Received shape of rgb image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data.
+output
+[
+"rgb"
+]
+.
+shape
+)
+
+print(
+"Received shape of depth image: "
+,
+ 
+scene
+[
+"camera"
+]
+.
+data.
+output
+[
+"distance_to_image_plane"
+]
+.
+shape
+)
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7724371552467346)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera/docs/api.html
+  Content:
+Get the depth data for all cameras as a batch of images(num_cameras, height, width, 1).
+containing the depth data for each camera.
+Shape is(num_cameras, height, width, 1) with type torch.float32.
+torch.Tensor
+Fetch the depth data for all cameras as a single tiled image.
+device( str, optional ) â The device to return the data on(âcpuâ or âcudaâ). Defaults to âcpuâ.
+device( str, optional ) â The device to return the data on(âcpuâ or âcudaâ). Defaults to âcpuâ.
+out( np.ndarray | torch.Tensor, optional ) â Pre-allocated array or tensor to fill with the depth data.
+out( np.ndarray | torch.Tensor, optional ) â Pre-allocated array or tensor to fill with the depth data.
+containing the depth data for each camera.
+np.ndarray | torch.Tensor
+Get the focal length for all cameras
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal lengths of the cameras.
+list[float]
+Get the focus distances for cameras specific in indices.If indices is None, get for all cameras.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get the horizontal apertures for cameras specific in indices.If indices is None, get for all cameras.
+Emulates sensor/film width on a camera.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get the lens apertures for cameras specific in indices.If indices is None, get for all cameras.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get prim poses in the view with respect to the local frame(the primâs parent frame)
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+first index is positions in the local frame of the prims.shape is(M, 3). second index is quaternion orientations in the local frame of the prims.
+quaternion is scalar-first(w, x, y, z). shape is(M, 4).
+second index is quaternion orientations in the local frame of the prims.
+quaternion is scalar-first(w, x, y, z). shape is(M, 4).
+Union[Tuple[np.ndarray, np.ndarray], Tuple[torch.Tensor, torch.Tensor], Tuple[wp.indexedarray, wp.indexedarray]]
+Example:
+Get prim scales in the view with respect to the local frame(the parentâs frame).
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+scales applied to the primâs dimensions in the local frame.shape is(M, 3).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+>>> # get all prims scales with respect to the local frame. >>> # Returned shape is(5, 3) for the example: 5 envs >>> prims.get_local_scales() [[1.1. 1.] [1.1. 1.] [1.1. 1.] [1.1. 1.] [1.1. 1.]] >>> >>> # get only the prims scales with respect to the local frame for the first, middle and last of the 5 envs. >>> # Returned shape is(3, 3) for the example: 3 envs selected >>> prims.get_local_scales( indices = np.array([ 0, 2 , 4 ])) [[1.1. 1.] [1.1. 1.] [1.1. 1.]]
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7724371552467346)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera/docs/index.html
+  Content:
+Get the depth data for all cameras as a batch of images(num_cameras, height, width, 1).
+containing the depth data for each camera.
+Shape is(num_cameras, height, width, 1) with type torch.float32.
+torch.Tensor
+Fetch the depth data for all cameras as a single tiled image.
+device( str, optional ) â The device to return the data on(âcpuâ or âcudaâ). Defaults to âcpuâ.
+device( str, optional ) â The device to return the data on(âcpuâ or âcudaâ). Defaults to âcpuâ.
+out( np.ndarray | torch.Tensor, optional ) â Pre-allocated array or tensor to fill with the depth data.
+out( np.ndarray | torch.Tensor, optional ) â Pre-allocated array or tensor to fill with the depth data.
+containing the depth data for each camera.
+np.ndarray | torch.Tensor
+Get the focal length for all cameras
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal lengths of the cameras.
+list[float]
+Get the focus distances for cameras specific in indices.If indices is None, get for all cameras.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get the horizontal apertures for cameras specific in indices.If indices is None, get for all cameras.
+Emulates sensor/film width on a camera.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get the lens apertures for cameras specific in indices.If indices is None, get for all cameras.
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+list containing the focal distances of the cameras.
+list[float]
+Get prim poses in the view with respect to the local frame(the primâs parent frame)
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+first index is positions in the local frame of the prims.shape is(M, 3). second index is quaternion orientations in the local frame of the prims.
+quaternion is scalar-first(w, x, y, z). shape is(M, 4).
+second index is quaternion orientations in the local frame of the prims.
+quaternion is scalar-first(w, x, y, z). shape is(M, 4).
+Union[Tuple[np.ndarray, np.ndarray], Tuple[torch.Tensor, torch.Tensor], Tuple[wp.indexedarray, wp.indexedarray]]
+Example:
+Get prim scales in the view with respect to the local frame(the parentâs frame).
+indices( Optional [ Union [ np.ndarray, list, torch.Tensor, wp.array ] ] , optional ) â indices to specify which prims
+to query.Shape(M,).
+Where M <= size of the encapsulated prims in the view.
+Defaults to None(i.e: all prims in the view).
+scales applied to the primâs dimensions in the local frame.shape is(M, 3).
+Union[np.ndarray, torch.Tensor, wp.indexedarray]
+Example:
+>>> # get all prims scales with respect to the local frame. >>> # Returned shape is(5, 3) for the example: 5 envs >>> prims.get_local_scales() [[1.1. 1.] [1.1. 1.] [1.1. 1.] [1.1. 1.] [1.1. 1.]] >>> >>> # get only the prims scales with respect to the local frame for the first, middle and last of the 5 envs. >>> # Returned shape is(3, 3) for the example: 3 envs selected >>> prims.get_local_scales( indices = np.array([ 0, 2 , 4 ])) [[1.1. 1.] [1.1. 1.] [1.1. 1.]]
+- [5] [merged] Class Structisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor Interface [rag_isaacsim_api2] (type=api, rel=0.7174769043922424)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/class_structisaacsim_1_1sensors_1_1physx_1_1_lidar_sensor_interface.html
+  Content:
+Fully qualified name: `isaacsim::sensors::physx::LidarSensorInterface`
+Interface for accessing LIDAR sensor data and properties.
+Provides methods to access various aspects of LIDAR sensor data including depth measurements, beam timing, point clouds, and sensor configuration.
+Public Members int( * getNumCols ) ( const char * sensorPath ) Gets the number of columns in the LIDAR scan pattern.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of columns in the scan pattern.int( * getNumRows ) ( const char * sensorPath ) Gets the number of rows in the LIDAR scan pattern.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of rows in the scan pattern.int( * getNumColsTicked ) ( const char * sensorPath ) Gets the number of columns processed in the current tick.Param sensorPath : [in] Path to the sensor in the scene.Return : Number of columns processed.uint16_t * ( * getDepthData ) ( const char * sensorPath ) Gets the raw depth data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the depth data buffer.float * ( * getBeamTimeData ) ( const char * sensorPath ) Gets the beam timing data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the beam time data buffer.float * ( * getLinearDepthData ) ( const char * sensorPath ) Gets the linear depth data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the linear depth data buffer.uint8_t * ( * getIntensityData ) ( const char * sensorPath ) Gets the intensity data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the intensity data buffer.float * ( * getZenithData ) ( const char * sensorPath ) Gets the zenith angle data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the zenith angle data buffer.float * ( * getAzimuthData ) ( const char * sensorPath ) Gets the azimuth angle data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the azimuth angle data buffer.carb :: Float3 * ( * getPointCloud ) ( const char * sensorPath ) Gets the point cloud data buffer.Param sensorPath : [in] Path to the sensor in the scene.Return : Pointer to the point cloud data buffer.std :: vector < std :: string > ( * getPrimData ) ( const char * sensorPath ) Gets the primitive data for hit objects.Param sensorPath : [in] Path to the sensor in the scene.Return : Vector of primitive paths that were hit.bool( * isLidarSensor ) ( const char * sensorPath ) Checks if a given path refers to a LIDAR sensor.Param sensorPath : [in] Path to check.Return : True if path refers to a LIDAR sensor, false otherwise.uint64_t( * getSequenceNumber ) ( const char * sensorPath ) Gets the sequence number of the current scan.Param sensorPath : [in] Path to the sensor in the scene.Return : Current sequence number.carb :: Float2( * getAzimuthRange ) ( const char * sensorPath ) Gets the azimuth angle range of the sensor.Param sensorPath : [in] Path to the sensor in the scene.Return : Azimuth range as(min, max) angles.carb :: Float2( * getZenithRange ) ( const char * sensorPath ) Gets the zenith angle range of the sensor.Param sensorPath : [in] Path to the sensor in the scene.Return : Zenith range as(min, max) angles.
+Public Members
+Gets the number of columns in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of columns in the scan pattern.
+Gets the number of rows in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of rows in the scan pattern.
+Gets the number of columns processed in the current tick.
+[in] Path to the sensor in the scene.
+Number of columns processed.
+Gets the raw depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the depth data buffer.
+Gets the beam timing data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the beam time data buffer.
+Gets the linear depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the linear depth data buffer.
+Gets the intensity data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the intensity data buffer.
+Gets the zenith angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the zenith angle data buffer.
+Gets the azimuth angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the azimuth angle data buffer.
+Gets the point cloud data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the point cloud data buffer.
+Gets the primitive data for hit objects.
+[in] Path to the sensor in the scene.
+Vector of primitive paths that were hit.
+Checks if a given path refers to a LIDAR sensor.
+[in] Path to check.
+True if path refers to a LIDAR sensor, false otherwise.
+Gets the sequence number of the current scan.
+[in] Path to the sensor in the scene.
+Current sequence number.
+Gets the azimuth angle range of the sensor.
+[in] Path to the sensor in the scene.
+Azimuth range as(min, max) angles.
+Gets the zenith angle range of the sensor.
+[in] Path to the sensor in the scene.
+Zenith range as(min, max) angles.
+previous LidarSensor next LightBeamSensor
+previous LidarSensor
+previous
+LidarSensor
+next LightBeamSensor
+next
+LightBeamSensor
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page `isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+On this page
+`isaacsim::sensors::physx::LidarSensorInterface` `getNumCols` `getNumRows` `getNumColsTicked` `getDepthData` `getBeamTimeData` `getLinearDepthData` `getIntensityData` `getZenithData` `getAzimuthData` `getPointCloud` `getPrimData` `isLidarSensor` `getSequenceNumber` `getAzimuthRange` `getZenithRange`
+`getNumCols`
+`getNumRows`
+`getNumColsTicked`
+`getDepthData`
+`getBeamTimeData`
+`getLinearDepthData`
+`getIntensityData`
+`getZenithData`
+`getAzimuthData`
+`getPointCloud`
+`getPrimData`
+`isLidarSensor`
+`getSequenceNumber`
+`getAzimuthRange`
+`getZenithRange`

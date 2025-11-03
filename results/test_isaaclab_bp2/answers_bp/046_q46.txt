@@ -1,0 +1,1536 @@
+ID: q46
+Question: How to create orientation error reward using quaternion distance?
+
+Answer:
+Creating an orientation error reward using quaternion distance involves measuring the difference between the current orientation of a robot or object and a desired orientation, both represented as quaternions. This difference can then be incorporated into a reward function to encourage the agent to achieve specific orientations. Here's how you can implement this:
+
+### Steps to Create Orientation Error Reward
+
+1. **Represent Orientations as Quaternions**:
+   - Ensure both the current and desired orientations are represented as quaternions. Quaternions are a convenient representation for 3D rotations that avoid issues like gimbal lock.
+
+2. **Compute Quaternion Distance**:
+   - Calculate the distance between the current and desired quaternions. This can be done using the quaternion dot product, which relates to the angle between the two orientations.
+
+3. **Define the Reward Function**:
+   - Use the quaternion distance to compute an orientation error reward. Typically, a smaller distance (i.e., a smaller angle difference) results in a higher reward.
+
+### Example Implementation
+
+Here's a Python example using PyTorch to compute an orientation error reward based on quaternion distance:
+
+```python
+import torch
+
+# Example quaternions (current and desired)
+current_quaternion = torch.tensor([0.7071, 0.0, 0.7071, 0.0])  # Example current orientation
+desired_quaternion = torch.tensor([1.0, 0.0, 0.0, 0.0])  # Desired orientation (identity quaternion)
+
+# Normalize quaternions to ensure they are unit quaternions
+current_quaternion = current_quaternion / torch.norm(current_quaternion)
+desired_quaternion = desired_quaternion / torch.norm(desired_quaternion)
+
+# Function to compute quaternion distance
+def quaternion_distance(q1, q2):
+    # Compute the dot product
+    dot_product = torch.sum(q1 * q2)
+    # Ensure the dot product is within valid range for arccos
+    dot_product = torch.clamp(dot_product, -1.0, 1.0)
+    # Compute the angle difference
+    angle_difference = 2 * torch.acos(dot_product)
+    return angle_difference
+
+# Function to compute orientation error reward
+def compute_orientation_error_reward(current_quat, desired_quat):
+    angle_diff = quaternion_distance(current_quat, desired_quat)
+    # Reward is higher for smaller angle differences
+    reward = -angle_diff  # Negative because smaller angles are better
+    return reward
+
+# Calculate the orientation error reward
+orientation_error_reward = compute_orientation_error_reward(current_quaternion, desired_quaternion)
+print("Orientation Error Reward:", orientation_error_reward)
+```
+
+### Explanation
+
+- **Quaternion Representation**: Both orientations are represented as normalized quaternions.
+- **Quaternion Distance Calculation**: The dot product between the quaternions is used to compute the angle difference, which is related to the cosine of the half-angle between them.
+- **Reward Function**: The reward is inversely related to the angle difference, meaning smaller differences yield higher (less negative) rewards.
+
+### Considerations
+
+- **Normalization**: Always normalize quaternions to ensure they are unit quaternions, as this is crucial for accurate distance calculation.
+- **Reward Scaling**: Depending on your application, you might adjust the reward scale to balance orientation accuracy with other task objectives.
+- **Handling Discontinuities**: The quaternion representation avoids discontinuities like gimbal lock, making it robust for 3D rotation tasks.
+
+### Conclusion
+
+Using quaternion distance to create an orientation error reward is an effective way to guide agents toward achieving precise orientations in 3D space. By leveraging the properties of quaternions, you can compute smooth and continuous rewards that are well-suited for reinforcement learning tasks involving rotations. Adjust the reward function and scaling as needed to fit your specific application and ensure effective learning.
+
+Sources:
+  - isaaclab.utils (api) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] isaaclab.utils [rag_isaaclab] (type=api, rel=0.5924227833747864)
+  URL: http://localhost:8090/source/api/lab/isaaclab.utils.html#module-isaaclab.utils.math
+  Content:
+Sub-module containing utilities for various math operations.
+Functions:
+scale_transform Normalizes a given input tensor to a range of [-1, 1]. unscale_transform De-normalizes a given input tensor from range of [-1, 1] to (lower, upper). saturate Clamps a given input tensor to (lower, upper). normalize Normalizes a given input tensor to unit length. wrap_to_pi Wraps input angles (in radians) to the range \([-\pi, \pi]\) . copysign Create a new floating-point tensor with the magnitude of input and the sign of other, element-wise. quat_unique Convert a unit quaternion to a standard form where the real part is non-negative. matrix_from_quat Convert rotations given as quaternions to rotation matrices. convert_quat (quat[,Â to]) Converts quaternion from one convention to another. quat_conjugate Computes the conjugate of a quaternion. quat_inv Computes the inverse of a quaternion. quat_from_euler_xyz Convert rotations given as Euler angles in radians to Quaternions. quat_from_matrix Convert rotations given as rotation matrices to quaternions. matrix_from_euler (euler_angles,Â convention) Convert rotations given as Euler angles (intrinsic) in radians to rotation matrices. euler_xyz_from_quat Convert rotations given as quaternions to Euler angles in radians. axis_angle_from_quat Convert rotations given as quaternions to axis/angle. quat_from_angle_axis Convert rotations given as angle-axis to quaternions. quat_mul Multiply two quaternions together. yaw_quat Extract the yaw component of a quaternion. quat_box_minus The box-minus operator (quaternion difference) between two quaternions. quat_box_plus The box-plus operator (quaternion update) to apply an increment to a quaternion. quat_apply Apply a quaternion rotation to a vector. quat_apply_inverse Apply an inverse quaternion rotation to a vector. quat_apply_yaw Rotate a vector only around the yaw-direction. quat_rotate (q,Â v) Rotate a vector by a quaternion along the last dimension of q and v. quat_rotate_inverse (q,Â v) Rotate a vector by the inverse of a quaternion along the last dimension of q and v. quat_error_magnitude Computes the rotation difference between two quaternions. skew_symmetric_matrix Computes the skew-symmetric matrix of a vector. is_identity_pose (pos,Â rot) Checks if input poses are identity transforms. combine_frame_transforms Combine transformations between two reference frames into a stationary frame. rigid_body_twist_transform (v0,Â w0,Â t01,Â q01) Transform the linear and angular velocity of a rigid body between reference frames. subtract_frame_transforms (t01,Â q01[,Â t02,Â q02]) Subtract transformations between two reference frames into a stationary frame. compute_pose_error (t01,Â q01,Â t02,Â q02[,Â ...]) Compute the position and orientation error between source and target frames. apply_delta_pose Applies delta pose transformation on source pose. transform_points (points[,Â pos,Â quat]) Transform input points in a given frame to a target frame. orthogonalize_perspective_depth Converts perspective depth image to orthogonal depth image. unproject_depth Un-project depth image into a pointcloud. project_points Projects 3D points into 2D image plane. default_orientation Returns identity rotation transform. random_orientation Returns sampled rotation in 3D as quaternion. random_yaw_orientation Returns sampled rotation around z-axis. sample_triangle (lower,Â upper,Â size,Â device) Randomly samples tensor from a triangular distribution. sample_uniform (lower,Â upper,Â size,Â device) Sample uniformly within a range. sample_log_uniform (lower,Â upper,Â size,Â device) Sample using log-uniform distribution within a range. sample_gaussian (mean,Â std,Â size,Â device) Sample using gaussian distribution. sample_cylinder (radius,Â h_range,Â size,Â device) Sample 3D points uniformly on a cylinder's surface. convert_camera_frame_orientation_convention (...) Converts a quaternion representing a rotation from one convention to another. create_rotation_matrix_from_view (eyes,Â targets) Compute the rotation matrix from world to view coordinates. make_pose (pos,Â rot) Creates transformation matrices from positions and rotation matrices. unmake_pose (pose) Splits transformation matrices into positions and rotation matrices. pose_inv (pose) Computes the inverse of transformation matrices. pose_in_A_to_pose_in_B (pose_in_A,Â pose_A_in_B) Converts poses from one coordinate frame to another. quat_slerp (q1,Â q2,Â tau) Performs spherical linear interpolation (SLERP) between two quaternions. interpolate_rotations (R1,Â R2,Â num_steps[,Â ...]) Interpolates between two rotation matrices. interpolate_poses (pose_1,Â pose_2[,Â ...]) Performs linear interpolation between two poses. transform_poses_from_frame_A_to_frame_B (...) Transforms poses from one coordinate frame to another preserving relative poses. generate_random_rotation ([rot_boundary]) Generates a random rotation matrix using Euler angles. generate_random_translation ([pos_boundary]) Generates a random translation vector. generate_random_transformation_matrix ([...]) Generates a random transformation matrix combining rotation and translation.
+scale_transform
+Normalizes a given input tensor to a range of [-1, 1].
+unscale_transform
+De-normalizes a given input tensor from range of [-1, 1] to (lower, upper).
+saturate
+Clamps a given input tensor to (lower, upper).
+normalize
+Normalizes a given input tensor to unit length.
+wrap_to_pi
+Wraps input angles (in radians) to the range \([-\pi, \pi]\) .
+copysign
+Create a new floating-point tensor with the magnitude of input and the sign of other, element-wise.
+quat_unique
+Convert a unit quaternion to a standard form where the real part is non-negative.
+matrix_from_quat
+Convert rotations given as quaternions to rotation matrices.
+convert_quat (quat[,Â to])
+Converts quaternion from one convention to another.
+quat_conjugate
+Computes the conjugate of a quaternion.
+quat_inv
+Computes the inverse of a quaternion.
+quat_from_euler_xyz
+Convert rotations given as Euler angles in radians to Quaternions.
+quat_from_matrix
+Convert rotations given as rotation matrices to quaternions.
+matrix_from_euler (euler_angles,Â convention)
+Convert rotations given as Euler angles (intrinsic) in radians to rotation matrices.
+euler_xyz_from_quat
+Convert rotations given as quaternions to Euler angles in radians.
+axis_angle_from_quat
+Convert rotations given as quaternions to axis/angle.
+quat_from_angle_axis
+Convert rotations given as angle-axis to quaternions.
+quat_mul
+Multiply two quaternions together.
+yaw_quat
+Extract the yaw component of a quaternion.
+quat_box_minus
+The box-minus operator (quaternion difference) between two quaternions.
+quat_box_plus
+The box-plus operator (quaternion update) to apply an increment to a quaternion.
+quat_apply
+Apply a quaternion rotation to a vector.
+quat_apply_inverse
+Apply an inverse quaternion rotation to a vector.
+quat_apply_yaw
+Rotate a vector only around the yaw-direction.
+quat_rotate (q,Â v)
+Rotate a vector by a quaternion along the last dimension of q and v.
+quat_rotate_inverse (q,Â v)
+Rotate a vector by the inverse of a quaternion along the last dimension of q and v.
+quat_error_magnitude
+Computes the rotation difference between two quaternions.
+skew_symmetric_matrix
+Computes the skew-symmetric matrix of a vector.
+is_identity_pose (pos,Â rot)
+Checks if input poses are identity transforms.
+combine_frame_transforms
+Combine transformations between two reference frames into a stationary frame.
+rigid_body_twist_transform (v0,Â w0,Â t01,Â q01)
+Transform the linear and angular velocity of a rigid body between reference frames.
+subtract_frame_transforms (t01,Â q01[,Â t02,Â q02])
+Subtract transformations between two reference frames into a stationary frame.
+compute_pose_error (t01,Â q01,Â t02,Â q02[,Â ...])
+Compute the position and orientation error between source and target frames.
+apply_delta_pose
+Applies delta pose transformation on source pose.
+transform_points (points[,Â pos,Â quat])
+Transform input points in a given frame to a target frame.
+orthogonalize_perspective_depth
+Converts perspective depth image to orthogonal depth image.
+unproject_depth
+Un-project depth image into a pointcloud.
+project_points
+Projects 3D points into 2D image plane.
+default_orientation
+Returns identity rotation transform.
+random_orientation
+Returns sampled rotation in 3D as quaternion.
+random_yaw_orientation
+Returns sampled rotation around z-axis.
+sample_triangle (lower,Â upper,Â size,Â device)
+Randomly samples tensor from a triangular distribution.
+sample_uniform (lower,Â upper,Â size,Â device)
+Sample uniformly within a range.
+sample_log_uniform (lower,Â upper,Â size,Â device)
+Sample using log-uniform distribution within a range.
+sample_gaussian (mean,Â std,Â size,Â device)
+Sample using gaussian distribution.
+sample_cylinder (radius,Â h_range,Â size,Â device)
+Sample 3D points uniformly on a cylinder's surface.
+convert_camera_frame_orientation_convention (...)
+Converts a quaternion representing a rotation from one convention to another.
+create_rotation_matrix_from_view (eyes,Â targets)
+Compute the rotation matrix from world to view coordinates.
+make_pose (pos,Â rot)
+Creates transformation matrices from positions and rotation matrices.
+unmake_pose (pose)
+Splits transformation matrices into positions and rotation matrices.
+pose_inv (pose)
+Computes the inverse of transformation matrices.
+pose_in_A_to_pose_in_B (pose_in_A,Â pose_A_in_B)
+Converts poses from one coordinate frame to another.
+quat_slerp (q1,Â q2,Â tau)
+Performs spherical linear interpolation (SLERP) between two quaternions.
+interpolate_rotations (R1,Â R2,Â num_steps[,Â ...])
+Interpolates between two rotation matrices.
+interpolate_poses (pose_1,Â pose_2[,Â ...])
+Performs linear interpolation between two poses.
+transform_poses_from_frame_A_to_frame_B (...)
+Transforms poses from one coordinate frame to another preserving relative poses.
+generate_random_rotation ([rot_boundary])
+Generates a random rotation matrix using Euler angles.
+generate_random_translation ([pos_boundary])
+Generates a random translation vector.
+generate_random_transformation_matrix ([...])
+Generates a random transformation matrix combining rotation and translation.
+Normalizes a given input tensor to a range of [-1, 1].
+Note It uses pytorch broadcasting functionality to deal with batched input.
+Note
+It uses pytorch broadcasting functionality to deal with batched input.
+x â Input tensor of shape (N, dims).
+x â Input tensor of shape (N, dims).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+Normalized transform of the tensor. Shape is (N, dims).
+De-normalizes a given input tensor from range of [-1, 1] to (lower, upper).
+Note It uses pytorch broadcasting functionality to deal with batched input.
+Note
+It uses pytorch broadcasting functionality to deal with batched input.
+x â Input tensor of shape (N, dims).
+x â Input tensor of shape (N, dims).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+De-normalized transform of the tensor. Shape is (N, dims).
+Clamps a given input tensor to (lower, upper).
+It uses pytorch broadcasting functionality to deal with batched input.
+x â Input tensor of shape (N, dims).
+x â Input tensor of shape (N, dims).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+lower â The minimum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+upper â The maximum value of the tensor. Shape is (N, dims) or (dims,).
+Clamped transform of the tensor. Shape is (N, dims).
+Normalizes a given input tensor to unit length.
+x â Input tensor of shape (N, dims).
+x â Input tensor of shape (N, dims).
+eps â A small value to avoid division by zero. Defaults to 1e-9.
+eps â A small value to avoid division by zero. Defaults to 1e-9.
+Normalized tensor of shape (N, dims).
+Wraps input angles (in radians) to the range \([-\pi, \pi]\) .
+This function wraps angles in radians to the range \([-\pi, \pi]\) , such that \(\pi\) maps to \(\pi\) , and \(-\pi\) maps to \(-\pi\) . In general,
+odd positive multiples of \(\pi\) are mapped to \(\pi\) , and odd negative
+multiples of \(\pi\) are mapped to \(-\pi\) .
+The function behaves similar to MATLABâs wrapToPi function.
+angles â Input angles of any shape.
+Angles in the range \([-\pi, \pi]\) .
+Create a new floating-point tensor with the magnitude of input and the sign of other, element-wise.
+Note The implementation follows from torch.copysign . The function allows a scalar magnitude.
+Note
+The implementation follows from torch.copysign . The function allows a scalar magnitude.
+mag â The magnitude scalar.
+mag â The magnitude scalar.
+other â The tensor containing values whose signbits are applied to magnitude.
+other â The tensor containing values whose signbits are applied to magnitude.
+The output tensor.
+Convert a unit quaternion to a standard form where the real part is non-negative.
+Quaternion representations have a singularity since q and -q represent the same
+rotation. This function ensures the real part of the quaternion is non-negative.
+q â The quaternion orientation in (w, x, y, z). Shape is (â¦, 4).
+Standardized quaternions. Shape is (â¦, 4).
+Convert rotations given as quaternions to rotation matrices.
+quaternions â The quaternion orientation in (w, x, y, z). Shape is (â¦, 4).
+Rotation matrices. The shape is (â¦, 3, 3).
+facebookresearch/pytorch3d
+Converts quaternion from one convention to another.
+The convention to convert TO is specified as an optional argument. If to == âxyzwâ,
+then the input is in âwxyzâ format, and vice-versa.
+quat â The quaternion of shape (â¦, 4).
+quat â The quaternion of shape (â¦, 4).
+to â Convention to convert quaternion to.. Defaults to âxyzwâ.
+to â Convention to convert quaternion to.. Defaults to âxyzwâ.
+The converted quaternion in specified convention.
+ValueError â Invalid input argument to , i.e. not âxyzwâ or âwxyzâ.
+ValueError â Invalid input argument to , i.e. not âxyzwâ or âwxyzâ.
+ValueError â Invalid shape of input quat , i.e. not (â¦, 4,).
+ValueError â Invalid shape of input quat , i.e. not (â¦, 4,).
+Computes the conjugate of a quaternion.
+q â The quaternion orientation in (w, x, y, z). Shape is (â¦, 4).
+The conjugate quaternion in (w, x, y, z). Shape is (â¦, 4).
+Computes the inverse of a quaternion.
+q â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+q â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+eps â A small value to avoid division by zero. Defaults to 1e-9.
+eps â A small value to avoid division by zero. Defaults to 1e-9.
+The inverse quaternion in (w, x, y, z). Shape is (N, 4).
+Convert rotations given as Euler angles in radians to Quaternions.
+Note The euler angles are assumed in XYZ convention.
+Note
+The euler angles are assumed in XYZ convention.
+roll â Rotation around x-axis (in radians). Shape is (N,).
+roll â Rotation around x-axis (in radians). Shape is (N,).
+pitch â Rotation around y-axis (in radians). Shape is (N,).
+pitch â Rotation around y-axis (in radians). Shape is (N,).
+yaw â Rotation around z-axis (in radians). Shape is (N,).
+yaw â Rotation around z-axis (in radians). Shape is (N,).
+The quaternion in (w, x, y, z). Shape is (N, 4).
+Convert rotations given as rotation matrices to quaternions.
+matrix â The rotation matrices. Shape is (â¦, 3, 3).
+The quaternion in (w, x, y, z). Shape is (â¦, 4).
+facebookresearch/pytorch3d
+Convert rotations given as Euler angles (intrinsic) in radians to rotation matrices.
+euler_angles â Euler angles in radians. Shape is (â¦, 3).
+euler_angles â Euler angles in radians. Shape is (â¦, 3).
+convention â Convention string of three uppercase letters from {âXâ, âYâ, and âZâ}.
+For example, âXYZâ means that the rotations should be applied first about x,
+then y, then z.
+convention â Convention string of three uppercase letters from {âXâ, âYâ, and âZâ}.
+For example, âXYZâ means that the rotations should be applied first about x,
+then y, then z.
+Rotation matrices. Shape is (â¦, 3, 3).
+facebookresearch/pytorch3d
+Convert rotations given as quaternions to Euler angles in radians.
+Note The euler angles are assumed in XYZ extrinsic convention.
+Note
+The euler angles are assumed in XYZ extrinsic convention.
+quat â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+quat â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+wrap_to_2pi ( bool ) â Whether to wrap output Euler angles into [0, 2Ï). If
+False, angles are returned in the default range (âÏ, Ï]. Defaults to
+False.
+wrap_to_2pi ( bool ) â Whether to wrap output Euler angles into [0, 2Ï). If
+False, angles are returned in the default range (âÏ, Ï]. Defaults to
+False.
+A tuple containing roll-pitch-yaw. Each element is a tensor of shape (N,).
+https://en.wikipedia.org/wiki/Conversion_between_quaternions_and_Euler_angles
+Convert rotations given as quaternions to axis/angle.
+quat â The quaternion orientation in (w, x, y, z). Shape is (â¦, 4).
+quat â The quaternion orientation in (w, x, y, z). Shape is (â¦, 4).
+eps â The tolerance for Taylor approximation. Defaults to 1.0e-6.
+eps â The tolerance for Taylor approximation. Defaults to 1.0e-6.
+Rotations given as a vector in axis angle form. Shape is (â¦, 3).
+The vectorâs magnitude is the angle turned anti-clockwise in radians around the vectorâs direction.
+facebookresearch/pytorch3d
+Convert rotations given as angle-axis to quaternions.
+angle â The angle turned anti-clockwise in radians around the vectorâs direction. Shape is (N,).
+angle â The angle turned anti-clockwise in radians around the vectorâs direction. Shape is (N,).
+axis â The axis of rotation. Shape is (N, 3).
+axis â The axis of rotation. Shape is (N, 3).
+The quaternion in (w, x, y, z). Shape is (N, 4).
+Multiply two quaternions together.
+q1 â The first quaternion in (w, x, y, z). Shape is (â¦, 4).
+q1 â The first quaternion in (w, x, y, z). Shape is (â¦, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (â¦, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (â¦, 4).
+The product of the two quaternions in (w, x, y, z). Shape is (â¦, 4).
+ValueError â Input shapes of q1 and q2 are not matching.
+Extract the yaw component of a quaternion.
+quat â The orientation in (w, x, y, z). Shape is (â¦, 4)
+A quaternion with only yaw component.
+The box-minus operator (quaternion difference) between two quaternions.
+q1 â The first quaternion in (w, x, y, z). Shape is (N, 4).
+q1 â The first quaternion in (w, x, y, z). Shape is (N, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (N, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (N, 4).
+The difference between the two quaternions. Shape is (N, 3).
+ANYbotics/kindr
+The box-plus operator (quaternion update) to apply an increment to a quaternion.
+q â The initial quaternion in (w, x, y, z). Shape is (N, 4).
+q â The initial quaternion in (w, x, y, z). Shape is (N, 4).
+delta â The axis-angle perturbation. Shape is (N, 3).
+eps: A small value to avoid division by zero. Defaults to 1e-6.
+delta â The axis-angle perturbation. Shape is (N, 3).
+eps: A small value to avoid division by zero. Defaults to 1e-6.
+The updated quaternion after applying the perturbation. Shape is (N, 4).
+ANYbotics/kindr
+Apply a quaternion rotation to a vector.
+quat â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+quat â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+vec â The vector in (x, y, z). Shape is (â¦, 3).
+vec â The vector in (x, y, z). Shape is (â¦, 3).
+The rotated vector in (x, y, z). Shape is (â¦, 3).
+Apply an inverse quaternion rotation to a vector.
+quat â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+quat â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+vec â The vector in (x, y, z). Shape is (â¦, 3).
+vec â The vector in (x, y, z). Shape is (â¦, 3).
+The rotated vector in (x, y, z). Shape is (â¦, 3).
+Rotate a vector only around the yaw-direction.
+quat â The orientation in (w, x, y, z). Shape is (N, 4).
+quat â The orientation in (w, x, y, z). Shape is (N, 4).
+vec â The vector in (x, y, z). Shape is (N, 3).
+vec â The vector in (x, y, z). Shape is (N, 3).
+The rotated vector in (x, y, z). Shape is (N, 3).
+Rotate a vector by a quaternion along the last dimension of q and v.
+q â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+q â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+v â The vector in (x, y, z). Shape is (â¦, 3).
+v â The vector in (x, y, z). Shape is (â¦, 3).
+The rotated vector in (x, y, z). Shape is (â¦, 3).
+Rotate a vector by the inverse of a quaternion along the last dimension of q and v.
+q â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+q â The quaternion in (w, x, y, z). Shape is (â¦, 4).
+v â The vector in (x, y, z). Shape is (â¦, 3).
+v â The vector in (x, y, z). Shape is (â¦, 3).
+The rotated vector in (x, y, z). Shape is (â¦, 3).
+Computes the rotation difference between two quaternions.
+q1 â The first quaternion in (w, x, y, z). Shape is (â¦, 4).
+q1 â The first quaternion in (w, x, y, z). Shape is (â¦, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (â¦, 4).
+q2 â The second quaternion in (w, x, y, z). Shape is (â¦, 4).
+Angular error between input quaternions in radians.
+Computes the skew-symmetric matrix of a vector.
+vec â The input vector. Shape is (3,) or (N, 3).
+The skew-symmetric matrix. Shape is (1, 3, 3) or (N, 3, 3).
+ValueError â If input tensor is not of shape (â¦, 3).
+Checks if input poses are identity transforms.
+The function checks if the input position and orientation are close to zero and
+identity respectively using L2-norm. It does NOT check the error in the orientation.
+pos â The cartesian position. Shape is (N, 3).
+pos â The cartesian position. Shape is (N, 3).
+rot â The quaternion in (w, x, y, z). Shape is (N, 4).
+rot â The quaternion in (w, x, y, z). Shape is (N, 4).
+True if all the input poses result in identity transform. Otherwise, False.
+Combine transformations between two reference frames into a stationary frame.
+It performs the following transformation operation: \(T_{02} = T_{01} \times T_{12}\) ,
+where \(T_{AB}\) is the homogeneous transformation matrix from frame A to B.
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+t12 â Position of frame 2 w.r.t. frame 1. Shape is (N, 3).
+Defaults to None, in which case the position is assumed to be zero.
+t12 â Position of frame 2 w.r.t. frame 1. Shape is (N, 3).
+Defaults to None, in which case the position is assumed to be zero.
+q12 â Quaternion orientation of frame 2 w.r.t. frame 1 in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the orientation is assumed to be identity.
+q12 â Quaternion orientation of frame 2 w.r.t. frame 1 in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the orientation is assumed to be identity.
+A tuple containing the position and orientation of frame 2 w.r.t. frame 0.
+Shape of the tensors are (N, 3) and (N, 4) respectively.
+Transform the linear and angular velocity of a rigid body between reference frames.
+Given the twist of 0 relative to frame 0, this function computes the twist of 1 relative to frame 1
+from the position and orientation of frame 1 relative to frame 0. The transformation follows the
+equations:
+\[w_11 = R_{10} w_00 = R_{01}^{-1} w_00
+v_11 = R_{10} v_00 + R_{10} (w_00 \times t_01) = R_{01}^{-1} (v_00 + (w_00 \times t_01))\]
+where
+\(R_{01}\) is the rotation matrix from frame 0 to frame 1 derived from quaternion \(q_{01}\) . \(t_{01}\) is the position of frame 1 relative to frame 0 expressed in frame 0 \(w_0\) is the angular velocity of 0 in frame 0 \(v_0\) is the linear velocity of 0 in frame 0
+\(R_{01}\) is the rotation matrix from frame 0 to frame 1 derived from quaternion \(q_{01}\) . \(t_{01}\) is the position of frame 1 relative to frame 0 expressed in frame 0 \(w_0\) is the angular velocity of 0 in frame 0 \(v_0\) is the linear velocity of 0 in frame 0
+\(R_{01}\) is the rotation matrix from frame 0 to frame 1 derived from quaternion \(q_{01}\) .
+\(R_{01}\) is the rotation matrix from frame 0 to frame 1 derived from quaternion \(q_{01}\) .
+\(t_{01}\) is the position of frame 1 relative to frame 0 expressed in frame 0
+\(t_{01}\) is the position of frame 1 relative to frame 0 expressed in frame 0
+\(w_0\) is the angular velocity of 0 in frame 0
+\(w_0\) is the angular velocity of 0 in frame 0
+\(v_0\) is the linear velocity of 0 in frame 0
+\(v_0\) is the linear velocity of 0 in frame 0
+v0 â Linear velocity of 0 in frame 0. Shape is (N, 3).
+v0 â Linear velocity of 0 in frame 0. Shape is (N, 3).
+w0 â Angular velocity of 0 in frame 0. Shape is (N, 3).
+w0 â Angular velocity of 0 in frame 0. Shape is (N, 3).
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+The transformed linear velocity in frame 1. Shape is (N, 3). The transformed angular velocity in frame 1. Shape is (N, 3).
+The transformed linear velocity in frame 1. Shape is (N, 3).
+The transformed linear velocity in frame 1. Shape is (N, 3).
+The transformed angular velocity in frame 1. Shape is (N, 3).
+The transformed angular velocity in frame 1. Shape is (N, 3).
+A tuple containing
+Subtract transformations between two reference frames into a stationary frame.
+It performs the following transformation operation: \(T_{12} = T_{01}^{-1} \times T_{02}\) ,
+where \(T_{AB}\) is the homogeneous transformation matrix from frame A to B.
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+t01 â Position of frame 1 w.r.t. frame 0. Shape is (N, 3).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+q01 â Quaternion orientation of frame 1 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+t02 â Position of frame 2 w.r.t. frame 0. Shape is (N, 3).
+Defaults to None, in which case the position is assumed to be zero.
+t02 â Position of frame 2 w.r.t. frame 0. Shape is (N, 3).
+Defaults to None, in which case the position is assumed to be zero.
+q02 â Quaternion orientation of frame 2 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the orientation is assumed to be identity.
+q02 â Quaternion orientation of frame 2 w.r.t. frame 0 in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the orientation is assumed to be identity.
+A tuple containing the position and orientation of frame 2 w.r.t. frame 1.
+Shape of the tensors are (N, 3) and (N, 4) respectively.
+Compute the position and orientation error between source and target frames.
+t01 â Position of source frame. Shape is (N, 3).
+t01 â Position of source frame. Shape is (N, 3).
+q01 â Quaternion orientation of source frame in (w, x, y, z). Shape is (N, 4).
+q01 â Quaternion orientation of source frame in (w, x, y, z). Shape is (N, 4).
+t02 â Position of target frame. Shape is (N, 3).
+t02 â Position of target frame. Shape is (N, 3).
+q02 â Quaternion orientation of target frame in (w, x, y, z). Shape is (N, 4).
+q02 â Quaternion orientation of target frame in (w, x, y, z). Shape is (N, 4).
+rot_error_type â The rotation error type to return: âquatâ, âaxis_angleâ.
+Defaults to âaxis_angleâ.
+rot_error_type â The rotation error type to return: âquatâ, âaxis_angleâ.
+Defaults to âaxis_angleâ.
+A tuple containing position and orientation error. Shape of position error is (N, 3).
+Shape of orientation error depends on the value of rot_error_type : If rot_error_type is âquatâ, the orientation error is returned
+as a quaternion. Shape is (N, 4). If rot_error_type is âaxis_angleâ, the orientation error is
+returned as an axis-angle vector. Shape is (N, 3).
+A tuple containing position and orientation error. Shape of position error is (N, 3).
+Shape of orientation error depends on the value of rot_error_type :
+If rot_error_type is âquatâ, the orientation error is returned
+as a quaternion. Shape is (N, 4).
+If rot_error_type is âquatâ, the orientation error is returned
+as a quaternion. Shape is (N, 4).
+If rot_error_type is âaxis_angleâ, the orientation error is
+returned as an axis-angle vector. Shape is (N, 3).
+If rot_error_type is âaxis_angleâ, the orientation error is
+returned as an axis-angle vector. Shape is (N, 3).
+ValueError â Invalid rotation error type.
+Applies delta pose transformation on source pose.
+The first three elements of delta_pose are interpreted as cartesian position displacement.
+The remaining three elements of delta_pose are interpreted as orientation displacement
+in the angle-axis format.
+source_pos â Position of source frame. Shape is (N, 3).
+source_pos â Position of source frame. Shape is (N, 3).
+source_rot â Quaternion orientation of source frame in (w, x, y, z). Shape is (N, 4)..
+source_rot â Quaternion orientation of source frame in (w, x, y, z). Shape is (N, 4)..
+delta_pose â Position and orientation displacements. Shape is (N, 6).
+delta_pose â Position and orientation displacements. Shape is (N, 6).
+eps â The tolerance to consider orientation displacement as zero. Defaults to 1.0e-6.
+eps â The tolerance to consider orientation displacement as zero. Defaults to 1.0e-6.
+A tuple containing the displaced position and orientation frames.
+Shape of the tensors are (N, 3) and (N, 4) respectively.
+Transform input points in a given frame to a target frame.
+This function transform points from a source frame to a target frame. The transformation is defined by the
+position \(t\) and orientation \(R\) of the target frame in the source frame.
+\[p_{target} = R_{target} \times p_{source} + t_{target}\]
+If the input points is a batch of points, the inputs pos and quat must be either a batch of
+positions and quaternions or a single position and quaternion. If the inputs pos and quat are
+a single position and quaternion, the same transformation is applied to all points in the batch.
+If either the inputs pos and quat are None, the corresponding transformation is not applied.
+points â Points to transform. Shape is (N, P, 3) or (P, 3).
+points â Points to transform. Shape is (N, P, 3) or (P, 3).
+pos â Position of the target frame. Shape is (N, 3) or (3,).
+Defaults to None, in which case the position is assumed to be zero.
+pos â Position of the target frame. Shape is (N, 3) or (3,).
+Defaults to None, in which case the position is assumed to be zero.
+quat â Quaternion orientation of the target frame in (w, x, y, z). Shape is (N, 4) or (4,).
+Defaults to None, in which case the orientation is assumed to be identity.
+quat â Quaternion orientation of the target frame in (w, x, y, z). Shape is (N, 4) or (4,).
+Defaults to None, in which case the orientation is assumed to be identity.
+Transformed points in the target frame. Shape is (N, P, 3) or (P, 3).
+ValueError â If the inputs points is not of shape (N, P, 3) or (P, 3).
+ValueError â If the inputs points is not of shape (N, P, 3) or (P, 3).
+ValueError â If the inputs pos is not of shape (N, 3) or (3,).
+ValueError â If the inputs pos is not of shape (N, 3) or (3,).
+ValueError â If the inputs quat is not of shape (N, 4) or (4,).
+ValueError â If the inputs quat is not of shape (N, 4) or (4,).
+Converts perspective depth image to orthogonal depth image.
+Perspective depth images contain distances measured from the cameraâs optical center.
+Meanwhile, orthogonal depth images provide the distance from the cameraâs image plane.
+This method uses the camera geometry to convert perspective depth to orthogonal depth image.
+The function assumes that the width and height are both greater than 1.
+depth â The perspective depth images. Shape is (H, W) or or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+depth â The perspective depth images. Shape is (H, W) or or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+intrinsics â The cameraâs calibration matrix. If a single matrix is provided, the same
+calibration matrix is used across all the depth images in the batch.
+Shape is (3, 3) or (N, 3, 3).
+intrinsics â The cameraâs calibration matrix. If a single matrix is provided, the same
+calibration matrix is used across all the depth images in the batch.
+Shape is (3, 3) or (N, 3, 3).
+The orthogonal depth images. Shape matches the input shape of depth images.
+ValueError â When depth is not of shape (H, W) or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+ValueError â When depth is not of shape (H, W) or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+ValueError â When intrinsics is not of shape (3, 3) or (N, 3, 3).
+ValueError â When intrinsics is not of shape (3, 3) or (N, 3, 3).
+Un-project depth image into a pointcloud.
+This function converts orthogonal or perspective depth images into points given the calibration matrix
+of the camera. It uses the following transformation based on camera geometry:
+\[p_{3D} = K^{-1} \times [u, v, 1]^T \times d\]
+where \(p_{3D}\) is the 3D point, \(d\) is the depth value (measured from the image plane), \(u\) and \(v\) are the pixel coordinates and \(K\) is the intrinsic matrix.
+The function assumes that the width and height are both greater than 1. This makes the function
+deal with many possible shapes of depth images and intrinsics matrices.
+Note If is_ortho is False, the input depth images are transformed to orthogonal depth images
+by using the orthogonalize_perspective_depth() method.
+Note
+If is_ortho is False, the input depth images are transformed to orthogonal depth images
+by using the orthogonalize_perspective_depth() method.
+depth â The depth measurement. Shape is (H, W) or or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+depth â The depth measurement. Shape is (H, W) or or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+intrinsics â The cameraâs calibration matrix. If a single matrix is provided, the same
+calibration matrix is used across all the depth images in the batch.
+Shape is (3, 3) or (N, 3, 3).
+intrinsics â The cameraâs calibration matrix. If a single matrix is provided, the same
+calibration matrix is used across all the depth images in the batch.
+Shape is (3, 3) or (N, 3, 3).
+is_ortho â Whether the input depth image is orthogonal or perspective depth image. If True, the input
+depth image is considered as the orthogonal type, where the measurements are from the cameraâs
+image plane. If False, the depth image is considered as the perspective type, where the
+measurements are from the cameraâs optical center. Defaults to True.
+is_ortho â Whether the input depth image is orthogonal or perspective depth image. If True, the input
+depth image is considered as the orthogonal type, where the measurements are from the cameraâs
+image plane. If False, the depth image is considered as the perspective type, where the
+measurements are from the cameraâs optical center. Defaults to True.
+The 3D coordinates of points. Shape is (P, 3) or (N, P, 3).
+ValueError â When depth is not of shape (H, W) or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+ValueError â When depth is not of shape (H, W) or (H, W, 1) or (N, H, W) or (N, H, W, 1).
+ValueError â When intrinsics is not of shape (3, 3) or (N, 3, 3).
+ValueError â When intrinsics is not of shape (3, 3) or (N, 3, 3).
+Projects 3D points into 2D image plane.
+This project 3D points into a 2D image plane. The transformation is defined by the intrinsic
+matrix of the camera.
+\[\begin{split}\begin{align}
+ p &= K \times p_{3D} = \\
+ p_{2D} &= \begin{pmatrix} u \\ v \\ d \end{pmatrix}
+ = \begin{pmatrix} p[0] / p[2] \\ p[1] / p[2] \\ Z \end{pmatrix}
+\end{align}\end{split}\]
+where \(p_{2D} = (u, v, d)\) is the projected 3D point, \(p_{3D} = (X, Y, Z)\) is the
+3D point and \(K \in \mathbb{R}^{3 \times 3}\) is the intrinsic matrix.
+If points is a batch of 3D points and intrinsics is a single intrinsic matrix, the same
+calibration matrix is applied to all points in the batch.
+points â The 3D coordinates of points. Shape is (P, 3) or (N, P, 3).
+points â The 3D coordinates of points. Shape is (P, 3) or (N, P, 3).
+intrinsics â Cameraâs calibration matrix. Shape is (3, 3) or (N, 3, 3).
+intrinsics â Cameraâs calibration matrix. Shape is (3, 3) or (N, 3, 3).
+Projected 3D coordinates of points. Shape is (P, 3) or (N, P, 3).
+Returns identity rotation transform.
+num â The number of rotations to sample.
+num â The number of rotations to sample.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Identity quaternion in (w, x, y, z). Shape is (num, 4).
+Returns sampled rotation in 3D as quaternion.
+num â The number of rotations to sample.
+num â The number of rotations to sample.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled quaternion in (w, x, y, z). Shape is (num, 4).
+https://docs.scipy.org/doc/scipy/reference/generated/scipy.spatial.transform.Rotation.random.html
+Returns sampled rotation around z-axis.
+num â The number of rotations to sample.
+num â The number of rotations to sample.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled quaternion in (w, x, y, z). Shape is (num, 4).
+Randomly samples tensor from a triangular distribution.
+lower â The lower range of the sampled tensor.
+lower â The lower range of the sampled tensor.
+upper â The upper range of the sampled tensor.
+upper â The upper range of the sampled tensor.
+size â The shape of the tensor.
+size â The shape of the tensor.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled tensor. Shape is based on size .
+Sample uniformly within a range.
+lower â Lower bound of uniform range.
+lower â Lower bound of uniform range.
+upper â Upper bound of uniform range.
+upper â Upper bound of uniform range.
+size â The shape of the tensor.
+size â The shape of the tensor.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled tensor. Shape is based on size .
+Sample using log-uniform distribution within a range.
+The log-uniform distribution is defined as a uniform distribution in the log-space. It
+is useful for sampling values that span several orders of magnitude. The sampled values
+are uniformly distributed in the log-space and then exponentiated to get the final values.
+\[x = \exp(\text{uniform}(\log(\text{lower}), \log(\text{upper})))\]
+lower â Lower bound of uniform range.
+lower â Lower bound of uniform range.
+upper â Upper bound of uniform range.
+upper â Upper bound of uniform range.
+size â The shape of the tensor.
+size â The shape of the tensor.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled tensor. Shape is based on size .
+Sample using gaussian distribution.
+mean â Mean of the gaussian.
+mean â Mean of the gaussian.
+std â Std of the gaussian.
+std â Std of the gaussian.
+size â The shape of the tensor.
+size â The shape of the tensor.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled tensor.
+Sample 3D points uniformly on a cylinderâs surface.
+The cylinder is centered at the origin and aligned with the z-axis. The height of the cylinder is
+sampled uniformly from the range h_range , while the radius is fixed to radius .
+The sampled points are returned as a tensor of shape (*size, 3) , i.e. the last dimension
+contains the x, y, and z coordinates of the sampled points.
+radius â The radius of the cylinder.
+radius â The radius of the cylinder.
+h_range â The minimum and maximum height of the cylinder.
+h_range â The minimum and maximum height of the cylinder.
+size â The shape of the tensor.
+size â The shape of the tensor.
+device â Device to create tensor on.
+device â Device to create tensor on.
+Sampled tensor. Shape is (*size, 3) .
+Converts a quaternion representing a rotation from one convention to another.
+In USD, the camera follows the "opengl" convention. Thus, it is always in Y up convention.
+This means that the camera is looking down the -Z axis with the +Y axis pointing up , and +X axis pointing right.
+However, in ROS, the camera is looking down the +Z axis with the +Y axis pointing down, and +X axis pointing right.
+Thus, the camera needs to be rotated by \(180^{\circ}\) around the X axis to follow the ROS convention.
+\[\begin{split}T_{ROS} = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & -1 & 0 & 0 \\ 0 & 0 & -1 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} T_{USD}\end{split}\]
+On the other hand, the typical world coordinate system is with +X pointing forward, +Y pointing left,
+and +Z pointing up. The camera can also be set in this convention by rotating the camera by \(90^{\circ}\) around the X axis and \(-90^{\circ}\) around the Y axis.
+\[\begin{split}T_{WORLD} = \begin{bmatrix} 0 & 0 & -1 & 0 \\ -1 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} T_{USD}\end{split}\]
+Thus, based on their application, cameras follow different conventions for their orientation. This function
+converts a quaternion from one convention to another.
+Possible conventions are:
+"opengl" - forward axis: -Z - up axis +Y - Offset is applied in the OpenGL (Usd.Camera) convention
+"opengl" - forward axis: -Z - up axis +Y - Offset is applied in the OpenGL (Usd.Camera) convention
+"ros" - forward axis: +Z - up axis -Y - Offset is applied in the ROS convention
+"ros" - forward axis: +Z - up axis -Y - Offset is applied in the ROS convention
+"world" - forward axis: +X - up axis +Z - Offset is applied in the World Frame convention
+"world" - forward axis: +X - up axis +Z - Offset is applied in the World Frame convention
+orientation â Quaternion of form (w, x, y, z) with shape (â¦, 4) in source convention.
+orientation â Quaternion of form (w, x, y, z) with shape (â¦, 4) in source convention.
+origin â Convention to convert from. Defaults to âopenglâ.
+origin â Convention to convert from. Defaults to âopenglâ.
+target â Convention to convert to. Defaults to ârosâ.
+target â Convention to convert to. Defaults to ârosâ.
+Quaternion of form (w, x, y, z) with shape (â¦, 4) in target convention
+Compute the rotation matrix from world to view coordinates.
+This function takes a vector ââeyesââ which specifies the location
+of the camera in world coordinates and the vector ââtargetsââ which
+indicate the position of the object.
+The output is a rotation matrix representing the transformation
+from world coordinates -> view coordinates.
+The inputs eyes and targets can each be a
+- 3 element tuple/list
+- torch tensor of shape (1, 3)
+- torch tensor of shape (N, 3)
+The inputs eyes and targets can each be a
+- 3 element tuple/list
+- torch tensor of shape (1, 3)
+- torch tensor of shape (N, 3)
+The inputs eyes and targets can each be a
+- 3 element tuple/list
+- torch tensor of shape (1, 3)
+- torch tensor of shape (N, 3)
+eyes â Position of the camera in world coordinates.
+eyes â Position of the camera in world coordinates.
+targets â Position of the object in world coordinates.
+targets â Position of the object in world coordinates.
+up_axis â The up axis of the camera. Defaults to âZâ.
+up_axis â The up axis of the camera. Defaults to âZâ.
+device â The device to create torch tensors on. Defaults to âcpuâ.
+device â The device to create torch tensors on. Defaults to âcpuâ.
+The vectors are broadcast against each other so they all have shape (N, 3).
+(N, 3, 3) batched rotation matrices
+R
+Reference:
+Based on PyTorch3D ( facebookresearch/pytorch3d )
+Creates transformation matrices from positions and rotation matrices.
+pos â Batch of position vectors with last dimension of 3.
+pos â Batch of position vectors with last dimension of 3.
+rot â Batch of rotation matrices with last 2 dimensions of (3, 3).
+rot â Batch of rotation matrices with last 2 dimensions of (3, 3).
+Batch of pose matrices with last 2 dimensions of (4, 4).
+Splits transformation matrices into positions and rotation matrices.
+pose â Batch of pose matrices with last 2 dimensions of (4, 4).
+Batch of position vectors with last dimension of 3. Batch of rotation matrices with last 2 dimensions of (3, 3).
+Batch of position vectors with last dimension of 3.
+Batch of position vectors with last dimension of 3.
+Batch of rotation matrices with last 2 dimensions of (3, 3).
+Batch of rotation matrices with last 2 dimensions of (3, 3).
+Tuple containing
+Computes the inverse of transformation matrices.
+The inverse of a pose matrix [R t; 0 1] is [R.T -R.T*t; 0 1].
+pose â Batch of pose matrices with last 2 dimensions of (4, 4).
+Batch of inverse pose matrices with last 2 dimensions of (4, 4).
+Converts poses from one coordinate frame to another.
+Transforms matrices representing point C in frame A
+to matrices representing the same point C in frame B.
+Example usage:
+frame_C_in_B = pose_in_A_to_pose_in_B(frame_C_in_A, frame_A_in_B)
+pose_in_A â Batch of transformation matrices of point C in frame A.
+pose_in_A â Batch of transformation matrices of point C in frame A.
+pose_A_in_B â Batch of transformation matrices of frame A in frame B.
+pose_A_in_B â Batch of transformation matrices of frame A in frame B.
+Batch of transformation matrices of point C in frame B.
+Performs spherical linear interpolation (SLERP) between two quaternions.
+This function does not support batch processing.
+q1 â First quaternion in (w, x, y, z) format.
+q1 â First quaternion in (w, x, y, z) format.
+q2 â Second quaternion in (w, x, y, z) format.
+q2 â Second quaternion in (w, x, y, z) format.
+tau â Interpolation coefficient between 0 (q1) and 1 (q2).
+tau â Interpolation coefficient between 0 (q1) and 1 (q2).
+Interpolated quaternion in (w, x, y, z) format.
+Interpolates between two rotation matrices.
+R1 â First rotation matrix. (4x4).
+R1 â First rotation matrix. (4x4).
+R2 â Second rotation matrix. (4x4).
+R2 â Second rotation matrix. (4x4).
+num_steps â Number of desired interpolated rotations (excluding start and end).
+num_steps â Number of desired interpolated rotations (excluding start and end).
+axis_angle â If True, interpolate in axis-angle representation;
+otherwise use slerp. Defaults to True.
+axis_angle â If True, interpolate in axis-angle representation;
+otherwise use slerp. Defaults to True.
+Stack of interpolated rotation matrices of shape (num_steps + 1, 4, 4),
+including the start and end rotations.
+Performs linear interpolation between two poses.
+pose_1 â 4x4 start pose.
+pose_1 â 4x4 start pose.
+pose_2 â 4x4 end pose.
+pose_2 â 4x4 end pose.
+num_steps â If provided, specifies the number of desired interpolated points.
+Passing 0 corresponds to no interpolation. If None, step_size must be provided.
+num_steps â If provided, specifies the number of desired interpolated points.
+Passing 0 corresponds to no interpolation. If None, step_size must be provided.
+step_size â If provided, determines number of steps based on distance between poses.
+step_size â If provided, determines number of steps based on distance between poses.
+perturb â If True, randomly perturbs interpolated position points.
+perturb â If True, randomly perturbs interpolated position points.
+Array of shape (N + 2, 4, 4) corresponding to the interpolated pose path. Number of interpolated points (N) in the path.
+Array of shape (N + 2, 4, 4) corresponding to the interpolated pose path.
+Array of shape (N + 2, 4, 4) corresponding to the interpolated pose path.
+Number of interpolated points (N) in the path.
+Number of interpolated points (N) in the path.
+Tuple containing
+Transforms poses from one coordinate frame to another preserving relative poses.
+src_poses â Input pose sequence (shape [T, 4, 4]) from source demonstration.
+src_poses â Input pose sequence (shape [T, 4, 4]) from source demonstration.
+frame_A â 4x4 frame A pose.
+frame_A â 4x4 frame A pose.
+frame_B â 4x4 frame B pose.
+frame_B â 4x4 frame B pose.
+Transformed pose sequence of shape [T, 4, 4].
+Generates a random rotation matrix using Euler angles.
+rot_boundary â Range for random rotation angles around each axis (x, y, z).
+3x3 rotation matrix.
+Generates a random translation vector.
+pos_boundary â Range for random translation values in 3D space.
+3-element translation vector.
+Generates a random transformation matrix combining rotation and translation.
+pos_boundary â Range for random translation values.
+pos_boundary â Range for random translation values.
+rot_boundary â Range for random rotation angles.
+rot_boundary â Range for random rotation angles.
+4x4 transformation matrix.
+Modifier operations # Sub-module containing different modifiers implementations. Modifiers are used to apply stateful or stateless modifications to tensor data. They take
+in a tensor and a configuration and return a tensor with the modification applied. This way users
+can define custom operations to apply to a tensor. For instance, a modifier can be used to normalize
+the input data or to apply a rolling average. They are primarily used to apply custom operations in the ObservationManager as an alternative to the built-in noise, clip and scale post-processing operations. For more details, see
+the ObservationTermCfg class. Usage with a function modifier: import torch from isaaclab.utils import modifiers # create a random tensor my_tensor = torch . rand ( 256 , 128 , device = "cuda" ) # create a modifier configuration cfg = modifiers . ModifierCfg ( func = modifiers . clip , params = { "bounds" : ( 0.0 , torch . inf )}) # apply the modifier my_modified_tensor = cfg . func ( my_tensor , cfg ) Usage with a class modifier: import torch from isaaclab.utils import modifiers # create a random tensor my_tensor = torch . rand ( 256 , 128 , device = "cuda" ) # create a modifier configuration # a digital filter with a simple delay of 1 timestep cfg = modifiers . DigitalFilterCfg ( A = [ 0.0 ], B = [ 0.0 , 1.0 ]) # create the modifier instance my_modifier = modifiers . DigitalFilter ( cfg , my_tensor . shape , "cuda" ) # apply the modifier as a callable object my_modified_tensor = my_modifier ( my_tensor ) Classes: ModifierCfg Configuration parameters modifiers ModifierBase Base class for modifiers implemented as classes. DigitalFilter Modifier used to apply digital filtering to the input data. DigitalFilterCfg Configuration parameters for a digital filter modifier. Integrator Modifier that applies a numerical forward integration based on a middle Reimann sum. IntegratorCfg Configuration parameters for an integrator modifier. Functions: bias (data,Â value) Adds a uniform bias to the data. clip (data,Â bounds) Clips the data to a minimum and maximum value. scale (data,Â multiplier) Scales input data by a multiplier. class isaaclab.utils.modifiers. ModifierCfg [source] # Bases: object Configuration parameters modifiers Attributes: params The parameters to be passed to the function or callable class as keyword arguments. params : dict [ str , Any ] # The parameters to be passed to the function or callable class as keyword arguments. Defaults to
+an empty dictionary. class isaaclab.utils.modifiers. ModifierBase [source] # Bases: ABC Base class for modifiers implemented as classes. Modifiers implementations can be functions or classes. If a modifier is a class, it should
+inherit from this class and implement the required methods. A class implementation of a modifier can be used to store state information between calls.
+This is useful for modifiers that require stateful operations, such as rolling averages
+or delays or decaying filters. Example pseudo-code to create and use the class: from isaaclab.utils import modifiers # define custom keyword arguments to pass to ModifierCfg kwarg_dict = { "arg_1" : VAL_1 , "arg_2" : VAL_2 } # create modifier configuration object # func is the class name of the modifier and params is the dictionary of arguments modifier_config = modifiers . ModifierCfg ( func = modifiers . ModifierBase , params = kwarg_dict ) # define modifier instance my_modifier = modifiers . ModifierBase ( cfg = modifier_config ) Methods: reset ([env_ids]) Resets the Modifier. __call__ (data) Abstract method for defining the modification function. abstract reset ( env_ids : Sequence [ int ] | None = None ) [source] # Resets the Modifier. Parameters : env_ids â The environment ids. Defaults to None, in which case
+all environments are considered. abstract __call__ ( data : torch.Tensor ) → torch.Tensor [source] # Abstract method for defining the modification function. Parameters : data â The data to be modified. Shape should match the data_dim passed during initialization. Returns : Modified data. Shape is the same as the input data. class isaaclab.utils.modifiers. DigitalFilter [source] # Bases: ModifierBase Modifier used to apply digital filtering to the input data. Digital filters are used to process discrete-time
+signals to extract useful parts of the signal, such as smoothing, noise reduction, or frequency separation. The filter can be implemented as a linear difference equation in the time domain. This equation
+can be used to calculate the output at each time-step based on the current and previous inputs and outputs. \[y_{i} = X B - Y A = \sum_{j=0}^{N} b_j x_{i-j} - \sum_{j=1}^{M} a_j y_{i-j}\] where \(y_{i}\) is the current output of the filter. The array \(Y\) contains previous
+outputs from the filter \(\{y_{i-j}\}_{j=1}^M\) for \(M\) previous time-steps. The array \(X\) contains current \(x_{i}\) and previous inputs to the filter \(\{x_{i-j}\}_{j=1}^N\) for \(N\) previous time-steps respectively.
+The filter coefficients \(A\) and \(B\) are used to design the filter. They are column vectors of
+length \(M\) and \(N + 1\) respectively. Different types of filters can be implemented by choosing different values for \(A\) and \(B\) .
+We provide some examples below. Examples Unit Delay Filter A filter that delays the input signal by a single time-step simply outputs the previous input value. \[y_{i} = x_{i-1}\] This can be implemented as a digital filter with the coefficients \(A = [0.0]\) and \(B = [0.0, 1.0]\) . Moving Average Filter A moving average filter is used to smooth out noise in a signal. It is similar to a low-pass filter
+but has a finite impulse response (FIR) and is non-recursive. The filter calculates the average of the input signal over a window of time-steps. The linear difference
+equation for a moving average filter is: \[y_{i} = \frac{1}{N} \sum_{j=0}^{N} x_{i-j}\] This can be implemented as a digital filter with the coefficients \(A = [0.0]\) and \(B = [1/N, 1/N, \cdots, 1/N]\) . First-order recursive low-pass filter A recursive low-pass filter is used to smooth out high-frequency noise in a signal. It is a first-order
+infinite impulse response (IIR) filter which means it has a recursive component (previous output) in the
+linear difference equation. A first-order low-pass IIR filter has the difference equation: \[y_{i} = \alpha y_{i-1} + (1-\alpha)x_{i}\] where \(\alpha\) is a smoothing parameter between 0 and 1. Typically, the value of \(\alpha\) is
+chosen based on the desired cut-off frequency of the filter. This filter can be implemented as a digital filter with the coefficients \(A = [-\alpha]\) and \(B = [1 - \alpha]\) . Methods: reset ([env_ids]) Resets digital filter history. __call__ (data) Applies digital filter modification with a rolling history window inputs and outputs. reset ( env_ids : Sequence [ int ] | None = None ) [source] # Resets digital filter history. Parameters : env_ids â The environment ids. Defaults to None, in which case
+all environments are considered. __call__ ( data : torch.Tensor ) → torch.Tensor [source] # Applies digital filter modification with a rolling history window inputs and outputs. Parameters : data â The data to apply filter to. Returns : Filtered data. Shape is the same as data. class isaaclab.utils.modifiers. DigitalFilterCfg [source] # Bases: ModifierCfg Configuration parameters for a digital filter modifier. For more information, please check the DigitalFilter class. Attributes: A The coefficients corresponding the the filter's response to past outputs. params The parameters to be passed to the function or callable class as keyword arguments. B The coefficients corresponding the the filter's response to current and past inputs. A : list [ float ] # The coefficients corresponding the the filterâs response to past outputs. These correspond to the weights of the past outputs of the filter. The first element is the coefficient
+for the output at the previous time step, the second element is the coefficient for the output at two
+time steps ago, and so on. It is the denominator coefficients of the transfer function of the filter. params : dict [ str , Any ] # The parameters to be passed to the function or callable class as keyword arguments. Defaults to
+an empty dictionary. B : list [ float ] # The coefficients corresponding the the filterâs response to current and past inputs. These correspond to the weights of the current and past inputs of the filter. The first element is the
+coefficient for the current input, the second element is the coefficient for the input at the previous
+time step, and so on. It is the numerator coefficients of the transfer function of the filter. class isaaclab.utils.modifiers. Integrator [source] # Bases: ModifierBase Modifier that applies a numerical forward integration based on a middle Reimann sum. An integrator is used to calculate the integral of a signal over time. The integral of a signal
+is the area under the curve of the signal. The integral can be approximated using numerical methods
+such as the Riemann sum . The middle Riemann sum is a method to approximate the integral of a function by dividing the area
+under the curve into rectangles. The height of each rectangle is the value of the function at the
+midpoint of the interval. The area of each rectangle is the width of the interval multiplied by the
+height of the rectangle. This integral method is useful for signals that are sampled at regular intervals. The integral
+can be written as: \[\int_{t_0}^{t_n} f(t) dt & \approx \int_{t_0}^{t_{n-1}} f(t) dt + \frac{f(t_{n-1}) + f(t_n)}{2} \Delta t\] where \(f(t)\) is the signal to integrate, \(t_i\) is the time at the i-th sample, and \(\Delta t\) is the time step between samples. Methods: reset ([env_ids]) Resets integrator state to zero. __call__ (data) Applies integral modification to input data. reset ( env_ids : Sequence [ int ] | None = None ) [source] # Resets integrator state to zero. Parameters : env_ids â The environment ids. Defaults to None, in which case
+all environments are considered. __call__ ( data : torch.Tensor ) → torch.Tensor [source] # Applies integral modification to input data. Parameters : data â The data to integrate. Returns : Integral of input signal. Shape is the same as data. class isaaclab.utils.modifiers. IntegratorCfg [source] # Bases: ModifierCfg Configuration parameters for an integrator modifier. For more information, please check the Integrator class. Attributes: params The parameters to be passed to the function or callable class as keyword arguments. dt The time step of the integrator. params : dict [ str , Any ] # The parameters to be passed to the function or callable class as keyword arguments. Defaults to
+an empty dictionary. dt : float # The time step of the integrator. isaaclab.utils.modifiers. bias ( data : torch.Tensor , value : float ) → torch.Tensor [source] # Adds a uniform bias to the data. Parameters : data â The data to add bias to. value â Value of bias to add to data. Returns : Biased data. Shape is the same as data. isaaclab.utils.modifiers. clip ( data : torch.Tensor , bounds : tuple [ float | None , float | None ] ) → torch.Tensor [source] # Clips the data to a minimum and maximum value. Parameters : data â The data to apply the clip to. bounds â A tuple containing the minimum and maximum values to clip data to.
+If the value is None, that bound is not applied. Returns : Clipped data. Shape is the same as data. isaaclab.utils.modifiers. scale ( data : torch.Tensor , multiplier : float ) → torch.Tensor [source] # Scales input data by a multiplier. Parameters : data â The data to apply the scale to. multiplier â Value to scale input by. Returns : Scaled data. Shape is the same as data.
+- [2] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.5833666920661926)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials Contents Reward and Observation Tuning
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Exploring the RL problem Contents Reward and Observation Tuning
+- [3] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.578963041305542)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html#exploring-the-rl-problem
+  Content:
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_vel_w
+
+self
+.
+forwards
+ 
+=
+ 
+math_utils
+.
+quat_apply
+(
+self
+.
+robot
+.
+data
+.
+root_link_quat_w
+,
+ 
+self
+.
+robot
+.
+data
+.
+FORWARD_VEC_B
+)
+
+obs
+ 
+=
+ 
+torch
+.
+hstack
+((
+self
+.
+velocity
+,
+ 
+self
+.
+commands
+))
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```
+
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward
+def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward
+
+```
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+forward_reward
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+alignment_reward
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+total_reward
+ 
+=
+ 
+forward_reward
+ 
++
+ 
+alignment_reward
+
+return
+ 
+total_reward
+
+```
+
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens!
+python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0
+python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0
+
+```
+python
+ 
+scripts/skrl/train.py
+ 
+--task
+=
+Template-Isaac-Lab-Tutorial-Direct-v0
+
+```
+- [4] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.573607325553894)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html#reward-and-observation-tuning
+  Content:
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_vel_w
+
+self
+.
+forwards
+ 
+=
+ 
+math_utils
+.
+quat_apply
+(
+self
+.
+robot
+.
+data
+.
+root_link_quat_w
+,
+ 
+self
+.
+robot
+.
+data
+.
+FORWARD_VEC_B
+)
+
+dot
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+cross
+ 
+=
+ 
+torch
+.
+cross
+(
+self
+.
+forwards
+,
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+)[:,
+-
+1
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+forward_speed
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+obs
+ 
+=
+ 
+torch
+.
+hstack
+((
+dot
+,
+ 
+cross
+,
+ 
+forward_speed
+))
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```
+
+```
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+forward_reward
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+alignment_reward
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+total_reward
+ 
+=
+ 
+forward_reward
+*
+alignment_reward
+
+return
+ 
+total_reward
+
+```
+
+Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces!
+It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function.
+Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this!
+def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward
+def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward
+
+```
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+forward_reward
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+alignment_reward
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+total_reward
+ 
+=
+ 
+forward_reward
+*
+torch
+.
+exp
+(
+alignment_reward
+)
+
+return
+ 
+total_reward
+
+```
+
+Now when we train, the Jetbots will turn to always drive towards the command in the forward direction!
+previous Training the Jetbot: Ground Truth next Tutorials
+previous Training the Jetbot: Ground Truth
+previous
+Training the Jetbot: Ground Truth
+next Tutorials
+next
+Tutorials
+Contents Reward and Observation Tuning
+Contents Reward and Observation Tuning
+Contents Reward and Observation Tuning
+Contents
+Reward and Observation Tuning
+By The Isaac Lab Project Developers. Â© Copyright 2022-2025, The Isaac Lab Project Developers.. Last updated on Oct 24, 2025.
+By The Isaac Lab Project Developers.
+By The Isaac Lab Project Developers.
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Last updated on Oct 24, 2025.
+Last updated on Oct 24, 2025.

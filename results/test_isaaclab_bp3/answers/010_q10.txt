@@ -1,0 +1,110 @@
+ID: q10
+Question: How to access robot.data.mass for getting link or total robot mass?
+
+Answer:
+Based on the provided documentation, here is how you can access the mass of links or the total mass of a robot in the IsaacLab framework:
+
+### Accessing Link Masses
+
+To get the masses of the links of all prims, you can use the `get_link_masses()` method. This function retrieves the masses of the links associated with the robot. Here is an example of how you might use it:
+
+```python
+# Assuming 'prims' is an object representing your robot or scene
+masses = prims.get_link_masses()
+print(masses)
+```
+
+### Accessing Total Robot Mass
+
+If you need to get the total mass of a specific prim, you can use the `get_mass()` method. This method will return the mass of the specified prim, which could represent the entire robot if applied to the robot's root prim.
+
+```python
+# Assuming 'prim' is an object representing your robot
+total_mass = prim.get_mass()
+print(total_mass)
+```
+
+### Notes
+
+- `prims` and `prim` should be appropriately defined in your context. They represent objects or identifiers for the robot or specific components within your simulation environment.
+- The provided methods are part of the API from the IsaacSim framework, which is used for robotics simulations in IsaacLab.
+
+If these methods do not directly correspond to the objects in your current setup, ensure that your robot is correctly instantiated and accessible in your code, and adjust the object names accordingly. If the documentation does not cover specific needs you have, it may be necessary to consult additional resources or examples relevant to your setup.
+
+Sources:
+  - Importing a New Asset (reference) [rag_isaaclab2]
+  - Using a task-space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Importing a New Asset [rag_isaaclab2] (type=reference, rel=0.7136058211326599)
+  URL: http://localhost:8090/source/how-to/import_new_asset.html
+  Content:
+source\isaaclab_assets\data\Robots\ANYbotics\anymal_d.usd 
+^
+- [2] [merged] Using a task-space controller [rag_isaaclab2] (type=tutorial, rel=0.7134302854537964)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+robot_entity_cfg
+ 
+=
+ 
+SceneEntityCfg(
+"robot"
+,
+ 
+joint_names
+=
+[
+".*"
+],
+ 
+body_names
+=
+[
+"ee_link"
+])
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7362518310546875)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.experimental.prims/docs/index.html
+  Content:
+```
+>>> 
+# get the masses of the links of all prims
+
+>>> 
+masses
+ 
+=
+ 
+prims.
+get_link_masses()
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7362518310546875)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.experimental.prims/docs/api.html
+  Content:
+```
+>>> 
+# get the masses of the links of all prims
+
+>>> 
+masses
+ 
+=
+ 
+prims.
+get_link_masses()
+- [5] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7262635827064514)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+prim.
+get_mass()
+- [6] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7262635827064514)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+prim.
+get_mass()

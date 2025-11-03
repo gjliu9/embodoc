@@ -1,0 +1,817 @@
+ID: q29
+Question: How to modify material properties like friction and restitution coefficients?
+
+Answer:
+To modify material properties such as friction and restitution coefficients in the IsaacLab framework, you need to create and assign a physics material to the desired object. Here is a step-by-step guide on how to do this:
+
+### Creating a Physics Material
+
+1. **Access the Create Menu:**
+   - Go to the Menu Bar and click on `Create > Physics > Physics Material`.
+
+2. **Select Material Type:**
+   - In the popup box, select `Rigid Body Material`. This will create a new `PhysicsMaterial` in the stage tree.
+
+3. **Set Material Properties:**
+   - Once the `PhysicsMaterial` is created, you can tune the parameters such as static friction, dynamic friction, and restitution coefficients in its property tab.
+
+### Applying the Physics Material to an Object
+
+1. **Select the Object:**
+   - In the stage tree, select the object to which you want to apply the physics material.
+
+2. **Assign the Material:**
+   - In the Property tab, find the menu item `Materials on Selected Model`.
+   - Select the desired physics material from the drop-down menu to apply it to the selected object.
+
+### Physics Material Parameters
+
+- **Static Friction:** This coefficient determines how much force is needed to start moving an object from rest.
+- **Dynamic Friction:** This coefficient determines how much force is needed to keep an object moving.
+- **Restitution:** This coefficient determines how much energy is preserved in a collision, affecting how bouncy the collisions are.
+
+### Example Default Values
+- Static Friction: Defaults to 0.5
+- Dynamic Friction: Defaults to 0.5
+- Restitution: Defaults to 0.0
+
+By following these steps, you can modify the friction and restitution coefficients of materials in your simulation environment. If you need more advanced configuration, refer to the documentation on creating and modifying physics materials or consult the PhysX documentation for detailed behavior of these properties.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - Extensions Changelog (reference) [rag_isaaclab]
+  - isaaclab.sim.schemas (api) [rag_isaaclab]
+  - isaaclab.sim.spawners (api) [rag_isaaclab]
+  - isaaclab.sim.schemas (api) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.6276780366897583)
+  URL: http://localhost:8090/source/refs/changelog.html#id405
+  Content:
+Fixed # Fixed the isaaclab.envs.mdp.events.randomize_rigid_body_material() function to
+correctly sample friction and restitution from the given ranges.
+- [2] [merged] Extensions Changelog [rag_isaaclab] (type=reference, rel=0.6145193576812744)
+  URL: http://localhost:8090/source/refs/changelog.html#id27
+  Content:
+Fixed randomize_rigid_body_com() to broadcasts the environment ids.
+Fixed randomize_rigid_body_com() to broadcasts the environment ids.
+0.45.5 (2025-08-21) # Fixed # Fixed write_joint_friction_coefficient_to_sim() to set the friction coefficients in the simulation. Fixed write_joint_dynamic_friction_coefficient_to_sim() to set the friction coefficients in the simulation.* Added export_io_descriptors() to toggle the export of the IO descriptors. Fixed write_joint_viscous_friction_coefficient_to_sim() to set the friction coefficients in the simulation.
+- [3] [merged] isaaclab.sim.schemas [rag_isaaclab] (type=api, rel=0.6119011640548706)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.schemas.html
+  Content:
+Articulation Root ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link define_articulation_root_properties() modify_articulation_root_properties()
+ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link
+ArticulationRootPropertiesCfg.articulation_enabled
+ArticulationRootPropertiesCfg.enabled_self_collisions
+ArticulationRootPropertiesCfg.solver_position_iteration_count
+ArticulationRootPropertiesCfg.solver_velocity_iteration_count
+ArticulationRootPropertiesCfg.sleep_threshold
+ArticulationRootPropertiesCfg.stabilization_threshold
+ArticulationRootPropertiesCfg.fix_root_link
+define_articulation_root_properties()
+modify_articulation_root_properties()
+Rigid Body RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold define_rigid_body_properties() modify_rigid_body_properties() activate_contact_sensors()
+RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold
+RigidBodyPropertiesCfg.rigid_body_enabled
+RigidBodyPropertiesCfg.kinematic_enabled
+RigidBodyPropertiesCfg.disable_gravity
+RigidBodyPropertiesCfg.linear_damping
+RigidBodyPropertiesCfg.angular_damping
+RigidBodyPropertiesCfg.max_linear_velocity
+RigidBodyPropertiesCfg.max_angular_velocity
+RigidBodyPropertiesCfg.max_depenetration_velocity
+RigidBodyPropertiesCfg.max_contact_impulse
+RigidBodyPropertiesCfg.enable_gyroscopic_forces
+RigidBodyPropertiesCfg.retain_accelerations
+RigidBodyPropertiesCfg.solver_position_iteration_count
+RigidBodyPropertiesCfg.solver_velocity_iteration_count
+RigidBodyPropertiesCfg.sleep_threshold
+RigidBodyPropertiesCfg.stabilization_threshold
+define_rigid_body_properties()
+modify_rigid_body_properties()
+activate_contact_sensors()
+Collision CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius define_collision_properties() modify_collision_properties()
+CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius
+CollisionPropertiesCfg.collision_enabled
+CollisionPropertiesCfg.contact_offset
+CollisionPropertiesCfg.rest_offset
+CollisionPropertiesCfg.torsional_patch_radius
+CollisionPropertiesCfg.min_torsional_patch_radius
+define_collision_properties()
+modify_collision_properties()
+Mass MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density define_mass_properties() modify_mass_properties()
+MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density
+MassPropertiesCfg.mass
+MassPropertiesCfg.density
+define_mass_properties()
+modify_mass_properties()
+Joint Drive JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping modify_joint_drive_properties()
+JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping
+JointDrivePropertiesCfg.drive_type
+JointDrivePropertiesCfg.max_effort
+JointDrivePropertiesCfg.max_velocity
+JointDrivePropertiesCfg.stiffness
+JointDrivePropertiesCfg.damping
+modify_joint_drive_properties()
+Fixed Tendon FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length modify_fixed_tendon_properties()
+FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length
+FixedTendonPropertiesCfg.tendon_enabled
+FixedTendonPropertiesCfg.stiffness
+FixedTendonPropertiesCfg.damping
+FixedTendonPropertiesCfg.limit_stiffness
+FixedTendonPropertiesCfg.offset
+FixedTendonPropertiesCfg.rest_length
+modify_fixed_tendon_properties()
+Deformable Body DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity define_deformable_body_properties() modify_deformable_body_properties()
+DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity
+DeformableBodyPropertiesCfg.deformable_enabled
+DeformableBodyPropertiesCfg.kinematic_enabled
+DeformableBodyPropertiesCfg.self_collision
+DeformableBodyPropertiesCfg.self_collision_filter_distance
+DeformableBodyPropertiesCfg.settling_threshold
+DeformableBodyPropertiesCfg.sleep_damping
+DeformableBodyPropertiesCfg.sleep_threshold
+DeformableBodyPropertiesCfg.solver_position_iteration_count
+DeformableBodyPropertiesCfg.vertex_velocity_damping
+DeformableBodyPropertiesCfg.simulation_hexahedral_resolution
+DeformableBodyPropertiesCfg.collision_simplification
+DeformableBodyPropertiesCfg.collision_simplification_remeshing
+DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution
+DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count
+DeformableBodyPropertiesCfg.collision_simplification_force_conforming
+DeformableBodyPropertiesCfg.contact_offset
+DeformableBodyPropertiesCfg.rest_offset
+DeformableBodyPropertiesCfg.max_depenetration_velocity
+define_deformable_body_properties()
+modify_deformable_body_properties()
+isaaclab.sim.schemas # Sub-module containing utilities for schemas used in Omniverse. We wrap the USD schemas for PhysX and USD Physics in a more convenient API for setting the parameters from
+Python. This is done so that configuration objects can define the schema properties to set and make it easier
+to tune the physics parameters without requiring to open Omniverse Kit and manually set the parameters into
+the respective USD attributes. Caution Schema properties cannot be applied on prims that are prototypes as they are read-only prims. This
+particularly affects instanced assets where some of the prims (usually the visual and collision meshes)
+are prototypes so that the instancing can be done efficiently. In such cases, it is assumed that the prototypes have sim-ready properties on them that donât need to be modified.
+Trying to set properties into prototypes will throw a warning saying that the prim is a prototype and the
+properties cannot be set. The schemas are defined in the following links: UsdPhysics schema PhysxSchema schema Locally, the schemas are defined in the following files: _isaac_sim/extsPhysics/omni.usd.schema.physics/plugins/UsdPhysics/resources/UsdPhysics/schema.usda _isaac_sim/extsPhysics/omni.usd.schema.physx/plugins/PhysxSchema/resources/generatedSchema.usda Classes ArticulationRootPropertiesCfg Properties to apply to the root of an articulation. RigidBodyPropertiesCfg Properties to apply to a rigid body. CollisionPropertiesCfg Properties to apply to colliders in a rigid body. MassPropertiesCfg Properties to define explicit mass properties of a rigid body. JointDrivePropertiesCfg Properties to define the drive mechanism of a joint. FixedTendonPropertiesCfg Properties to define fixed tendons of an articulation. DeformableBodyPropertiesCfg Properties to apply to a deformable body. Functions define_articulation_root_properties (...[,Â stage]) Apply the articulation root schema on the input prim and set its properties. modify_articulation_root_properties (...[,Â stage]) Modify PhysX parameters for an articulation root prim. define_rigid_body_properties (prim_path,Â cfg) Apply the rigid body schema on the input prim and set its properties. modify_rigid_body_properties (prim_path,Â cfg) Modify PhysX parameters for a rigid body prim. activate_contact_sensors (prim_path[,Â ...]) Activate the contact sensor on all rigid bodies under a specified prim path. define_collision_properties (prim_path,Â cfg) Apply the collision schema on the input prim and set its properties. modify_collision_properties (prim_path,Â cfg) Modify PhysX properties of collider prim. define_mass_properties (prim_path,Â cfg[,Â stage]) Apply the mass schema on the input prim and set its properties. modify_mass_properties (prim_path,Â cfg[,Â stage]) Set properties for the mass of a rigid body prim. modify_joint_drive_properties (prim_path,Â cfg) Modify PhysX parameters for a joint prim. modify_fixed_tendon_properties (prim_path,Â cfg) Modify PhysX parameters for a fixed tendon attachment prim. define_deformable_body_properties (prim_path,Â cfg) Apply the deformable body schema on the input prim and set its properties. modify_deformable_body_properties (prim_path,Â cfg) Modify PhysX parameters for a deformable body prim. Articulation Root # class isaaclab.sim.schemas. ArticulationRootPropertiesCfg [source] # Properties to apply to the root of an articulation. See modify_articulation_root_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: articulation_enabled Whether to enable or disable articulation. enabled_self_collisions Whether to enable or disable self-collisions. solver_position_iteration_count Solver position iteration counts for the body. solver_velocity_iteration_count Solver velocity iteration counts for the body. sleep_threshold Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold The mass-normalized kinetic energy threshold below which an articulation may participate in stabilization. fix_root_link Whether to fix the root link of the articulation. articulation_enabled : bool | None # Whether to enable or disable articulation. enabled_self_collisions : bool | None # Whether to enable or disable self-collisions. solver_position_iteration_count : int | None # Solver position iteration counts for the body. solver_velocity_iteration_count : int | None # Solver velocity iteration counts for the body. sleep_threshold : float | None # Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold : float | None # The mass-normalized kinetic energy threshold below which an articulation may participate in stabilization. fix_root_link : bool | None # Whether to fix the root link of the articulation. If set to None, the root link is not modified. If the articulation already has a fixed root link, this flag will enable or disable the fixed joint. If the articulation does not have a fixed root link, this flag will create a fixed joint between the world
+frame and the root link. The joint is created with the name âFixedJointâ under the articulation prim. Note This is a non-USD schema property. It is handled by the modify_articulation_root_properties() function. isaaclab.sim.schemas. define_articulation_root_properties ( prim_path : str , cfg : schemas_cfg.ArticulationRootPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the articulation root schema on the input prim and set its properties. See modify_articulation_root_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the articulation root schema. cfg â The configuration for the articulation root. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. TypeError â When the prim already has conflicting API schemas. isaaclab.sim.schemas. modify_articulation_root_properties ( prim_path : str , cfg : schemas_cfg.ArticulationRootPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for an articulation root prim. The articulation root marks the root of an articulation tree. For floating articulations, this should be on
+the root body. For fixed articulations, this API can be on a direct or indirect parent of the root joint
+which is fixed to the world. The schema comprises of attributes that belong to the ArticulationRootAPI and PhysxArticulationAPI .
+schemas. The latter contains the PhysX parameters for the articulation root. The properties are applied to the articulation root prim. The common properties (such as solver position
+and velocity iteration counts, sleep threshold, stabilization threshold) take precedence over those specified
+in the rigid body schemas for all the rigid bodies in the articulation. Caution When the attribute schemas_cfg.ArticulationRootPropertiesCfg.fix_root_link is set to True,
+a fixed joint is created between the root link and the world frame (if it does not already exist). However,
+to deal with physics parser limitations, the articulation root schema needs to be applied to the parent of
+the root link. Note This function is decorated with apply_nested() that set the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the articulation root. cfg â The configuration for the articulation root. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : NotImplementedError â When the root prim is not a rigid body and a fixed joint is to be created. Rigid Body # class isaaclab.sim.schemas. RigidBodyPropertiesCfg [source] # Properties to apply to a rigid body. See modify_rigid_body_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: rigid_body_enabled Whether to enable or disable the rigid body. kinematic_enabled Determines whether the body is kinematic or not. disable_gravity Disable gravity for the actor. linear_damping Linear damping for the body. angular_damping Angular damping for the body. max_linear_velocity Maximum linear velocity for rigid bodies (in m/s). max_angular_velocity Maximum angular velocity for rigid bodies (in deg/s). max_depenetration_velocity Maximum depenetration velocity permitted to be introduced by the solver (in m/s). max_contact_impulse The limit on the impulse that may be applied at a contact. enable_gyroscopic_forces Enables computation of gyroscopic forces on the rigid body. retain_accelerations Carries over forces/accelerations over sub-steps. solver_position_iteration_count Solver position iteration counts for the body. solver_velocity_iteration_count Solver position iteration counts for the body. sleep_threshold Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold The mass-normalized kinetic energy threshold below which an actor may participate in stabilization. rigid_body_enabled : bool | None # Whether to enable or disable the rigid body. kinematic_enabled : bool | None # Determines whether the body is kinematic or not. A kinematic body is a body that is moved through animated poses or through user defined poses. The simulation
+still derives velocities for the kinematic body based on the external motion. For more information on kinematic bodies, please refer to the documentation . disable_gravity : bool | None # Disable gravity for the actor. linear_damping : float | None # Linear damping for the body. angular_damping : float | None # Angular damping for the body. max_linear_velocity : float | None # Maximum linear velocity for rigid bodies (in m/s). max_angular_velocity : float | None # Maximum angular velocity for rigid bodies (in deg/s). max_depenetration_velocity : float | None # Maximum depenetration velocity permitted to be introduced by the solver (in m/s). max_contact_impulse : float | None # The limit on the impulse that may be applied at a contact. enable_gyroscopic_forces : bool | None # Enables computation of gyroscopic forces on the rigid body. retain_accelerations : bool | None # Carries over forces/accelerations over sub-steps. solver_position_iteration_count : int | None # Solver position iteration counts for the body. solver_velocity_iteration_count : int | None # Solver position iteration counts for the body. sleep_threshold : float | None # Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold : float | None # The mass-normalized kinetic energy threshold below which an actor may participate in stabilization. isaaclab.sim.schemas. define_rigid_body_properties ( prim_path : str , cfg : schemas_cfg.RigidBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the rigid body schema on the input prim and set its properties. See modify_rigid_body_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the rigid body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. TypeError â When the prim already has conflicting API schemas. isaaclab.sim.schemas. modify_rigid_body_properties ( prim_path : str , cfg : schemas_cfg.RigidBodyPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a rigid body prim. A rigid body is a single body that can be simulated by PhysX. It can be either dynamic or kinematic.
+A dynamic body responds to forces and collisions. A kinematic body can be moved by the user, but does not
+respond to forces. They are similar to having static bodies that can be moved around. The schema comprises of attributes that belong to the RigidBodyAPI and PhysxRigidBodyAPI .
+schemas. The latter contains the PhysX parameters for the rigid body. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the rigid body. cfg â The configuration for the rigid body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. isaaclab.sim.schemas. activate_contact_sensors ( prim_path : str , threshold : float = 0.0 , stage : pxr.Usd.Stage = None ) [source] # Activate the contact sensor on all rigid bodies under a specified prim path. This function adds the PhysX contact report API to all rigid bodies under the specified prim path.
+It also sets the force threshold beyond which the contact sensor reports the contact. The contact
+reporting API can only be added to rigid bodies. Parameters : prim_path â The prim path under which to search and prepare contact sensors. threshold â The threshold for the contact sensor. Defaults to 0.0. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â If the input prim path is not valid. ValueError â If there are no rigid bodies under the prim path. Collision # class isaaclab.sim.schemas. CollisionPropertiesCfg [source] # Properties to apply to colliders in a rigid body. See modify_collision_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: collision_enabled Whether to enable or disable collisions. contact_offset Contact offset for the collision shape (in m). rest_offset Rest offset for the collision shape (in m). torsional_patch_radius Radius of the contact patch for applying torsional friction (in m). min_torsional_patch_radius Minimum radius of the contact patch for applying torsional friction (in m). collision_enabled : bool | None # Whether to enable or disable collisions. contact_offset : float | None # Contact offset for the collision shape (in m). The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate. rest_offset : float | None # Rest offset for the collision shape (in m). The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap. torsional_patch_radius : float | None # Radius of the contact patch for applying torsional friction (in m). It is used to approximate rotational friction introduced by the compression of contacting surfaces.
+If the radius is zero, no torsional friction is applied. min_torsional_patch_radius : float | None # Minimum radius of the contact patch for applying torsional friction (in m). isaaclab.sim.schemas. define_collision_properties ( prim_path : str , cfg : schemas_cfg.CollisionPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the collision schema on the input prim and set its properties. See modify_collision_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the collider. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. isaaclab.sim.schemas. modify_collision_properties ( prim_path : str , cfg : schemas_cfg.CollisionPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX properties of collider prim. These properties are based on the UsdPhysics.CollisionAPI and PhysxSchema.PhysxCollisionAPI schemas.
+For more information on the properties, please refer to the official documentation. Tuning these parameters influence the contact behavior of the rigid body. For more information on
+tune them and their effect on the simulation, please refer to the PhysX documentation . Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path of parent. cfg â The configuration for the collider. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Mass # class isaaclab.sim.schemas. MassPropertiesCfg [source] # Properties to define explicit mass properties of a rigid body. See modify_mass_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: mass The mass of the rigid body (in kg). density The density of the rigid body (in kg/m^3). mass : float | None # The mass of the rigid body (in kg). Note If non-zero, the mass is ignored and the density is used to compute the mass. density : float | None # The density of the rigid body (in kg/m^3). The density indirectly defines the mass of the rigid body. It is generally computed using the collision
+approximation of the body. isaaclab.sim.schemas. define_mass_properties ( prim_path : str , cfg : schemas_cfg.MassPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the mass schema on the input prim and set its properties. See modify_mass_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the mass properties. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. isaaclab.sim.schemas. modify_mass_properties ( prim_path : str , cfg : schemas_cfg.MassPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Set properties for the mass of a rigid body prim. These properties are based on the UsdPhysics.MassAPI schema. If the mass is not defined, the density is used
+to compute the mass. However, in that case, a collision approximation of the rigid body is used to
+compute the density. For more information on the properties, please refer to the documentation . Caution The mass of an object can be specified in multiple ways and have several conflicting settings
+that are resolved based on precedence. Please make sure to understand the precedence rules
+before using this property. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path of the rigid body. cfg â The configuration for the mass properties. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Joint Drive # class isaaclab.sim.schemas. JointDrivePropertiesCfg [source] # Properties to define the drive mechanism of a joint. See modify_joint_drive_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: drive_type Joint drive type to apply. max_effort Maximum effort that can be applied to the joint (in kg-m^2/s^2). max_velocity Maximum velocity of the joint. stiffness Stiffness of the joint drive. damping Damping of the joint drive. drive_type : Literal [ 'force' , 'acceleration' ] | None # Joint drive type to apply. If the drive type is âforceâ, then the joint is driven by a force. If the drive type is âaccelerationâ,
+then the joint is driven by an acceleration (usually used for kinematic joints). max_effort : float | None # Maximum effort that can be applied to the joint (in kg-m^2/s^2). max_velocity : float | None # Maximum velocity of the joint. The unit depends on the joint model: For linear joints, the unit is m/s. For angular joints, the unit is rad/s. stiffness : float | None # Stiffness of the joint drive. The unit depends on the joint model: For linear joints, the unit is kg-m/s^2 (N/m). For angular joints, the unit is kg-m^2/s^2/rad (N-m/rad). damping : float | None # Damping of the joint drive. The unit depends on the joint model: For linear joints, the unit is kg-m/s (N-s/m). For angular joints, the unit is kg-m^2/s/rad (N-m-s/rad). isaaclab.sim.schemas. modify_joint_drive_properties ( prim_path : str , cfg : schemas_cfg.JointDrivePropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a joint prim. This function checks if the input prim is a prismatic or revolute joint and applies the joint drive schema
+on it. If the joint is a tendon (i.e., it has the PhysxTendonAxisAPI schema applied on it), then the joint
+drive schema is not applied. Based on the configuration, this method modifies the properties of the joint drive. These properties are
+based on the UsdPhysics.DriveAPI schema. For more information on the properties, please refer to the
+official documentation. Caution We highly recommend modifying joint properties of articulations through the functionalities in the isaaclab.actuators module. The methods here are for setting simulation low-level
+properties only. Parameters : prim_path â The prim path where to apply the joint drive schema. cfg â The configuration for the joint drive. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : ValueError â If the input prim path is not valid. Fixed Tendon # class isaaclab.sim.schemas. FixedTendonPropertiesCfg [source] # Properties to define fixed tendons of an articulation. See modify_fixed_tendon_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: tendon_enabled Whether to enable or disable the tendon. stiffness Spring stiffness term acting on the tendon's length. damping The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness Limit stiffness term acting on the tendon's length limits. offset Length offset term for the tendon. rest_length Spring rest length of the tendon. tendon_enabled : bool | None # Whether to enable or disable the tendon. stiffness : float | None # Spring stiffness term acting on the tendonâs length. damping : float | None # The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness : float | None # Limit stiffness term acting on the tendonâs length limits. offset : float | None # Length offset term for the tendon. It defines an amount to be added to the accumulated length computed for the tendon. This allows the application
+to actuate the tendon by shortening or lengthening it. rest_length : float | None # Spring rest length of the tendon. isaaclab.sim.schemas. modify_fixed_tendon_properties ( prim_path : str , cfg : schemas_cfg.FixedTendonPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a fixed tendon attachment prim. A fixed tendon can be used to link multiple degrees of freedom of articulation joints
+through length and limit constraints. For instance, it can be used to set up an equality constraint
+between a driven and passive revolute joints. The schema comprises of attributes that belong to the PhysxTendonAxisRootAPI schema. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the tendon attachment. cfg â The configuration for the tendon attachment. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : ValueError â If the input prim path is not valid. Deformable Body # class isaaclab.sim.schemas. DeformableBodyPropertiesCfg [source] # Properties to apply to a deformable body. A deformable body is a body that can deform under forces. The configuration allows users to specify
+the properties of the deformable body, such as the solver iteration counts, damping, and self-collision. An FEM-based deformable body is created by providing a collision mesh and simulation mesh. The collision mesh
+is used for collision detection and the simulation mesh is used for simulation. The collision mesh is usually
+a simplified version of the simulation mesh. Based on the above, the PhysX team provides APIs to either set the simulation and collision mesh directly
+(by specifying the points) or to simplify the collision mesh based on the simulation mesh. The simplification
+process involves remeshing the collision mesh and simplifying it based on the target triangle count. Since specifying the collision mesh points directly is not a common use case, we only expose the parameters
+to simplify the collision mesh based on the simulation mesh. If you want to provide the collision mesh points,
+please open an issue on the repository and we can add support for it. See modify_deformable_body_properties() for more information. Note If the values are None , they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: deformable_enabled Enables deformable body. kinematic_enabled Enables kinematic body. self_collision Whether to enable or disable self-collisions for the deformable body based on the rest position distances. self_collision_filter_distance Penetration value that needs to get exceeded before contacts for self collision are generated. settling_threshold Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping. sleep_damping Coefficient for the additional damping term if fertex velocity drops below setting threshold. sleep_threshold The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step. solver_position_iteration_count Number of the solver positional iterations per step. vertex_velocity_damping Coefficient for artificial damping on the vertex velocity. simulation_hexahedral_resolution The target resolution for the hexahedral mesh used for simulation. collision_simplification Whether or not to simplify the collision mesh before creating a soft body out of it. collision_simplification_remeshing Whether or not the collision mesh should be remeshed before simplification. collision_simplification_remeshing_resolution The resolution used for remeshing. collision_simplification_target_triangle_count The target triangle count used for the simplification. collision_simplification_force_conforming Whether or not the simplification should force the output mesh to conform to the input mesh. contact_offset Contact offset for the collision shape (in m). rest_offset Rest offset for the collision shape (in m). max_depenetration_velocity Maximum depenetration velocity permitted to be introduced by the solver (in m/s). deformable_enabled : bool | None # Enables deformable body. kinematic_enabled : bool # Enables kinematic body. Defaults to False, which means that the body is not kinematic. Similar to rigid bodies, this allows setting user-driven motion for the deformable body. For more information,
+please refer to the documentation . self_collision : bool | None # Whether to enable or disable self-collisions for the deformable body based on the rest position distances. self_collision_filter_distance : float | None # Penetration value that needs to get exceeded before contacts for self collision are generated. This parameter must be greater than of equal to twice the rest_offset value. This value has an effect only if self_collision is enabled. settling_threshold : float | None # Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping. sleep_damping : float | None # Coefficient for the additional damping term if fertex velocity drops below setting threshold. sleep_threshold : float | None # The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step. solver_position_iteration_count : int | None # Number of the solver positional iterations per step. Range is [1,255] vertex_velocity_damping : float | None # Coefficient for artificial damping on the vertex velocity. This parameter can be used to approximate the effect of air drag on the deformable body. simulation_hexahedral_resolution : int # The target resolution for the hexahedral mesh used for simulation. Defaults to 10. Note This value is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. If you want to provide the simulation mesh
+directly, please set this value to None . collision_simplification : bool # Whether or not to simplify the collision mesh before creating a soft body out of it. Defaults to True. Note This flag is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. Hence, this flag is enabled by default. If you want to provide the simulation mesh points directly, please set this flag to False. collision_simplification_remeshing : bool # Whether or not the collision mesh should be remeshed before simplification. Defaults to True. This parameter is ignored if collision_simplification is False. collision_simplification_remeshing_resolution : int # The resolution used for remeshing. Defaults to 0, which means that a heuristic is used to determine the
+resolution. This parameter is ignored if collision_simplification_remeshing is False. collision_simplification_target_triangle_count : int # The target triangle count used for the simplification. Defaults to 0, which means that a heuristic based on
+the simulation_hexahedral_resolution is used to determine the target count. This parameter is ignored if collision_simplification is False. collision_simplification_force_conforming : bool # Whether or not the simplification should force the output mesh to conform to the input mesh. Defaults to True. The flag indicates that the tretrahedralizer used to generate the collision mesh should produce tetrahedra
+that conform to the triangle mesh. If False, the simplifier uses the output from the tretrahedralizer used. This parameter is ignored if collision_simplification is False. contact_offset : float | None # Contact offset for the collision shape (in m). The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate. rest_offset : float | None # Rest offset for the collision shape (in m). The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap. max_depenetration_velocity : float | None # Maximum depenetration velocity permitted to be introduced by the solver (in m/s). isaaclab.sim.schemas. define_deformable_body_properties ( prim_path : str , cfg : schemas_cfg.DeformableBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the deformable body schema on the input prim and set its properties. See modify_deformable_body_properties() for more details on how the properties are set. Note If the input prim is not a mesh, this function will traverse the prim and find the first mesh
+under it. If no mesh or multiple meshes are found, an error is raised. This is because the deformable
+body schema can only be applied to a single mesh. Parameters : prim_path â The prim path where to apply the deformable body schema. cfg â The configuration for the deformable body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. ValueError â When the prim has no mesh or multiple meshes. isaaclab.sim.schemas. modify_deformable_body_properties ( prim_path : str , cfg : schemas_cfg.DeformableBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Modify PhysX parameters for a deformable body prim. A deformable body is a single body that can be simulated by PhysX. Unlike rigid bodies, deformable bodies
+support relative motion of the nodes in the mesh. Consequently, they can be used to simulate deformations
+under applied forces. PhysX soft body simulation employs Finite Element Analysis (FEA) to simulate the deformations of the mesh.
+It uses two tetrahedral meshes to represent the deformable body: Simulation mesh : This mesh is used for the simulation and is the one that is deformed by the solver. Collision mesh : This mesh only needs to match the surface of the simulation mesh and is used for
+collision detection. For most applications, we assume that the above two meshes are computed from the ârender meshâ of the deformable
+body. The render mesh is the mesh that is visible in the scene and is used for rendering purposes. It is composed
+of triangles and is the one that is used to compute the above meshes based on PhysX cookings. The schema comprises of attributes that belong to the PhysxDeformableBodyAPI . schemas containing the PhysX
+parameters for the deformable body. Caution The deformable body schema is still under development by the Omniverse team. The current implementation
+works with the PhysX schemas shipped with Isaac Sim 4.0.0 onwards. It may change in future releases. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the deformable body. cfg â The configuration for the deformable body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise.
+isaaclab.sim.schemas # Sub-module containing utilities for schemas used in Omniverse. We wrap the USD schemas for PhysX and USD Physics in a more convenient API for setting the parameters from
+Python. This is done so that configuration objects can define the schema properties to set and make it easier
+to tune the physics parameters without requiring to open Omniverse Kit and manually set the parameters into
+the respective USD attributes. Caution Schema properties cannot be applied on prims that are prototypes as they are read-only prims. This
+particularly affects instanced assets where some of the prims (usually the visual and collision meshes)
+are prototypes so that the instancing can be done efficiently. In such cases, it is assumed that the prototypes have sim-ready properties on them that donât need to be modified.
+Trying to set properties into prototypes will throw a warning saying that the prim is a prototype and the
+properties cannot be set. The schemas are defined in the following links: UsdPhysics schema PhysxSchema schema Locally, the schemas are defined in the following files: _isaac_sim/extsPhysics/omni.usd.schema.physics/plugins/UsdPhysics/resources/UsdPhysics/schema.usda _isaac_sim/extsPhysics/omni.usd.schema.physx/plugins/PhysxSchema/resources/generatedSchema.usda Classes ArticulationRootPropertiesCfg Properties to apply to the root of an articulation. RigidBodyPropertiesCfg Properties to apply to a rigid body. CollisionPropertiesCfg Properties to apply to colliders in a rigid body. MassPropertiesCfg Properties to define explicit mass properties of a rigid body. JointDrivePropertiesCfg Properties to define the drive mechanism of a joint. FixedTendonPropertiesCfg Properties to define fixed tendons of an articulation. DeformableBodyPropertiesCfg Properties to apply to a deformable body. Functions define_articulation_root_properties (...[,Â stage]) Apply the articulation root schema on the input prim and set its properties. modify_articulation_root_properties (...[,Â stage]) Modify PhysX parameters for an articulation root prim. define_rigid_body_properties (prim_path,Â cfg) Apply the rigid body schema on the input prim and set its properties. modify_rigid_body_properties (prim_path,Â cfg) Modify PhysX parameters for a rigid body prim. activate_contact_sensors (prim_path[,Â ...]) Activate the contact sensor on all rigid bodies under a specified prim path. define_collision_properties (prim_path,Â cfg) Apply the collision schema on the input prim and set its properties. modify_collision_properties (prim_path,Â cfg) Modify PhysX properties of collider prim. define_mass_properties (prim_path,Â cfg[,Â stage]) Apply the mass schema on the input prim and set its properties. modify_mass_properties (prim_path,Â cfg[,Â stage]) Set properties for the mass of a rigid body prim. modify_joint_drive_properties (prim_path,Â cfg) Modify PhysX parameters for a joint prim. modify_fixed_tendon_properties (prim_path,Â cfg) Modify PhysX parameters for a fixed tendon attachment prim. define_deformable_body_properties (prim_path,Â cfg) Apply the deformable body schema on the input prim and set its properties. modify_deformable_body_properties (prim_path,Â cfg) Modify PhysX parameters for a deformable body prim. Articulation Root # class isaaclab.sim.schemas. ArticulationRootPropertiesCfg [source] # Properties to apply to the root of an articulation. See modify_articulation_root_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: articulation_enabled Whether to enable or disable articulation. enabled_self_collisions Whether to enable or disable self-collisions. solver_position_iteration_count Solver position iteration counts for the body. solver_velocity_iteration_count Solver velocity iteration counts for the body. sleep_threshold Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold The mass-normalized kinetic energy threshold below which an articulation may participate in stabilization. fix_root_link Whether to fix the root link of the articulation. articulation_enabled : bool | None # Whether to enable or disable articulation. enabled_self_collisions : bool | None # Whether to enable or disable self-collisions. solver_position_iteration_count : int | None # Solver position iteration counts for the body. solver_velocity_iteration_count : int | None # Solver velocity iteration counts for the body. sleep_threshold : float | None # Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold : float | None # The mass-normalized kinetic energy threshold below which an articulation may participate in stabilization. fix_root_link : bool | None # Whether to fix the root link of the articulation. If set to None, the root link is not modified. If the articulation already has a fixed root link, this flag will enable or disable the fixed joint. If the articulation does not have a fixed root link, this flag will create a fixed joint between the world
+frame and the root link. The joint is created with the name âFixedJointâ under the articulation prim. Note This is a non-USD schema property. It is handled by the modify_articulation_root_properties() function. isaaclab.sim.schemas. define_articulation_root_properties ( prim_path : str , cfg : schemas_cfg.ArticulationRootPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the articulation root schema on the input prim and set its properties. See modify_articulation_root_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the articulation root schema. cfg â The configuration for the articulation root. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. TypeError â When the prim already has conflicting API schemas. isaaclab.sim.schemas. modify_articulation_root_properties ( prim_path : str , cfg : schemas_cfg.ArticulationRootPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for an articulation root prim. The articulation root marks the root of an articulation tree. For floating articulations, this should be on
+the root body. For fixed articulations, this API can be on a direct or indirect parent of the root joint
+which is fixed to the world. The schema comprises of attributes that belong to the ArticulationRootAPI and PhysxArticulationAPI .
+schemas. The latter contains the PhysX parameters for the articulation root. The properties are applied to the articulation root prim. The common properties (such as solver position
+and velocity iteration counts, sleep threshold, stabilization threshold) take precedence over those specified
+in the rigid body schemas for all the rigid bodies in the articulation. Caution When the attribute schemas_cfg.ArticulationRootPropertiesCfg.fix_root_link is set to True,
+a fixed joint is created between the root link and the world frame (if it does not already exist). However,
+to deal with physics parser limitations, the articulation root schema needs to be applied to the parent of
+the root link. Note This function is decorated with apply_nested() that set the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the articulation root. cfg â The configuration for the articulation root. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : NotImplementedError â When the root prim is not a rigid body and a fixed joint is to be created. Rigid Body # class isaaclab.sim.schemas. RigidBodyPropertiesCfg [source] # Properties to apply to a rigid body. See modify_rigid_body_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: rigid_body_enabled Whether to enable or disable the rigid body. kinematic_enabled Determines whether the body is kinematic or not. disable_gravity Disable gravity for the actor. linear_damping Linear damping for the body. angular_damping Angular damping for the body. max_linear_velocity Maximum linear velocity for rigid bodies (in m/s). max_angular_velocity Maximum angular velocity for rigid bodies (in deg/s). max_depenetration_velocity Maximum depenetration velocity permitted to be introduced by the solver (in m/s). max_contact_impulse The limit on the impulse that may be applied at a contact. enable_gyroscopic_forces Enables computation of gyroscopic forces on the rigid body. retain_accelerations Carries over forces/accelerations over sub-steps. solver_position_iteration_count Solver position iteration counts for the body. solver_velocity_iteration_count Solver position iteration counts for the body. sleep_threshold Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold The mass-normalized kinetic energy threshold below which an actor may participate in stabilization. rigid_body_enabled : bool | None # Whether to enable or disable the rigid body. kinematic_enabled : bool | None # Determines whether the body is kinematic or not. A kinematic body is a body that is moved through animated poses or through user defined poses. The simulation
+still derives velocities for the kinematic body based on the external motion. For more information on kinematic bodies, please refer to the documentation . disable_gravity : bool | None # Disable gravity for the actor. linear_damping : float | None # Linear damping for the body. angular_damping : float | None # Angular damping for the body. max_linear_velocity : float | None # Maximum linear velocity for rigid bodies (in m/s). max_angular_velocity : float | None # Maximum angular velocity for rigid bodies (in deg/s). max_depenetration_velocity : float | None # Maximum depenetration velocity permitted to be introduced by the solver (in m/s). max_contact_impulse : float | None # The limit on the impulse that may be applied at a contact. enable_gyroscopic_forces : bool | None # Enables computation of gyroscopic forces on the rigid body. retain_accelerations : bool | None # Carries over forces/accelerations over sub-steps. solver_position_iteration_count : int | None # Solver position iteration counts for the body. solver_velocity_iteration_count : int | None # Solver position iteration counts for the body. sleep_threshold : float | None # Mass-normalized kinetic energy threshold below which an actor may go to sleep. stabilization_threshold : float | None # The mass-normalized kinetic energy threshold below which an actor may participate in stabilization. isaaclab.sim.schemas. define_rigid_body_properties ( prim_path : str , cfg : schemas_cfg.RigidBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the rigid body schema on the input prim and set its properties. See modify_rigid_body_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the rigid body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. TypeError â When the prim already has conflicting API schemas. isaaclab.sim.schemas. modify_rigid_body_properties ( prim_path : str , cfg : schemas_cfg.RigidBodyPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a rigid body prim. A rigid body is a single body that can be simulated by PhysX. It can be either dynamic or kinematic.
+A dynamic body responds to forces and collisions. A kinematic body can be moved by the user, but does not
+respond to forces. They are similar to having static bodies that can be moved around. The schema comprises of attributes that belong to the RigidBodyAPI and PhysxRigidBodyAPI .
+schemas. The latter contains the PhysX parameters for the rigid body. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the rigid body. cfg â The configuration for the rigid body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. isaaclab.sim.schemas. activate_contact_sensors ( prim_path : str , threshold : float = 0.0 , stage : pxr.Usd.Stage = None ) [source] # Activate the contact sensor on all rigid bodies under a specified prim path. This function adds the PhysX contact report API to all rigid bodies under the specified prim path.
+It also sets the force threshold beyond which the contact sensor reports the contact. The contact
+reporting API can only be added to rigid bodies. Parameters : prim_path â The prim path under which to search and prepare contact sensors. threshold â The threshold for the contact sensor. Defaults to 0.0. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â If the input prim path is not valid. ValueError â If there are no rigid bodies under the prim path. Collision # class isaaclab.sim.schemas. CollisionPropertiesCfg [source] # Properties to apply to colliders in a rigid body. See modify_collision_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: collision_enabled Whether to enable or disable collisions. contact_offset Contact offset for the collision shape (in m). rest_offset Rest offset for the collision shape (in m). torsional_patch_radius Radius of the contact patch for applying torsional friction (in m). min_torsional_patch_radius Minimum radius of the contact patch for applying torsional friction (in m). collision_enabled : bool | None # Whether to enable or disable collisions. contact_offset : float | None # Contact offset for the collision shape (in m). The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate. rest_offset : float | None # Rest offset for the collision shape (in m). The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap. torsional_patch_radius : float | None # Radius of the contact patch for applying torsional friction (in m). It is used to approximate rotational friction introduced by the compression of contacting surfaces.
+If the radius is zero, no torsional friction is applied. min_torsional_patch_radius : float | None # Minimum radius of the contact patch for applying torsional friction (in m). isaaclab.sim.schemas. define_collision_properties ( prim_path : str , cfg : schemas_cfg.CollisionPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the collision schema on the input prim and set its properties. See modify_collision_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the collider. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. isaaclab.sim.schemas. modify_collision_properties ( prim_path : str , cfg : schemas_cfg.CollisionPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX properties of collider prim. These properties are based on the UsdPhysics.CollisionAPI and PhysxSchema.PhysxCollisionAPI schemas.
+For more information on the properties, please refer to the official documentation. Tuning these parameters influence the contact behavior of the rigid body. For more information on
+tune them and their effect on the simulation, please refer to the PhysX documentation . Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path of parent. cfg â The configuration for the collider. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Mass # class isaaclab.sim.schemas. MassPropertiesCfg [source] # Properties to define explicit mass properties of a rigid body. See modify_mass_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: mass The mass of the rigid body (in kg). density The density of the rigid body (in kg/m^3). mass : float | None # The mass of the rigid body (in kg). Note If non-zero, the mass is ignored and the density is used to compute the mass. density : float | None # The density of the rigid body (in kg/m^3). The density indirectly defines the mass of the rigid body. It is generally computed using the collision
+approximation of the body. isaaclab.sim.schemas. define_mass_properties ( prim_path : str , cfg : schemas_cfg.MassPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the mass schema on the input prim and set its properties. See modify_mass_properties() for more details on how the properties are set. Parameters : prim_path â The prim path where to apply the rigid body schema. cfg â The configuration for the mass properties. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. isaaclab.sim.schemas. modify_mass_properties ( prim_path : str , cfg : schemas_cfg.MassPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Set properties for the mass of a rigid body prim. These properties are based on the UsdPhysics.MassAPI schema. If the mass is not defined, the density is used
+to compute the mass. However, in that case, a collision approximation of the rigid body is used to
+compute the density. For more information on the properties, please refer to the documentation . Caution The mass of an object can be specified in multiple ways and have several conflicting settings
+that are resolved based on precedence. Please make sure to understand the precedence rules
+before using this property. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path of the rigid body. cfg â The configuration for the mass properties. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Joint Drive # class isaaclab.sim.schemas. JointDrivePropertiesCfg [source] # Properties to define the drive mechanism of a joint. See modify_joint_drive_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: drive_type Joint drive type to apply. max_effort Maximum effort that can be applied to the joint (in kg-m^2/s^2). max_velocity Maximum velocity of the joint. stiffness Stiffness of the joint drive. damping Damping of the joint drive. drive_type : Literal [ 'force' , 'acceleration' ] | None # Joint drive type to apply. If the drive type is âforceâ, then the joint is driven by a force. If the drive type is âaccelerationâ,
+then the joint is driven by an acceleration (usually used for kinematic joints). max_effort : float | None # Maximum effort that can be applied to the joint (in kg-m^2/s^2). max_velocity : float | None # Maximum velocity of the joint. The unit depends on the joint model: For linear joints, the unit is m/s. For angular joints, the unit is rad/s. stiffness : float | None # Stiffness of the joint drive. The unit depends on the joint model: For linear joints, the unit is kg-m/s^2 (N/m). For angular joints, the unit is kg-m^2/s^2/rad (N-m/rad). damping : float | None # Damping of the joint drive. The unit depends on the joint model: For linear joints, the unit is kg-m/s (N-s/m). For angular joints, the unit is kg-m^2/s/rad (N-m-s/rad). isaaclab.sim.schemas. modify_joint_drive_properties ( prim_path : str , cfg : schemas_cfg.JointDrivePropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a joint prim. This function checks if the input prim is a prismatic or revolute joint and applies the joint drive schema
+on it. If the joint is a tendon (i.e., it has the PhysxTendonAxisAPI schema applied on it), then the joint
+drive schema is not applied. Based on the configuration, this method modifies the properties of the joint drive. These properties are
+based on the UsdPhysics.DriveAPI schema. For more information on the properties, please refer to the
+official documentation. Caution We highly recommend modifying joint properties of articulations through the functionalities in the isaaclab.actuators module. The methods here are for setting simulation low-level
+properties only. Parameters : prim_path â The prim path where to apply the joint drive schema. cfg â The configuration for the joint drive. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : ValueError â If the input prim path is not valid. Fixed Tendon # class isaaclab.sim.schemas. FixedTendonPropertiesCfg [source] # Properties to define fixed tendons of an articulation. See modify_fixed_tendon_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: tendon_enabled Whether to enable or disable the tendon. stiffness Spring stiffness term acting on the tendon's length. damping The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness Limit stiffness term acting on the tendon's length limits. offset Length offset term for the tendon. rest_length Spring rest length of the tendon. tendon_enabled : bool | None # Whether to enable or disable the tendon. stiffness : float | None # Spring stiffness term acting on the tendonâs length. damping : float | None # The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness : float | None # Limit stiffness term acting on the tendonâs length limits. offset : float | None # Length offset term for the tendon. It defines an amount to be added to the accumulated length computed for the tendon. This allows the application
+to actuate the tendon by shortening or lengthening it. rest_length : float | None # Spring rest length of the tendon. isaaclab.sim.schemas. modify_fixed_tendon_properties ( prim_path : str , cfg : schemas_cfg.FixedTendonPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a fixed tendon attachment prim. A fixed tendon can be used to link multiple degrees of freedom of articulation joints
+through length and limit constraints. For instance, it can be used to set up an equality constraint
+between a driven and passive revolute joints. The schema comprises of attributes that belong to the PhysxTendonAxisRootAPI schema. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the tendon attachment. cfg â The configuration for the tendon attachment. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : ValueError â If the input prim path is not valid. Deformable Body # class isaaclab.sim.schemas. DeformableBodyPropertiesCfg [source] # Properties to apply to a deformable body. A deformable body is a body that can deform under forces. The configuration allows users to specify
+the properties of the deformable body, such as the solver iteration counts, damping, and self-collision. An FEM-based deformable body is created by providing a collision mesh and simulation mesh. The collision mesh
+is used for collision detection and the simulation mesh is used for simulation. The collision mesh is usually
+a simplified version of the simulation mesh. Based on the above, the PhysX team provides APIs to either set the simulation and collision mesh directly
+(by specifying the points) or to simplify the collision mesh based on the simulation mesh. The simplification
+process involves remeshing the collision mesh and simplifying it based on the target triangle count. Since specifying the collision mesh points directly is not a common use case, we only expose the parameters
+to simplify the collision mesh based on the simulation mesh. If you want to provide the collision mesh points,
+please open an issue on the repository and we can add support for it. See modify_deformable_body_properties() for more information. Note If the values are None , they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: deformable_enabled Enables deformable body. kinematic_enabled Enables kinematic body. self_collision Whether to enable or disable self-collisions for the deformable body based on the rest position distances. self_collision_filter_distance Penetration value that needs to get exceeded before contacts for self collision are generated. settling_threshold Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping. sleep_damping Coefficient for the additional damping term if fertex velocity drops below setting threshold. sleep_threshold The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step. solver_position_iteration_count Number of the solver positional iterations per step. vertex_velocity_damping Coefficient for artificial damping on the vertex velocity. simulation_hexahedral_resolution The target resolution for the hexahedral mesh used for simulation. collision_simplification Whether or not to simplify the collision mesh before creating a soft body out of it. collision_simplification_remeshing Whether or not the collision mesh should be remeshed before simplification. collision_simplification_remeshing_resolution The resolution used for remeshing. collision_simplification_target_triangle_count The target triangle count used for the simplification. collision_simplification_force_conforming Whether or not the simplification should force the output mesh to conform to the input mesh. contact_offset Contact offset for the collision shape (in m). rest_offset Rest offset for the collision shape (in m). max_depenetration_velocity Maximum depenetration velocity permitted to be introduced by the solver (in m/s). deformable_enabled : bool | None # Enables deformable body. kinematic_enabled : bool # Enables kinematic body. Defaults to False, which means that the body is not kinematic. Similar to rigid bodies, this allows setting user-driven motion for the deformable body. For more information,
+please refer to the documentation . self_collision : bool | None # Whether to enable or disable self-collisions for the deformable body based on the rest position distances. self_collision_filter_distance : float | None # Penetration value that needs to get exceeded before contacts for self collision are generated. This parameter must be greater than of equal to twice the rest_offset value. This value has an effect only if self_collision is enabled. settling_threshold : float | None # Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping. sleep_damping : float | None # Coefficient for the additional damping term if fertex velocity drops below setting threshold. sleep_threshold : float | None # The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step. solver_position_iteration_count : int | None # Number of the solver positional iterations per step. Range is [1,255] vertex_velocity_damping : float | None # Coefficient for artificial damping on the vertex velocity. This parameter can be used to approximate the effect of air drag on the deformable body. simulation_hexahedral_resolution : int # The target resolution for the hexahedral mesh used for simulation. Defaults to 10. Note This value is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. If you want to provide the simulation mesh
+directly, please set this value to None . collision_simplification : bool # Whether or not to simplify the collision mesh before creating a soft body out of it. Defaults to True. Note This flag is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. Hence, this flag is enabled by default. If you want to provide the simulation mesh points directly, please set this flag to False. collision_simplification_remeshing : bool # Whether or not the collision mesh should be remeshed before simplification. Defaults to True. This parameter is ignored if collision_simplification is False. collision_simplification_remeshing_resolution : int # The resolution used for remeshing. Defaults to 0, which means that a heuristic is used to determine the
+resolution. This parameter is ignored if collision_simplification_remeshing is False. collision_simplification_target_triangle_count : int # The target triangle count used for the simplification. Defaults to 0, which means that a heuristic based on
+the simulation_hexahedral_resolution is used to determine the target count. This parameter is ignored if collision_simplification is False. collision_simplification_force_conforming : bool # Whether or not the simplification should force the output mesh to conform to the input mesh. Defaults to True. The flag indicates that the tretrahedralizer used to generate the collision mesh should produce tetrahedra
+that conform to the triangle mesh. If False, the simplifier uses the output from the tretrahedralizer used. This parameter is ignored if collision_simplification is False. contact_offset : float | None # Contact offset for the collision shape (in m). The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate. rest_offset : float | None # Rest offset for the collision shape (in m). The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap. max_depenetration_velocity : float | None # Maximum depenetration velocity permitted to be introduced by the solver (in m/s). isaaclab.sim.schemas. define_deformable_body_properties ( prim_path : str , cfg : schemas_cfg.DeformableBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Apply the deformable body schema on the input prim and set its properties. See modify_deformable_body_properties() for more details on how the properties are set. Note If the input prim is not a mesh, this function will traverse the prim and find the first mesh
+under it. If no mesh or multiple meshes are found, an error is raised. This is because the deformable
+body schema can only be applied to a single mesh. Parameters : prim_path â The prim path where to apply the deformable body schema. cfg â The configuration for the deformable body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Raises : ValueError â When the prim path is not valid. ValueError â When the prim has no mesh or multiple meshes. isaaclab.sim.schemas. modify_deformable_body_properties ( prim_path : str , cfg : schemas_cfg.DeformableBodyPropertiesCfg , stage : Usd.Stage | None = None ) [source] # Modify PhysX parameters for a deformable body prim. A deformable body is a single body that can be simulated by PhysX. Unlike rigid bodies, deformable bodies
+support relative motion of the nodes in the mesh. Consequently, they can be used to simulate deformations
+under applied forces. PhysX soft body simulation employs Finite Element Analysis (FEA) to simulate the deformations of the mesh.
+It uses two tetrahedral meshes to represent the deformable body: Simulation mesh : This mesh is used for the simulation and is the one that is deformed by the solver. Collision mesh : This mesh only needs to match the surface of the simulation mesh and is used for
+collision detection. For most applications, we assume that the above two meshes are computed from the ârender meshâ of the deformable
+body. The render mesh is the mesh that is visible in the scene and is used for rendering purposes. It is composed
+of triangles and is the one that is used to compute the above meshes based on PhysX cookings. The schema comprises of attributes that belong to the PhysxDeformableBodyAPI . schemas containing the PhysX
+parameters for the deformable body. Caution The deformable body schema is still under development by the Omniverse team. The current implementation
+works with the PhysX schemas shipped with Isaac Sim 4.0.0 onwards. It may change in future releases. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the deformable body. cfg â The configuration for the deformable body. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise.
+- [4] [merged] isaaclab.sim.spawners [rag_isaaclab] (type=api, rel=0.6080141663551331)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.spawners.html#physical-materials
+  Content:
+Configuration parameters for creating a physics material.
+Physics material are PhysX schemas that can be applied to a USD material prim to define the
+physical properties related to the material. For example, the friction coefficient, restitution
+coefficient, etc. For more information on physics material, please refer to the PhysX documentation .
+Create material with rigid-body physics properties.
+Rigid body materials are used to define the physical properties to meshes of a rigid body. These
+include the friction, restitution, and their respective combination modes. For more information on
+rigid body material, please refer to the documentation on PxMaterial .
+Note This function is decorated with clone() that resolves prim path into list of paths
+if the input prim path is a regex pattern. This is done to support spawning multiple assets
+from a single and cloning the USD prim at the given path expression.
+Note
+This function is decorated with clone() that resolves prim path into list of paths
+if the input prim path is a regex pattern. This is done to support spawning multiple assets
+from a single and cloning the USD prim at the given path expression.
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+cfg â The configuration for the physics material.
+cfg â The configuration for the physics material.
+The spawned rigid body material prim.
+ValueError â When a prim already exists at the specified prim path and is not a material.
+Physics material parameters for rigid bodies.
+See spawn_rigid_body_material() for more information.
+Attributes:
+static_friction The static friction coefficient. dynamic_friction The dynamic friction coefficient. restitution The restitution coefficient. friction_combine_mode Determines the way friction will be combined during collisions. restitution_combine_mode Determines the way restitution coefficient will be combined during collisions. compliant_contact_stiffness Spring stiffness for a compliant contact model using implicit springs. compliant_contact_damping Damping coefficient for a compliant contact model using implicit springs.
+static_friction
+The static friction coefficient.
+dynamic_friction
+The dynamic friction coefficient.
+restitution
+The restitution coefficient.
+friction_combine_mode
+Determines the way friction will be combined during collisions.
+restitution_combine_mode
+Determines the way restitution coefficient will be combined during collisions.
+compliant_contact_stiffness
+Spring stiffness for a compliant contact model using implicit springs.
+compliant_contact_damping
+Damping coefficient for a compliant contact model using implicit springs.
+The static friction coefficient. Defaults to 0.5.
+The dynamic friction coefficient. Defaults to 0.5.
+The restitution coefficient. Defaults to 0.0.
+Determines the way friction will be combined during collisions. Defaults to âaverageâ .
+Attention When two physics materials with different combine modes collide, the combine mode with the higher
+priority will be used. The priority order is provided here .
+Attention
+When two physics materials with different combine modes collide, the combine mode with the higher
+priority will be used. The priority order is provided here .
+Determines the way restitution coefficient will be combined during collisions. Defaults to âaverageâ .
+Attention When two physics materials with different combine modes collide, the combine mode with the higher
+priority will be used. The priority order is provided here .
+Attention
+When two physics materials with different combine modes collide, the combine mode with the higher
+priority will be used. The priority order is provided here .
+Spring stiffness for a compliant contact model using implicit springs. Defaults to 0.0.
+A higher stiffness results in behavior closer to a rigid contact. The compliant contact model is only enabled
+if the stiffness is larger than 0.
+Damping coefficient for a compliant contact model using implicit springs. Defaults to 0.0.
+Irrelevant if compliant contacts are disabled when compliant_contact_stiffness is set to zero and
+rigid contacts are active.
+Create material with deformable-body physics properties.
+Deformable body materials are used to define the physical properties to meshes of a deformable body. These
+include the friction and deformable body properties. For more information on deformable body material,
+please refer to the documentation on PxFEMSoftBodyMaterial .
+Note This function is decorated with clone() that resolves prim path into list of paths
+if the input prim path is a regex pattern. This is done to support spawning multiple assets
+from a single and cloning the USD prim at the given path expression.
+Note
+This function is decorated with clone() that resolves prim path into list of paths
+if the input prim path is a regex pattern. This is done to support spawning multiple assets
+from a single and cloning the USD prim at the given path expression.
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+prim_path â The prim path or pattern to spawn the asset at. If the prim path is a regex pattern,
+then the asset is spawned at all the matching prim paths.
+cfg â The configuration for the physics material.
+cfg â The configuration for the physics material.
+The spawned deformable body material prim.
+ValueError â When a prim already exists at the specified prim path and is not a material.
+Physics material parameters for deformable bodies.
+See spawn_deformable_body_material() for more information.
+Attributes:
+density The material density. dynamic_friction The dynamic friction. youngs_modulus The Young's modulus, which defines the body's stiffness. poissons_ratio The Poisson's ratio which defines the body's volume preservation. elasticity_damping The elasticity damping for the deformable material. damping_scale The damping scale for the deformable material.
+density
+The material density.
+dynamic_friction
+The dynamic friction.
+youngs_modulus
+The Young's modulus, which defines the body's stiffness.
+poissons_ratio
+The Poisson's ratio which defines the body's volume preservation.
+elasticity_damping
+The elasticity damping for the deformable material.
+damping_scale
+The damping scale for the deformable material.
+The material density. Defaults to None, in which case the simulation decides the default density.
+The dynamic friction. Defaults to 0.25.
+The Youngâs modulus, which defines the bodyâs stiffness. Defaults to 50000000.0.
+The Youngâs modulus is a measure of the materialâs ability to deform under stress. It is measured in Pascals (Pa).
+The Poissonâs ratio which defines the bodyâs volume preservation. Defaults to 0.45.
+The Poissonâs ratio is a measure of the materialâs ability to expand in the lateral direction when compressed
+in the axial direction. It is a dimensionless number between 0 and 0.5. Using a value of 0.5 will make the
+material incompressible.
+The elasticity damping for the deformable material. Defaults to 0.005.
+The damping scale for the deformable material. Defaults to 1.0.
+A scale of 1 corresponds to default damping. A value of 0 will only apply damping to certain motions leading
+to special effects that look similar to water filled soft bodies.
+Wrappers # Sub-module for wrapping spawner configurations. Unlike the other spawner modules, this module provides a way to wrap multiple spawner configurations
+into a single configuration. This is useful when the user wants to spawn multiple assets based on
+different configurations. Classes MultiAssetSpawnerCfg Configuration parameters for loading multiple assets from their individual configurations. MultiUsdFileCfg Configuration parameters for loading multiple USD files. isaaclab.sim.spawners.wrappers. spawn_multi_asset ( prim_path : str , cfg : wrappers_cfg.MultiAssetSpawnerCfg , translation : tuple [ float , float , float ] | None = None , orientation : tuple [ float , float , float , float ] | None = None , clone_in_fabric : bool = False , replicate_physics : bool = False ) → Usd.Prim [source] # Spawn multiple assets based on the provided configurations. This function spawns multiple assets based on the provided configurations. The assets are spawned
+in the order they are provided in the list. If the random_choice parameter is
+set to True, a random asset configuration is selected for each spawn. Parameters : prim_path â The prim path to spawn the assets. cfg â The configuration for spawning the assets. translation â The translation of the spawned assets. Default is None. orientation â The orientation of the spawned assets in (w, x, y, z) order. Default is None. clone_in_fabric â Whether to clone in fabric. Default is False. replicate_physics â Whether to replicate physics. Default is False. Returns : The created prim at the first prim path. class isaaclab.sim.spawners.wrappers. MultiAssetSpawnerCfg [source] # Configuration parameters for loading multiple assets from their individual configurations. Specifying values for any properties at the configuration level will override the settings of
+individual assetsâ configuration. For instance if the attribute MultiAssetSpawnerCfg.mass_props is specified, its value will overwrite the values of the
+mass properties in each configuration inside assets_cfg (wherever applicable).
+This is done to simplify configuring similar properties globally. By default, all properties are set to None. The following is an exception to the above: visible : This parameter is ignored. Its value for the individual assets is used. semantic_tags : If specified, it will be appended to each individual assetâs semantic tags. Attributes: assets_cfg List of asset configurations to spawn. random_choice Whether to randomly select an asset configuration. visible Whether the spawned asset should be visible. semantic_tags List of semantic tags to add to the spawned asset. copy_from_source Whether to copy the asset from the source prim or inherit it. mass_props Mass properties. deformable_props Deformable body properties. rigid_props Rigid body properties. collision_props Properties to apply to all collision meshes. activate_contact_sensors Activate contact reporting on all rigid bodies. assets_cfg : list [ isaaclab.sim.spawners.spawner_cfg.SpawnerCfg ] # List of asset configurations to spawn. random_choice : bool # Whether to randomly select an asset configuration. Default is True. If False, the asset configurations are spawned in the order they are provided in the list.
+If True, a random asset configuration is selected for each spawn. visible : bool # Whether the spawned asset should be visible. Defaults to True. semantic_tags : list [ tuple [ str , str ] ] | None # List of semantic tags to add to the spawned asset. Defaults to None,
+which means no semantic tags will be added. The semantic tags follow the Replicator Semantic tagging system. Each tag is a tuple of the
+form (type, data) , where type is the type of the tag and data is the semantic label
+associated with the tag. For example, to annotate a spawned asset in the class avocado, the semantic
+tag would be [("class", "avocado")] . You can specify multiple semantic tags by passing in a list of tags. For example, to annotate a
+spawned asset in the class avocado and the color green, the semantic tags would be [("class", "avocado"), ("color", "green")] . See also For more information on the semantics filter, see the documentation for the semantics schema editor . copy_from_source : bool # Whether to copy the asset from the source prim or inherit it. Defaults to True. This parameter is only used when cloning prims. If False, then the asset will be inherited from
+the source prim, i.e. all USD changes to the source prim will be reflected in the cloned prims. mass_props : schemas.MassPropertiesCfg | None # Mass properties. deformable_props : schemas.DeformableBodyPropertiesCfg | None # Deformable body properties. rigid_props : schemas.RigidBodyPropertiesCfg | None # Rigid body properties. For making a rigid object static, set the schemas.RigidBodyPropertiesCfg.kinematic_enabled as True. This will make the object static and will not be affected by gravity or other forces. collision_props : schemas.CollisionPropertiesCfg | None # Properties to apply to all collision meshes. activate_contact_sensors : bool # Activate contact reporting on all rigid bodies. Defaults to False. This adds the PhysxContactReporter API to all the rigid bodies in the given prim path and its children. isaaclab.sim.spawners.wrappers. spawn_multi_usd_file ( prim_path : str , cfg : wrappers_cfg.MultiUsdFileCfg , translation : tuple [ float , float , float ] | None = None , orientation : tuple [ float , float , float , float ] | None = None , clone_in_fabric : bool = False , replicate_physics : bool = False ) → Usd.Prim [source] # Spawn multiple USD files based on the provided configurations. This function creates configuration instances corresponding the individual USD files and
+calls the spawn_multi_asset() method to spawn them into the scene. Parameters : prim_path â The prim path to spawn the assets. cfg â The configuration for spawning the assets. translation â The translation of the spawned assets. Default is None. orientation â The orientation of the spawned assets in (w, x, y, z) order. Default is None. clone_in_fabric â Whether to clone in fabric. Default is False. replicate_physics â Whether to replicate physics. Default is False. Returns : The created prim at the first prim path. class isaaclab.sim.spawners.wrappers. MultiUsdFileCfg [source] # Configuration parameters for loading multiple USD files. Specifying values for any properties at the configuration level is applied to all the assets
+imported from their USD files. Tip It is recommended that all the USD based assets follow a similar prim-hierarchy. Attributes: visible Whether the spawned asset should be visible. semantic_tags List of semantic tags to add to the spawned asset. copy_from_source Whether to copy the asset from the source prim or inherit it. mass_props Mass properties. deformable_props Deformable body properties. rigid_props Rigid body properties. collision_props Properties to apply to all collision meshes. activate_contact_sensors Activate contact reporting on all rigid bodies. scale Scale of the asset. articulation_props Properties to apply to the articulation root. fixed_tendons_props Properties to apply to the fixed tendons (if any). spatial_tendons_props Properties to apply to the spatial tendons (if any). joint_drive_props Properties to apply to a joint. visual_material_path Path to the visual material to use for the prim. visual_material Visual material properties to override the visual material properties in the URDF file. variants Variants to select from in the input USD file. usd_path Path or a list of paths to the USD files to spawn asset from. random_choice Whether to randomly select an asset configuration. visible : bool # Whether the spawned asset should be visible. Defaults to True. semantic_tags : list [ tuple [ str , str ] ] | None # List of semantic tags to add to the spawned asset. Defaults to None,
+which means no semantic tags will be added. The semantic tags follow the Replicator Semantic tagging system. Each tag is a tuple of the
+form (type, data) , where type is the type of the tag and data is the semantic label
+associated with the tag. For example, to annotate a spawned asset in the class avocado, the semantic
+tag would be [("class", "avocado")] . You can specify multiple semantic tags by passing in a list of tags. For example, to annotate a
+spawned asset in the class avocado and the color green, the semantic tags would be [("class", "avocado"), ("color", "green")] . See also For more information on the semantics filter, see the documentation for the semantics schema editor . copy_from_source : bool # Whether to copy the asset from the source prim or inherit it. Defaults to True. This parameter is only used when cloning prims. If False, then the asset will be inherited from
+the source prim, i.e. all USD changes to the source prim will be reflected in the cloned prims. mass_props : schemas.MassPropertiesCfg | None # Mass properties. deformable_props : schemas.DeformableBodyPropertiesCfg | None # Deformable body properties. rigid_props : schemas.RigidBodyPropertiesCfg | None # Rigid body properties. For making a rigid object static, set the schemas.RigidBodyPropertiesCfg.kinematic_enabled as True. This will make the object static and will not be affected by gravity or other forces. collision_props : schemas.CollisionPropertiesCfg | None # Properties to apply to all collision meshes. activate_contact_sensors : bool # Activate contact reporting on all rigid bodies. Defaults to False. This adds the PhysxContactReporter API to all the rigid bodies in the given prim path and its children. scale : tuple [ float , float , float ] | None # Scale of the asset. Defaults to None, in which case the scale is not modified. articulation_props : schemas.ArticulationRootPropertiesCfg | None # Properties to apply to the articulation root. fixed_tendons_props : schemas.FixedTendonsPropertiesCfg | None # Properties to apply to the fixed tendons (if any). spatial_tendons_props : schemas.SpatialTendonsPropertiesCfg | None # Properties to apply to the spatial tendons (if any). joint_drive_props : schemas.JointDrivePropertiesCfg | None # Properties to apply to a joint. Note The joint drive properties set the USD attributes of all the joint drives in the asset.
+We recommend using this attribute sparingly and only when necessary. Instead, please use the actuators parameter to set the joint drive properties
+for specific joints in an articulation. visual_material_path : str # Path to the visual material to use for the prim. Defaults to âmaterialâ. If the path is relative, then it will be relative to the primâs path.
+This parameter is ignored if visual_material is not None. visual_material : materials.VisualMaterialCfg | None # Visual material properties to override the visual material properties in the URDF file. Note If None, then no visual material will be added. variants : object | dict [ str , str ] | None # Variants to select from in the input USD file. Defaults to None, in which case no variants are applied. This can either be a configclass object, in which case each attribute is used as a variant set name and its specified value,
+or a dictionary mapping between the two. Please check the select_usd_variants() function
+for more information. usd_path : str | list [ str ] # Path or a list of paths to the USD files to spawn asset from. random_choice : bool # Whether to randomly select an asset configuration. Default is True. If False, the asset configurations are spawned in the order they are provided in the list.
+If True, a random asset configuration is selected for each spawn.
+- [5] [merged] isaaclab.sim.schemas [rag_isaaclab] (type=api, rel=0.6073396801948547)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.schemas.html#deformable-body
+  Content:
+Properties to apply to a deformable body.
+A deformable body is a body that can deform under forces. The configuration allows users to specify
+the properties of the deformable body, such as the solver iteration counts, damping, and self-collision.
+An FEM-based deformable body is created by providing a collision mesh and simulation mesh. The collision mesh
+is used for collision detection and the simulation mesh is used for simulation. The collision mesh is usually
+a simplified version of the simulation mesh.
+Based on the above, the PhysX team provides APIs to either set the simulation and collision mesh directly
+(by specifying the points) or to simplify the collision mesh based on the simulation mesh. The simplification
+process involves remeshing the collision mesh and simplifying it based on the target triangle count.
+Since specifying the collision mesh points directly is not a common use case, we only expose the parameters
+to simplify the collision mesh based on the simulation mesh. If you want to provide the collision mesh points,
+please open an issue on the repository and we can add support for it.
+See modify_deformable_body_properties() for more information.
+Note If the values are None , they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is.
+Note
+If the values are None , they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is.
+Attributes:
+deformable_enabled Enables deformable body. kinematic_enabled Enables kinematic body. self_collision Whether to enable or disable self-collisions for the deformable body based on the rest position distances. self_collision_filter_distance Penetration value that needs to get exceeded before contacts for self collision are generated. settling_threshold Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping. sleep_damping Coefficient for the additional damping term if fertex velocity drops below setting threshold. sleep_threshold The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step. solver_position_iteration_count Number of the solver positional iterations per step. vertex_velocity_damping Coefficient for artificial damping on the vertex velocity. simulation_hexahedral_resolution The target resolution for the hexahedral mesh used for simulation. collision_simplification Whether or not to simplify the collision mesh before creating a soft body out of it. collision_simplification_remeshing Whether or not the collision mesh should be remeshed before simplification. collision_simplification_remeshing_resolution The resolution used for remeshing. collision_simplification_target_triangle_count The target triangle count used for the simplification. collision_simplification_force_conforming Whether or not the simplification should force the output mesh to conform to the input mesh. contact_offset Contact offset for the collision shape (in m). rest_offset Rest offset for the collision shape (in m). max_depenetration_velocity Maximum depenetration velocity permitted to be introduced by the solver (in m/s).
+deformable_enabled
+Enables deformable body.
+kinematic_enabled
+Enables kinematic body.
+self_collision
+Whether to enable or disable self-collisions for the deformable body based on the rest position distances.
+self_collision_filter_distance
+Penetration value that needs to get exceeded before contacts for self collision are generated.
+settling_threshold
+Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping.
+sleep_damping
+Coefficient for the additional damping term if fertex velocity drops below setting threshold.
+sleep_threshold
+The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step.
+solver_position_iteration_count
+Number of the solver positional iterations per step.
+vertex_velocity_damping
+Coefficient for artificial damping on the vertex velocity.
+simulation_hexahedral_resolution
+The target resolution for the hexahedral mesh used for simulation.
+collision_simplification
+Whether or not to simplify the collision mesh before creating a soft body out of it.
+collision_simplification_remeshing
+Whether or not the collision mesh should be remeshed before simplification.
+collision_simplification_remeshing_resolution
+The resolution used for remeshing.
+collision_simplification_target_triangle_count
+The target triangle count used for the simplification.
+collision_simplification_force_conforming
+Whether or not the simplification should force the output mesh to conform to the input mesh.
+contact_offset
+Contact offset for the collision shape (in m).
+rest_offset
+Rest offset for the collision shape (in m).
+max_depenetration_velocity
+Maximum depenetration velocity permitted to be introduced by the solver (in m/s).
+Enables deformable body.
+Enables kinematic body. Defaults to False, which means that the body is not kinematic.
+Similar to rigid bodies, this allows setting user-driven motion for the deformable body. For more information,
+please refer to the documentation .
+Whether to enable or disable self-collisions for the deformable body based on the rest position distances.
+Penetration value that needs to get exceeded before contacts for self collision are generated.
+This parameter must be greater than of equal to twice the rest_offset value.
+This value has an effect only if self_collision is enabled.
+Threshold vertex velocity (in m/s) under which sleep damping is applied in addition to velocity damping.
+Coefficient for the additional damping term if fertex velocity drops below setting threshold.
+The velocity threshold (in m/s) under which the vertex becomes a candidate for sleeping in the next step.
+Number of the solver positional iterations per step. Range is [1,255]
+Coefficient for artificial damping on the vertex velocity.
+This parameter can be used to approximate the effect of air drag on the deformable body.
+The target resolution for the hexahedral mesh used for simulation. Defaults to 10.
+Note This value is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. If you want to provide the simulation mesh
+directly, please set this value to None .
+Note
+This value is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. If you want to provide the simulation mesh
+directly, please set this value to None .
+Whether or not to simplify the collision mesh before creating a soft body out of it. Defaults to True.
+Note This flag is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. Hence, this flag is enabled by default. If you want to provide the simulation mesh points directly, please set this flag to False.
+Note
+This flag is ignored if the user provides the simulation mesh points directly. However, we assume that
+most users will not provide the simulation mesh points directly. Hence, this flag is enabled by default.
+If you want to provide the simulation mesh points directly, please set this flag to False.
+Whether or not the collision mesh should be remeshed before simplification. Defaults to True.
+This parameter is ignored if collision_simplification is False.
+The resolution used for remeshing. Defaults to 0, which means that a heuristic is used to determine the
+resolution.
+This parameter is ignored if collision_simplification_remeshing is False.
+The target triangle count used for the simplification. Defaults to 0, which means that a heuristic based on
+the simulation_hexahedral_resolution is used to determine the target count.
+This parameter is ignored if collision_simplification is False.
+Whether or not the simplification should force the output mesh to conform to the input mesh. Defaults to True.
+The flag indicates that the tretrahedralizer used to generate the collision mesh should produce tetrahedra
+that conform to the triangle mesh. If False, the simplifier uses the output from the tretrahedralizer used.
+This parameter is ignored if collision_simplification is False.
+Contact offset for the collision shape (in m).
+The collision detector generates contact points as soon as two shapes get closer than the sum of their
+contact offsets. This quantity should be non-negative which means that contact generation can potentially start
+before the shapes actually penetrate.
+Rest offset for the collision shape (in m).
+The rest offset quantifies how close a shape gets to others at rest, At rest, the distance between two
+vertically stacked objects is the sum of their rest offsets. If a pair of shapes have a positive rest
+offset, the shapes will be separated at rest by an air gap.
+Maximum depenetration velocity permitted to be introduced by the solver (in m/s).
+Apply the deformable body schema on the input prim and set its properties.
+See modify_deformable_body_properties() for more details on how the properties are set.
+Note If the input prim is not a mesh, this function will traverse the prim and find the first mesh
+under it. If no mesh or multiple meshes are found, an error is raised. This is because the deformable
+body schema can only be applied to a single mesh.
+Note
+If the input prim is not a mesh, this function will traverse the prim and find the first mesh
+under it. If no mesh or multiple meshes are found, an error is raised. This is because the deformable
+body schema can only be applied to a single mesh.
+prim_path â The prim path where to apply the deformable body schema.
+prim_path â The prim path where to apply the deformable body schema.
+cfg â The configuration for the deformable body.
+cfg â The configuration for the deformable body.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+ValueError â When the prim path is not valid.
+ValueError â When the prim path is not valid.
+ValueError â When the prim has no mesh or multiple meshes.
+ValueError â When the prim has no mesh or multiple meshes.
+Modify PhysX parameters for a deformable body prim.
+A deformable body is a single body that can be simulated by PhysX. Unlike rigid bodies, deformable bodies
+support relative motion of the nodes in the mesh. Consequently, they can be used to simulate deformations
+under applied forces.
+PhysX soft body simulation employs Finite Element Analysis (FEA) to simulate the deformations of the mesh.
+It uses two tetrahedral meshes to represent the deformable body:
+Simulation mesh : This mesh is used for the simulation and is the one that is deformed by the solver.
+Simulation mesh : This mesh is used for the simulation and is the one that is deformed by the solver.
+Collision mesh : This mesh only needs to match the surface of the simulation mesh and is used for
+collision detection.
+Collision mesh : This mesh only needs to match the surface of the simulation mesh and is used for
+collision detection.
+For most applications, we assume that the above two meshes are computed from the ârender meshâ of the deformable
+body. The render mesh is the mesh that is visible in the scene and is used for rendering purposes. It is composed
+of triangles and is the one that is used to compute the above meshes based on PhysX cookings.
+The schema comprises of attributes that belong to the PhysxDeformableBodyAPI . schemas containing the PhysX
+parameters for the deformable body.
+Caution The deformable body schema is still under development by the Omniverse team. The current implementation
+works with the PhysX schemas shipped with Isaac Sim 4.0.0 onwards. It may change in future releases.
+Caution
+The deformable body schema is still under development by the Omniverse team. The current implementation
+works with the PhysX schemas shipped with Isaac Sim 4.0.0 onwards. It may change in future releases.
+Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path.
+Note
+This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path.
+prim_path â The prim path to the deformable body.
+prim_path â The prim path to the deformable body.
+cfg â The configuration for the deformable body.
+cfg â The configuration for the deformable body.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+True if the properties were successfully set, False otherwise.
+previous isaaclab.sim.converters next isaaclab.sim.spawners
+previous isaaclab.sim.converters
+previous
+isaaclab.sim.converters
+next isaaclab.sim.spawners
+next
+isaaclab.sim.spawners
+Contents Articulation Root ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link define_articulation_root_properties() modify_articulation_root_properties() Rigid Body RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold define_rigid_body_properties() modify_rigid_body_properties() activate_contact_sensors() Collision CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius define_collision_properties() modify_collision_properties() Mass MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density define_mass_properties() modify_mass_properties() Joint Drive JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping modify_joint_drive_properties() Fixed Tendon FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length modify_fixed_tendon_properties() Deformable Body DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity define_deformable_body_properties() modify_deformable_body_properties()
+Contents Articulation Root ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link define_articulation_root_properties() modify_articulation_root_properties() Rigid Body RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold define_rigid_body_properties() modify_rigid_body_properties() activate_contact_sensors() Collision CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius define_collision_properties() modify_collision_properties() Mass MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density define_mass_properties() modify_mass_properties() Joint Drive JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping modify_joint_drive_properties() Fixed Tendon FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length modify_fixed_tendon_properties() Deformable Body DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity define_deformable_body_properties() modify_deformable_body_properties()
+Contents Articulation Root ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link define_articulation_root_properties() modify_articulation_root_properties() Rigid Body RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold define_rigid_body_properties() modify_rigid_body_properties() activate_contact_sensors() Collision CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius define_collision_properties() modify_collision_properties() Mass MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density define_mass_properties() modify_mass_properties() Joint Drive JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping modify_joint_drive_properties() Fixed Tendon FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length modify_fixed_tendon_properties() Deformable Body DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity define_deformable_body_properties() modify_deformable_body_properties()
+Contents
+Articulation Root ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link define_articulation_root_properties() modify_articulation_root_properties()
+ArticulationRootPropertiesCfg ArticulationRootPropertiesCfg.articulation_enabled ArticulationRootPropertiesCfg.enabled_self_collisions ArticulationRootPropertiesCfg.solver_position_iteration_count ArticulationRootPropertiesCfg.solver_velocity_iteration_count ArticulationRootPropertiesCfg.sleep_threshold ArticulationRootPropertiesCfg.stabilization_threshold ArticulationRootPropertiesCfg.fix_root_link
+ArticulationRootPropertiesCfg.articulation_enabled
+ArticulationRootPropertiesCfg.enabled_self_collisions
+ArticulationRootPropertiesCfg.solver_position_iteration_count
+ArticulationRootPropertiesCfg.solver_velocity_iteration_count
+ArticulationRootPropertiesCfg.sleep_threshold
+ArticulationRootPropertiesCfg.stabilization_threshold
+ArticulationRootPropertiesCfg.fix_root_link
+define_articulation_root_properties()
+modify_articulation_root_properties()
+Rigid Body RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold define_rigid_body_properties() modify_rigid_body_properties() activate_contact_sensors()
+RigidBodyPropertiesCfg RigidBodyPropertiesCfg.rigid_body_enabled RigidBodyPropertiesCfg.kinematic_enabled RigidBodyPropertiesCfg.disable_gravity RigidBodyPropertiesCfg.linear_damping RigidBodyPropertiesCfg.angular_damping RigidBodyPropertiesCfg.max_linear_velocity RigidBodyPropertiesCfg.max_angular_velocity RigidBodyPropertiesCfg.max_depenetration_velocity RigidBodyPropertiesCfg.max_contact_impulse RigidBodyPropertiesCfg.enable_gyroscopic_forces RigidBodyPropertiesCfg.retain_accelerations RigidBodyPropertiesCfg.solver_position_iteration_count RigidBodyPropertiesCfg.solver_velocity_iteration_count RigidBodyPropertiesCfg.sleep_threshold RigidBodyPropertiesCfg.stabilization_threshold
+RigidBodyPropertiesCfg.rigid_body_enabled
+RigidBodyPropertiesCfg.kinematic_enabled
+RigidBodyPropertiesCfg.disable_gravity
+RigidBodyPropertiesCfg.linear_damping
+RigidBodyPropertiesCfg.angular_damping
+RigidBodyPropertiesCfg.max_linear_velocity
+RigidBodyPropertiesCfg.max_angular_velocity
+RigidBodyPropertiesCfg.max_depenetration_velocity
+RigidBodyPropertiesCfg.max_contact_impulse
+RigidBodyPropertiesCfg.enable_gyroscopic_forces
+RigidBodyPropertiesCfg.retain_accelerations
+RigidBodyPropertiesCfg.solver_position_iteration_count
+RigidBodyPropertiesCfg.solver_velocity_iteration_count
+RigidBodyPropertiesCfg.sleep_threshold
+RigidBodyPropertiesCfg.stabilization_threshold
+define_rigid_body_properties()
+modify_rigid_body_properties()
+activate_contact_sensors()
+Collision CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius define_collision_properties() modify_collision_properties()
+CollisionPropertiesCfg CollisionPropertiesCfg.collision_enabled CollisionPropertiesCfg.contact_offset CollisionPropertiesCfg.rest_offset CollisionPropertiesCfg.torsional_patch_radius CollisionPropertiesCfg.min_torsional_patch_radius
+CollisionPropertiesCfg.collision_enabled
+CollisionPropertiesCfg.contact_offset
+CollisionPropertiesCfg.rest_offset
+CollisionPropertiesCfg.torsional_patch_radius
+CollisionPropertiesCfg.min_torsional_patch_radius
+define_collision_properties()
+modify_collision_properties()
+Mass MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density define_mass_properties() modify_mass_properties()
+MassPropertiesCfg MassPropertiesCfg.mass MassPropertiesCfg.density
+MassPropertiesCfg.mass
+MassPropertiesCfg.density
+define_mass_properties()
+modify_mass_properties()
+Joint Drive JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping modify_joint_drive_properties()
+JointDrivePropertiesCfg JointDrivePropertiesCfg.drive_type JointDrivePropertiesCfg.max_effort JointDrivePropertiesCfg.max_velocity JointDrivePropertiesCfg.stiffness JointDrivePropertiesCfg.damping
+JointDrivePropertiesCfg.drive_type
+JointDrivePropertiesCfg.max_effort
+JointDrivePropertiesCfg.max_velocity
+JointDrivePropertiesCfg.stiffness
+JointDrivePropertiesCfg.damping
+modify_joint_drive_properties()
+Fixed Tendon FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length modify_fixed_tendon_properties()
+FixedTendonPropertiesCfg FixedTendonPropertiesCfg.tendon_enabled FixedTendonPropertiesCfg.stiffness FixedTendonPropertiesCfg.damping FixedTendonPropertiesCfg.limit_stiffness FixedTendonPropertiesCfg.offset FixedTendonPropertiesCfg.rest_length
+FixedTendonPropertiesCfg.tendon_enabled
+FixedTendonPropertiesCfg.stiffness
+FixedTendonPropertiesCfg.damping
+FixedTendonPropertiesCfg.limit_stiffness
+FixedTendonPropertiesCfg.offset
+FixedTendonPropertiesCfg.rest_length
+modify_fixed_tendon_properties()
+Deformable Body DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity define_deformable_body_properties() modify_deformable_body_properties()
+DeformableBodyPropertiesCfg DeformableBodyPropertiesCfg.deformable_enabled DeformableBodyPropertiesCfg.kinematic_enabled DeformableBodyPropertiesCfg.self_collision DeformableBodyPropertiesCfg.self_collision_filter_distance DeformableBodyPropertiesCfg.settling_threshold DeformableBodyPropertiesCfg.sleep_damping DeformableBodyPropertiesCfg.sleep_threshold DeformableBodyPropertiesCfg.solver_position_iteration_count DeformableBodyPropertiesCfg.vertex_velocity_damping DeformableBodyPropertiesCfg.simulation_hexahedral_resolution DeformableBodyPropertiesCfg.collision_simplification DeformableBodyPropertiesCfg.collision_simplification_remeshing DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count DeformableBodyPropertiesCfg.collision_simplification_force_conforming DeformableBodyPropertiesCfg.contact_offset DeformableBodyPropertiesCfg.rest_offset DeformableBodyPropertiesCfg.max_depenetration_velocity
+DeformableBodyPropertiesCfg.deformable_enabled
+DeformableBodyPropertiesCfg.kinematic_enabled
+DeformableBodyPropertiesCfg.self_collision
+DeformableBodyPropertiesCfg.self_collision_filter_distance
+DeformableBodyPropertiesCfg.settling_threshold
+DeformableBodyPropertiesCfg.sleep_damping
+DeformableBodyPropertiesCfg.sleep_threshold
+DeformableBodyPropertiesCfg.solver_position_iteration_count
+DeformableBodyPropertiesCfg.vertex_velocity_damping
+DeformableBodyPropertiesCfg.simulation_hexahedral_resolution
+DeformableBodyPropertiesCfg.collision_simplification
+DeformableBodyPropertiesCfg.collision_simplification_remeshing
+DeformableBodyPropertiesCfg.collision_simplification_remeshing_resolution
+DeformableBodyPropertiesCfg.collision_simplification_target_triangle_count
+DeformableBodyPropertiesCfg.collision_simplification_force_conforming
+DeformableBodyPropertiesCfg.contact_offset
+DeformableBodyPropertiesCfg.rest_offset
+DeformableBodyPropertiesCfg.max_depenetration_velocity
+define_deformable_body_properties()
+modify_deformable_body_properties()
+By The Isaac Lab Project Developers. Â© Copyright 2022-2025, The Isaac Lab Project Developers.. Last updated on Oct 24, 2025.
+By The Isaac Lab Project Developers.
+By The Isaac Lab Project Developers.
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Last updated on Oct 24, 2025.
+Last updated on Oct 24, 2025.
+- [6] [merged] Tutorial Intro Assemble Robot [rag_isaacsim] (type=tutorial, rel=0.7133772373199463)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html#tutorial_intro_assemble_robot.html#adding-contact-and-friction-parameters
+  Content:
+For modifying frictional properties, you must create a different physics material and then assign it to the desired object.
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Go to the Menu Bar and click Create > Physics > Physics Material .
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+Tune the parameters such as friction coefficients and restitution in its property tab.
+To apply the assigned physics material to an object:
+Select the object in the stage tree.
+Select the object in the stage tree.
+Find the menu item Materials on Selected Model in the Property tab.
+Find the menu item Materials on Selected Model in the Property tab.
+Select the desired material in the drop-down menu.
+Select the desired material in the drop-down menu.
+Material Properties # The objects may reflect the color of the spotlight added earlier, but it doesnât actually have any colors assigned. You can confirm this by turning off the spotlight. To change the color of the object, create a different material and then assign it to the objects, just like with the physics materials.
+For example, create two different materials, one for the body of the car and one for the wheels. Click Create > Materials > OmniPBR twice. Right-click on the newly added materials on the stage tree and rename them to body and wheel . Assign the corresponding rigid bodies to the newly created materials by going to the Materials on selected models item in its Property tab, and select the matching material from the dropdown. Change the property of the new materials. Select one of them on the stage tree, change its base color in Material and Shader/Albedo and play with its reflectivity roughness and whatever else you find interesting. Verify that you see the color of the corresponding parts on the car change accordingly.
+- [7] [merged] Simulation Fundamentals [rag_isaacsim] (type=reference, rel=0.6272927522659302)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html#simulation_fundamentals.html#contacts-and-friction
+  Content:
+Besides making sure that object do not interpenetrate, collisions can transfer or dissipate energy as modeled by restitution and friction.
+The parameters for the contact model are available in Physics materials. To create a Physics material:
+Go to Create > Physics > Physics Material .
+Go to Create > Physics > Physics Material .
+Select Rigid Body Material.
+Select Rigid Body Material.
+Physics materials are typically assigned to Collider Geometry but behave analogous to USD render materials otherwise; see Physics Materials for a full explanation of USD material resolution logic. For example, you may assign different materials to different collision geometry of a rigid body, or you may assign a material to the rigid body prim and configure it to override any materials set on the collider children.
+To assign a physics material:
+Select the collider prim.
+Select the collider prim.
+Scroll to the Collider settings.
+Scroll to the Collider settings.
+In Physics Materials on Selected Models, select the desired material. The list only allows picking materials that have physics properties.
+In Physics Materials on Selected Models, select the desired material. The list only allows picking materials that have physics properties.
+Note that you may also add a physics material to a render material with âAddâ > Physics > Rigid Body Material and assign the material in the render material section; the physics properties will be picked up.
+Compliant Contacts # You may configure the rigid material to produce compliant (i.e. spring-damper) contact dynamics in the Advanced tab. This may be useful for approximating deformable bodies with rigid bodies.
+- [8] [merged] Tutorial Intro Assemble Robot [rag_isaacsim] (type=tutorial, rel=0.6248498558998108)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 2: Assemble a Simple Robot
+Tutorial 2: Assemble a Simple Robot # This tutorial guides you through the basic GUI functions that add objects to the stage. It also introduces inspecting and modifying their physics and material properties. Learning Objectives # This tutorial covers how to: Add and manipulate basic shapes Enable physics properties in objects Examine collision properties Edit physics properties such as friction Edit material properties such as color and reflectivity Prerequisites # Complete Tutorial 1: Stage Setup prior to beginning this tutorial. Adding Objects to the Scene # There are many ways to âadd objectsâ to the stage, but all of them fundamentally do the same thing, which is to define a USD primitive in the stage context tree. The goal is to create a basic, two wheeled robot. Start by creating some basic shapes and modifying their properties. For the body, use a cube and for the wheels use cylinders. To create the body of the robot: Create an Xform by right clicking on the stage, selecting Create > Xform . Rename it to body by right clicking on it and selecting Rename . Fix the translation of the Xform to (0, 0, 1) by clicking on the Translate section in the property panel and setting the X to 0 , Y to 0 , and Z to 1 . Create a cube clicking Create > Shape > Cube in the top menu bar. You should see the cube and the Move gizmo (the red, blue, and green arrows) appear in the viewport window Click and drag on the blue arrow to raise the cube above the ground plane. On the left side of the app, click the Scale icon (or press the R key while the cube is selected) to activate the scale widget. Click and drag on the red part of the widget to scale the cube in the x direction Place the cube in a specific location. Navigate to Transform > Scale in the property pane, and set the scale to (1, 2, 0.5) . Drag the cube to the Body Xform. To create the wheels of the robot: Create a Xform by right clicking on the stage, selecting Create > Xform . Set the Translate to (1.5, 0, 1) and the Orient to 90, 0, 0 to rotate the wheel Xform 90 degrees around the x axis. Rename it to wheel_left by right clicking on it and selecting Rename . Create a cylinder by clicking Create > Shape > Cylinder in the top menu bar. In the property panel on the bottom right corner, scroll down to the Geometry section. Change its Radius to 0.5 and Height to 1.0 . Drag the cylinder to the wheel_left Xform. Rename the cylinder to wheel_left by right clicking on it and selecting Rename . Duplicate the wheel_left by right clicking the wheel_left Xform on the stage tree, select Duplicate , and move it to x = -1.5 while keeping all other parameters the same. Rename the duplicated Xform to wheel_right by right clicking on it and selecting Rename . Rename the duplicated cylinder to wheel_right by right clicking on it and selecting Rename . Adding Physics Properties # The cubes and cylinders added so far are strictly visual prims, with no physics or collision properties attached to them.
+When you start the simulation by pressing Play and gravity is applied, these objects do not move because they are unaffected by physics. To make the robot have physics, turn it into a rigid body with collision properties: Select the Cube and both Cylinders on the stage tree by clicking while holding down the Ctrl + Shift key to select each object, or just Shift if they are consecutively listed on the tree. In the Property tab, click on the + Add button. Select Physics > Rigid Body with Colliders Preset . Press Play and verify that all three objects fall to the ground. Rigid Body with Colliders Preset automatically adds the Rigid Body API and the Collision API to the objects.
+These two APIs can be applied separately because you can have objects that: have mass and are affected by gravity, but have no collision properties so you can pass through them can be run into but hang in the air and are not affected by gravity To validate, add, or remove APIs assigned to the selected object: Go to its Property tab, and scroll down to find sections labeled Rigid Body and Collider . To add the APIs separately, find them under the same + Add button. To remove APIs, click on the X to delete the section. Hint Dynamic objects can only select from Convex Hull, Convex Decomposition, Sphere Approximation, SDF mesh (GPU backend only) for collision shapes.
+Triangle mesh collision shapes are only available for static objects. Examine Collision Meshes # To visually examine the outlines of collision meshes for the objects: Find the eye icon on top of the viewport. Click Show By Type > Physics > Colliders > All . Verify that purple outlines show up surrounding any objects that have collision APIs applied. For example, verify that it is the cuboid, the cylinders, and the ground plane. Adding Contact and Friction Parameters # For modifying frictional properties, you must create a different physics material and then assign it to the desired object. Go to the Menu Bar and click Create > Physics > Physics Material . Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree. Tune the parameters such as friction coefficients and restitution in its property tab. To apply the assigned physics material to an object: Select the object in the stage tree. Find the menu item Materials on Selected Model in the Property tab. Select the desired material in the drop-down menu. Material Properties # The objects may reflect the color of the spotlight added earlier, but it doesnât actually have any colors assigned. You can confirm this by turning off the spotlight. To change the color of the object, create a different material and then assign it to the objects, just like with the physics materials.
+For example, create two different materials, one for the body of the car and one for the wheels. Click Create > Materials > OmniPBR twice. Right-click on the newly added materials on the stage tree and rename them to body and wheel . Assign the corresponding rigid bodies to the newly created materials by going to the Materials on selected models item in its Property tab, and select the matching material from the dropdown. Change the property of the new materials. Select one of them on the stage tree, change its base color in Material and Shader/Albedo and play with its reflectivity roughness and whatever else you find interesting. Verify that you see the color of the corresponding parts on the car change accordingly. Summary # By the end of this tutorial, you should have a robot with a body and two wheels, similar to the mock_robot_no_joints asset, located in the Samples > Rigging > MockRobot folder. This tutorial explained how to add and manipulate object properties in the GUI, including: Adding primitive shapes onto the Stage . Editing material properties, physics properties, and collision properties. Next Steps # Continue to Working with USD to learn how to save your world and load assets in USD format inside Isaac Sim. Go to Tutorial 3: Articulate a Basic Robot to learn how to turn these geometries into a moving car.
+Tutorial 2: Assemble a Simple Robot # This tutorial guides you through the basic GUI functions that add objects to the stage. It also introduces inspecting and modifying their physics and material properties. Learning Objectives # This tutorial covers how to: Add and manipulate basic shapes Enable physics properties in objects Examine collision properties Edit physics properties such as friction Edit material properties such as color and reflectivity Prerequisites # Complete Tutorial 1: Stage Setup prior to beginning this tutorial. Adding Objects to the Scene # There are many ways to âadd objectsâ to the stage, but all of them fundamentally do the same thing, which is to define a USD primitive in the stage context tree. The goal is to create a basic, two wheeled robot. Start by creating some basic shapes and modifying their properties. For the body, use a cube and for the wheels use cylinders. To create the body of the robot: Create an Xform by right clicking on the stage, selecting Create > Xform . Rename it to body by right clicking on it and selecting Rename . Fix the translation of the Xform to (0, 0, 1) by clicking on the Translate section in the property panel and setting the X to 0 , Y to 0 , and Z to 1 . Create a cube clicking Create > Shape > Cube in the top menu bar. You should see the cube and the Move gizmo (the red, blue, and green arrows) appear in the viewport window Click and drag on the blue arrow to raise the cube above the ground plane. On the left side of the app, click the Scale icon (or press the R key while the cube is selected) to activate the scale widget. Click and drag on the red part of the widget to scale the cube in the x direction Place the cube in a specific location. Navigate to Transform > Scale in the property pane, and set the scale to (1, 2, 0.5) . Drag the cube to the Body Xform. To create the wheels of the robot: Create a Xform by right clicking on the stage, selecting Create > Xform . Set the Translate to (1.5, 0, 1) and the Orient to 90, 0, 0 to rotate the wheel Xform 90 degrees around the x axis. Rename it to wheel_left by right clicking on it and selecting Rename . Create a cylinder by clicking Create > Shape > Cylinder in the top menu bar. In the property panel on the bottom right corner, scroll down to the Geometry section. Change its Radius to 0.5 and Height to 1.0 . Drag the cylinder to the wheel_left Xform. Rename the cylinder to wheel_left by right clicking on it and selecting Rename . Duplicate the wheel_left by right clicking the wheel_left Xform on the stage tree, select Duplicate , and move it to x = -1.5 while keeping all other parameters the same. Rename the duplicated Xform to wheel_right by right clicking on it and selecting Rename . Rename the duplicated cylinder to wheel_right by right clicking on it and selecting Rename . Adding Physics Properties # The cubes and cylinders added so far are strictly visual prims, with no physics or collision properties attached to them.
+When you start the simulation by pressing Play and gravity is applied, these objects do not move because they are unaffected by physics. To make the robot have physics, turn it into a rigid body with collision properties: Select the Cube and both Cylinders on the stage tree by clicking while holding down the Ctrl + Shift key to select each object, or just Shift if they are consecutively listed on the tree. In the Property tab, click on the + Add button. Select Physics > Rigid Body with Colliders Preset . Press Play and verify that all three objects fall to the ground. Rigid Body with Colliders Preset automatically adds the Rigid Body API and the Collision API to the objects.
+These two APIs can be applied separately because you can have objects that: have mass and are affected by gravity, but have no collision properties so you can pass through them can be run into but hang in the air and are not affected by gravity To validate, add, or remove APIs assigned to the selected object: Go to its Property tab, and scroll down to find sections labeled Rigid Body and Collider . To add the APIs separately, find them under the same + Add button. To remove APIs, click on the X to delete the section. Hint Dynamic objects can only select from Convex Hull, Convex Decomposition, Sphere Approximation, SDF mesh (GPU backend only) for collision shapes.
+Triangle mesh collision shapes are only available for static objects. Examine Collision Meshes # To visually examine the outlines of collision meshes for the objects: Find the eye icon on top of the viewport. Click Show By Type > Physics > Colliders > All . Verify that purple outlines show up surrounding any objects that have collision APIs applied. For example, verify that it is the cuboid, the cylinders, and the ground plane. Adding Contact and Friction Parameters # For modifying frictional properties, you must create a different physics material and then assign it to the desired object. Go to the Menu Bar and click Create > Physics > Physics Material . Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree. Tune the parameters such as friction coefficients and restitution in its property tab. To apply the assigned physics material to an object: Select the object in the stage tree. Find the menu item Materials on Selected Model in the Property tab. Select the desired material in the drop-down menu. Material Properties # The objects may reflect the color of the spotlight added earlier, but it doesnât actually have any colors assigned. You can confirm this by turning off the spotlight. To change the color of the object, create a different material and then assign it to the objects, just like with the physics materials.
+For example, create two different materials, one for the body of the car and one for the wheels. Click Create > Materials > OmniPBR twice. Right-click on the newly added materials on the stage tree and rename them to body and wheel . Assign the corresponding rigid bodies to the newly created materials by going to the Materials on selected models item in its Property tab, and select the matching material from the dropdown. Change the property of the new materials. Select one of them on the stage tree, change its base color in Material and Shader/Albedo and play with its reflectivity roughness and whatever else you find interesting. Verify that you see the color of the corresponding parts on the car change accordingly. Summary # By the end of this tutorial, you should have a robot with a body and two wheels, similar to the mock_robot_no_joints asset, located in the Samples > Rigging > MockRobot folder. This tutorial explained how to add and manipulate object properties in the GUI, including: Adding primitive shapes onto the Stage . Editing material properties, physics properties, and collision properties. Next Steps # Continue to Working with USD to learn how to save your world and load assets in USD format inside Isaac Sim. Go to Tutorial 3: Articulate a Basic Robot to learn how to turn these geometries into a moving car.
+- [9] [merged] Tutorial Intro Assemble Robot [rag_isaacsim] (type=tutorial, rel=0.6095507740974426)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_intro_assemble_robot.html#tutorial_intro_assemble_robot.html#examine-collision-meshes
+  Content:
+To visually examine the outlines of collision meshes for the objects:
+Find the eye icon on top of the viewport.
+Find the eye icon on top of the viewport.
+Click Show By Type > Physics > Colliders > All .
+Click Show By Type > Physics > Colliders > All .
+Verify that purple outlines show up surrounding any objects that have collision APIs applied. For example, verify that it is the cuboid, the cylinders, and the ground plane.
+Verify that purple outlines show up surrounding any objects that have collision APIs applied. For example, verify that it is the cuboid, the cylinders, and the ground plane.
+Adding Contact and Friction Parameters # For modifying frictional properties, you must create a different physics material and then assign it to the desired object. Go to the Menu Bar and click Create > Physics > Physics Material . Select Rigid Body Material in the popup box. A new PhysicsMaterial appears on the stage tree. Tune the parameters such as friction coefficients and restitution in its property tab. To apply the assigned physics material to an object: Select the object in the stage tree. Find the menu item Materials on Selected Model in the Property tab. Select the desired material in the drop-down menu.

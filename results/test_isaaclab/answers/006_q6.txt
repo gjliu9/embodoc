@@ -1,0 +1,252 @@
+ID: q6
+Question: How to access robot.data.projected_gravity for estimating robot tilt?
+
+Answer:
+The provided documentation does not contain specific information on how to access `robot.data.projected_gravity` for estimating robot tilt. It does mention some related concepts, such as the improvement in handling the gravity vector direction in the `isaaclab.assets.RigidObjectData` class, and a function `body_projected_gravity_b()` that might be related. However, there are no detailed steps or examples on how to directly access or use `robot.data.projected_gravity`.
+
+If you are looking to estimate robot tilt using projected gravity, you might need to refer to the API documentation or source code of the IsaacLab framework to understand how to properly implement this feature.
+
+For further assistance, consider checking the IsaacLab or IsaacSim documentation for more details on accessing and using sensor data or manipulating gravity vectors within the simulation environment.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Ognquinticpathplanner (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7224831581115723)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the gravity vector direction used inside the isaaclab.assets.RigidObjectData class.
+Earlier, the gravity direction was hard-coded as (0, 0, -1) which may be different from the actual
+gravity direction in the simulation. Now, the gravity direction is obtained from the simulation context
+and used to compute the projection of the gravity vector on the object.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6965377926826477)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added body_pose_w()
+Added body_projected_gravity_b()
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6906236410140991)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.assets.RigidObject.set_external_force_and_torque() method to correctly
+deal with the body indices.
+Fixed a bug in the isaaclab.utils.math.wrap_to_pi() method to prevent self-assignment of
+the input tensor.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6885184645652771)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [5] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.7021917700767517)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [6] [merged] Function  Maths 8H 1A0E9Fcce948836337C6A5Ba6E6Efbfc1D [rag_isaacsim_api3] (type=api, rel=0.6931284070014954)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a0e9fcce948836337c6a5ba6e6efbfc1d.html
+  Content:
+GetRotationQuat #
+GetRotationQuat
+- [7] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.674748957157135)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+- [8] [merged] Ognisaacreadimu [rag_isaacsim_api3] (type=reference, rel=0.674216091632843)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Exec In ( inputs:execIn )
+execution
+The input execution port
+None
+IMU Prim ( inputs:imuPrim )
+target
+Usd prim reference to the IMU prim
+None
+Read Gravity ( inputs:readGravity )
+bool
+True to read gravitational acceleration in the measurement, False to ignore gravitational acceleration
+True
+Use Latest Data ( inputs:useLatestData )
+bool
+True to use the latest data from the physics step, False to use the data measured by the sensor
+False
+- [9] [merged] Manipulators Lula Kinematics [rag_isaacsim3] (type=reference, rel=0.669880211353302)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_kinematics.html
+  Content:
+Summary #
+This tutorial reviews how to load the LulaKinematicsSolver class and use it alongside the ArticulationKinematicsSolver helper class to compute forward and inverse kinematics at any frame specified in the robot URDF file.
+- [10] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.6648145318031311)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Prerequisite #
+If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim.
+The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied.
+We also encourage you to setup your robot based on recommended Asset Structure .
+This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner .
+To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu.
+You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links.
+- [11] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.6618152260780334)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Robot Setup #
+The scene:robot:init_state section describes the robotâs initial position, orientation, velocity, as well as default joint position and velocity.
+```
+init_state:
+  pos: !!python/tuple
+  - 0.0
+  - 0.0
+  - 1.05
+  rot: &id003 !!python/tuple
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  lin_vel: &id001 !!python/tuple
+  - 0.0
+  - 0.0
+  - 0.0
+  ang_vel: *id001
+  joint_pos:
+    .*_hip_yaw: 0.0
+    .*_hip_roll: 0.0
+    .*_hip_pitch: -0.28
+    .*_knee: 0.79
+    .*_ankle: -0.52
+    torso: 0.0
+    .*_shoulder_pitch: 0.28
+    .*_shoulder_roll: 0.0
+    .*_shoulder_yaw: 0.0
+    .*_elbow: 0.52
+  joint_vel:
+    .*: 0.0
+```
+The scene:robot:init_state:actuators section below describes the robot joint properties such as effort and velocity limit, stiffness and dampening.
+```
+actuators:
+  legs:
+    class_type: omni.isaac.lab.actuators.actuator_pd:ImplicitActuator
+    joint_names_expr:
+    - .*_hip_yaw
+    - .*_hip_roll
+    - .*_hip_pitch
+    - .*_knee
+    - torso
+    effort_limit: 300
+    velocity_limit: 100.0
+    stiffness:
+      .*_hip_yaw: 150.0
+      .*_hip_roll: 150.0
+      .*_hip_pitch: 200.0
+      .*_knee: 200.0
+      torso: 200.0
+    damping:
+      .*_hip_yaw: 5.0
+      .*_hip_roll: 5.0
+      .*_hip_pitch: 5.0
+      .*_knee: 5.0
+      torso: 5.0
+    armature: null
+    friction: null
+```
+- [12] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.6616511940956116)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Tips #
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.

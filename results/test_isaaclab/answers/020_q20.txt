@@ -1,0 +1,373 @@
+ID: q20
+Question: How to control gripper opening and closing?
+
+Answer:
+To control the opening and closing of a gripper in the IsaacLab framework, you can use several methods provided by the `SurfaceGripper` class. Here's a step-by-step guide on how to do it:
+
+### 1. Using Commands in Code
+
+You can control the gripper by setting a numeric command value and writing it to the simulation. The following ranges control the gripper's behavior:
+
+- **Open the Gripper**: Command value less than -0.3
+- **Idle the Gripper**: Command value between -0.3 and 0.3
+- **Close the Gripper**: Command value greater than 0.3
+
+Here's a code example to set these commands:
+
+```python
+# Sample a random command between -1 and 1.
+gripper_commands = torch.rand(surface_gripper.num_instances) * 2.0 - 1.0
+
+# Set the gripper command
+surface_gripper.set_grippers_command(gripper_commands)
+
+# Write data to simulate the command
+surface_gripper.write_data_to_sim()
+```
+
+### 2. Using the `SurfaceGripperInterface`
+
+Another approach is to use the `SurfaceGripperInterface` which provides direct methods for opening and closing the gripper:
+
+```python
+# Open the gripper
+self.gripper_interface.open_gripper(gripper_prim_path)
+
+# Close the gripper
+self.gripper_interface.close_gripper(gripper_prim_path)
+
+# Alternatively, use set_gripper_action to control:
+self.gripper_interface.set_gripper_action(gripper_prim_path, 0.5)  # Closes the gripper
+self.gripper_interface.set_gripper_action(gripper_prim_path, -0.5) # Opens the gripper
+```
+
+### 3. Using a Retargeter
+
+If your setup includes hand tracking data, you can use a `GripperRetargeter`. This retargeter controls the gripper based on the distance between the thumb and index finger, providing a boolean command:
+
+- **True**: Close the gripper
+- **False**: Open the gripper
+
+### Summary
+
+You can control the gripper by setting commands programmatically, using an interface for direct control, or employing a retargeter if using hand tracking data. Choose the method that best fits your application and setup within the IsaacLab framework.
+
+Sources:
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab3]
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab3]
+  - Interacting with a surface gripper (tutorial) [rag_isaaclab3]
+  - isaaclab.devices (api) [rag_isaaclab3]
+  - Enum  Surface Gripper Component 8H 1Afab6024E4Ba8E4818E644916A00380C4 (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Interacting with a surface gripper [rag_isaaclab3] (type=tutorial, rel=0.6941695809364319)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html
+  Content:
+Stepping the simulation #
+Applying commands to the surface gripper involves two steps:
+Setting the desired commands : This sets the desired gripper commands (Open, Close, or Idle).
+Writing the data to the simulation : Based on the surface gripperâs configuration, this step handles writes the
+converted values to the PhysX buffer.
+In this tutorial, we use a random command to set the gripperâs command. The gripper behavior is as follows:
+-1 < command < -0.3 â> Gripper is Opening
+-0.3 < command < 0.3 â> Gripper is Idle
+0.3 < command < 1 â> Gripper is Closing
+At every step, we randomly sample commands and set them to the gripper by calling the SurfaceGripper.set_grippers_command() method. After setting the commands, we call the SurfaceGripper.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation.
+```
+        # Sample a random command between -1 and 1.
+        gripper_commands = torch.rand(surface_gripper.num_instances) * 2.0 - 1.0
+        # The gripper behavior is as follows:
+        # -1 < command < -0.3 --> Gripper is Opening
+        # -0.3 < command < 0.3 --> Gripper is Idle
+        # 0.3 < command < 1 --> Gripper is Closing
+        print(f"[INFO]: Gripper commands: {gripper_commands}")
+        mapped_commands = [
+            "Opening" if command < -0.3 else "Closing" if command > 0.3 else "Idle" for command in gripper_commands
+        ]
+        print(f"[INFO]: Mapped commands: {mapped_commands}")
+        # Set the gripper command
+        surface_gripper.set_grippers_command(gripper_commands)
+        # Write data to sim
+        surface_gripper.write_data_to_sim()
+```
+- [2] [merged] Interacting with a surface gripper [rag_isaaclab3] (type=tutorial, rel=0.682140052318573)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html
+  Content:
+Resetting the simulation #
+To reset the surface gripper, we only need to call the SurfaceGripper.reset() method which will reset the
+internal buffers and caches.
+```
+            # Opens the gripper and makes sure the gripper is in the open state
+            surface_gripper.reset()
+```
+- [3] [merged] Interacting with a surface gripper [rag_isaaclab3] (type=tutorial, rel=0.6807348728179932)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_surface_gripper.html
+  Content:
+Updating the state #
+To know the current state of the surface gripper, we can query the assets.SurfaceGripper.state() property.
+This property returns a tensor of size [num_envs] where each element is either -1 , 0 , or 1 corresponding to the gripper state. This property is updated every time the assets.SurfaceGripper.update() method
+is called.
+-1 â> Gripper is Open
+0 â> Gripper is Closing
+1 â> Gripper is Closed
+```
+        # Read the gripper state from the simulation
+        surface_gripper.update(sim_dt)
+        # Read the gripper state from the buffer
+        surface_gripper_state = surface_gripper.state
+```
+- [4] [merged] isaaclab.devices [rag_isaaclab3] (type=api, rel=0.6730350852012634)
+  URL: http://localhost:8090/source/api/lab/isaaclab.devices.html
+  Content:
+Retargeters #
+class isaaclab.devices.openxr.retargeters. GripperRetargeter
+Bases: RetargeterBase
+Retargeter specifically for gripper control based on hand tracking data.
+This retargeter analyzes the distance between thumb and index finger tips to determine
+whether the gripper should be open or closed. It includes hysteresis to prevent rapid
+toggling between states when the finger distance is near the threshold.
+Features:
+- Tracks thumb and index finger distance
+- Implements hysteresis for stable gripper control
+- Outputs boolean command (True = close gripper, False = open gripper)
+Methods:
+__init__ (cfg)
+Initialize the retargeter.
+retarget (data)
+Convert hand joint poses to gripper command.
+__init__
+Initialize the retargeter.
+cfg â Configuration for the retargeter
+retarget
+Convert hand joint poses to gripper command.
+data â Dictionary mapping tracking targets to joint data dictionaries.
+The joint names are defined in isaaclab.devices.openxr.common.HAND_JOINT_NAMES
+Tensor containing a single bool value where True = close gripper, False = open gripper
+torch.Tensor
+class isaaclab.devices.openxr.retargeters. Se3AbsRetargeter
+Bases: RetargeterBase
+Retargets OpenXR hand tracking data to end-effector commands using absolute positioning.
+This retargeter maps hand joint poses directly to robot end-effector positions and orientations,
+rather than using relative movements. It can either:
+- Use the wrist position and orientation
+- Use the midpoint between thumb and index finger (pinch position)
+Features:
+- Optional constraint to zero out X/Y rotations (keeping only Z-axis rotation)
+- Optional visualization of the target end-effector pose
+Methods:
+__init__ (cfg)
+Initialize the retargeter.
+retarget (data)
+Convert hand joint poses to robot end-effector command.
+__init__
+Initialize the retargeter.
+bound_hand â The hand to track (OpenXRDevice.TrackingTarget.HAND_LEFT or OpenXRDevice.TrackingTarget.HAND_RIGHT)
+zero_out_xy_rotation â If True, zero out rotation around x and y axes
+use_wrist_rotation â If True, use wrist rotation instead of finger average
+use_wrist_position â If True, use wrist position instead of pinch position
+enable_visualization â If True, visualize the target pose in the scene
+device â The device to place the returned tensor on (âcpuâ or âcudaâ)
+retarget
+Convert hand joint poses to robot end-effector command.
+data â Dictionary mapping tracking targets to joint data dictionaries.
+The joint names are defined in isaaclab.devices.openxr.common.HAND_JOINT_NAMES
+7D tensor containing position (xyz) and orientation (quaternion) for the robot end-effector
+for the robot end-effector
+torch.Tensor
+class isaaclab.devices.openxr.retargeters. Se3RelRetargeter
+Bases: RetargeterBase
+Retargets OpenXR hand tracking data to end-effector commands using relative positioning.
+This retargeter calculates delta poses between consecutive hand joint poses to generate incremental robot movements.
+It can either:
+- Use the wrist position and orientation
+- Use the midpoint between thumb and index finger (pinch position)
+Features:
+- Optional constraint to zero out X/Y rotations (keeping only Z-axis rotation)
+- Motion smoothing with adjustable parameters
+- Optional visualization of the target end-effector pose
+Methods:
+__init__ (cfg)
+Initialize the relative motion retargeter.
+retarget (data)
+Convert hand joint poses to robot end-effector command.
+__init__
+Initialize the relative motion retargeter.
+bound_hand â The hand to track (OpenXRDevice.TrackingTarget.HAND_LEFT or OpenXRDevice.TrackingTarget.HAND_RIGHT)
+zero_out_xy_rotation â If True, ignore rotations around x and y axes, allowing only z-axis rotation
+use_wrist_rotation â If True, use wrist rotation for control instead of averaging finger orientations
+use_wrist_position â If True, use wrist position instead of pinch position (midpoint between fingers)
+delta_pos_scale_factor â Amplification factor for position changes (higher = larger robot movements)
+delta_rot_scale_factor â Amplification factor for rotation changes (higher = larger robot rotations)
+alpha_pos â Position smoothing parameter (0-1); higher values track more closely to input, lower values smooth more
+alpha_rot â Rotation smoothing parameter (0-1); higher values track more closely to input, lower values smooth more
+enable_visualization â If True, show a visual marker representing the target end-effector pose
+device â The device to place the returned tensor on (âcpuâ or âcudaâ)
+retarget
+Convert hand joint poses to robot end-effector command.
+data â Dictionary mapping tracking targets to joint data dictionaries.
+The joint names are defined in isaaclab.devices.openxr.common.HAND_JOINT_NAMES
+6D tensor containing position (xyz) and rotation vector (rx,ry,rz) for the robot end-effector
+for the robot end-effector
+torch.Tensor
+class isaaclab.devices.openxr.retargeters. GR1T2Retargeter
+Bases: RetargeterBase
+Retargets OpenXR hand tracking data to GR1T2 hand end-effector commands.
+This retargeter maps hand tracking data from OpenXR to joint commands for the GR1T2 robotâs hands.
+It handles both left and right hands, converting poses of the hands in OpenXR format joint angles for the GR1T2 robotâs hands.
+Methods:
+__init__ (cfg)
+Initialize the GR1T2 hand retargeter.
+retarget (data)
+Convert hand joint poses to robot end-effector commands.
+__init__
+Initialize the GR1T2 hand retargeter.
+enable_visualization â If True, visualize tracked hand joints
+num_open_xr_hand_joints â Number of joints tracked by OpenXR
+device â PyTorch device for computations
+hand_joint_names â List of robot hand joint names
+retarget
+Convert hand joint poses to robot end-effector commands.
+data â Dictionary mapping tracking targets to joint data dictionaries.
+Left wrist pose
+Right wrist pose in USD frame
+Retargeted hand joint angles
+tuple containing
+- [5] [merged] Enum  Surface Gripper Component 8H 1Afab6024E4Ba8E4818E644916A00380C4 [rag_isaacsim_api3] (type=api, rel=0.7435402870178223)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum__surface_gripper_component_8h_1afab6024e4ba8e4818e644916a00380c4.html
+  Content:
+GripperStatus #
+Fully qualified name: isaacsim::robot::surface_gripper::GripperStatus
+isaacsim::robot::surface_gripper:: GripperStatus
+Values:
+Open
+Closing
+Closed
+- [6] [merged] Ognsurfacegripper [rag_isaacsim_api3] (type=reference, rel=0.7169411182403564)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.surface_gripper/docs/ogn/OgnSurfaceGripper.html
+  Content:
+Surface Gripper #
+Surface Gripper
+- [7] [merged] Ognsurfacegripper [rag_isaacsim_api3] (type=reference, rel=0.6924113035202026)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.surface_gripper/docs/ogn/OgnSurfaceGripper.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Surface Gripper ( inputs:SurfaceGripper )
+target
+The Surface Gripper prim to control
+None
+Toggle ( inputs:Toggle )
+execution
+Toggle the gripper
+None
+Enabled ( inputs:enabled )
+bool
+node does not execute if disabled
+True
+- [8] [merged] Structisaacsim 1 1Robot 1 1Surface  Gripper 1 1 Surface Gripper Interface [rag_isaacsim_api3] (type=api, rel=0.6918818354606628)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1robot_1_1surface__gripper_1_1_surface_gripper_interface.html
+  Content:
+SurfaceGripperInterface #
+Fully qualified name: isaacsim::robot::surface_gripper::SurfaceGripperInterface
+SurfaceGripperInterface
+Interface for controlling surface gripper functionality.
+Provides function pointers for controlling surface grippers in the simulation. Surface grippers can attach to and manipulate objects through surface contact rather than traditional mechanical gripping.
+All functions operate on grippers identified by their USD prim path.
+Public Members
+getGripperStatus
+Function pointer to get the current status of a surface gripper.
+openGripper
+Function pointer to open/release a surface gripper.
+closeGripper
+Function pointer to close/activate a surface gripper.
+setGripperAction
+Function pointer to set a specific gripper action value.
+getGrippedObjects
+Function pointer to get the list of objects currently gripped.
+setWriteToUsd
+Function pointer to set whether to write to USD.
+getGripperStatusBatch
+Function pointer to get statuses for multiple surface grippers.
+openGripperBatch
+Function pointer to open multiple surface grippers.
+closeGripperBatch
+Function pointer to close multiple surface grippers.
+setGripperActionBatch
+Function pointer to set actions for multiple surface grippers.
+getGrippedObjectsBatch
+Function pointer to get gripped objects for multiple surface grippers.
+- [9] [merged] Ext Isaacsim Robot Surface Gripper [rag_isaacsim3] (type=reference, rel=0.7917895317077637)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/ext_isaacsim_robot_surface_gripper.html
+  Content:
+Controlling the Gripper #
+The Gripper State is controlled through the open and close methods of the interface. Alternativel, thereâs also the set_gripper_action , which receives a numeric value between -1 and 1, where < -0.3 will open the gripper, > 0.3 will close it, and anything in between will be ignored.
+```
+1self.gripper_interface.close_gripper(gripper_prim_path)
+2
+3self.gripper_interface.open_gripper(gripper_prim_path)
+4
+5self.gripper_interface.set_gripper_action(gripper_prim_path, 0.5) # Closes the gripper
+6self.gripper_interface.set_gripper_action(gripper_prim_path, -0.5) # Opens the gripper
+```
+- [10] [merged] Rig Closed Loop Structures [rag_isaacsim3] (type=reference, rel=0.7492640614509583)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/rig_closed_loop_structures.html
+  Content:
+Control the Gripper with Omnigraph #
+Using the Physics Inspector to control the gripper is not very convenient. Building an Omnigraph simplifies the opening and closing of the gripper to a single click of a button.
+Open the graph:
+Open an Action Graph window ( Window > Graph Editors > Action Graph ).
+Click on the Edit Action Graph icon, select /World/Gripper_Controller . This controller graph will take a boolean input and set the active joint drive target to a positive or negative direction depending on the input.
+Follow the video below to use it to control the gripper.
+- [11] [merged] Omnigraph Shortcuts [rag_isaacsim3] (type=reference, rel=0.737766683101654)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omnigraph/omnigraph_shortcuts.html
+  Content:
+Use the Gripper Controller #
+If no joint limits are given, the gripper defaults to the joint limits inside the assetâs USD file. If the Open Position Limit and Close Position Limit are flipped, the gripper controller automatically corrects for it. The controller makes the assumption that the joint limits for opened position is greater than closed position. So if it is the opposite for your gripper, you would have to either adjust your definition of open and close or modify the Python script accordingly.
+Only uniform speed and same joint limits are supported using the shortcut. If you want variable speed or different joint limits for each of the fingers, you can modify the graph by adding arrays for the speed and joint limit inputs.
+If the articulation chain you are working with contains both an arm and a gripper and you wish to control the arm using the Articulcation Position Controller and the Gripper Controller for the gripper separately: Remove the joints that control the gripper from the arm controller graph. Validate that there is no conflict between the two graphs.
+Remove the joints that control the gripper from the arm controller graph.
+Validate that there is no conflict between the two graphs.
+- [12] [merged] Tutorial Cortex 2 Decider Networks [rag_isaacsim3] (type=tutorial, rel=0.7069699764251709)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_2_decider_networks.html
+  Content:
+Setup automatic action on the monitored logical state #
+Adding the end-effector monitor toggles the is_target_reached logical state, but doesnât do
+anything with it. Now weâll add a second monitor to the FollowContext class to automatically
+open and close the gripper based on whether the end-effector is at the target.
+```
+class FollowContext(DfContext):
+    def __init__(self, robot):
+        super().__init__(robot)
+        self.reset()
+
+        # New: add FollowContext.monitor_gripper to the monitor list
+        self.add_monitors(
+            [FollowContext.monitor_end_effector, FollowContext.monitor_gripper, FollowContext.monitor_diagnostics]
+        )
+
+    def reset(self):
+        self.is_target_reached = False
+
+    def monitor_end_effector(self):
+        eff_p = self.robot.arm.get_fk_p()
+        target_p, _ = self.robot.follow_sphere.get_world_pose()
+        self.is_target_reached = np.linalg.norm(target_p - eff_p) < 0.01
+
+    # New: Implement monitor_gripper()
+    def monitor_gripper(self):
+        if self.context.is_target_reached:
+            self.robot.gripper.close()
+        else:
+            self.robot.gripper.open()
+
+    def monitor_diagnostics(self):
+        print("is_target_reached: {}".format(self.is_target_reached))
+```
+This will close the gripper once the targetâs been reached and open it when itâs not.
+Run the example again and play with the sphere target. If you move the target away from the
+end-effector, youâll see the gripper open and the end-effector each toward the target. Once the
+target is reached, the gripper will close.

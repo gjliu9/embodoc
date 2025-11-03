@@ -1,0 +1,358 @@
+ID: q56
+Question: How to implement custom reset distributions for randomization?
+
+Answer:
+The provided documentation does not contain specific details on implementing custom reset distributions for randomization. However, it does mention some related concepts regarding randomization in IsaacSim, such as the use of randomization functions refactored into classes, support for Gaussian sampling, and various randomization options for articulation and rigid prim views.
+
+Here are some general steps based on the available information that could guide you in setting up randomization, which may involve custom resets:
+
+### General Steps for Setting Up Randomization
+
+1. **Enable the Randomization Extension:**
+   - You need to enable the `isaacsim.replicator.domain_randomization` extension. This can be done via terminal commands, configuration files, or through the application interface.
+
+   ```bash
+   APP_SCRIPT.(sh|bat) --enable isaacsim.replicator.domain_randomization
+   ```
+
+2. **Use Randomization Functions:**
+   - Randomization functions have been refactored into classes with initialization-time checks to minimize runtime overhead.
+
+3. **Register Objects for Randomization:**
+   - You need to register objects (articulations or rigid prims) that you want to randomize.
+
+   ```python
+   register_articulation_view(articulation_view)
+   register_rigid_prim_view(rigid_prim_view)
+   ```
+
+4. **Specify Randomization Parameters:**
+   - Use the `randomize_articulation_view` or `randomize_rigid_prim_view` functions to specify which parameters to randomize. You can randomize properties like position, orientation, velocity, etc.
+
+   ```python
+   randomize_articulation_view(
+       view_name='your_articulation_view',
+       operation='direct',  # 'direct', 'additive', or 'scaling'
+       position=ReplicatorItem(...),
+       orientation=ReplicatorItem(...),
+       # Add other properties as needed
+   )
+   ```
+
+5. **Run Randomization:**
+   - Use the `step_randomization` function to apply randomization at specific steps or indices.
+
+   ```python
+   step_randomization(reset_inds=[0, 1, 2])  # Example indices
+   ```
+
+6. **Explore Custom Randomization Nodes:**
+   - For more advanced and customized randomization, you might want to explore creating custom randomization nodes as mentioned in the tutorial on custom replicator randomization nodes.
+
+### Conclusion
+
+While the exact steps to implement custom reset distributions aren't detailed in the documentation, the general approach involves using the available randomization functions and tools in IsaacSim. For creating truly custom distributions, you might need to look into more advanced scripting or customization options, which could be detailed in specific tutorials or guides not included in the provided documentation. If more detailed instructions are required, it might be beneficial to check the full IsaacSim documentation or contact support for specific use cases.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7584042549133301)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added minimum randomization frequency for reset mode randomizations.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.752740204334259)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Refactored randomization functions into classes with initialization-time checks to avoid runtime overhead.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7466939091682434)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added support for randomization of fixed tendon parameters.
+Added support for randomization of dof limits.
+Added support for randomization of gravity.
+Added support for Gaussian sampling.
+Added default buffers to Articulation/Rigid object data classes for randomization.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7441515326499939)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added validations for scale-based randomization ranges across mass, actuator, joint, and tendon parameters.
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7756408452987671)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7700356245040894)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+physics_view #
+randomize_articulation_view
+view_name ( str ) â The name of a registered Articulation.
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+num_buckets ( int ) â Number of buckets to sample values from for material_properties randomization.
+stiffness ( ReplicatorItem ) â Randomizes the stiffness of the joints in the articulation prims.
+damping ( ReplicatorItem ) â Randomizes the damping of the joints in the articulation prims.
+joint_friction ( ReplicatorItem ) â Randomizes the friction of the joints in the articulation prims.
+position ( ReplicatorItem ) â Randomizes the root position of the prims.
+orientation ( ReplicatorItem ) â Randomizes the root orientation of the prims using euler angles (rad).
+linear_velocity ( ReplicatorItem ) â Randomizes the root linear velocity of the prims.
+angular_velocity ( ReplicatorItem ) â Randomizes the root angular velocity of the prims.
+velocity ( ReplicatorItem ) â Randomizes the root linear and angular velocity of the prims.
+joint_positions ( ReplicatorItem ) â Randomizes the joint positions of the articulation prims.
+joint_velocities ( ReplicatorItem ) â Randomizes the joint velocities of the articulation prims.
+lower_dof_limits ( ReplicatorItem ) â Randomizes the lower joint limits of the articulation prims.
+upper_dof_limits ( ReplicatorItem ) â Randomizes the upper joint limits of the articulation prims.
+max_efforts ( ReplicatorItem ) â Randomizes the maximum joint efforts of the articulation prims.
+joint_armatures ( ReplicatorItem ) â Randomizes the joint armatures of the articulation prims.
+joint_max_velocities ( ReplicatorItem ) â Randomizes the maximum joint velocities of the articulation prims.
+joint_efforts ( ReplicatorItem ) â Randomizes the joint efforts of the articulation prims.
+body_masses ( ReplicatorItem ) â Randomizes the mass of each body in the articulation prims. The
+replicator distribution takes in K values, where K is the number of
+bodies in the articulation.
+body_inertias ( ReplicatorItem ) â Randomizes the inertia of each body in the articulation prims. The
+replicator distribution takes in K * 3 values, where K is the number of
+bodies in the articulation.
+material_properties ( ReplicatorItem ) â Randomizes the material properties of the bodies in the articulation.
+tendon_stiffnesses ( ReplicatorItem ) â Randomizes the stiffnesses of the fixed tendons in the articulation.
+The replicator distribution takes in T values, where T is the number
+of tendons in the articulation.
+tendon_dampings ( ReplicatorItem ) â Randomizes the dampings of the fixed tendons in the articulation.
+The replicator distribution takes in T values, where T is the number
+of tendons in the articulation.
+tendon_limit_stiffnesses ( ReplicatorItem ) â Randomizes the limit stiffnesses of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_lower_limits ( ReplicatorItem ) â Randomizes the lower limits of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_upper_limits ( ReplicatorItem ) â Randomizes the upper limits of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_rest_lengths ( ReplicatorItem ) â Randomizes the rest lengths of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_offsets ( ReplicatorItem ) â Randomizes the offsets of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+randomize_rigid_prim_view
+view_name ( str ) â The name of a registered RigidPrimView.
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+num_buckets ( int ) â Number of buckets to sample values from for material_properties randomization.
+position ( ReplicatorItem ) â Randomizes the position of the prims.
+orientation ( ReplicatorItem ) â Randomizes the orientation of the prims using euler angles (rad).
+linear_velocity ( ReplicatorItem ) â Randomizes the linear velocity of the prims.
+angular_velocity ( ReplicatorItem ) â Randomizes the angular velocity of the prims.
+velocity ( ReplicatorItem ) â Randomizes the linear and angular velocity of the prims.
+force ( ReplicatorItem ) â Applies a random force to the prims.
+mass ( ReplicatorItem ) â Randomizes the mass of the prims. CPU pipeline only.
+inertia ( ReplicatorItem ) â Randomizes the inertia of the prims. Takes in three values for the
+replicator distribution, corresponding to the diagonal elements of
+the inertia matrix. CPU pipeline only.
+material_properties ( ReplicatorItem ) â Takes in three values for the replicator distriution,
+corresponding to static friction, dynamic friction,
+and restitution.
+contact_offset ( ReplicatorItem ) â Randomizes the contact offset of the prims.
+rest_offset ( ReplicatorItem ) â Randomizes the rest offset of the prims.
+randomize_simulation_context
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+gravity ( ReplicatorItem ) â Randomizes the gravity vector of the simulation.
+register_articulation_view
+articulation_view ( Articulation ) â Registering the Articulation to be randomized.
+register_rigid_prim_view
+rigid_prim_view ( isaacsim.core.prims.RigidPrim ) â Registering the RigidPrim to be randomized.
+register_simulation_context
+simulation_context ( Union [ isaacsim.core.api.SimulationContext , isaacsim.core.api.World ] ) â Registering the SimulationContext.
+step_randomization
+reset_inds ( Optional [ Union [ list , np.ndarray , torch.Tensor ] ] ) â The indices corresonding to the prims to be reset in the views.
+- [7] [merged] Api [rag_isaacsim_api_e5] (type=reference, rel=0.7700356245040894)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/api.html
+  Content:
+physics_view #
+randomize_articulation_view
+view_name ( str ) â The name of a registered Articulation.
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+num_buckets ( int ) â Number of buckets to sample values from for material_properties randomization.
+stiffness ( ReplicatorItem ) â Randomizes the stiffness of the joints in the articulation prims.
+damping ( ReplicatorItem ) â Randomizes the damping of the joints in the articulation prims.
+joint_friction ( ReplicatorItem ) â Randomizes the friction of the joints in the articulation prims.
+position ( ReplicatorItem ) â Randomizes the root position of the prims.
+orientation ( ReplicatorItem ) â Randomizes the root orientation of the prims using euler angles (rad).
+linear_velocity ( ReplicatorItem ) â Randomizes the root linear velocity of the prims.
+angular_velocity ( ReplicatorItem ) â Randomizes the root angular velocity of the prims.
+velocity ( ReplicatorItem ) â Randomizes the root linear and angular velocity of the prims.
+joint_positions ( ReplicatorItem ) â Randomizes the joint positions of the articulation prims.
+joint_velocities ( ReplicatorItem ) â Randomizes the joint velocities of the articulation prims.
+lower_dof_limits ( ReplicatorItem ) â Randomizes the lower joint limits of the articulation prims.
+upper_dof_limits ( ReplicatorItem ) â Randomizes the upper joint limits of the articulation prims.
+max_efforts ( ReplicatorItem ) â Randomizes the maximum joint efforts of the articulation prims.
+joint_armatures ( ReplicatorItem ) â Randomizes the joint armatures of the articulation prims.
+joint_max_velocities ( ReplicatorItem ) â Randomizes the maximum joint velocities of the articulation prims.
+joint_efforts ( ReplicatorItem ) â Randomizes the joint efforts of the articulation prims.
+body_masses ( ReplicatorItem ) â Randomizes the mass of each body in the articulation prims. The
+replicator distribution takes in K values, where K is the number of
+bodies in the articulation.
+body_inertias ( ReplicatorItem ) â Randomizes the inertia of each body in the articulation prims. The
+replicator distribution takes in K * 3 values, where K is the number of
+bodies in the articulation.
+material_properties ( ReplicatorItem ) â Randomizes the material properties of the bodies in the articulation.
+tendon_stiffnesses ( ReplicatorItem ) â Randomizes the stiffnesses of the fixed tendons in the articulation.
+The replicator distribution takes in T values, where T is the number
+of tendons in the articulation.
+tendon_dampings ( ReplicatorItem ) â Randomizes the dampings of the fixed tendons in the articulation.
+The replicator distribution takes in T values, where T is the number
+of tendons in the articulation.
+tendon_limit_stiffnesses ( ReplicatorItem ) â Randomizes the limit stiffnesses of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_lower_limits ( ReplicatorItem ) â Randomizes the lower limits of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_upper_limits ( ReplicatorItem ) â Randomizes the upper limits of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_rest_lengths ( ReplicatorItem ) â Randomizes the rest lengths of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+tendon_offsets ( ReplicatorItem ) â Randomizes the offsets of the fixed tendons in
+the articulation. The replicator distribution takes in T values,
+where T is the number of tendons in the articulation.
+randomize_rigid_prim_view
+view_name ( str ) â The name of a registered RigidPrimView.
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+num_buckets ( int ) â Number of buckets to sample values from for material_properties randomization.
+position ( ReplicatorItem ) â Randomizes the position of the prims.
+orientation ( ReplicatorItem ) â Randomizes the orientation of the prims using euler angles (rad).
+linear_velocity ( ReplicatorItem ) â Randomizes the linear velocity of the prims.
+angular_velocity ( ReplicatorItem ) â Randomizes the angular velocity of the prims.
+velocity ( ReplicatorItem ) â Randomizes the linear and angular velocity of the prims.
+force ( ReplicatorItem ) â Applies a random force to the prims.
+mass ( ReplicatorItem ) â Randomizes the mass of the prims. CPU pipeline only.
+inertia ( ReplicatorItem ) â Randomizes the inertia of the prims. Takes in three values for the
+replicator distribution, corresponding to the diagonal elements of
+the inertia matrix. CPU pipeline only.
+material_properties ( ReplicatorItem ) â Takes in three values for the replicator distriution,
+corresponding to static friction, dynamic friction,
+and restitution.
+contact_offset ( ReplicatorItem ) â Randomizes the contact offset of the prims.
+rest_offset ( ReplicatorItem ) â Randomizes the rest offset of the prims.
+randomize_simulation_context
+operation ( str ) â Can be âdirectâ, âadditiveâ, or âscalingâ.
+âdirectâ means random values are directly written into the view.
+âadditiveâ means random values are added to the default values.
+âscalingâ means random values are multiplied to the default values.
+gravity ( ReplicatorItem ) â Randomizes the gravity vector of the simulation.
+register_articulation_view
+articulation_view ( Articulation ) â Registering the Articulation to be randomized.
+register_rigid_prim_view
+rigid_prim_view ( isaacsim.core.prims.RigidPrim ) â Registering the RigidPrim to be randomized.
+register_simulation_context
+simulation_context ( Union [ isaacsim.core.api.SimulationContext , isaacsim.core.api.World ] ) â Registering the SimulationContext.
+step_randomization
+reset_inds ( Optional [ Union [ list , np.ndarray , torch.Tensor ] ] ) â The indices corresonding to the prims to be reset in the views.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7527931332588196)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.replicator.domain_randomization
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.replicator.domain_randomization" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.replicator.domain_randomization .
+Then, toggle the enable control button if it is not already active.
+- [9] [merged] Tutorial Replicator Custom Og Randomizer [rag_isaacsim_e5] (type=tutorial, rel=0.7519419193267822)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_custom_og_randomizer.html
+  Content:
+Custom Replicator Randomization Nodes #
+This tutorial provides an example of how to create custom randomization nodes for the omni.replicator extension.
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7471904754638672)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Customization Tools and Techniques #
+Data Augmentation
+Custom Replicator Randomization Nodes
+Modular Behavior Scripting
+Randomization Snippets
+Useful Snippets
+- [11] [merged] Tutorial Replicator Getting Started [rag_isaacsim_e5] (type=tutorial, rel=0.7388963103294373)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_getting_started.html
+  Content:
+Next Steps #
+After completing these examples, consider exploring:
+Advanced randomizations using the Randomizer Details
+Custom annotators for specialized data capture
+Distributed data generation using multiple GPUs
+Integration with machine learning pipelines
+Advanced physics-based simulations
+For more information, refer to:
+- Replicator Documentation - Isaac Sim Randomizers Guide - I/O Optimization Guide
+- [12] [merged] Distribution Visualizer [rag_isaacsim_e5] (type=reference, rel=0.7373875975608826)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/ext_replicator-object/distribution_visualizer.html
+  Content:
+To Run #
+Here is a step-by-step guide to using the distribution visualizer on a basic prim.
+Click Tools > Action and Event Data Generation > Distribution Visualizer to open the distribution visualizer as shown below.
+Create a torus, a dome light; focus on the torus by pressing âFâ; and switch to path tracing mode, as shown below.
+Click on blank space to deselect.
+Click on the torus again so that the distribution visualizer is in sync with the selected prim and its xformOps will be visible in the distribution visualizer. By default, it has translate, rotateZYX , and scale.
+Apply preset xformOps to the torus, by clicking on Apply Preset xformOps . This step is not needed for an ordinary prim; this is only to demonstrate the concept. You can observe the torus is now transformed to a new pose.
+Click on blank space to deselect, and then click on the torus again. From global to local, the new xformOps are rotateY , rotateX , and translate . Each xformOp has three lines: value start end The value is the current value of the xformOp and the start and end are the range of the value.
+value
+start
+end
+Change the value of rotateY and rotateX to observe how the torus rotates. More information about the scene graph can be found in Transformation . So far, the steps are shown below:
+Adjust the range by changing the start and end of the xformOps : rotateY, rotateX, and the Z-component of translate.
+Observe an animated shell that shows the distribution range of the torus:
+To randomize a prim IRO in this way, insert a section like this in our description file:
+```
+basic_shape:
+  type: geometry
+  subtype: torus
+  transform_operators:
+  - rotateY:
+      distribution_type: range
+      start: -120
+      end: 120
+  - rotateX:
+      distribution_type: range
+      start: -30
+      end: 30
+  - translate:
+      distribution_type: range
+      start:
+      - 0
+      - 0
+      - 200
+      end:
+      - 0
+      - 0
+      - 500
+```

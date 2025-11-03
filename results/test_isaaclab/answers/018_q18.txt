@@ -1,0 +1,259 @@
+ID: q18
+Question: How to get and set robot root pose directly?
+
+Answer:
+To get and set the robot's root pose directly in the IsaacLab framework, you can use the methods provided for interacting with articulation objects. Here’s how you can do it based on the provided documentation:
+
+### Setting the Robot Root Pose
+
+To set the root pose of a robot, you can use the `write_root_pose_to_sim` method. Here is a step-by-step guide:
+
+1. **Prepare the Root State**: You need to have the root state, which includes the position and orientation of the robot. Typically, this is a 7-element vector where the first three elements represent the position (x, y, z), and the next four elements represent the orientation as a quaternion (w, x, y, z).
+
+2. **Write Root Pose**: Call the `write_root_pose_to_sim` method with the prepared root state.
+
+Example code:
+```python
+# Assume `robot` is your robot object and `root_state` is a tensor with the root position and orientation
+robot.write_root_pose_to_sim(root_state[:, :7])
+```
+
+3. **Set Root Velocity (Optional)**: If you also need to set the root velocity, use the `write_root_velocity_to_sim` method.
+
+Example code:
+```python
+# Assuming `root_velocity` is a tensor with the root velocity
+robot.write_root_velocity_to_sim(root_velocity[:, 7:])
+```
+
+### Getting the Robot Root Pose
+
+The provided documentation does not explicitly describe a method for directly getting the robot's root pose in the form of a function call. Typically, this would involve accessing the current state of the robot from the simulation. 
+
+### Summary
+
+- **Set Pose**: Use `write_root_pose_to_sim` to set the root pose.
+- **Set Velocity**: Optionally, use `write_root_velocity_to_sim` for velocity.
+- **Get Pose**: The documentation does not provide direct methods for retrieving the root pose, suggesting that it involves accessing the simulation's current state.
+
+If you need further capabilities or specific API calls for getting the robot root pose, you might need to refer to additional resources or documentation specific to your version of the framework.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Interacting with an articulation (tutorial) [rag_isaaclab3]
+  - Ognquinticpathplanner (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7377377152442932)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Modified isaaclab.envs.mdp.actions.DifferentialInverseKinematicsAction class to use the geometric
+Jacobian computed w.r.t. to the root frame of the robot. This helps ensure that root pose does not affect the tracking.
+- [2] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab3] (type=tutorial, rel=0.7087488174438477)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+# copy the default root state to the sim for the jetbot's orientation and velocity
+ scene["Jetbot"].write_root_pose_to_sim(root_jetbot_state[:, :7])
+ scene["Jetbot"].write_root_velocity_to_sim(root_jetbot_state[:, 7:])
+ scene["Dofbot"].write_root_pose_to_sim(root_dofbot_state[:, :7])
+ scene["Dofbot"].write_root_velocity_to_sim(root_dofbot_state[:, 7:])
+
+# copy the default joint states to the sim
+ joint_pos, joint_vel = (
+ scene["Jetbot"].data.default_joint_pos.clone(),
+ scene["Jetbot"].data.default_joint_vel.clone(),
+ )
+ scene["Jetbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ joint_pos, joint_vel = (
+ scene["Dofbot"].data.default_joint_pos.clone(),
+ scene["Dofbot"].data.default_joint_vel.clone(),
+ )
+ scene["Dofbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ # clear internal buffers
+ scene.reset()
+ print("[INFO]: Resetting Jetbot and Dofbot state...")
+
+# drive around
+ if count % 100 < 75:
+ # Drive straight by setting equal wheel velocities
+ action = torch.Tensor([[10.0, 10.0]])
+ else:
+ # Turn by applying different velocities
+ action = torch.Tensor([[5.0, -5.0]])
+
+scene["Jetbot"].set_joint_velocity_target(action)
+
+# wave
+ wave_action = scene["Dofbot"].data.default_joint_pos
+ wave_action[:, 0:4] = 0.25 * np.sin(2 * np.pi * 0.5 * sim_time)
+ scene["Dofbot"].set_joint_position_target(wave_action)
+
+scene.write_data_to_sim()
+ sim.step()
+ sim_time += sim_dt
+ count += 1
+ scene.update(sim_dt)
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7071739435195923)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Automated identification of the root prim in the isaaclab.assets.RigidObject and isaaclab.assets.Articulation classes. Earlier, the root prim was hard-coded to
+the spawn prim path. Now, the class searches for the root prim under the spawn prim path.
+- [4] [merged] Interacting with an articulation [rag_isaaclab3] (type=tutorial, rel=0.6964271068572998)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html
+  Content:
+Resetting the simulation #
+Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities.
+To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches.
+```
+            # reset the scene entities
+            # root state
+            # we offset the root state by the origin since the states are written in simulation world frame
+            # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+            root_state = robot.data.default_root_state.clone()
+            root_state[:, :3] += origins
+            robot.write_root_pose_to_sim(root_state[:, :7])
+            robot.write_root_velocity_to_sim(root_state[:, 7:])
+            # set joint positions with some noise
+            joint_pos, joint_vel = robot.data.default_joint_pos.clone(), robot.data.default_joint_vel.clone()
+            joint_pos += torch.rand_like(joint_pos) * 0.1
+            robot.write_joint_state_to_sim(joint_pos, joint_vel)
+            # clear internal buffers
+            robot.reset()
+```
+- [5] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.6994658708572388)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.6967955827713013)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+pose_generation #
+__init__.py
+pose_generation.py
+- [7] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.6887954473495483)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+- [8] [merged] Namespace Isaacsim  Core  Includes  Posetree [rag_isaacsim_api3] (type=api, rel=0.6878467202186584)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__core__includes__posetree.html
+  Content:
+Classes #
+A utility class for managing and traversing hierarchical pose transformations in a scene.
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.7199296355247498)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_set_articulation_prop #
+This function parses the articulation root property and set these properties to the robot.
+- [10] [merged] Kinematics Solver [rag_isaacsim3] (type=reference, rel=0.7034451961517334)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html
+  Content:
+Robot Base Pose #
+As with a Motion Policy Algorithm , a the KinematicsSolver interface includes a function set_robot_base_pose() that allows the caller to specify the location of the robot base.  If this function has been called,
+the KinematicsSolver must apply appropriate transformations when computing forward and inverse kinematics.
+A KinematicsSolver operates in world coordinates.  The solution to the forward kinematics will be translated and rotated according to the robot base pose to return the position of the end effector relative to the world frame,
+and the input to the inverse kinematics will be provided in the world coordinates and transformed so that it is relative to the robot base frame.  If you prefers that the solver inputs are relative to the robot base frame,
+they can simply set the robot base pose to the origin.
+- [11] [merged] Path Planner [rag_isaacsim3] (type=reference, rel=0.6995854377746582)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/path_planner.html
+  Content:
+Inputs: Robot State #
+There are two methods for specifying robot state in a PathPlanner:
+The base pose of the robot can be specified to a PathPlanner using PathPlanner.set_robot_base_pose() .  If this function is never called, the policy implementation can make a reasonable assumption about the position of the robot. Lula RRT assumes that the robot is at the origin of the stage until it is told otherwise.
+PathPlanner.compute_path(active_joint_positions, watched_joint_positions) expects robot joint positions and velocities to be passed in using the order specified by PathPlanner.get_active_joints() and PathPlanner.get_watched_joints() .
+- [12] [merged] Tutorial Ros2 Tf [rag_isaacsim3] (type=tutorial, rel=0.6934863328933716)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html
+  Content:
+Articulation Transforms #
+To get the transforms of each linkage on an articulated robot, you can add the robotâs articulation root to the targetPrims field in a ROS2 Publish Transform Tree node. All the linkages subsequent to the articulation root will be published automatically.

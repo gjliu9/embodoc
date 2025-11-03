@@ -1,0 +1,114 @@
+ID: q3
+Question: How to access robot.data.dof_torque to get current joint torques?
+
+Answer:
+The provided documentation does not include specific information on accessing `robot.data.dof_torque` to get current joint torques. However, it does mention accessing joint positions and velocities via `robot.data.joint_pos` and `robot.data.joint_vel`, suggesting a similar approach might exist for joint torques.
+
+If you are working with the IsaacLab framework, you can try accessing `robot.data.dof_torque` similarly to how you access joint positions and velocities. Here's an example based on the pattern observed in the documentation:
+
+```python
+# Example to access joint torques
+joint_torques = robot.data.dof_torque[:arm_joint_ids]
+```
+
+In this example, `arm_joint_ids` would be an identifier for the specific joints you're interested in.
+
+If this approach doesn't work, or if you need more specific guidance, I recommend consulting the full IsaacLab documentation or reaching out to their support for detailed assistance.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Environment Design (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7793900966644287)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+# Get joint positions and velocities
+
+joint_pos
+ 
+=
+ 
+robot.
+data.
+joint_pos
+[: arm_joint_ids
+]
+
+joint_vel
+ 
+=
+ 
+robot.
+data.
+joint_vel
+[: arm_joint_ids
+]
+- [2] [merged] Environment Design [rag_isaaclab2] (type=reference, rel=0.7697237730026245)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html
+  Content:
+self.
+dof_idx, _
+ 
+=
+ 
+self.
+robot.
+find_joints(
+self.
+cfg.
+dof_names
+)
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7717697024345398)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+```
+>>> 
+# get all measured joint forces and torques
+
+>>> 
+prim.
+get_measured_joint_forces()
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7717697024345398)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+```
+>>> 
+# get all measured joint forces and torques
+
+>>> 
+prim.
+get_measured_joint_forces()
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7717697024345398)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/api.html
+  Content:
+```
+>>> 
+# get all measured joint forces and torques
+
+>>> 
+prim.
+get_measured_joint_forces()
+- [6] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7717697024345398)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+# get all measured joint forces and torques
+
+>>> 
+prim.
+get_measured_joint_forces()
+- [7] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7717697024345398)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+```
+>>> 
+# get all measured joint forces and torques
+
+>>> 
+prim.
+get_measured_joint_forces()

@@ -1,0 +1,355 @@
+ID: q30
+Question: How to compute penetration depth for collision response in rewards?
+
+Answer:
+The provided documentation does not contain specific information on how to compute penetration depth for collision response in rewards within the IsaacLab framework. 
+
+If you're looking to implement such a feature, you might want to explore how to access collision data within the simulation environment and then use that data to influence your reward calculations. Typically, penetration depth can be computed as the distance by which two objects overlap during a collision. This information might be accessible through the physics or collision APIs of the simulation environment you're using.
+
+If you have access to additional resources or documentation related to the specific simulation environment or physics engine you're using (e.g., PhysX, Bullet), you might find more detailed functions or methods to calculate collision penetration depth.
+
+For more specific guidance, consulting additional resources or documentation related to the physics engine integrated with IsaacSim or IsaacGym could be beneficial.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Ognisaacconvertdepthtopointcloud (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7240473628044128)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_reward(self):
+    # retrieve environment observations from buffer
+    pole_angle = self.obs_buf[:, 2]
+    pole_vel = self.obs_buf[:, 3]
+    cart_vel = self.obs_buf[:, 1]
+    cart_pos = self.obs_buf[:, 0]
+
+    self.rew_buf[:], self.reset_buf[:] = compute_cartpole_reward(
+        pole_angle, pole_vel, cart_vel, cart_pos,
+        self.reset_dist, self.reset_buf,
+        self.progress_buf, self.max_episode_length
+    )
+
+@torch.jit.script
+def compute_cartpole_reward(pole_angle, pole_vel,
+                            cart_vel, cart_pos,
+                            reset_dist, reset_buf,
+                            progress_buf, max_episode_length):
+
+    reward = (1.0 - pole_angle * pole_angle -
+        0.01 * torch.abs(cart_vel) -
+        0.005 * torch.abs(pole_vel))
+
+    # adjust reward for reset agents
+    reward = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    reset = torch.where(torch.abs(cart_pos) > reset_dist,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(torch.abs(pole_angle) > np.pi / 2,
+        torch.ones_like(reset_buf), reset_buf)
+    reset = torch.where(progress_buf >= max_episode_length - 1,
+        torch.ones_like(reset_buf), reset)
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+                     + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7222282886505127)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [3] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7221655249595642)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7206925749778748)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [5] [merged] Ognisaacconvertdepthtopointcloud [rag_isaacsim_api_e5] (type=reference, rel=0.7271637320518494)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacConvertDepthToPointCloud.html
+  Content:
+Isaac Depth to Point Cloud #
+Converts a 32FC1 image buffer into Point Cloud data
+- [6] [merged] Function  Maths 8H 1Afad1C3D6Ee3B01B74B1415Ef33D11504 [rag_isaacsim_api_e5] (type=api, rel=0.7102563381195068)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1afad1c3d6ee3b01b74b1415ef33d11504.html
+  Content:
+getClosestAxis #
+getClosestAxis
+- [7] [merged] Ognisaaccomputertxlidarflatscan [rag_isaacsim_api_e5] (type=reference, rel=0.7098422050476074)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx/docs/ogn/OgnIsaacComputeRTXLidarFlatScan.html
+  Content:
+Isaac Compute RTX Lidar Flat Scan #
+Extracts depth and intensity values from returns of accumulated scan of 2D RTX Lidar.
+- [8] [merged] Function  Mjcf Usd 8H 1Ae68105137183Ad56B8102605500D824A [rag_isaacsim_api_e5] (type=api, rel=0.7070096135139465)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__mjcf_usd_8h_1ae68105137183ad56b8102605500d824a.html
+  Content:
+applyCollisionGeom #
+Fully qualified name: isaacsim::asset::importer::mjcf::applyCollisionGeom
+isaacsim::asset::importer::mjcf:: applyCollisionGeom
+- [9] [merged] Usd Assets Camera Depth Sensors [rag_isaacsim_e5] (type=reference, rel=0.7411948442459106)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/assets/usd_assets_camera_depth_sensors.html
+  Content:
+Depth Sensors #
+For more information about depth sensor modeling in Isaac Sim, see here .
+- [10] [merged] Simulation Fundamentals [rag_isaacsim_e5] (type=reference, rel=0.7162969708442688)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/simulation_fundamentals.html
+  Content:
+Convex Decomposition #
+At a small expense, the torus collider can have the hole by a composition of convex shapes. This composition can be:
+manually created by adding multiple shapes
+computed with Physics Convex Decomposition
+Select the Torus.
+In the properties panel, scroll down to the Collision section, and select Convex Decomposition from the drop-down.
+By opening the Advanced tab, you can adjust the parameters until you find a decomposition to your satisfaction.
+In the Simulation Debug tab, you can also increase the Explode View distance to split the collider shapes and better understand how the composition is made.
+The Collider drop-down contains more options to explore, like Bounding Cube and Sphere - the cheapest collisions possible, and a mode âSphere Approximationâ, which is similar to Convex decomposition but directly uses a group of spheres instead of conforming meshes.
+For more details on Rigid Bodies and Colliders, check Rigid Body Simulation and Colliders .
+- [11] [merged] Rmpflow [rag_isaacsim_e5] (type=reference, rel=0.7145575284957886)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/rmpflow.html
+  Content:
+Collision Avoidance RMP ( collision_rmp ) #
+Purpose: Avoids collision with obstacles in the environment.
+Definition: This is a one-dimensional RMP where the task space consists of a single
+coordinate measuring distance from a given collision sphere on the robot (specified in the
+robot description YAML file) to an obstacle in the environment.  Denoting that coordinate
+as \(x\) , the acceleration is given by:
+The metric (inertia matrix) is a scalar given by:
+where \(g(x)\) is a piecewise polynomial that varies smoothly from 1 to 0 as \(x\) varies from 0 to \(r\)
+Parameters:
+Name
+Symbol
+Units
+Meaning
+damping_gain
+\(k_d\)
+s -1
+Damping gain
+damping_std_dev
+\(\ell_d\)
+m
+Length scale controlling increase in acceleration as obstacle is approached
+damping_robustness_eps
+\(\epsilon_d\)
+-
+Offset determining \(x\) value at which acceleration diverges (before clipping)
+damping_velocity_gate_length_scale
+\(v_d\)
+m/s
+Scale determining velocity dependence of âvelocity gatingâ function
+repulsion_gain
+\(k_p\)
+m/s 2
+Gain for position repulsion term
+repulsion_std_dev
+\(\ell_p\)
+m
+Length scale controlling distance dependence of repulsion
+metric_modulation_radius
+\(r\)
+m
+Length scale determining distance from obstacle at which RMP is disabled completely
+metric_scalar
+\(\mu\)
+-
+Overall priority weight relative to other RMPs
+metric_exploder_std_dev
+\(\ell_m\)
+m
+Length scale controlling increase in metric as obstacle is approached
+metric_exploder_eps
+\(\epsilon_m\)
+-
+Offset determining \(x\) value at which metric diverges (before clipping)
+- [12] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7134589552879333)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Tips and Deep Dives #
+Robot Simulation Tips
+Useful Links

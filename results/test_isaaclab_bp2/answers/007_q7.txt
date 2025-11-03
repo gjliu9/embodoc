@@ -1,0 +1,113 @@
+ID: q7
+Question: How to get robot.data.dof_names to identify joint names?
+
+Answer:
+To get the joint names in the Isaac Sim framework, you can access the `dof_names` attribute from the robot's data structure. This can be particularly useful for verifying the joint order and ensuring that control commands are sent to the correct joints.
+
+### Accessing Joint Names
+
+Here's a generic approach to accessing `dof_names`:
+
+#### Example Code
+
+```python
+# Assuming 'robot' is an instance of the robot with initialized articulation
+dof_names = robot.data.dof_names
+
+# Print out the joint names
+for index, name in enumerate(dof_names):
+    print(f"Joint {index}: {name}")
+```
+
+### Considerations
+
+- **Initialization**: Ensure that the robot's articulation is initialized before accessing `dof_names`. This typically involves starting the simulation and initializing the articulation.
+- **Verification**: Compare the `dof_names` with the expected joint names and order used during training or in control algorithms to avoid mismatches.
+- **Framework-Specific Methods**: If `dof_names` is not directly accessible, check if there's a specific method or API call in your framework that returns the joint names.
+
+By accessing and printing the `dof_names`, you can identify and verify the names and order of the joints in your robot model. If you encounter any issues or the attribute is not accessible as expected, consulting additional framework-specific documentation or API references might provide further insights.
+
+Sources:
+  - Robot Schema (reference) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+  - Kinematics Solver (reference) [rag_isaacsim]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+  - Robot Schema (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.6434739232063293)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html#robot_schema.html#joint-api
+  Content:
+The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes:
+Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used.
+Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used.
+DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored.
+DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored.
+All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not.
+Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z)
+- [2] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6379215121269226)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#verify-the-robot-joint-properties
+  Content:
+Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+- [3] [merged] Kinematics Solver [rag_isaacsim] (type=reference, rel=0.6311381459236145)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html#kinematics_solver.html#joint-names
+  Content:
+An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_joint_names() that specifies the joints of interest to the solver, and the order in which it
+expects them. Think of a robot arm mounted on a moving base. A KinematicsSolver can use only the URDF for the robot arm without knowing about the robot base. In this case, many of
+the joints in the robot Articulation would not be recognized by the KinematicsSolver .
+When computing forward kinematics, the joint positions that are passed to the solver must correspond to the output of KinematicsSolver.get_joint_names() . Likewise, the output of
+inverse kinematics will have the same shape as KinematicsSolver.get_joint_names() . A mapping layer between the robot Articulation and the KinematicsSolver is provided in the Articulation Kinematics Solver class.
+Frame Names # An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_all_frame_names() to provide a list of frames in the robotâs kinematics chain that can have their positions
+referenced by name when solving either forward or inverse kinematics. The frame names returned by a KinematicsSolver do not have to match the frames present in the robot Articulation . Like joint names,
+the frame names come from the individual solverâs config file structure.
+- [4] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.629196047782898)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#robot-joint-order
+  Content:
+If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions.
+To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function.
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+
+```
+# Open your USD and PLAY the simulation before running this snippet
+
+prim
+ 
+=
+ 
+Articulation
+(
+prim_path
+=<
+your_robot_prim_path
+>
+)
+
+prim
+.
+initialize
+()
+
+print
+(
+str
+(
+prim
+.
+dof_names
+))
+
+```
+
+Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly.
+The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+- [5] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.6288325190544128)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Omniverse and USD
+Robot Schema
+Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset.
+Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z)

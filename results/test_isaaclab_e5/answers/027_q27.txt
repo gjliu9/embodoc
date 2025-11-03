@@ -1,0 +1,239 @@
+ID: q27
+Question: How to adjust physics solver parameters like tolerance and damping?
+
+Answer:
+The provided documentation does not contain specific information about adjusting parameters like tolerance and damping for the physics solver in the IsaacLab robotics learning framework. However, it does provide some guidance on configuring other solver-specific settings using the MuJoCo-Warp solver.
+
+### Adjusting Other Solver Parameters
+
+Here is a brief summary of how you can configure some of the solver parameters using the MuJoCo-Warp settings:
+
+1. **Define Solver Configuration:**
+   You can create a solver configuration using the `MJWarpSolverCfg` class. Here is an example:
+   ```python
+   from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+   solver_cfg = MJWarpSolverCfg(
+       nefc_per_env=35,
+       ls_iterations=10,
+       cone="pyramidal",
+       ls_parallel=True,
+       impratio=1,
+   )
+   ```
+
+2. **Configure Newton Physics Engine:**
+   Use the `NewtonCfg` class to integrate the solver configuration into the simulation:
+   ```python
+   from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+
+   newton_cfg = NewtonCfg(
+       solver_cfg=solver_cfg,
+       num_substeps=1,
+       debug_mode=False,
+   )
+   ```
+
+3. **Set Up Simulation Configuration:**
+   The simulation configuration is then set up with the `SimulationCfg` class, which includes the `newton_cfg`:
+   ```python
+   sim: SimulationCfg = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+   ```
+
+### Note
+This example does not specifically address tolerance and damping, and these parameters are not mentioned in the provided documentation. If further details are needed on configuring these specific parameters, you may need to consult additional resources or future updates of the documentation that might cover these aspects.
+
+If you have specific needs for tolerance and damping, consider looking into the MuJoCo documentation or any additional guides related to the Newton physics engine that might provide insights into those parameters.
+
+Sources:
+  - Solver Transitioning (reference) [rag_isaaclab_e5]
+  - Simulation Performance (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Tricks and Troubleshooting (reference) [rag_isaaclab_e5]
+  - Index (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Solver Transitioning [rag_isaaclab_e5] (type=reference, rel=0.787783682346344)
+  URL: http://localhost:8090/source/experimental-features/newton-physics-integration/solver-transitioning.html
+  Content:
+Solver Transitioning #
+Transitioning to the Newton physics engine introduces new physics solvers that handle simulation using different numerical approaches.
+While Newton supports several different solvers, our initial focus for Isaac Lab is on using the MuJoCo-Warp solver from Google DeepMind.
+The way the physics scene itself is defined does not change - we continue to use USD as the primary way to set basic parameters of objects and robots in the scene,
+and for current environments, the exact same USD files used for the PhysX-based Isaac Lab are used.
+In the future, that may change, as new USD schemas are under development that capture additional physics parameters.
+What does require change is the way that some solver-specific settings are configured.
+Tuning these parameters can have a significant impact on both simulation performance and behaviour.
+For now, we will show an example of setting these parameters to help provide a feel for these changes.
+Note that the NewtonCfg replaces the PhysxCfg and is used to set everything related to the physical simulation parameters except for the dt :
+```
+from isaaclab.sim._impl.newton_manager_cfg import NewtonCfg
+from isaaclab.sim._impl.solvers_cfg import MJWarpSolverCfg
+
+solver_cfg = MJWarpSolverCfg(
+    nefc_per_env=35,
+    ls_iterations=10,
+    cone="pyramidal",
+    ls_parallel=True,
+    impratio=1,
+)
+newton_cfg = NewtonCfg(
+    solver_cfg=solver_cfg,
+    num_substeps=1,
+    debug_mode=False,
+)
+sim: SimulationCfg = SimulationCfg(dt=1 / 120, render_interval=decimation, newton_cfg=newton_cfg)
+```
+Here is a very brief explanation of some of the key parameters above:
+nefc_per_env : This is the size of the buffer constraints we want MuJoCo warp to
+pre-allocate for a given environment. A large value will slow down the simulation,
+while a too small value may lead to some contacts being missed.
+ls_iterations : The number of line searches performed by the MuJoCo Warp solver.
+Line searches are used to find an optimal step size, and for each solver step,
+at most ls_iterations line searches will be performed. Keeping this number low
+is important for performance. This number is also an upper bound when ls_parallel is not set.
+cone : This parameter provides a choice between pyramidal and elliptic
+approximations for the friction cone used in contact handling. Please see the
+MuJoCo documentation for additional information on contact: https://mujoco.readthedocs.io/en/stable/computation/index.html#contact
+ls_parallel : This switches line searches from iterative to parallel execution.
+Enabling ls_parallel provides a performance boost, but at the cost of some
+simulation stability. To ensure good simulation behaviour when enabled, a higher ls_iterations setting is required. Usually an increase of approximately 50% is
+best over the ls_iterations setting when ls_parallel is disabled.
+impratio : This is the frictional-to-normal constraint impedance ratio that
+enables finer-grained control of the significance of the tangential forces
+compared to the normal forces. Larger values signify more emphasis on harder
+frictional constraints to avoid slip. More on how to tune this parameter (and
+cone) can be found in the MuJoCo documentation here: https://mujoco.readthedocs.io/en/stable/XMLreference.html#option-impratio
+num_substeps : The number of substeps to perform when running the simulation.
+Setting this to a number larger than one allows to decimate the simulation
+without requiring Isaac Lab to process data between two substeps. This can be
+of value when using implicit actuators, for example.
+A more detailed transition guide covering the full set of available parameters and describing tuning approaches will follow in an upcoming release.
+- [2] [merged] Simulation Performance [rag_isaaclab_e5] (type=reference, rel=0.7821036577224731)
+  URL: http://localhost:8090/source/how-to/simulation_performance.html
+  Content:
+Additional Performance Guides #
+Isaac Sim Performance Optimization Handbook
+Omni Physics Simulation Performance Guide
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7688352465629578)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [4] [merged] Tricks and Troubleshooting [rag_isaaclab_e5] (type=reference, rel=0.764523983001709)
+  URL: http://localhost:8090/source/refs/troubleshooting.html
+  Content:
+Debugging physics simulation stability issues #
+When importing new robots into Isaac Lab or setting up a new environment, simulation instability
+can often appear if the assets have not been tuned with reasonable simulation parameters.
+In reinforcement learning scenarios, this will often result in NaNs propagating into the learning pipeline
+due to invalid states in the simulation.
+If this happens, we recommend consulting the Articulation and Robot Simulation Stability Guide which recommends various simulation parameters and best practices to achieve better stability in robot simulations.
+Additionally, Omniverse PhysX Visual Debugger allows for recording of data of PhysX simulations, which can often help simulation issues and aid the debugging process.
+To enable OmniPVD capture in Isaac Lab, add the relevant kit arguments to the command line prompt when launching an Isaac Lab process
+```
+./isaaclab.sh -p scripts/demos/bipeds.py --kit_args "--/persistent/physics/omniPvdOvdRecordingDirectory=/tmp/ --/physics/omniPvdOutputEnabled=true" --headless
+```
+- [5] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7683383822441101)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.util.physics/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.util.physics
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.util.physics" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.util.physics .
+Then, toggle the enable control button if it is not already active.
+- [6] [merged] Ognisaacreadlidarbeams [rag_isaacsim_api_e5] (type=reference, rel=0.7671712040901184)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLidarBeams.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [7] [merged] Ognisaacreadlidarpointcloud [rag_isaacsim_api_e5] (type=reference, rel=0.7671711444854736)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLidarPointCloud.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [8] [merged] Ognisaacreadlightbeamsensor [rag_isaacsim_api_e5] (type=reference, rel=0.7671711444854736)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physx/docs/ogn/OgnIsaacReadLightBeamSensor.html
+  Content:
+Installation #
+To use this node enable isaacsim.sensors.physx in the Extension Manager.
+- [9] [merged] Sim Performance Optimization Handbook [rag_isaacsim_e5] (type=reference, rel=0.7812516689300537)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/reference_material/sim_performance_optimization_handbook.html
+  Content:
+Physics Simulation Optimizations #
+Physics Step Size : The physics step size determines the time interval for each physics simulation step.
+A smaller step size will result in a more accurate simulation but will also require more computational resources and thus slow down the simulation.
+A larger step size will speed up the simulation but may result in less accurate physics.
+Minimum Simulation Frame Rate : The minimum simulation frame rate determines the minimum number of physics simulation steps per second. If the actual frame rate drops below this value, the simulation will slow down to maintain the accuracy of the physics.
+GPU Dynamics : Enabling GPU dynamics can potentially speed up the simulation by offloading the physics calculations to the GPU.
+Checkout the Physics Simulation Performance guide for more optimization tricks!
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7770788669586182)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/index.html
+  Content:
+Tools #
+Physics Simulation Management
+Physics Inspector
+Physics Static Collision Extension
+Simulation Data Visualizer
+Physics Debug Window
+- [11] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim_e5] (type=reference, rel=0.7697705030441284)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html
+  Content:
+Joints and Drives #
+Provides an interface to configure individual joints and is loaded with the default values.
+Ignore Mimic : If checked, the Mimic tag will be ignored on import. Otherwise joints with the mimic tag will receive the PhysX Mimic API, allowing it to work in tandem with the primary joint that is defined in its setup.
+Joint Configuration : Choose between configuring the joints directly through stiffness or with natural frequency. Saved values will always be in stiffness.
+Stiffness : Edit the joint drive stiffness and damping directly. The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.
+Natural Frequency : Computes the joint drive stiffness and Damping ratio based on the desired natural frequency using the formula: \[Kp = m  \omega_n^2, Kd = 2  m  \zeta  \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped.
+Multi-Edit Edit : To Edit multiple joints at the same time, you can ctrl+click at their names, to select individual joints, or shift+click to select a range of joints. After selected, the values will be applied to all selected joints.
+Drive Type : The drive type can be chosen between Acceleration and Force . Acceleration drives normalize the inertia before applying the effort, making it invariant to changes in robot mass (payload not included), equivalent to ideal damped actuator. In force drives, the effort is applied directly to the joint, equivalent to a spring-damper system.
+Target : Can be chosen between None , Position , and Velocity . If the drive type is set to position, the target will be the position in radians for revolute joints, or distance units for prismatic. For velocity drives, itâs the unit per second. When the joint is configured as Mimic you cannot change the Target Type .
+Colliders :
+Collision From Visuals : If checked, the collision objects will be created from the visual meshes when a collision object is not provided. Otherwise, no collision will be created for that link.
+Collider Type : Select between: Convex Hull will create a single convex hull around the collision mesh. Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset.
+Convex Hull will create a single convex hull around the collision mesh.
+Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset.
+Allow self-collision :  Enables self collision between adjacent links. It may cause instability if the collision meshes are intersecting at the joint.
+Replace Cylinders with Capsules : When selected, cylinder colliders will be replaced with capsule primitives.
+- [12] [merged] Setting [rag_isaacsim_e5] (type=reference, rel=0.7685770988464355)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/ext_replicator-object/setting.html
+  Content:
+Optional Keys #
+There are also optional keys, where if not set, have default values:
+Optional Keys with Default Value
+Type
+Default value
+Description
+parent_config
+path_tracing
+inter_frame_time/simulation_time
+extra_rendering_time
+output_name
+skip_frames_with_no_visible_tracked_mutables
+gravity
+friction
+linear_damping
+angular_damping
+occlusion_threshold
+max_area_threshold
+min_area_threshold
+Suggestions and More Information
+Turing it on uses the path tracer, which makes simulation slower but image quality higher. Turning it off uses real-time RTX.
+For complex scenes, leave more time for physics resolution and rendering.
+Three macros are available:
+$[seed] evaluates to the seed of the current frame
+$[camera] evaluates to the camera name
+$[frame] evaluates to the frame index. Refer to seed for details.
+Each frame is randomized with its own seed, which equals the global seed plus the frame index. For example, if global seed is 2 , and three images are output, the frame indices for these three images are 0, 1, 2 ; and the seeds are 2, 3, 4 , respectively.
+When objects are randomized in the scene for each frame, they can start at an overlapping position. Resolution of physics de-penetrates these objects. The de-penetration accelerates the objects, such that they can start off with a high speed. Increase linear/angular damping to keep object movement contained.
+However, if linear or angular damping is set too high, objects get lazy and they donât move much. This can be bad in a gravity enabled setting, where we want objects to be in close contact with a surface. Because different objects have different sizes and shapes, itâs good to tune these physics properties to reach a good appearance.
+Similarly, too high of a value for friction makes objects cluster if they are in close contact; while too low of a value for friction makes them slippery and glide off surfaces.

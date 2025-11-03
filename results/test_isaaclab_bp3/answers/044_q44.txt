@@ -1,0 +1,87 @@
+ID: q44
+Question: How to add energy penalty based on joint torques and velocities?
+
+Answer:
+The provided documentation does not explicitly describe how to add an energy penalty based on joint torques and velocities. However, I can guide you on how you might approach this problem conceptually, based on typical approaches used in robotics and simulation environments like Isaac Gym or Isaac Sim.
+
+### Conceptual Approach
+
+To add an energy penalty based on joint torques and velocities, you would typically follow these steps:
+
+1. **Calculate Joint Energies:**
+   - **Power Calculation:** For each joint, compute the power using the formula:
+     \[
+     \text{Power} = \text{Torque} \times \text{Velocity}
+     \]
+   - **Energy over Time:** Accumulate the power over time to get the energy. This could be done by integrating power over the simulation time steps.
+
+2. **Implement Energy Penalty:**
+   - **Define Penalty Function:** Create a function that calculates the penalty based on the accumulated energy. This could be a simple proportional penalty, or a more complex function depending on the desired behavior.
+   - **Apply Penalty in Objective:** Incorporate this penalty into the objective function of your control or optimization task, discouraging high energy usage.
+
+### Example Code
+
+Here's a conceptual example in Python-like pseudocode:
+
+```python
+# Assume joint_torques and joint_velocities are available arrays
+power = joint_torques * joint_velocities  # Element-wise multiplication
+energy = integrate(power, dt)  # Integrate power over time to get energy
+
+# Define penalty function
+def energy_penalty(energy):
+    return penalty_coefficient * energy
+
+# Apply penalty in your control objective
+total_cost = original_cost + energy_penalty(energy)
+```
+
+### Key Considerations
+
+- **Time Step (`dt`):** Ensure that your integration uses the correct simulation time step.
+- **Penalty Coefficient:** The coefficient used in the penalty function can be tuned based on the specific task requirements to balance between performance and energy efficiency.
+
+### Documentation Insights
+
+While the documentation doesn't directly address energy penalties, it does mention joint efforts/torques and velocity limits, which are relevant to calculating power and energy:
+
+- **Effort and Velocity Limits:** Ensure your calculations respect any predefined limits like `effort_limit_sim` and `velocity_limit_sim`.
+
+In summary, while the specific implementation details are not covered in the documentation, you can use these guidelines to implement an energy penalty based on joint torques and velocities in a robotics simulation environment.
+
+Sources:
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - From IsaacGymEnvs (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7484528422355652)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+The computed joint effort/torque targets can then be applied on the robot.
+# apply actions robot.set_joint_effort_target( joint_efforts, joint_ids = arm_joint_ids ) robot.write_data_to_sim()
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7440434098243713)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+effort_limit_sim
+=
+400.0, velocity_limit_sim
+=
+100.0, stiffness
+=
+0.0, damping
+=
+0.0
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.7250632643699646)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+```
+>>> 
+# apply an external force and torque to all the rigid bodies to the indicated values.
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.7250632643699646)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/api.html
+  Content:
+```
+>>> 
+# apply an external force and torque to all the rigid bodies to the indicated values.

@@ -1,0 +1,261 @@
+ID: q54
+Question: How to get and use observation dictionary from environment?
+
+Answer:
+To get and use the observation dictionary from an environment in Isaac Lab, you need to understand how observations are structured and retrieved. Here's a detailed explanation based on the provided documentation:
+
+### Getting Observations
+
+In Isaac Lab, observations are retrieved using the `_get_observations()` method. This method is designed to return a dictionary that contains the observations needed for the agent to make decisions.
+
+#### Steps to Get Observations
+
+1. **Define the `_get_observations()` Method**:
+   - The method constructs an observation buffer and returns it in the form of a dictionary.
+   - The dictionary should contain a key named `policy`, which holds the observation buffer.
+
+2. **Example Implementation**:
+   Here's an example of how the `_get_observations()` method is typically implemented:
+
+   ```python
+   def _get_observations(self) -> dict:
+       obs = torch.cat(
+           (
+               self.joint_pos[:, self._pole_dof_idx[0]],
+               self.joint_vel[:, self._pole_dof_idx[0]],
+               self.joint_pos[:, self._cart_dof_idx[0]],
+               self.joint_vel[:, self._cart_dof_idx[0]],
+           ),
+           dim=-1,
+       )
+       observations = {"policy": obs}
+       return observations
+   ```
+
+   - In this example, `obs` is created by concatenating various state components (e.g., joint positions and velocities).
+   - The `observations` dictionary is returned with the key `policy` holding the concatenated tensor `obs`.
+
+### Using Observations
+
+Once you have the observation dictionary, you can use it in your reinforcement learning setup to feed into your policy or agent.
+
+#### Example Usage:
+
+- **Feeding Observations to a Policy**:
+  - The observation dictionary can be directly used to pass the required input to a policy.
+  - For example, if you have a policy model, you would typically extract the observation using the `policy` key and provide it to the model:
+
+  ```python
+  observations = environment._get_observations()
+  policy_input = observations["policy"]
+  action = policy_model(policy_input)
+  ```
+
+- **Handling Asymmetric Policies**:
+  - If you're using asymmetric policies, your dictionary might also include a `critic` key. This key would hold the state buffer necessary for the critic part of your model.
+
+### Summary
+
+- Implement the `_get_observations()` method to return a dictionary with a `policy` key.
+- Use the `policy` key's value to feed into your policy model for decision-making.
+- Ensure that if asymmetric policies are used, the dictionary also includes a `critic` key for the state buffer. 
+
+This setup allows the agent to access the necessary environment states and make informed decisions on actions to take.
+
+Sources:
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab_e5]
+  - Creating a Manager-Based Base Environment (tutorial) [rag_isaaclab_e5]
+  - Hydra Configuration System (reference) [rag_isaaclab_e5]
+  - Ognisaacreadenvvar (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7241232395172119)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Observations #
+In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_observations(self, env_ids=None):
+    if env_ids is None:
+        env_ids = np.arange(self.num_envs)
+
+    self.gym.refresh_dof_state_tensor(self.sim)
+
+    self.obs_buf[env_ids, 0] = self.dof_pos[env_ids, 0]
+    self.obs_buf[env_ids, 1] = self.dof_vel[env_ids, 0]
+    self.obs_buf[env_ids, 2] = self.dof_pos[env_ids, 1]
+    self.obs_buf[env_ids, 3] = self.dof_vel[env_ids, 1]
+
+    return self.obs_buf
+```
+```
+def _get_observations(self) -> dict:
+    obs = torch.cat(
+        (
+            self.joint_pos[:, self._pole_dof_idx[0]],
+            self.joint_vel[:, self._pole_dof_idx[0]],
+            self.joint_pos[:, self._cart_dof_idx[0]],
+            self.joint_vel[:, self._cart_dof_idx[0]],
+        ),
+        dim=-1,
+    )
+    observations = {"policy": obs}
+    return observations
+```
+- [2] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7218273878097534)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Observations #
+The observation buffer should be computed in the _get_observations(self) function,
+which constructs the observation buffer for the environment. At the end of this API,
+a dictionary should be returned that contains policy as the key, and the full
+observation buffer as the value. For asymmetric policies, the dictionary should also
+include the key critic and the states buffer as the value.
+```
+    def _get_observations(self) -> dict:
+        obs = torch.cat(
+            (
+                self.joint_pos[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_vel[:, self._pole_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_pos[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+                self.joint_vel[:, self._cart_dof_idx[0]].unsqueeze(dim=1),
+            ),
+            dim=-1,
+        )
+        observations = {"policy": obs}
+        return observations
+```
+- [3] [merged] Creating a Manager-Based Base Environment [rag_isaaclab_e5] (type=tutorial, rel=0.7185152173042297)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_base_env.html
+  Content:
+Defining observations #
+While the scene defines the state of the environment, the observations define the states
+that are observable by the agent. These observations are used by the agent to make decisions
+on what actions to take. In Isaac Lab, the observations are computed by the managers.ObservationManager class.
+Similar to the action manager, the observation manager can comprise of multiple observation terms.
+These are further grouped into observation groups which are used to define different observation
+spaces for the environment. For instance, for hierarchical control, we may want to define
+two observation groups â one for the low level controller and the other for the high level
+controller. It is assumed that all the observation terms in a group have the same dimensions.
+For this tutorial, we will only define one observation group named "policy" . While not completely
+prescriptive, this group is a necessary requirement for various wrappers in Isaac Lab.
+We define a group by inheriting from the managers.ObservationGroupCfg class. This class
+collects different observation terms and help define common properties for the group, such
+as enabling noise corruption or concatenating the observations into a single tensor.
+The individual terms are defined by inheriting from the managers.ObservationTermCfg class.
+This class takes in the managers.ObservationTermCfg.func that specifies the function or
+callable class that computes the observation for that term. It includes other parameters for
+defining the noise model, clipping, scaling, etc. However, we leave these parameters to their
+default values for this tutorial.
+```
+@configclass
+class ObservationsCfg:
+    """Observation specifications for the environment."""
+
+    @configclass
+    class PolicyCfg(ObsGroup):
+        """Observations for policy group."""
+
+        # observation terms (order preserved)
+        joint_pos_rel = ObsTerm(func=mdp.joint_pos_rel)
+        joint_vel_rel = ObsTerm(func=mdp.joint_vel_rel)
+
+        def __post_init__(self) -> None:
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
+    # observation groups
+    policy: PolicyCfg = PolicyCfg()
+```
+- [4] [merged] Hydra Configuration System [rag_isaaclab_e5] (type=reference, rel=0.7151854634284973)
+  URL: http://localhost:8090/source/features/hydra.html
+  Content:
+Dictionaries #
+Elements in dictionaries are handled as a parameters in the hierarchy. For example, in the Cartpole environment:
+```
+    reset_cart_position = EventTerm(
+        func=mdp.reset_joints_by_offset,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]),
+            "position_range": (-1.0, 1.0),
+            "velocity_range": (-0.5, 0.5),
+        },
+    )
+
+    reset_pole_position = EventTerm(
+        func=mdp.reset_joints_by_offset,
+        mode="reset",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]),
+            "position_range": (-0.25 * math.pi, 0.25 * math.pi),
+            "velocity_range": (-0.25 * math.pi, 0.25 * math.pi),
+        },
+    )
+
+
+@configclass
+class RewardsCfg:
+    """Reward terms for the MDP."""
+```
+the position_range parameter can be modified with env.events.reset_cart_position.params.position_range="[-2.0, 2.0]" .
+This example shows two noteworthy points:
+The parameter we set has a space, so it must be enclosed in quotes.
+The parameter is a list while it is a tuple in the config. This is due to the fact that Hydra does not support tuples.
+- [5] [merged] Ognisaacreadenvvar [rag_isaacsim_api_e5] (type=reference, rel=0.7423496246337891)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadEnvVar.html
+  Content:
+Isaac Read Env Var #
+Loads in environment variable if present
+- [6] [merged] Function  Platform 8H 1A67581Bea86Bb14Eda14E53C2841Fb97E [rag_isaacsim_api_e5] (type=api, rel=0.7270492911338806)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__platform_8h_1a67581bea86bb14eda14e53c2841fb97e.html
+  Content:
+GetWorkingDirectory #
+GetWorkingDirectory
+- [7] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7227803468704224)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [8] [merged] Ognisaacreadenvvar [rag_isaacsim_api_e5] (type=reference, rel=0.7116649150848389)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacReadEnvVar.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Input String ( inputs:envVar )
+string
+Input OS environment variable name as string
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.727063775062561)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/index.html
+  Content:
+Concepts #
+Python Scripting Concepts
+Core API Overview
+Python Environment
+- [10] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.705554723739624)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Basics and Getting Started #
+Overview
+Synthetic Data Recorder
+Getting Started Scripts
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7044325470924377)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/index.html
+  Content:
+Snippets #
+Scene Setup Snippets
+Util Snippets
+Robot Simulation Snippets
+- [12] [merged] Tutorial Ros2 Multi Navigation [rag_isaacsim_e5] (type=tutorial, rel=0.7038742303848267)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_multi_navigation.html
+  Content:
+Running in Python Directly #
+Alternatively, to load this sample environment from Python directly, follow the steps outlined here .

@@ -1,0 +1,469 @@
+ID: q59
+Question: How to log and record episode statistics and metrics?
+
+Answer:
+Logging and recording episode statistics and metrics is crucial for analyzing and improving the performance of reinforcement learning models. In the context of a framework like IsaacLab, you can utilize built-in tools to effectively track and record these metrics throughout training. Here's a step-by-step guide to help you set up logging and recording of episode statistics:
+
+### Steps to Log and Record Episode Statistics
+
+1. **Initialize a Recorder Manager**:
+   - Utilize the recorder manager to handle the collection and export of episode data.
+
+2. **Define Metrics and Statistics**:
+   - Identify the metrics you need to track, such as rewards, success rates, episode lengths, or specific state variables.
+
+3. **Integrate Logging in the Environment**:
+   - Implement logging within the environment's step and reset methods to capture metrics at each step and at the end of each episode.
+
+4. **Export Episode Data**:
+   - Use the manager's capabilities to export recorded data for analysis.
+
+### Example Implementation Using IsaacLab Managers
+
+Below is an example of how to log and record episode statistics and metrics using the `RecorderManager` in IsaacLab:
+
+```python
+from isaaclab.managers import RecorderManager
+
+class MyEnvironment:
+    def __init__(self, cfg, env):
+        # Initialize the recorder manager
+        self.recorder_manager = RecorderManager(cfg, env)
+
+    def reset(self, env_ids=None):
+        # Reset the environment and recorder data
+        self.recorder_manager.reset(env_ids)
+
+    def step(self):
+        # Record pre-step metrics
+        self.recorder_manager.record_pre_step()
+
+        # Execute environment dynamics here
+        # ...
+
+        # Record post-step metrics
+        self.recorder_manager.record_post_step()
+
+    def end_episode(self, env_id):
+        # Set success or failure for the episode
+        success_values = [True]  # Example success value
+        self.recorder_manager.set_success_to_episodes(env_ids=[env_id], success_values=success_values)
+
+        # Export episode data
+        self.recorder_manager.export_episodes(env_ids=[env_id])
+
+# Example usage
+cfg = {}  # Configuration for the recorder
+env = None  # Your environment instance
+my_env = MyEnvironment(cfg, env)
+
+# Simulate an episode
+my_env.reset()
+for _ in range(10):  # Example loop for steps in an episode
+    my_env.step()
+my_env.end_episode(env_id=0)
+```
+
+### Explanation
+
+- **RecorderManager**: This manager is responsible for handling all aspects of data recording. It provides methods to record data at various points in the simulation, such as before and after steps or resets.
+
+- **Metrics Recording**:
+  - **Pre-Step and Post-Step**: Use `record_pre_step()` and `record_post_step()` to capture metrics at the start and end of each step.
+  - **Episode Success**: Use `set_success_to_episodes()` to log whether an episode was successful, which is useful for tracking task success rates.
+
+- **Data Export**: The `export_episodes()` method is used to save the recorded data for analysis. This makes it possible to review performance metrics after training sessions.
+
+### Additional Tips
+
+1. **Custom Metrics**:
+   - Extend the manager to include custom metrics by adding them to the episodes using `add_to_episodes(key, value, env_ids)`.
+
+2. **Metadata and Analysis**:
+   - Use `get_ep_meta()` to obtain metadata for episodes, which can be helpful for more detailed analysis.
+
+3. **Visualization Tools**:
+   - Consider visualizing the recorded metrics using plotting libraries like Matplotlib or Seaborn to gain insights into the training process.
+
+### Conclusion
+
+By effectively logging and recording episode statistics and metrics using tools like the `RecorderManager`, you can gain valuable insights into the performance and behavior of your reinforcement learning models. This data is crucial for diagnosing issues, optimizing policies, and ultimately improving model robustness and efficiency.
+
+Sources:
+  - isaaclab.managers (api) [rag_isaaclab]
+  - Tutorial Advanced Data Logging (tutorial) [rag_isaacsim]
+  - Recording Animations of Simulations (reference) [rag_isaaclab]
+  - Tutorial Advanced Data Logging (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] isaaclab.managers [rag_isaaclab] (type=api, rel=0.6304129362106323)
+  URL: http://localhost:8090/source/api/lab/isaaclab.managers.html#recorder-manager
+  Content:
+Bases: ManagerBase
+Manager for recording data from recorder terms.
+Methods:
+__init__ (cfg,Â env) Initialize the recorder manager. reset ([env_ids]) Resets the recorder data. get_episode (env_id) Returns the episode data for the given environment id. add_to_episodes (key,Â value[,Â env_ids]) Adds the given key-value pair to the episodes for the given environment ids. set_success_to_episodes (env_ids,Â success_values) Sets the task success values to the episodes for the given environment ids. record_pre_step () Trigger recorder terms for pre-step functions. record_post_step () Trigger recorder terms for post-step functions. find_terms (name_keys) Find terms in the manager based on the names. get_active_iterable_terms (env_idx) Returns the active terms as iterable sequence of tuples. record_post_physics_decimation_step () Trigger recorder terms for post-physics step functions in the decimation loop. record_pre_reset (env_ids[,Â force_export_or_skip]) Trigger recorder terms for pre-reset functions. record_post_reset (env_ids) Trigger recorder terms for post-reset functions. get_ep_meta () Get the episode metadata. export_episodes ([env_ids]) Concludes and exports the episodes for the given environment ids.
+__init__ (cfg,Â env)
+Initialize the recorder manager.
+reset ([env_ids])
+Resets the recorder data.
+get_episode (env_id)
+Returns the episode data for the given environment id.
+add_to_episodes (key,Â value[,Â env_ids])
+Adds the given key-value pair to the episodes for the given environment ids.
+set_success_to_episodes (env_ids,Â success_values)
+Sets the task success values to the episodes for the given environment ids.
+record_pre_step ()
+Trigger recorder terms for pre-step functions.
+record_post_step ()
+Trigger recorder terms for post-step functions.
+find_terms (name_keys)
+Find terms in the manager based on the names.
+get_active_iterable_terms (env_idx)
+Returns the active terms as iterable sequence of tuples.
+record_post_physics_decimation_step ()
+Trigger recorder terms for post-physics step functions in the decimation loop.
+record_pre_reset (env_ids[,Â force_export_or_skip])
+Trigger recorder terms for pre-reset functions.
+record_post_reset (env_ids)
+Trigger recorder terms for post-reset functions.
+get_ep_meta ()
+Get the episode metadata.
+export_episodes ([env_ids])
+Concludes and exports the episodes for the given environment ids.
+Attributes:
+active_terms Name of active recorder terms. exported_successful_episode_count Number of successful episodes. exported_failed_episode_count Number of failed episodes. device Device on which to perform computations. num_envs Number of environments.
+active_terms
+Name of active recorder terms.
+exported_successful_episode_count
+Number of successful episodes.
+exported_failed_episode_count
+Number of failed episodes.
+device
+Device on which to perform computations.
+num_envs
+Number of environments.
+Initialize the recorder manager.
+cfg â The configuration object or dictionary ( dict[str, RecorderTermCfg] ).
+cfg â The configuration object or dictionary ( dict[str, RecorderTermCfg] ).
+env â The environment instance.
+env â The environment instance.
+Name of active recorder terms.
+Number of successful episodes.
+env_id â The environment id. Defaults to None, in which case all environments are considered.
+The number of successful episodes.
+Number of failed episodes.
+env_id â The environment id. Defaults to None, in which case all environments are considered.
+The number of failed episodes.
+Resets the recorder data.
+env_ids â The environment ids. Defaults to None, in which case
+all environments are considered.
+An empty dictionary.
+Returns the episode data for the given environment id.
+env_id â The environment id.
+The episode data for the given environment id.
+Adds the given key-value pair to the episodes for the given environment ids.
+key â The key of the given value to be added to the episodes. The key can contain nested keys
+separated by â/â. For example, âobs/joint_posâ would add the given value under [âobsâ][âpolicyâ]
+in the underlying dictionary in the episode data.
+key â The key of the given value to be added to the episodes. The key can contain nested keys
+separated by â/â. For example, âobs/joint_posâ would add the given value under [âobsâ][âpolicyâ]
+in the underlying dictionary in the episode data.
+value â The value to be added to the episodes. The value can be a tensor or a nested dictionary of tensors.
+The shape of a tensor in the value is (env_ids, â¦).
+value â The value to be added to the episodes. The value can be a tensor or a nested dictionary of tensors.
+The shape of a tensor in the value is (env_ids, â¦).
+env_ids â The environment ids. Defaults to None, in which case all environments are considered.
+env_ids â The environment ids. Defaults to None, in which case all environments are considered.
+Sets the task success values to the episodes for the given environment ids.
+env_ids â The environment ids. Defaults to None, in which case all environments are considered.
+env_ids â The environment ids. Defaults to None, in which case all environments are considered.
+success_values â The task success values to be set to the episodes. The shape of the tensor is (env_ids, 1).
+success_values â The task success values to be set to the episodes. The shape of the tensor is (env_ids, 1).
+Trigger recorder terms for pre-step functions.
+Trigger recorder terms for post-step functions.
+Device on which to perform computations.
+Find terms in the manager based on the names.
+This function searches the manager for terms based on the names. The names can be
+specified as regular expressions or a list of regular expressions. The search is
+performed on the active terms in the manager.
+Please check the resolve_matching_names() function for more
+information on the name matching.
+name_keys â A regular expression or a list of regular expressions to match the term names.
+A list of term names that match the input keys.
+Returns the active terms as iterable sequence of tuples.
+The first element of the tuple is the name of the term and the second element is the raw value(s) of the term.
+The active terms.
+Number of environments.
+Trigger recorder terms for post-physics step functions in the decimation loop.
+Trigger recorder terms for pre-reset functions.
+env_ids â The environment ids in which a reset is triggered.
+Trigger recorder terms for post-reset functions.
+env_ids â The environment ids in which a reset is triggered.
+Get the episode metadata.
+Concludes and exports the episodes for the given environment ids.
+env_ids â The environment ids. Defaults to None, in which case
+all environments are considered.
+Configuration for an recorder term.
+Attributes:
+class_type The associated recorder term class.
+class_type
+The associated recorder term class.
+The associated recorder term class.
+The class should inherit from isaaclab.managers.action_manager.RecorderTerm .
+previous isaaclab.envs next isaaclab.markers
+previous isaaclab.envs
+previous
+isaaclab.envs
+next isaaclab.markers
+next
+isaaclab.markers
+Contents Scene Entity SceneEntityCfg SceneEntityCfg.name SceneEntityCfg.joint_names SceneEntityCfg.joint_ids SceneEntityCfg.fixed_tendon_names SceneEntityCfg.fixed_tendon_ids SceneEntityCfg.body_names SceneEntityCfg.body_ids SceneEntityCfg.object_collection_names SceneEntityCfg.object_collection_ids SceneEntityCfg.preserve_order SceneEntityCfg.resolve() Manager Base ManagerBase ManagerBase.__init__() ManagerBase.num_envs ManagerBase.device ManagerBase.active_terms ManagerBase.reset() ManagerBase.find_terms() ManagerBase.get_active_iterable_terms() ManagerTermBase ManagerTermBase.__init__() ManagerTermBase.num_envs ManagerTermBase.device ManagerTermBase.reset() ManagerTermBase.serialize() ManagerTermBaseCfg ManagerTermBaseCfg.func ManagerTermBaseCfg.params Observation Manager ObservationManager ObservationManager.__init__() ObservationManager.get_active_iterable_terms() ObservationManager.active_terms ObservationManager.group_obs_dim ObservationManager.group_obs_term_dim ObservationManager.group_obs_concatenate ObservationManager.get_IO_descriptors ObservationManager.reset() ObservationManager.compute() ObservationManager.compute_group() ObservationManager.serialize() ObservationManager.device ObservationManager.find_terms() ObservationManager.num_envs ObservationGroupCfg ObservationGroupCfg.concatenate_terms ObservationGroupCfg.concatenate_dim ObservationGroupCfg.enable_corruption ObservationGroupCfg.history_length ObservationGroupCfg.flatten_history_dim ObservationTermCfg ObservationTermCfg.func ObservationTermCfg.modifiers ObservationTermCfg.noise ObservationTermCfg.clip ObservationTermCfg.scale ObservationTermCfg.history_length ObservationTermCfg.flatten_history_dim ObservationTermCfg.params Action Manager ActionManager ActionManager.__init__() ActionManager.total_action_dim ActionManager.active_terms ActionManager.action_term_dim ActionManager.action ActionManager.prev_action ActionManager.has_debug_vis_implementation ActionManager.get_IO_descriptors ActionManager.get_active_iterable_terms() ActionManager.set_debug_vis() ActionManager.reset() ActionManager.process_action() ActionManager.apply_action() ActionManager.get_term() ActionManager.serialize() ActionManager.device ActionManager.find_terms() ActionManager.num_envs ActionTerm ActionTerm.__init__() ActionTerm.action_dim ActionTerm.raw_actions ActionTerm.processed_actions ActionTerm.has_debug_vis_implementation ActionTerm.IO_descriptor ActionTerm.export_IO_descriptor ActionTerm.set_debug_vis() ActionTerm.process_actions() ActionTerm.apply_actions() ActionTerm.device ActionTerm.num_envs ActionTerm.reset() ActionTerm.serialize() ActionTermCfg ActionTermCfg.class_type ActionTermCfg.asset_name ActionTermCfg.debug_vis ActionTermCfg.clip Event Manager EventManager EventManager.__init__() EventManager.active_terms EventManager.available_modes EventManager.reset() EventManager.apply() EventManager.set_term_cfg() EventManager.get_term_cfg() EventManager.device EventManager.find_terms() EventManager.get_active_iterable_terms() EventManager.num_envs EventTermCfg EventTermCfg.params EventTermCfg.func EventTermCfg.mode EventTermCfg.interval_range_s EventTermCfg.is_global_time EventTermCfg.min_step_count_between_reset Command Manager CommandManager CommandManager.__init__() CommandManager.active_terms CommandManager.has_debug_vis_implementation CommandManager.get_active_iterable_terms() CommandManager.set_debug_vis() CommandManager.reset() CommandManager.compute() CommandManager.get_command() CommandManager.get_term() CommandTerm CommandTerm.command CommandTerm.has_debug_vis_implementation CommandTerm.set_debug_vis() CommandTerm.reset() CommandTerm.compute() CommandTermCfg CommandTermCfg.resampling_time_range CommandTermCfg.debug_vis Reward Manager RewardManager RewardManager.__init__() RewardManager.active_terms RewardManager.reset() RewardManager.compute() RewardManager.set_term_cfg() RewardManager.get_term_cfg() RewardManager.get_active_iterable_terms() RewardManager.device RewardManager.find_terms() RewardManager.num_envs RewardTermCfg RewardTermCfg.__new__() Termination Manager TerminationManager TerminationManager.__init__() TerminationManager.active_terms TerminationManager.dones TerminationManager.time_outs TerminationManager.terminated TerminationManager.reset() TerminationManager.compute() TerminationManager.get_term() TerminationManager.get_active_iterable_terms() TerminationManager.set_term_cfg() TerminationManager.get_term_cfg() TerminationManager.device TerminationManager.find_terms() TerminationManager.num_envs TerminationTermCfg TerminationTermCfg.params TerminationTermCfg.func TerminationTermCfg.time_out Curriculum Manager CurriculumManager CurriculumManager.__init__() CurriculumManager.active_terms CurriculumManager.reset() CurriculumManager.compute() CurriculumManager.get_active_iterable_terms() CurriculumManager.device CurriculumManager.find_terms() CurriculumManager.num_envs CurriculumTermCfg CurriculumTermCfg.func CurriculumTermCfg.params Recorder Manager RecorderManager RecorderManager.__init__() RecorderManager.active_terms RecorderManager.exported_successful_episode_count RecorderManager.exported_failed_episode_count RecorderManager.reset() RecorderManager.get_episode() RecorderManager.add_to_episodes() RecorderManager.set_success_to_episodes() RecorderManager.record_pre_step() RecorderManager.record_post_step() RecorderManager.device RecorderManager.find_terms() RecorderManager.get_active_iterable_terms() RecorderManager.num_envs RecorderManager.record_post_physics_decimation_step() RecorderManager.record_pre_reset() RecorderManager.record_post_reset() RecorderManager.get_ep_meta() RecorderManager.export_episodes() RecorderTermCfg RecorderTermCfg.class_type
+Contents Scene Entity SceneEntityCfg SceneEntityCfg.name SceneEntityCfg.joint_names SceneEntityCfg.joint_ids SceneEntityCfg.fixed_tendon_names SceneEntityCfg.fixed_tendon_ids SceneEntityCfg.body_names SceneEntityCfg.body_ids SceneEntityCfg.object_collection_names SceneEntityCfg.object_collection_ids SceneEntityCfg.preserve_order SceneEntityCfg.resolve() Manager Base ManagerBase ManagerBase.__init__() ManagerBase.num_envs ManagerBase.device ManagerBase.active_terms ManagerBase.reset() ManagerBase.find_terms() ManagerBase.get_active_iterable_terms() ManagerTermBase ManagerTermBase.__init__() ManagerTermBase.num_envs ManagerTermBase.device ManagerTermBase.reset() ManagerTermBase.serialize() ManagerTermBaseCfg ManagerTermBaseCfg.func ManagerTermBaseCfg.params Observation Manager ObservationManager ObservationManager.__init__() ObservationManager.get_active_iterable_terms() ObservationManager.active_terms ObservationManager.group_obs_dim ObservationManager.group_obs_term_dim ObservationManager.group_obs_concatenate ObservationManager.get_IO_descriptors ObservationManager.reset() ObservationManager.compute() ObservationManager.compute_group() ObservationManager.serialize() ObservationManager.device ObservationManager.find_terms() ObservationManager.num_envs ObservationGroupCfg ObservationGroupCfg.concatenate_terms ObservationGroupCfg.concatenate_dim ObservationGroupCfg.enable_corruption ObservationGroupCfg.history_length ObservationGroupCfg.flatten_history_dim ObservationTermCfg ObservationTermCfg.func ObservationTermCfg.modifiers ObservationTermCfg.noise ObservationTermCfg.clip ObservationTermCfg.scale ObservationTermCfg.history_length ObservationTermCfg.flatten_history_dim ObservationTermCfg.params Action Manager ActionManager ActionManager.__init__() ActionManager.total_action_dim ActionManager.active_terms ActionManager.action_term_dim ActionManager.action ActionManager.prev_action ActionManager.has_debug_vis_implementation ActionManager.get_IO_descriptors ActionManager.get_active_iterable_terms() ActionManager.set_debug_vis() ActionManager.reset() ActionManager.process_action() ActionManager.apply_action() ActionManager.get_term() ActionManager.serialize() ActionManager.device ActionManager.find_terms() ActionManager.num_envs ActionTerm ActionTerm.__init__() ActionTerm.action_dim ActionTerm.raw_actions ActionTerm.processed_actions ActionTerm.has_debug_vis_implementation ActionTerm.IO_descriptor ActionTerm.export_IO_descriptor ActionTerm.set_debug_vis() ActionTerm.process_actions() ActionTerm.apply_actions() ActionTerm.device ActionTerm.num_envs ActionTerm.reset() ActionTerm.serialize() ActionTermCfg ActionTermCfg.class_type ActionTermCfg.asset_name ActionTermCfg.debug_vis ActionTermCfg.clip Event Manager EventManager EventManager.__init__() EventManager.active_terms EventManager.available_modes EventManager.reset() EventManager.apply() EventManager.set_term_cfg() EventManager.get_term_cfg() EventManager.device EventManager.find_terms() EventManager.get_active_iterable_terms() EventManager.num_envs EventTermCfg EventTermCfg.params EventTermCfg.func EventTermCfg.mode EventTermCfg.interval_range_s EventTermCfg.is_global_time EventTermCfg.min_step_count_between_reset Command Manager CommandManager CommandManager.__init__() CommandManager.active_terms CommandManager.has_debug_vis_implementation CommandManager.get_active_iterable_terms() CommandManager.set_debug_vis() CommandManager.reset() CommandManager.compute() CommandManager.get_command() CommandManager.get_term() CommandTerm CommandTerm.command CommandTerm.has_debug_vis_implementation CommandTerm.set_debug_vis() CommandTerm.reset() CommandTerm.compute() CommandTermCfg CommandTermCfg.resampling_time_range CommandTermCfg.debug_vis Reward Manager RewardManager RewardManager.__init__() RewardManager.active_terms RewardManager.reset() RewardManager.compute() RewardManager.set_term_cfg() RewardManager.get_term_cfg() RewardManager.get_active_iterable_terms() RewardManager.device RewardManager.find_terms() RewardManager.num_envs RewardTermCfg RewardTermCfg.__new__() Termination Manager TerminationManager TerminationManager.__init__() TerminationManager.active_terms TerminationManager.dones TerminationManager.time_outs TerminationManager.terminated TerminationManager.reset() TerminationManager.compute() TerminationManager.get_term() TerminationManager.get_active_iterable_terms() TerminationManager.set_term_cfg() TerminationManager.get_term_cfg() TerminationManager.device TerminationManager.find_terms() TerminationManager.num_envs TerminationTermCfg TerminationTermCfg.params TerminationTermCfg.func TerminationTermCfg.time_out Curriculum Manager CurriculumManager CurriculumManager.__init__() CurriculumManager.active_terms CurriculumManager.reset() CurriculumManager.compute() CurriculumManager.get_active_iterable_terms() CurriculumManager.device CurriculumManager.find_terms() CurriculumManager.num_envs CurriculumTermCfg CurriculumTermCfg.func CurriculumTermCfg.params Recorder Manager RecorderManager RecorderManager.__init__() RecorderManager.active_terms RecorderManager.exported_successful_episode_count RecorderManager.exported_failed_episode_count RecorderManager.reset() RecorderManager.get_episode() RecorderManager.add_to_episodes() RecorderManager.set_success_to_episodes() RecorderManager.record_pre_step() RecorderManager.record_post_step() RecorderManager.device RecorderManager.find_terms() RecorderManager.get_active_iterable_terms() RecorderManager.num_envs RecorderManager.record_post_physics_decimation_step() RecorderManager.record_pre_reset() RecorderManager.record_post_reset() RecorderManager.get_ep_meta() RecorderManager.export_episodes() RecorderTermCfg RecorderTermCfg.class_type
+Contents Scene Entity SceneEntityCfg SceneEntityCfg.name SceneEntityCfg.joint_names SceneEntityCfg.joint_ids SceneEntityCfg.fixed_tendon_names SceneEntityCfg.fixed_tendon_ids SceneEntityCfg.body_names SceneEntityCfg.body_ids SceneEntityCfg.object_collection_names SceneEntityCfg.object_collection_ids SceneEntityCfg.preserve_order SceneEntityCfg.resolve() Manager Base ManagerBase ManagerBase.__init__() ManagerBase.num_envs ManagerBase.device ManagerBase.active_terms ManagerBase.reset() ManagerBase.find_terms() ManagerBase.get_active_iterable_terms() ManagerTermBase ManagerTermBase.__init__() ManagerTermBase.num_envs ManagerTermBase.device ManagerTermBase.reset() ManagerTermBase.serialize() ManagerTermBaseCfg ManagerTermBaseCfg.func ManagerTermBaseCfg.params Observation Manager ObservationManager ObservationManager.__init__() ObservationManager.get_active_iterable_terms() ObservationManager.active_terms ObservationManager.group_obs_dim ObservationManager.group_obs_term_dim ObservationManager.group_obs_concatenate ObservationManager.get_IO_descriptors ObservationManager.reset() ObservationManager.compute() ObservationManager.compute_group() ObservationManager.serialize() ObservationManager.device ObservationManager.find_terms() ObservationManager.num_envs ObservationGroupCfg ObservationGroupCfg.concatenate_terms ObservationGroupCfg.concatenate_dim ObservationGroupCfg.enable_corruption ObservationGroupCfg.history_length ObservationGroupCfg.flatten_history_dim ObservationTermCfg ObservationTermCfg.func ObservationTermCfg.modifiers ObservationTermCfg.noise ObservationTermCfg.clip ObservationTermCfg.scale ObservationTermCfg.history_length ObservationTermCfg.flatten_history_dim ObservationTermCfg.params Action Manager ActionManager ActionManager.__init__() ActionManager.total_action_dim ActionManager.active_terms ActionManager.action_term_dim ActionManager.action ActionManager.prev_action ActionManager.has_debug_vis_implementation ActionManager.get_IO_descriptors ActionManager.get_active_iterable_terms() ActionManager.set_debug_vis() ActionManager.reset() ActionManager.process_action() ActionManager.apply_action() ActionManager.get_term() ActionManager.serialize() ActionManager.device ActionManager.find_terms() ActionManager.num_envs ActionTerm ActionTerm.__init__() ActionTerm.action_dim ActionTerm.raw_actions ActionTerm.processed_actions ActionTerm.has_debug_vis_implementation ActionTerm.IO_descriptor ActionTerm.export_IO_descriptor ActionTerm.set_debug_vis() ActionTerm.process_actions() ActionTerm.apply_actions() ActionTerm.device ActionTerm.num_envs ActionTerm.reset() ActionTerm.serialize() ActionTermCfg ActionTermCfg.class_type ActionTermCfg.asset_name ActionTermCfg.debug_vis ActionTermCfg.clip Event Manager EventManager EventManager.__init__() EventManager.active_terms EventManager.available_modes EventManager.reset() EventManager.apply() EventManager.set_term_cfg() EventManager.get_term_cfg() EventManager.device EventManager.find_terms() EventManager.get_active_iterable_terms() EventManager.num_envs EventTermCfg EventTermCfg.params EventTermCfg.func EventTermCfg.mode EventTermCfg.interval_range_s EventTermCfg.is_global_time EventTermCfg.min_step_count_between_reset Command Manager CommandManager CommandManager.__init__() CommandManager.active_terms CommandManager.has_debug_vis_implementation CommandManager.get_active_iterable_terms() CommandManager.set_debug_vis() CommandManager.reset() CommandManager.compute() CommandManager.get_command() CommandManager.get_term() CommandTerm CommandTerm.command CommandTerm.has_debug_vis_implementation CommandTerm.set_debug_vis() CommandTerm.reset() CommandTerm.compute() CommandTermCfg CommandTermCfg.resampling_time_range CommandTermCfg.debug_vis Reward Manager RewardManager RewardManager.__init__() RewardManager.active_terms RewardManager.reset() RewardManager.compute() RewardManager.set_term_cfg() RewardManager.get_term_cfg() RewardManager.get_active_iterable_terms() RewardManager.device RewardManager.find_terms() RewardManager.num_envs RewardTermCfg RewardTermCfg.__new__() Termination Manager TerminationManager TerminationManager.__init__() TerminationManager.active_terms TerminationManager.dones TerminationManager.time_outs TerminationManager.terminated TerminationManager.reset() TerminationManager.compute() TerminationManager.get_term() TerminationManager.get_active_iterable_terms() TerminationManager.set_term_cfg() TerminationManager.get_term_cfg() TerminationManager.device TerminationManager.find_terms() TerminationManager.num_envs TerminationTermCfg TerminationTermCfg.params TerminationTermCfg.func TerminationTermCfg.time_out Curriculum Manager CurriculumManager CurriculumManager.__init__() CurriculumManager.active_terms CurriculumManager.reset() CurriculumManager.compute() CurriculumManager.get_active_iterable_terms() CurriculumManager.device CurriculumManager.find_terms() CurriculumManager.num_envs CurriculumTermCfg CurriculumTermCfg.func CurriculumTermCfg.params Recorder Manager RecorderManager RecorderManager.__init__() RecorderManager.active_terms RecorderManager.exported_successful_episode_count RecorderManager.exported_failed_episode_count RecorderManager.reset() RecorderManager.get_episode() RecorderManager.add_to_episodes() RecorderManager.set_success_to_episodes() RecorderManager.record_pre_step() RecorderManager.record_post_step() RecorderManager.device RecorderManager.find_terms() RecorderManager.get_active_iterable_terms() RecorderManager.num_envs RecorderManager.record_post_physics_decimation_step() RecorderManager.record_pre_reset() RecorderManager.record_post_reset() RecorderManager.get_ep_meta() RecorderManager.export_episodes() RecorderTermCfg RecorderTermCfg.class_type
+Contents
+Scene Entity SceneEntityCfg SceneEntityCfg.name SceneEntityCfg.joint_names SceneEntityCfg.joint_ids SceneEntityCfg.fixed_tendon_names SceneEntityCfg.fixed_tendon_ids SceneEntityCfg.body_names SceneEntityCfg.body_ids SceneEntityCfg.object_collection_names SceneEntityCfg.object_collection_ids SceneEntityCfg.preserve_order SceneEntityCfg.resolve()
+SceneEntityCfg SceneEntityCfg.name SceneEntityCfg.joint_names SceneEntityCfg.joint_ids SceneEntityCfg.fixed_tendon_names SceneEntityCfg.fixed_tendon_ids SceneEntityCfg.body_names SceneEntityCfg.body_ids SceneEntityCfg.object_collection_names SceneEntityCfg.object_collection_ids SceneEntityCfg.preserve_order SceneEntityCfg.resolve()
+SceneEntityCfg.name
+SceneEntityCfg.joint_names
+SceneEntityCfg.joint_ids
+SceneEntityCfg.fixed_tendon_names
+SceneEntityCfg.fixed_tendon_ids
+SceneEntityCfg.body_names
+SceneEntityCfg.body_ids
+SceneEntityCfg.object_collection_names
+SceneEntityCfg.object_collection_ids
+SceneEntityCfg.preserve_order
+SceneEntityCfg.resolve()
+Manager Base ManagerBase ManagerBase.__init__() ManagerBase.num_envs ManagerBase.device ManagerBase.active_terms ManagerBase.reset() ManagerBase.find_terms() ManagerBase.get_active_iterable_terms() ManagerTermBase ManagerTermBase.__init__() ManagerTermBase.num_envs ManagerTermBase.device ManagerTermBase.reset() ManagerTermBase.serialize() ManagerTermBaseCfg ManagerTermBaseCfg.func ManagerTermBaseCfg.params
+ManagerBase ManagerBase.__init__() ManagerBase.num_envs ManagerBase.device ManagerBase.active_terms ManagerBase.reset() ManagerBase.find_terms() ManagerBase.get_active_iterable_terms()
+ManagerBase.__init__()
+ManagerBase.num_envs
+ManagerBase.device
+ManagerBase.active_terms
+ManagerBase.reset()
+ManagerBase.find_terms()
+ManagerBase.get_active_iterable_terms()
+ManagerTermBase ManagerTermBase.__init__() ManagerTermBase.num_envs ManagerTermBase.device ManagerTermBase.reset() ManagerTermBase.serialize()
+ManagerTermBase.__init__()
+ManagerTermBase.num_envs
+ManagerTermBase.device
+ManagerTermBase.reset()
+ManagerTermBase.serialize()
+ManagerTermBaseCfg ManagerTermBaseCfg.func ManagerTermBaseCfg.params
+ManagerTermBaseCfg.func
+ManagerTermBaseCfg.params
+Observation Manager ObservationManager ObservationManager.__init__() ObservationManager.get_active_iterable_terms() ObservationManager.active_terms ObservationManager.group_obs_dim ObservationManager.group_obs_term_dim ObservationManager.group_obs_concatenate ObservationManager.get_IO_descriptors ObservationManager.reset() ObservationManager.compute() ObservationManager.compute_group() ObservationManager.serialize() ObservationManager.device ObservationManager.find_terms() ObservationManager.num_envs ObservationGroupCfg ObservationGroupCfg.concatenate_terms ObservationGroupCfg.concatenate_dim ObservationGroupCfg.enable_corruption ObservationGroupCfg.history_length ObservationGroupCfg.flatten_history_dim ObservationTermCfg ObservationTermCfg.func ObservationTermCfg.modifiers ObservationTermCfg.noise ObservationTermCfg.clip ObservationTermCfg.scale ObservationTermCfg.history_length ObservationTermCfg.flatten_history_dim ObservationTermCfg.params
+ObservationManager ObservationManager.__init__() ObservationManager.get_active_iterable_terms() ObservationManager.active_terms ObservationManager.group_obs_dim ObservationManager.group_obs_term_dim ObservationManager.group_obs_concatenate ObservationManager.get_IO_descriptors ObservationManager.reset() ObservationManager.compute() ObservationManager.compute_group() ObservationManager.serialize() ObservationManager.device ObservationManager.find_terms() ObservationManager.num_envs
+ObservationManager.__init__()
+ObservationManager.get_active_iterable_terms()
+ObservationManager.active_terms
+ObservationManager.group_obs_dim
+ObservationManager.group_obs_term_dim
+ObservationManager.group_obs_concatenate
+ObservationManager.get_IO_descriptors
+ObservationManager.reset()
+ObservationManager.compute()
+ObservationManager.compute_group()
+ObservationManager.serialize()
+ObservationManager.device
+ObservationManager.find_terms()
+ObservationManager.num_envs
+ObservationGroupCfg ObservationGroupCfg.concatenate_terms ObservationGroupCfg.concatenate_dim ObservationGroupCfg.enable_corruption ObservationGroupCfg.history_length ObservationGroupCfg.flatten_history_dim
+ObservationGroupCfg.concatenate_terms
+ObservationGroupCfg.concatenate_dim
+ObservationGroupCfg.enable_corruption
+ObservationGroupCfg.history_length
+ObservationGroupCfg.flatten_history_dim
+ObservationTermCfg ObservationTermCfg.func ObservationTermCfg.modifiers ObservationTermCfg.noise ObservationTermCfg.clip ObservationTermCfg.scale ObservationTermCfg.history_length ObservationTermCfg.flatten_history_dim ObservationTermCfg.params
+ObservationTermCfg.func
+ObservationTermCfg.modifiers
+ObservationTermCfg.noise
+ObservationTermCfg.clip
+ObservationTermCfg.scale
+ObservationTermCfg.history_length
+ObservationTermCfg.flatten_history_dim
+ObservationTermCfg.params
+Action Manager ActionManager ActionManager.__init__() ActionManager.total_action_dim ActionManager.active_terms ActionManager.action_term_dim ActionManager.action ActionManager.prev_action ActionManager.has_debug_vis_implementation ActionManager.get_IO_descriptors ActionManager.get_active_iterable_terms() ActionManager.set_debug_vis() ActionManager.reset() ActionManager.process_action() ActionManager.apply_action() ActionManager.get_term() ActionManager.serialize() ActionManager.device ActionManager.find_terms() ActionManager.num_envs ActionTerm ActionTerm.__init__() ActionTerm.action_dim ActionTerm.raw_actions ActionTerm.processed_actions ActionTerm.has_debug_vis_implementation ActionTerm.IO_descriptor ActionTerm.export_IO_descriptor ActionTerm.set_debug_vis() ActionTerm.process_actions() ActionTerm.apply_actions() ActionTerm.device ActionTerm.num_envs ActionTerm.reset() ActionTerm.serialize() ActionTermCfg ActionTermCfg.class_type ActionTermCfg.asset_name ActionTermCfg.debug_vis ActionTermCfg.clip
+ActionManager ActionManager.__init__() ActionManager.total_action_dim ActionManager.active_terms ActionManager.action_term_dim ActionManager.action ActionManager.prev_action ActionManager.has_debug_vis_implementation ActionManager.get_IO_descriptors ActionManager.get_active_iterable_terms() ActionManager.set_debug_vis() ActionManager.reset() ActionManager.process_action() ActionManager.apply_action() ActionManager.get_term() ActionManager.serialize() ActionManager.device ActionManager.find_terms() ActionManager.num_envs
+ActionManager.__init__()
+ActionManager.total_action_dim
+ActionManager.active_terms
+ActionManager.action_term_dim
+ActionManager.action
+ActionManager.prev_action
+ActionManager.has_debug_vis_implementation
+ActionManager.get_IO_descriptors
+ActionManager.get_active_iterable_terms()
+ActionManager.set_debug_vis()
+ActionManager.reset()
+ActionManager.process_action()
+ActionManager.apply_action()
+ActionManager.get_term()
+ActionManager.serialize()
+ActionManager.device
+ActionManager.find_terms()
+ActionManager.num_envs
+ActionTerm ActionTerm.__init__() ActionTerm.action_dim ActionTerm.raw_actions ActionTerm.processed_actions ActionTerm.has_debug_vis_implementation ActionTerm.IO_descriptor ActionTerm.export_IO_descriptor ActionTerm.set_debug_vis() ActionTerm.process_actions() ActionTerm.apply_actions() ActionTerm.device ActionTerm.num_envs ActionTerm.reset() ActionTerm.serialize()
+ActionTerm.__init__()
+ActionTerm.action_dim
+ActionTerm.raw_actions
+ActionTerm.processed_actions
+ActionTerm.has_debug_vis_implementation
+ActionTerm.IO_descriptor
+ActionTerm.export_IO_descriptor
+ActionTerm.set_debug_vis()
+ActionTerm.process_actions()
+ActionTerm.apply_actions()
+ActionTerm.device
+ActionTerm.num_envs
+ActionTerm.reset()
+ActionTerm.serialize()
+ActionTermCfg ActionTermCfg.class_type ActionTermCfg.asset_name ActionTermCfg.debug_vis ActionTermCfg.clip
+ActionTermCfg.class_type
+ActionTermCfg.asset_name
+ActionTermCfg.debug_vis
+ActionTermCfg.clip
+Event Manager EventManager EventManager.__init__() EventManager.active_terms EventManager.available_modes EventManager.reset() EventManager.apply() EventManager.set_term_cfg() EventManager.get_term_cfg() EventManager.device EventManager.find_terms() EventManager.get_active_iterable_terms() EventManager.num_envs EventTermCfg EventTermCfg.params EventTermCfg.func EventTermCfg.mode EventTermCfg.interval_range_s EventTermCfg.is_global_time EventTermCfg.min_step_count_between_reset
+EventManager EventManager.__init__() EventManager.active_terms EventManager.available_modes EventManager.reset() EventManager.apply() EventManager.set_term_cfg() EventManager.get_term_cfg() EventManager.device EventManager.find_terms() EventManager.get_active_iterable_terms() EventManager.num_envs
+EventManager.__init__()
+EventManager.active_terms
+EventManager.available_modes
+EventManager.reset()
+EventManager.apply()
+EventManager.set_term_cfg()
+EventManager.get_term_cfg()
+EventManager.device
+EventManager.find_terms()
+EventManager.get_active_iterable_terms()
+EventManager.num_envs
+EventTermCfg EventTermCfg.params EventTermCfg.func EventTermCfg.mode EventTermCfg.interval_range_s EventTermCfg.is_global_time EventTermCfg.min_step_count_between_reset
+EventTermCfg.params
+EventTermCfg.func
+EventTermCfg.mode
+EventTermCfg.interval_range_s
+EventTermCfg.is_global_time
+EventTermCfg.min_step_count_between_reset
+Command Manager CommandManager CommandManager.__init__() CommandManager.active_terms CommandManager.has_debug_vis_implementation CommandManager.get_active_iterable_terms() CommandManager.set_debug_vis() CommandManager.reset() CommandManager.compute() CommandManager.get_command() CommandManager.get_term() CommandTerm CommandTerm.command CommandTerm.has_debug_vis_implementation CommandTerm.set_debug_vis() CommandTerm.reset() CommandTerm.compute() CommandTermCfg CommandTermCfg.resampling_time_range CommandTermCfg.debug_vis
+CommandManager CommandManager.__init__() CommandManager.active_terms CommandManager.has_debug_vis_implementation CommandManager.get_active_iterable_terms() CommandManager.set_debug_vis() CommandManager.reset() CommandManager.compute() CommandManager.get_command() CommandManager.get_term()
+CommandManager.__init__()
+CommandManager.active_terms
+CommandManager.has_debug_vis_implementation
+CommandManager.get_active_iterable_terms()
+CommandManager.set_debug_vis()
+CommandManager.reset()
+CommandManager.compute()
+CommandManager.get_command()
+CommandManager.get_term()
+CommandTerm CommandTerm.command CommandTerm.has_debug_vis_implementation CommandTerm.set_debug_vis() CommandTerm.reset() CommandTerm.compute()
+CommandTerm.command
+CommandTerm.has_debug_vis_implementation
+CommandTerm.set_debug_vis()
+CommandTerm.reset()
+CommandTerm.compute()
+CommandTermCfg CommandTermCfg.resampling_time_range CommandTermCfg.debug_vis
+CommandTermCfg.resampling_time_range
+CommandTermCfg.debug_vis
+Reward Manager RewardManager RewardManager.__init__() RewardManager.active_terms RewardManager.reset() RewardManager.compute() RewardManager.set_term_cfg() RewardManager.get_term_cfg() RewardManager.get_active_iterable_terms() RewardManager.device RewardManager.find_terms() RewardManager.num_envs RewardTermCfg RewardTermCfg.__new__()
+RewardManager RewardManager.__init__() RewardManager.active_terms RewardManager.reset() RewardManager.compute() RewardManager.set_term_cfg() RewardManager.get_term_cfg() RewardManager.get_active_iterable_terms() RewardManager.device RewardManager.find_terms() RewardManager.num_envs
+RewardManager.__init__()
+RewardManager.active_terms
+RewardManager.reset()
+RewardManager.compute()
+RewardManager.set_term_cfg()
+RewardManager.get_term_cfg()
+RewardManager.get_active_iterable_terms()
+RewardManager.device
+RewardManager.find_terms()
+RewardManager.num_envs
+RewardTermCfg RewardTermCfg.__new__()
+RewardTermCfg.__new__()
+Termination Manager TerminationManager TerminationManager.__init__() TerminationManager.active_terms TerminationManager.dones TerminationManager.time_outs TerminationManager.terminated TerminationManager.reset() TerminationManager.compute() TerminationManager.get_term() TerminationManager.get_active_iterable_terms() TerminationManager.set_term_cfg() TerminationManager.get_term_cfg() TerminationManager.device TerminationManager.find_terms() TerminationManager.num_envs TerminationTermCfg TerminationTermCfg.params TerminationTermCfg.func TerminationTermCfg.time_out
+TerminationManager TerminationManager.__init__() TerminationManager.active_terms TerminationManager.dones TerminationManager.time_outs TerminationManager.terminated TerminationManager.reset() TerminationManager.compute() TerminationManager.get_term() TerminationManager.get_active_iterable_terms() TerminationManager.set_term_cfg() TerminationManager.get_term_cfg() TerminationManager.device TerminationManager.find_terms() TerminationManager.num_envs
+TerminationManager.__init__()
+TerminationManager.active_terms
+TerminationManager.dones
+TerminationManager.time_outs
+TerminationManager.terminated
+TerminationManager.reset()
+TerminationManager.compute()
+TerminationManager.get_term()
+TerminationManager.get_active_iterable_terms()
+TerminationManager.set_term_cfg()
+TerminationManager.get_term_cfg()
+TerminationManager.device
+TerminationManager.find_terms()
+TerminationManager.num_envs
+TerminationTermCfg TerminationTermCfg.params TerminationTermCfg.func TerminationTermCfg.time_out
+TerminationTermCfg.params
+TerminationTermCfg.func
+TerminationTermCfg.time_out
+Curriculum Manager CurriculumManager CurriculumManager.__init__() CurriculumManager.active_terms CurriculumManager.reset() CurriculumManager.compute() CurriculumManager.get_active_iterable_terms() CurriculumManager.device CurriculumManager.find_terms() CurriculumManager.num_envs CurriculumTermCfg CurriculumTermCfg.func CurriculumTermCfg.params
+CurriculumManager CurriculumManager.__init__() CurriculumManager.active_terms CurriculumManager.reset() CurriculumManager.compute() CurriculumManager.get_active_iterable_terms() CurriculumManager.device CurriculumManager.find_terms() CurriculumManager.num_envs
+CurriculumManager.__init__()
+CurriculumManager.active_terms
+CurriculumManager.reset()
+CurriculumManager.compute()
+CurriculumManager.get_active_iterable_terms()
+CurriculumManager.device
+CurriculumManager.find_terms()
+CurriculumManager.num_envs
+CurriculumTermCfg CurriculumTermCfg.func CurriculumTermCfg.params
+CurriculumTermCfg.func
+CurriculumTermCfg.params
+Recorder Manager RecorderManager RecorderManager.__init__() RecorderManager.active_terms RecorderManager.exported_successful_episode_count RecorderManager.exported_failed_episode_count RecorderManager.reset() RecorderManager.get_episode() RecorderManager.add_to_episodes() RecorderManager.set_success_to_episodes() RecorderManager.record_pre_step() RecorderManager.record_post_step() RecorderManager.device RecorderManager.find_terms() RecorderManager.get_active_iterable_terms() RecorderManager.num_envs RecorderManager.record_post_physics_decimation_step() RecorderManager.record_pre_reset() RecorderManager.record_post_reset() RecorderManager.get_ep_meta() RecorderManager.export_episodes() RecorderTermCfg RecorderTermCfg.class_type
+RecorderManager RecorderManager.__init__() RecorderManager.active_terms RecorderManager.exported_successful_episode_count RecorderManager.exported_failed_episode_count RecorderManager.reset() RecorderManager.get_episode() RecorderManager.add_to_episodes() RecorderManager.set_success_to_episodes() RecorderManager.record_pre_step() RecorderManager.record_post_step() RecorderManager.device RecorderManager.find_terms() RecorderManager.get_active_iterable_terms() RecorderManager.num_envs RecorderManager.record_post_physics_decimation_step() RecorderManager.record_pre_reset() RecorderManager.record_post_reset() RecorderManager.get_ep_meta() RecorderManager.export_episodes()
+RecorderManager.__init__()
+RecorderManager.active_terms
+RecorderManager.exported_successful_episode_count
+RecorderManager.exported_failed_episode_count
+RecorderManager.reset()
+RecorderManager.get_episode()
+RecorderManager.add_to_episodes()
+RecorderManager.set_success_to_episodes()
+RecorderManager.record_pre_step()
+RecorderManager.record_post_step()
+RecorderManager.device
+RecorderManager.find_terms()
+RecorderManager.get_active_iterable_terms()
+RecorderManager.num_envs
+RecorderManager.record_post_physics_decimation_step()
+RecorderManager.record_pre_reset()
+RecorderManager.record_post_reset()
+RecorderManager.get_ep_meta()
+RecorderManager.export_episodes()
+RecorderTermCfg RecorderTermCfg.class_type
+RecorderTermCfg.class_type
+By The Isaac Lab Project Developers. Â© Copyright 2022-2025, The Isaac Lab Project Developers.. Last updated on Oct 24, 2025.
+By The Isaac Lab Project Developers.
+By The Isaac Lab Project Developers.
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Â© Copyright 2022-2025, The Isaac Lab Project Developers..
+Last updated on Oct 24, 2025.
+Last updated on Oct 24, 2025.
+- [2] [merged] Tutorial Advanced Data Logging [rag_isaacsim] (type=tutorial, rel=0.6178888082504272)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html
+  Content:
+Python Scripting and Tutorials Core API Tutorial Series Data Logging Data Logging # Learning Objectives # This tutorial shows how to record data using the DataLogger and play it back in NVIDIA Isaac Sim.
+After this tutorial, you can record and play back states and actions in your pipeline while using NVIDIA Isaac Sim. 10-15 Minute Tutorial Recording Data # Letâs begin by using the following target extension example to record data Open the Follow Target example by first activating Windows > Examples > Robotics Examples which will open the Robotics Examples window. Next enable the example from Robotics Examples > Manipulation > Follow Target Task . Click on LOAD under the World Controls to load Franka with a visual target cube. Choose the output directory of the JSON file to save the data under Data Logging in the Follow Target menu. Click on Follow Target under Task Controls. Click on START LOGGING Move the visual cube around so that Franka follows it using the RMPFlowController After a few seconds, click on SAVE DATA Click on File > New From Stage Template > Empty to create new stage. The data should be recorded under the chosen file shown in the Output Directory text field. Code Overview # Open the extension example code located at ISAAC_SIM_DIR/exts/isaacsim.examples.interactive/isaacsim/examples/interactive/follow_target/follow_target.py using the open-source code button located at the top of the menu. First, letâs look at the logging function. 1 def _on_logging_event ( self , val ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 if not world . get_data_logger () . is_started (): 5 robot_name = self . _task_params [ "robot_name" ][ "value" ] 6 target_name = self . _task_params [ "target_name" ][ "value" ] 7 8 # A data logging function is called at every time step index if the data logger is started already. 9 # We define the function here. The tasks and scene are passed to this function when called. 10 11 def frame_logging_func ( tasks , scene ): 12 return { 13 "joint_positions" : scene . get_object ( robot_name ) . get_joint_positions () . tolist (), # save data as lists since its a JSON file. 14 "applied_joint_positions" : scene . get_object ( robot_name ) 15 . get_applied_action () 16 . joint_positions . tolist (), 17 "target_position" : scene . get_object ( target_name ) . get_world_pose ()[ 0 ] . tolist (), 18 } 19 20 data_logger . add_data_frame_logging_func ( frame_logging_func ) # adds the function to be called at each physics time step. 21 if val : 22 data_logger . start () # starts the data logging 23 else : 24 data_logger . pause () 25 return Now letâs look at how to save the data collected so far. 1 def _on_save_data_event ( self , log_path ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 data_logger . save ( log_path = log_path ) # Saves the collected data to the json file specified. 5 data_logger . reset () # Resets the DataLogger internal state so that another set of data can be collected and saved separately. 6 return Inspect the Data # As shown below, the DataLogger takes care of logging the time in seconds and time step corresponding to each data frame. 1 { "Isaac Sim Data" : [{ "current_time" : 1.4833334106951952 , "current_time_step" : 89 , "data" : { "joint_positions" : [ 0.07561380416154861 , - 1.2318825721740723 , 0.11344202607870102 , - 2.4259397983551025 , 0.0970514565706253 , 1.6226640939712524 , 0.8470714688301086 , 4.0 , 3.997776985168457 ], "applied_joint_positions" : [ 0.07291083037853241 , - 1.2202218770980835 , 0.1190749853849411 , - 2.39223575592041 , 0.11230156570672989 , 1.3975754976272583 , 0.9029524326324463 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5000000782310963 , "current_time_step" : 90 , "data" : { "joint_positions" : [ 0.07484950870275497 , - 1.2287049293518066 , 0.11509127914905548 , - 2.416816234588623 , 0.09880664199590683 , 1.603981614112854 , 0.8490884304046631 , 4.0 , 3.997793197631836 ], "applied_joint_positions" : [ 0.07221028953790665 , - 1.2172484397888184 , 0.1205318346619606 , - 2.3833296298980713 , 0.11395926028490067 , 1.3804354667663574 , 0.9063650369644165 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5166667457669973 , "current_time_step" : 91 , "data" : { "joint_positions" : [ 0.07410304993391037 , - 1.2255841493606567 , 0.11668683588504791 , - 2.4077510833740234 , 0.10055229812860489 , 1.58543062210083 , 0.8511277437210083 , 4.0 , 3.997816562652588 ], "applied_joint_positions" : [ 0.07153353840112686 , - 1.2144113779067993 , 0.1219213530421257 , - 2.3745198249816895 , 0.11559101194143295 , 1.363703727722168 , 0.9096996784210205 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}] } Replaying Back Data # Similarly, we will use another extension example provided under Robotics Examples to play back the recorded data. Open the Follow Target example by first activating Windows > Examples > Robotics Examples which will open the Robotics Examples window. Next enable the example from Robotics Examples > Manipulation > Replay Follow Target Task . Click on LOAD under the World Controls to load Franka with a visual target cube. Point to the JSON file saved in the last step in Recording Data section under Data File at the Data Replay section in the menu. Click on Replay Trajectory under Data Replay to replay the actions only and wait for the trajectory to finish replaying. Click on Reset Similarly, click on Replay Scene under Data Replay to replay the actions and the cube position. Click on File > New From Stage Template > Empty to create new stage. Code Overview # Open the extension example code using the open-source code button located at the top of the menu located at: ISAAC_SIM_DIR/exts/isaacsim.examples.interactive/isaacsim/examples/interactive/replay_follow_target/replay_follow_target.py First, letâs look at how to load the data and replay the trajectory. 1 async def _on_replay_trajectory_event_async ( self , data_file ): 2 # Loads the data from the json file 3 self . _data_logger . load ( log_path = data_file ) 4 world = self . get_world () 5 await world . play_async () 6 # Adds the physics callback to set the joint targets every frame 7 world . add_physics_callback ( "replay_trajectory" , self . _on_replay_trajectory_step ) 8 return 9 10 def _on_replay_trajectory_step ( self , step_size ): 11 if self . _world . current_time_step_index < self . _data_logger . get_num_of_data_frames (): 12 # To sync time steps and get the data frame at the same time step 13 data_frame = self . _data_logger . get_data_frame ( data_frame_index = self . _world . current_time_step_index ) 14 # Applies the same recorded action to the articulation controller 15 self . _articulation_controller . apply_action ( 16 ArticulationAction ( joint_positions = data_frame . data [ "applied_joint_positions" ]) 17 ) 18 return Now letâs look at how to replay the scene, including the goal cube position. 1 def _on_replay_scene_step ( self , step_size ): 2 if self . _world . current_time_step_index < self . _data_logger . get_num_of_data_frames (): 3 target_name = self . _task_params [ "target_name" ][ "value" ] 4 data_frame = self . _data_logger . get_data_frame ( data_frame_index = self . _world . current_time_step_index ) 5 self . _articulation_controller . apply_action ( 6 ArticulationAction ( joint_positions = data_frame . data [ "applied_joint_positions" ]) 7 ) 8 # Sets the world position of the goal cube to the same recorded position 9 self . _world . scene . get_object ( target_name ) . set_world_pose ( 10 position = np . array ( data_frame . data [ "target_position" ]) 11 ) 12 return Summary # This tutorial covered the following topics: Using the DataLogger to save data. Using the DataLogger to replay data. previous Adding Props next GUI Reference On this page Learning Objectives Recording Data Code Overview Inspect the Data Replaying Back Data Code Overview Summary
+Python Scripting and Tutorials Core API Tutorial Series Data Logging Data Logging # Learning Objectives # This tutorial shows how to record data using the DataLogger and play it back in NVIDIA Isaac Sim.
+After this tutorial, you can record and play back states and actions in your pipeline while using NVIDIA Isaac Sim. 10-15 Minute Tutorial Recording Data # Letâs begin by using the following target extension example to record data Open the Follow Target example by first activating Windows > Examples > Robotics Examples which will open the Robotics Examples window. Next enable the example from Robotics Examples > Manipulation > Follow Target Task . Click on LOAD under the World Controls to load Franka with a visual target cube. Choose the output directory of the JSON file to save the data under Data Logging in the Follow Target menu. Click on Follow Target under Task Controls. Click on START LOGGING Move the visual cube around so that Franka follows it using the RMPFlowController After a few seconds, click on SAVE DATA Click on File > New From Stage Template > Empty to create new stage. The data should be recorded under the chosen file shown in the Output Directory text field. Code Overview # Open the extension example code located at ISAAC_SIM_DIR/exts/isaacsim.examples.interactive/isaacsim/examples/interactive/follow_target/follow_target.py using the open-source code button located at the top of the menu. First, letâs look at the logging function. 1 def _on_logging_event ( self , val ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 if not world . get_data_logger () . is_started (): 5 robot_name = self . _task_params [ "robot_name" ][ "value" ] 6 target_name = self . _task_params [ "target_name" ][ "value" ] 7 8 # A data logging function is called at every time step index if the data logger is started already. 9 # We define the function here. The tasks and scene are passed to this function when called. 10 11 def frame_logging_func ( tasks , scene ): 12 return { 13 "joint_positions" : scene . get_object ( robot_name ) . get_joint_positions () . tolist (), # save data as lists since its a JSON file. 14 "applied_joint_positions" : scene . get_object ( robot_name ) 15 . get_applied_action () 16 . joint_positions . tolist (), 17 "target_position" : scene . get_object ( target_name ) . get_world_pose ()[ 0 ] . tolist (), 18 } 19 20 data_logger . add_data_frame_logging_func ( frame_logging_func ) # adds the function to be called at each physics time step. 21 if val : 22 data_logger . start () # starts the data logging 23 else : 24 data_logger . pause () 25 return Now letâs look at how to save the data collected so far. 1 def _on_save_data_event ( self , log_path ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 data_logger . save ( log_path = log_path ) # Saves the collected data to the json file specified. 5 data_logger . reset () # Resets the DataLogger internal state so that another set of data can be collected and saved separately. 6 return Inspect the Data # As shown below, the DataLogger takes care of logging the time in seconds and time step corresponding to each data frame. 1 { "Isaac Sim Data" : [{ "current_time" : 1.4833334106951952 , "current_time_step" : 89 , "data" : { "joint_positions" : [ 0.07561380416154861 , - 1.2318825721740723 , 0.11344202607870102 , - 2.4259397983551025 , 0.0970514565706253 , 1.6226640939712524 , 0.8470714688301086 , 4.0 , 3.997776985168457 ], "applied_joint_positions" : [ 0.07291083037853241 , - 1.2202218770980835 , 0.1190749853849411 , - 2.39223575592041 , 0.11230156570672989 , 1.3975754976272583 , 0.9029524326324463 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5000000782310963 , "current_time_step" : 90 , "data" : { "joint_positions" : [ 0.07484950870275497 , - 1.2287049293518066 , 0.11509127914905548 , - 2.416816234588623 , 0.09880664199590683 , 1.603981614112854 , 0.8490884304046631 , 4.0 , 3.997793197631836 ], "applied_joint_positions" : [ 0.07221028953790665 , - 1.2172484397888184 , 0.1205318346619606 , - 2.3833296298980713 , 0.11395926028490067 , 1.3804354667663574 , 0.9063650369644165 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5166667457669973 , "current_time_step" : 91 , "data" : { "joint_positions" : [ 0.07410304993391037 , - 1.2255841493606567 , 0.11668683588504791 , - 2.4077510833740234 , 0.10055229812860489 , 1.58543062210083 , 0.8511277437210083 , 4.0 , 3.997816562652588 ], "applied_joint_positions" : [ 0.07153353840112686 , - 1.2144113779067993 , 0.1219213530421257 , - 2.3745198249816895 , 0.11559101194143295 , 1.363703727722168 , 0.9096996784210205 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}] } Replaying Back Data # Similarly, we will use another extension example provided under Robotics Examples to play back the recorded data. Open the Follow Target example by first activating Windows > Examples > Robotics Examples which will open the Robotics Examples window. Next enable the example from Robotics Examples > Manipulation > Replay Follow Target Task . Click on LOAD under the World Controls to load Franka with a visual target cube. Point to the JSON file saved in the last step in Recording Data section under Data File at the Data Replay section in the menu. Click on Replay Trajectory under Data Replay to replay the actions only and wait for the trajectory to finish replaying. Click on Reset Similarly, click on Replay Scene under Data Replay to replay the actions and the cube position. Click on File > New From Stage Template > Empty to create new stage. Code Overview # Open the extension example code using the open-source code button located at the top of the menu located at: ISAAC_SIM_DIR/exts/isaacsim.examples.interactive/isaacsim/examples/interactive/replay_follow_target/replay_follow_target.py First, letâs look at how to load the data and replay the trajectory. 1 async def _on_replay_trajectory_event_async ( self , data_file ): 2 # Loads the data from the json file 3 self . _data_logger . load ( log_path = data_file ) 4 world = self . get_world () 5 await world . play_async () 6 # Adds the physics callback to set the joint targets every frame 7 world . add_physics_callback ( "replay_trajectory" , self . _on_replay_trajectory_step ) 8 return 9 10 def _on_replay_trajectory_step ( self , step_size ): 11 if self . _world . current_time_step_index < self . _data_logger . get_num_of_data_frames (): 12 # To sync time steps and get the data frame at the same time step 13 data_frame = self . _data_logger . get_data_frame ( data_frame_index = self . _world . current_time_step_index ) 14 # Applies the same recorded action to the articulation controller 15 self . _articulation_controller . apply_action ( 16 ArticulationAction ( joint_positions = data_frame . data [ "applied_joint_positions" ]) 17 ) 18 return Now letâs look at how to replay the scene, including the goal cube position. 1 def _on_replay_scene_step ( self , step_size ): 2 if self . _world . current_time_step_index < self . _data_logger . get_num_of_data_frames (): 3 target_name = self . _task_params [ "target_name" ][ "value" ] 4 data_frame = self . _data_logger . get_data_frame ( data_frame_index = self . _world . current_time_step_index ) 5 self . _articulation_controller . apply_action ( 6 ArticulationAction ( joint_positions = data_frame . data [ "applied_joint_positions" ]) 7 ) 8 # Sets the world position of the goal cube to the same recorded position 9 self . _world . scene . get_object ( target_name ) . set_world_pose ( 10 position = np . array ( data_frame . data [ "target_position" ]) 11 ) 12 return Summary # This tutorial covered the following topics: Using the DataLogger to save data. Using the DataLogger to replay data. previous Adding Props next GUI Reference
+Python Scripting and Tutorials Core API Tutorial Series Data Logging
+Python Scripting and Tutorials Core API Tutorial Series Data Logging
+Python Scripting and Tutorials Core API Tutorial Series Data Logging
+Python Scripting and Tutorials Core API Tutorial Series Data Logging
+- [3] [merged] Recording Animations of Simulations [rag_isaaclab] (type=reference, rel=0.6016950011253357)
+  URL: http://localhost:8090/source/how-to/record_animation.html#stage-recorder
+  Content:
+In Isaac Lab, the Stage Recorder is integrated into the BaseEnvWindow class.
+Itâs the easiest way to capture physics simulations visually and works directly through the UI.
+To record, Fabric must be disabledâthis allows the recorder to track changes to USD and write them out.
+Stage Recorder Settings # Isaac Lab sets up the Stage Recorder with sensible defaults in base_env_window.py . If needed,
+you can override or inspect these by using the Stage Recorder extension directly in Omniverse Create. Settings used in base_env_window.py 1 def _toggle_recording_animation_fn ( self , value : bool ): 2 """Toggles the animation recording.""" 3 if value : 4 # log directory to save the recording 5 if not hasattr ( self , "animation_log_dir" ): 6 # create a new log directory 7 log_dir = datetime . now () . strftime ( "%Y-%m- %d _%H-%M-%S" ) 8 self . animation_log_dir = os . path . join ( os . getcwd (), "recordings" , log_dir ) 9 # start the recording 10 _ = omni . kit . commands . execute ( 11 "StartRecording" , 12 target_paths = [( "/World" , True )], 13 live_mode = True , 14 use_frame_range = False , 15 start_frame = 0 , 16 end_frame = 0 , 17 use_preroll = False , 18 preroll_frame = 0 , 19 record_to = "FILE" , 20 fps = 0 , 21 apply_root_anim = False , 22 increment_name = True , 23 record_folder = self . animation_log_dir , 24 take_name = "TimeSample" , 25 ) 26 else : 27 # stop the recording 28 _ = omni . kit . commands . execute ( "StopRecording" ) 29 # save the current stage 30 source_layer = self . stage . GetRootLayer () 31 # output the stage to a file 32 stage_usd_path = os . path . join ( self . animation_log_dir , "Stage.usd" ) 33 source_prim_path = "/" 34 # creates empty anon layer 35 temp_layer = Sdf . Find ( stage_usd_path ) 36 if temp_layer is None : 37 temp_layer = Sdf . Layer . CreateNew ( stage_usd_path ) 38 temp_stage = Usd . Stage . Open ( temp_layer ) 39 # update stage data 40 UsdGeom . SetStageUpAxis ( temp_stage , UsdGeom . GetStageUpAxis ( self . stage )) 41 UsdGeom . SetStageMetersPerUnit ( temp_stage , UsdGeom . GetStageMetersPerUnit ( self . stage )) 42 # copy the prim 43 Sdf . CreatePrimInLayer ( temp_layer , source_prim_path ) 44 Sdf . CopySpec ( source_layer , source_prim_path , temp_layer , source_prim_path ) 45 # set the default prim 46 temp_layer . defaultPrim = Sdf . Path ( source_prim_path ) . name 47 # remove all physics from the stage 48 for prim in temp_stage . TraverseAll (): 49 # skip if the prim is an instance 50 if prim . IsInstanceable (): 51 continue 52 # if prim has articulation then disable it 53 if prim . HasAPI ( UsdPhysics . ArticulationRootAPI ): 54 prim . RemoveAPI ( UsdPhysics . ArticulationRootAPI ) 55 prim . RemoveAPI ( PhysxSchema . PhysxArticulationAPI ) 56 # if prim has rigid body then disable it 57 if prim . HasAPI ( UsdPhysics . RigidBodyAPI ): 58 prim . RemoveAPI ( UsdPhysics . RigidBodyAPI ) 59 prim . RemoveAPI ( PhysxSchema . PhysxRigidBodyAPI ) 60 # if prim is a joint type then disable it 61 if prim . IsA ( UsdPhysics . Joint ): 62 prim . GetAttribute ( "physics:jointEnabled" ) . Set ( False ) 63 # resolve all paths relative to layer path 64 omni . usd . resolve_paths ( source_layer . identifier , temp_layer . identifier ) 65 # save the stage 66 temp_layer . Save () 67 # print the path to the saved stage 68 print ( "Recording completed." ) 69 print ( f " \t Saved recorded stage to : { stage_usd_path } " ) 70 print ( f " \t Saved recorded animation to: { os . path . join ( self . animation_log_dir , 'TimeSample_tk001.usd' ) } " ) 71 print ( " \n To play the animation, check the instructions in the following link:" ) 72 print ( 73 " \t https://docs.omniverse.nvidia.com/extensions/latest/ext_animation_stage-recorder.html#using-the-captured-timesamples" 74 ) 75 print ( " \n " ) 76 # reset the log directory 77 self . animation_log_dir = None
+- [4] [merged] Tutorial Advanced Data Logging [rag_isaacsim] (type=tutorial, rel=0.5929767489433289)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html#tutorial_advanced_data_logging.html#learning-objectives
+  Content:
+This tutorial shows how to record data using the DataLogger and play it back in NVIDIA Isaac Sim.
+After this tutorial, you can record and play back states and actions in your pipeline while using NVIDIA Isaac Sim.
+10-15 Minute Tutorial
+Recording Data # Letâs begin by using the following target extension example to record data Open the Follow Target example by first activating Windows > Examples > Robotics Examples which will open the Robotics Examples window. Next enable the example from Robotics Examples > Manipulation > Follow Target Task . Click on LOAD under the World Controls to load Franka with a visual target cube. Choose the output directory of the JSON file to save the data under Data Logging in the Follow Target menu. Click on Follow Target under Task Controls. Click on START LOGGING Move the visual cube around so that Franka follows it using the RMPFlowController After a few seconds, click on SAVE DATA Click on File > New From Stage Template > Empty to create new stage. The data should be recorded under the chosen file shown in the Output Directory text field. Code Overview # Open the extension example code located at ISAAC_SIM_DIR/exts/isaacsim.examples.interactive/isaacsim/examples/interactive/follow_target/follow_target.py using the open-source code button located at the top of the menu. First, letâs look at the logging function. 1 def _on_logging_event ( self , val ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 if not world . get_data_logger () . is_started (): 5 robot_name = self . _task_params [ "robot_name" ][ "value" ] 6 target_name = self . _task_params [ "target_name" ][ "value" ] 7 8 # A data logging function is called at every time step index if the data logger is started already. 9 # We define the function here. The tasks and scene are passed to this function when called. 10 11 def frame_logging_func ( tasks , scene ): 12 return { 13 "joint_positions" : scene . get_object ( robot_name ) . get_joint_positions () . tolist (), # save data as lists since its a JSON file. 14 "applied_joint_positions" : scene . get_object ( robot_name ) 15 . get_applied_action () 16 . joint_positions . tolist (), 17 "target_position" : scene . get_object ( target_name ) . get_world_pose ()[ 0 ] . tolist (), 18 } 19 20 data_logger . add_data_frame_logging_func ( frame_logging_func ) # adds the function to be called at each physics time step. 21 if val : 22 data_logger . start () # starts the data logging 23 else : 24 data_logger . pause () 25 return Now letâs look at how to save the data collected so far. 1 def _on_save_data_event ( self , log_path ): 2 world = self . get_world () 3 data_logger = world . get_data_logger () # a DataLogger object is defined in the World by default 4 data_logger . save ( log_path = log_path ) # Saves the collected data to the json file specified. 5 data_logger . reset () # Resets the DataLogger internal state so that another set of data can be collected and saved separately. 6 return Inspect the Data # As shown below, the DataLogger takes care of logging the time in seconds and time step corresponding to each data frame. 1 { "Isaac Sim Data" : [{ "current_time" : 1.4833334106951952 , "current_time_step" : 89 , "data" : { "joint_positions" : [ 0.07561380416154861 , - 1.2318825721740723 , 0.11344202607870102 , - 2.4259397983551025 , 0.0970514565706253 , 1.6226640939712524 , 0.8470714688301086 , 4.0 , 3.997776985168457 ], "applied_joint_positions" : [ 0.07291083037853241 , - 1.2202218770980835 , 0.1190749853849411 , - 2.39223575592041 , 0.11230156570672989 , 1.3975754976272583 , 0.9029524326324463 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5000000782310963 , "current_time_step" : 90 , "data" : { "joint_positions" : [ 0.07484950870275497 , - 1.2287049293518066 , 0.11509127914905548 , - 2.416816234588623 , 0.09880664199590683 , 1.603981614112854 , 0.8490884304046631 , 4.0 , 3.997793197631836 ], "applied_joint_positions" : [ 0.07221028953790665 , - 1.2172484397888184 , 0.1205318346619606 , - 2.3833296298980713 , 0.11395926028490067 , 1.3804354667663574 , 0.9063650369644165 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}}, { "current_time" : 1.5166667457669973 , "current_time_step" : 91 , "data" : { "joint_positions" : [ 0.07410304993391037 , - 1.2255841493606567 , 0.11668683588504791 , - 2.4077510833740234 , 0.10055229812860489 , 1.58543062210083 , 0.8511277437210083 , 4.0 , 3.997816562652588 ], "applied_joint_positions" : [ 0.07153353840112686 , - 1.2144113779067993 , 0.1219213530421257 , - 2.3745198249816895 , 0.11559101194143295 , 1.363703727722168 , 0.9096996784210205 , 4.0 , 4.0 ], "target_position" : [ 0.0 , 10.0 , 70.0 ]}] }

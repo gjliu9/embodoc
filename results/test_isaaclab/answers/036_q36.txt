@@ -1,0 +1,488 @@
+ID: q36
+Question: How to get sensor noise characteristics and apply noise models?
+
+Answer:
+To get sensor noise characteristics and apply noise models in the IsaacLab framework, you can follow these steps:
+
+### Getting Sensor Noise Characteristics
+
+1. **Understanding Noise Characteristics:**
+   - Noise characteristics for sensor measurements can include statistical properties such as mean, standard deviation, bias parameters, and precision. These are defined in the `UrdfNoise` structure. For example:
+     ```python
+     mean = 0.0  # Mean value of the noise distribution
+     stddev = 1.0  # Standard deviation of the noise distribution
+     biasMean = 0.0  # Mean value of the bias component
+     biasStddev = 0.0  # Standard deviation of the bias component
+     precision = None  # Precision of the sensor measurements
+     ```
+
+### Applying Noise Models
+
+1. **Using Noise Configurations:**
+   - The `isaaclab.utils.noise` module provides several configurations for applying noise:
+     - `AdditiveGaussianNoiseCfg`: For applying Gaussian noise.
+     - `UniformNoiseCfg`: For applying uniform noise.
+     - `ConstantNoiseCfg`: For applying constant noise.
+
+2. **Applying Gaussian Noise:**
+   - To apply Gaussian noise to a tensor, you can use the following example code:
+     ```python
+     import torch
+     from isaaclab.utils.noise import AdditiveGaussianNoiseCfg
+
+     # Create a random tensor
+     my_tensor = torch.rand(128, 128, device="cuda")
+
+     # Create a noise configuration
+     cfg = AdditiveGaussianNoiseCfg(mean=0.0, std=1.0)
+
+     # Apply the noise
+     my_noisified_tensor = cfg.func(my_tensor, cfg)
+     ```
+
+3. **Using Noise Models with Bias:**
+   - If you want to apply noise with an additive bias, you can use `NoiseModelWithAdditiveBiasCfg`. For example, in a task configuration:
+     ```python
+     @configclass
+     class MyTaskConfig:
+         action_noise_model: NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg(
+             noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.05, operation="add"),
+             bias_noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.015, operation="abs"),
+         )
+
+         observation_noise_model: NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg(
+             noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.002, operation="add"),
+             bias_noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.0001, operation="abs"),
+         )
+     ```
+
+### Summary
+
+- **Noise Characteristics** such as mean and standard deviation can be defined using `UrdfNoise`.
+- **Applying Noise** involves using configurations like `AdditiveGaussianNoiseCfg` to apply noise to data tensors.
+- For more complex noise models, including biases, use `NoiseModelWithAdditiveBiasCfg`.
+
+By following these guidelines, you can effectively manage and apply sensor noise characteristics and models in your simulations or experiments with the IsaacLab framework.
+
+Sources:
+  - isaaclab.utils (api) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab3]
+  - Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Noise (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] isaaclab.utils [rag_isaaclab3] (type=api, rel=0.7002480030059814)
+  URL: http://localhost:8090/source/api/lab/isaaclab.utils.html
+  Content:
+Noise operations #
+Sub-module containing different noise models implementations.
+The noise models are implemented as functions that take in a tensor and a configuration and return a tensor
+with the noise applied. These functions are then used in the NoiseCfg configuration class.
+Usage:
+```
+import torch
+from isaaclab.utils.noise import AdditiveGaussianNoiseCfg
+
+# create a random tensor
+my_tensor = torch.rand(128, 128, device="cuda")
+
+# create a noise configuration
+cfg = AdditiveGaussianNoiseCfg(mean=0.0, std=1.0)
+
+# apply the noise
+my_noisified_tensor = cfg.func(my_tensor, cfg)
+```
+Classes:
+NoiseCfg
+Base configuration for a noise term.
+ConstantNoiseCfg
+Configuration for an additive constant noise term.
+GaussianNoiseCfg
+Configuration for an additive gaussian noise term.
+NoiseModelCfg
+Configuration for a noise model.
+NoiseModelWithAdditiveBiasCfg
+Configuration for an additive gaussian noise with bias model.
+UniformNoiseCfg
+Configuration for a additive uniform noise term.
+NoiseModel
+Base class for noise models.
+NoiseModelWithAdditiveBias
+Noise model with an additive bias.
+ConstantBiasNoiseCfg
+alias of ConstantNoiseCfg
+AdditiveUniformNoiseCfg
+alias of UniformNoiseCfg
+AdditiveGaussianNoiseCfg
+alias of GaussianNoiseCfg
+Functions:
+constant_noise (data,Â cfg)
+Applies a constant noise bias to a given data set.
+gaussian_noise (data,Â cfg)
+Applies a gaussian noise to a given data set.
+uniform_noise (data,Â cfg)
+Applies a uniform noise to a given data set.
+class isaaclab.utils.noise. NoiseCfg
+Bases: object
+Base configuration for a noise term.
+Attributes:
+operation
+The operation to apply the noise on the data.
+:Literal['add','scale','abs'] operation
+The operation to apply the noise on the data. Defaults to âaddâ.
+class isaaclab.utils.noise. ConstantNoiseCfg
+Bases: NoiseCfg
+Configuration for an additive constant noise term.
+Attributes:
+bias
+The bias to add.
+operation
+The operation to apply the noise on the data.
+:torch.Tensor|float bias
+The bias to add. Defaults to 0.0.
+:Literal['add','scale','abs'] operation
+The operation to apply the noise on the data. Defaults to âaddâ.
+class isaaclab.utils.noise. GaussianNoiseCfg
+Bases: NoiseCfg
+Configuration for an additive gaussian noise term.
+Attributes:
+mean
+The mean of the noise.
+std
+The standard deviation of the noise.
+operation
+The operation to apply the noise on the data.
+:torch.Tensor|float mean
+The mean of the noise. Defaults to 0.0.
+:torch.Tensor|float std
+The standard deviation of the noise. Defaults to 1.0.
+:Literal['add','scale','abs'] operation
+The operation to apply the noise on the data. Defaults to âaddâ.
+class isaaclab.utils.noise. NoiseModelCfg
+Bases: object
+Configuration for a noise model.
+Classes:
+class_type
+alias of NoiseModel
+Attributes:
+noise_cfg
+The noise configuration to use.
+class_type
+alias of NoiseModel
+:NoiseCfg noise_cfg
+The noise configuration to use.
+class isaaclab.utils.noise. NoiseModelWithAdditiveBiasCfg
+Bases: NoiseModelCfg
+Configuration for an additive gaussian noise with bias model.
+Attributes:
+noise_cfg
+The noise configuration to use.
+bias_noise_cfg
+The noise configuration for the bias.
+sample_bias_per_component
+Whether to sample a separate bias for each data component.
+Classes:
+class_type
+alias of NoiseModelWithAdditiveBias
+:NoiseCfg noise_cfg
+The noise configuration to use.
+class_type
+alias of NoiseModelWithAdditiveBias
+:NoiseCfg bias_noise_cfg
+The noise configuration for the bias.
+Based on this configuration, the bias is sampled at every reset of the noise model.
+:bool sample_bias_per_component
+Whether to sample a separate bias for each data component.
+Defaults to True.
+class isaaclab.utils.noise. UniformNoiseCfg
+Bases: NoiseCfg
+Configuration for a additive uniform noise term.
+Attributes:
+n_min
+The minimum value of the noise.
+n_max
+The maximum value of the noise.
+operation
+The operation to apply the noise on the data.
+:torch.Tensor|float n_min
+The minimum value of the noise. Defaults to -1.0.
+:torch.Tensor|float n_max
+The maximum value of the noise. Defaults to 1.0.
+:Literal['add','scale','abs'] operation
+The operation to apply the noise on the data. Defaults to âaddâ.
+class isaaclab.utils.noise. NoiseModel
+Bases: object
+Base class for noise models.
+Methods:
+reset ([env_ids])
+Reset the noise model.
+reset
+Reset the noise model.
+This method can be implemented by derived classes to reset the noise model.
+This is useful when implementing temporal noise models such as random walk.
+env_ids â The environment ids to reset the noise model for. Defaults to None,
+in which case all environments are considered.
+class isaaclab.utils.noise. NoiseModelWithAdditiveBias
+Bases: NoiseModel
+Noise model with an additive bias.
+The bias term is sampled from a the specified distribution on reset.
+Methods:
+reset ([env_ids])
+Reset the noise model.
+reset
+Reset the noise model.
+This method resets the bias term for the specified environments.
+env_ids â The environment ids to reset the noise model for. Defaults to None,
+in which case all environments are considered.
+isaaclab.utils.noise. constant_noise
+Applies a constant noise bias to a given data set.
+data â The unmodified data set to apply noise to.
+cfg â The configuration parameters for constant noise.
+The data modified by the noise parameters provided.
+isaaclab.utils.noise. gaussian_noise
+Applies a gaussian noise to a given data set.
+data â The unmodified data set to apply noise to.
+cfg â The configuration parameters for gaussian noise.
+The data modified by the noise parameters provided.
+isaaclab.utils.noise. uniform_noise
+Applies a uniform noise to a given data set.
+data â The unmodified data set to apply noise to.
+cfg â The configuration parameters for uniform noise.
+The data modified by the noise parameters provided.
+isaaclab.utils.noise. ConstantBiasNoiseCfg
+alias of ConstantNoiseCfg
+isaaclab.utils.noise. AdditiveUniformNoiseCfg
+alias of UniformNoiseCfg
+isaaclab.utils.noise. AdditiveGaussianNoiseCfg
+alias of GaussianNoiseCfg
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6900674700737)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added sample_bias_per_component flag to NoiseModelWithAdditiveBias to enable independent per-component bias sampling, which is now the default behavior. If set to False, the previous
+behavior of sharing the same bias value across all components is retained.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6862380504608154)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added abs_height_noise and rel_height_noise to give minimum and maximum absolute and relative noise to isaaclab.terrrains.trimesh.MeshRepeatedObjectsTerrainCfg
+Added deprecation warnings to the existing max_height_noise but still functions.
+- [4] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab3] (type=tutorial, rel=0.6842180490493774)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Action and Observation Noise #
+Actions and observation noise can also be added using the configclass module.
+Action and observation noise configs must be added to the main task config using the action_noise_model and observation_noise_model variables:
+```
+@configclass
+class MyTaskConfig:
+
+    # at every time-step add gaussian noise + bias. The bias is a gaussian sampled at reset
+    action_noise_model: NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg(
+      noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.05, operation="add"),
+      bias_noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.015, operation="abs"),
+    )
+
+    # at every time-step add gaussian noise + bias. The bias is a gaussian sampled at reset
+    observation_noise_model: NoiseModelWithAdditiveBiasCfg = NoiseModelWithAdditiveBiasCfg(
+      noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.002, operation="add"),
+      bias_noise_cfg=GaussianNoiseCfg(mean=0.0, std=0.0001, operation="abs"),
+    )
+```
+NoiseModelWithAdditiveBiasCfg can be used to sample both uncorrelated noise
+per step as well as correlated noise that is re-sampled at reset time.
+The noise_cfg term specifies the Gaussian distribution that will be sampled at each
+step for all environments. This noise will be added to the corresponding actions and
+observations buffers at every step.
+The bias_noise_cfg term specifies the Gaussian distribution for the correlated noise
+that will be sampled at reset time for the environments being reset. The same noise
+will be applied each step for the remaining of the episode for the environments and
+resampled at the next reset.
+If only per-step noise is desired, GaussianNoiseCfg can be used
+to specify an additive Gaussian distribution that adds the sampled noise to the input buffer.
+```
+@configclass
+class MyTaskConfig:
+  action_noise_model: GaussianNoiseCfg = GaussianNoiseCfg(mean=0.0, std=0.05, operation="add")
+```
+In this tutorial, we learnt how to create a direct workflow task environment for reinforcement learning. We do this
+by extending the base environment to include the scene setup, actions, dones, reset, reward and observaion functions.
+While it is possible to manually create an instance of DirectRLEnv class for a desired task,
+this is not scalable as it requires specialized scripts for each task. Thus, we exploit the gymnasium.make() function to create the environment with the gym interface. We will learn how to do this
+in the next tutorial.
+- [5] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Noise [rag_isaacsim_api3] (type=api, rel=0.7122182250022888)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_noise.html
+  Content:
+UrdfNoise #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfNoise
+UrdfNoise
+Noise characteristics for sensor measurements.
+Defines statistical properties of noise that affects sensor readings including mean, standard deviation, bias parameters, and precision.
+Public Members
+mean
+Mean value of the noise distribution.
+stddev
+Standard deviation of the noise distribution.
+biasMean
+Mean value of the bias component.
+biasStddev
+Standard deviation of the bias component.
+precision
+Precision of the sensor measurements.
+- [6] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Magnetometer [rag_isaacsim_api3] (type=api, rel=0.6729662418365479)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_magnetometer.html
+  Content:
+UrdfMagnetometer #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfMagnetometer
+UrdfMagnetometer
+Magnetometer sensor configuration.
+Defines magnetometer sensor properties including noise characteristics for magnetic field measurements.
+Public Members
+noise
+Noise characteristics for magnetometer measurements.
+name
+Name identifier for the sensor.
+origin
+Transform from link frame to sensor frame.
+type
+Type of sensor (camera, lidar, IMU, etc.).
+id
+Unique identifier for the sensor.
+updateRate
+Update rate of the sensor in Hz.
+- [7] [merged] Namespace Physics [rag_isaacsim_api3] (type=api, rel=0.6523712873458862)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_physics.html
+  Content:
+physics #
+physics
+Namespace containing physics-based sensor implementations.
+- [8] [merged] Generic Model Output [rag_isaacsim_api3] (type=reference, rel=0.65072101354599)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/generic_model_output/generic_model_output.html
+  Content:
+Methods #
+void init(const GMOIOConfig& cfg) Initializes the IGenericModelOutputIO interface with the given configuration.
+Initializes the IGenericModelOutputIO interface with the given configuration.
+void writeModelOutput(const GenericModelOutput& modelOutput) Writes the given model output.
+Writes the given model output.
+GenericModelOutput readModelOutput(const omni::string& sensorName = "", const int frameId = -1) Reads a model output. If a sensor name is given, it reads the model output for that sensor. If a frame ID is given, it reads the specific frame. If no arguments are given, it reads frames in order.
+Reads a model output. If a sensor name is given, it reads the model output for that sensor. If a frame ID is given, it reads the specific frame. If no arguments are given, it reads frames in order.
+void addPacket(void* packet, const size_t packetSize) Adds a packet with the given size.
+Adds a packet with the given size.
+- [9] [merged] Tutorial Ros2 Camera Noise [rag_isaacsim3] (type=tutorial, rel=0.7149645090103149)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_noise.html
+  Content:
+Learning Objectives #
+In this example, we will:
+Have a brief introduction regarding adding an augmentation to sensor images
+Publish image data with noise added
+- [10] [merged] Tutorial Ros2 Camera Noise [rag_isaacsim3] (type=tutorial, rel=0.6463482975959778)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_noise.html
+  Content:
+Summary #
+This tutorial covered the basics of adding an augmentation to the ROS sensor pipeline and adding noise to the RGB sensor output.
+- [11] [merged] Isaacsim Sensors Physics Effort [rag_isaacsim3] (type=reference, rel=0.6397098302841187)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_effort.html
+  Content:
+Reading Sensor Output with Python #
+get_sensor_reading(self, interpolation_function = None, use_latest_data = False)
+The get sensor reading function takes in two parameters:
+an interpolation function (optional) to use in place of the default linear interpolation function
+a use latest data flag (optional) for retrieving the data point from the current physics step, if the sensor is running at a slower rate than physics rate
+The function will return an EsSensorReading object which contains is_valid , time , and value .
+After you created the effort sensor, press PLAY to start the simulation and call the function below to get the sensor reading for the current frame:
+```
+1from isaacsim.sensors.physics.scripts.effort_sensor import EffortSensor
+2
+3# get sensor reading
+4reading = sensor.get_sensor_reading(use_latest_data = True)
+```
+Sample usage with custom interpolation function:
+```
+ 1from isaacsim.sensors.physics.scripts.effort_sensor import EffortSensor
+ 2
+ 3# Input Param: List of past EsSensorReading, time of the expected sensor reading
+ 4def interpolation_function(data, time):
+ 5    interpolated_reading = EsSensorReading()
+ 6    # do interpolation
+ 7    return interpolated_reading
+ 8
+ 9# get sensor readings
+10reading = sensor.get_sensor_reading(interpolation_function)
+```
+- [12] [merged] Tutorial Replicator Augmentation [rag_isaacsim3] (type=tutorial, rel=0.6396952271461487)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_augmentation.html
+  Content:
+@wp.kernel
+def gaussian_noise_rgb_wp(
+ data_in: wp.array3d(dtype=wp.uint8), data_out: wp.array3d(dtype=wp.uint8), sigma: float, seed: int
+):
+ # Get thread coordinates and image dimensions to calculate unique pixel ID for random generation
+ i, j = wp.tid()
+ dim_i = data_in.shape[0]
+ dim_j = data_in.shape[1]
+ pixel_id = i * dim_i + j
+
+# Use pixel_id as offset to create unique seeds for each pixel and channel (ensure independent noise patterns across R,G,B channels)
+ state_r = wp.rand_init(seed, pixel_id + (dim_i * dim_j * 0))
+ state_g = wp.rand_init(seed, pixel_id + (dim_i * dim_j * 1))
+ state_b = wp.rand_init(seed, pixel_id + (dim_i * dim_j * 2))
+
+# Apply noise to each channel independently using unique seeds
+ data_out[i, j, 0] = wp.uint8(wp.int32(data_in[i, j, 0]) + wp.int32(sigma * wp.randn(state_r)))
+ data_out[i, j, 1] = wp.uint8(wp.int32(data_in[i, j, 1]) + wp.int32(sigma * wp.randn(state_g)))
+ data_out[i, j, 2] = wp.uint8(wp.int32(data_in[i, j, 2]) + wp.int32(sigma * wp.randn(state_b)))
+ data_out[i, j, 3] = data_in[i, j, 3]
+```
+For the depth annotator of the writer, there aew gaussian noise functions using NumPy (CPU) and warp (GPU) kernels, applied on the 2D array of float32 values. The functions are registered in the AnnotatorRegistry for later access:
+```
+def gaussian_noise_depth_np(data_in, sigma: float, seed: int):
+ np.random.seed(seed)
+ result = data_in.astype(np.float32) + np.random.randn(*data_in.shape) * sigma
+ return np.clip(result, 0, None).astype(data_in.dtype)
+
+rep.AnnotatorRegistry.register_augmentation(
+ "gn_depth_np", rep.annotators.Augmentation.from_function(gaussian_noise_depth_np, sigma=0.1, seed=None)
+)
+
+@wp.kernel
+def gaussian_noise_depth_wp(
+ data_in: wp.array2d(dtype=wp.float32), data_out: wp.array2d(dtype=wp.float32), sigma: float, seed: int
+):
+ i, j = wp.tid()
+ # Unique ID for random seed per pixel
+ scalar_pixel_id = i * data_in.shape[1] + j
+ state = wp.rand_init(seed, scalar_pixel_id)
+ data_out[i, j] = data_in[i, j] + sigma * wp.randn(state)
+
+rep.AnnotatorRegistry.register_augmentation(
+ "gn_depth_wp", rep.annotators.Augmentation.from_function(gaussian_noise_depth_wp, sigma=0.1, seed=None)
+)
+```
+Access the default ( rgb ) augmentations from replicator:
+```
+rgb_to_hsv_augm = rep.annotators.Augmentation.from_function(rep.augmentations_default.aug_rgb_to_hsv)
+hsv_to_rgb_augm = rep.annotators.Augmentation.from_function(rep.augmentations_default.aug_hsv_to_rgb)
+```
+Furthermore the custom augmentations are created (warp or NumPy), after using the function directly and once from the registry:
+```
+gn_rgb_augm = None
+gn_depth_augm = None
+if USE_WARP:
+ gn_rgb_augm = rep.annotators.Augmentation.from_function(gaussian_noise_rgb_wp, sigma=6.0, seed=None)
+ gn_depth_augm = rep.AnnotatorRegistry.get_augmentation("gn_depth_wp")
+else:
+ gn_rgb_augm = rep.annotators.Augmentation.from_function(gaussian_noise_rgb_np, sigma=6.0, seed=None)
+ gn_depth_augm = rep.AnnotatorRegistry.get_augmentation("gn_depth_np")
+```
+Finally the writer is created and initialized to use the rgb and depth ( distance_to_camera ) annotators. The built-in rgb annotator is replaced by a new augmented one by using the same name="rgb" name and adding it to the writer ( add_annotator ). The augmented RGB annotator uses a composition by switching the data to hsv, adding gaussian noise, and switching back to RGB. The distance_to_camera annotator is augmented by using the built-in augment_annotator function:
+```
+writer = rep.WriterRegistry.get("BasicWriter")
+writer.initialize(output_dir=out_dir, rgb=True, distance_to_camera=True)
+
+augmented_rgb_annot = rep.annotators.get("rgb").augment_compose(
+ [rgb_to_hsv_augm, gn_rgb_augm, hsv_to_rgb_augm], name="rgb"
+)
+writer.add_annotator(augmented_rgb_annot)
+writer.augment_annotator("distance_to_camera", gn_depth_augm)
+```

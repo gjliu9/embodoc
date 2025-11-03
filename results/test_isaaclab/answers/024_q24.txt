@@ -1,0 +1,285 @@
+ID: q24
+Question: How to compute center of mass position and velocity?
+
+Answer:
+The provided documentation does not contain explicit instructions or functions for directly computing the center of mass position and velocity. However, it does reference related concepts and data structures that can be useful in understanding how such computations might be approached within the IsaacLab framework. Here's a general explanation based on the available information:
+
+### Understanding Center of Mass Computation
+
+1. **Center of Mass Position**:
+   - The position of the center of mass for a rigid body can be determined relative to the body frame. This is typically part of the body's inertial properties.
+   - From Document 6, `MJCFInertial` contains properties such as `pos`, which represents the position of the center of mass relative to the body frame. This indicates that the center of mass position is an inherent property of the rigid body's inertial data in an MJCF model.
+
+2. **Center of Mass Velocity**:
+   - The velocity of the center of mass can be derived from the body's linear and angular velocities. By applying these velocities to the center of mass position, you can compute how it moves over time.
+   - The documentation does not provide a direct method for computing the velocity of the center of mass, but this would typically involve integrating the body's linear velocity and accounting for rotational motion around the center of mass.
+
+### General Method for Computation
+
+While the documentation does not provide specific code examples, a general method to compute the center of mass position and velocity could involve:
+
+- **Accessing Inertial Data**: Use the inertial data from the `MJCFInertial` or equivalent structure to obtain the center of mass position relative to the body frame.
+- **Using Simulation Data**: Obtain the linear and angular velocities from the simulation context. This information might be available from the robot's dynamics data or similar structures.
+- **Transformations**: Apply necessary transformations to compute the global position and velocity of the center of mass if needed.
+
+### Additional Resources
+
+To implement these computations, you would typically need access to the robotic simulation environment to retrieve the necessary dynamic properties and perform the calculations. If the IsaacLab framework provides specific methods or utilities for these calculations, they would be part of the dynamics or physics modules, but such specifics are not detailed in the provided documentation.
+
+If you need more specific guidance, I recommend consulting additional documentation or examples related to your specific use case within the IsaacLab or IsaacSim environments.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Using an operational space controller (tutorial) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Function  Maths 8H 1A0E9Fcce948836337C6A5Ba6E6Efbfc1D (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6587464809417725)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.utils.math.quat_apply_yaw() to compute the yaw quaternion correctly.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6511133909225464)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added base yaw heading and body acceleration into isaaclab.assets.RigidObjectData class.
+These quantities are computed inside the RigidObject class.
+- [3] [merged] Using an operational space controller [rag_isaaclab3] (type=tutorial, rel=0.6461603045463562)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+Updating the states of the robot #
+The OSC implementation is a computation-only class. Thus, it expects the user to provide the necessary information
+about the robot. This includes the robotâs Jacobian matrix, mass/inertia matrix, end-effector pose, velocity, contact
+force (all in the root frame), and finally, the joint positions and velocities. Moreover, the user should provide
+gravity compensation vector and null-space joint position targets if required.
+```
+# Update robot states
+def update_states(
+    sim: sim_utils.SimulationContext,
+    scene: InteractiveScene,
+    robot: Articulation,
+    ee_frame_idx: int,
+    arm_joint_ids: list[int],
+    contact_forces,
+):
+    """Update the robot states.
+
+    Args:
+        sim: (SimulationContext) Simulation context.
+        scene: (InteractiveScene) Interactive scene.
+        robot: (Articulation) Robot articulation.
+        ee_frame_idx: (int) End-effector frame index.
+        arm_joint_ids: (list[int]) Arm joint indices.
+        contact_forces: (ContactSensor) Contact sensor.
+
+    Returns:
+        jacobian_b (torch.tensor): Jacobian in the body frame.
+        mass_matrix (torch.tensor): Mass matrix.
+        gravity (torch.tensor): Gravity vector.
+        ee_pose_b (torch.tensor): End-effector pose in the body frame.
+        ee_vel_b (torch.tensor): End-effector velocity in the body frame.
+        root_pose_w (torch.tensor): Root pose in the world frame.
+        ee_pose_w (torch.tensor): End-effector pose in the world frame.
+        ee_force_b (torch.tensor): End-effector force in the body frame.
+        joint_pos (torch.tensor): The joint positions.
+        joint_vel (torch.tensor): The joint velocities.
+
+    Raises:
+        ValueError: Undefined target_type.
+    """
+    # obtain dynamics related quantities from simulation
+    ee_jacobi_idx = ee_frame_idx - 1
+    jacobian_w = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, arm_joint_ids]
+    mass_matrix = robot.root_physx_view.get_generalized_mass_matrices()[:, arm_joint_ids, :][:, :, arm_joint_ids]
+    gravity = robot.root_physx_view.get_gravity_compensation_forces()[:, arm_joint_ids]
+    # Convert the Jacobian from world to root frame
+    jacobian_b = jacobian_w.clone()
+    root_rot_matrix = matrix_from_quat(quat_inv(robot.data.root_quat_w))
+    jacobian_b[:, :3, :] = torch.bmm(root_rot_matrix, jacobian_b[:, :3, :])
+    jacobian_b[:, 3:, :] = torch.bmm(root_rot_matrix, jacobian_b[:, 3:, :])
+
+    # Compute current pose of the end-effector
+    root_pos_w = robot.data.root_pos_w
+    root_quat_w = robot.data.root_quat_w
+    ee_pos_w = robot.data.body_pos_w[:, ee_frame_idx]
+    ee_quat_w = robot.data.body_quat_w[:, ee_frame_idx]
+    ee_pos_b, ee_quat_b = subtract_frame_transforms(root_pos_w, root_quat_w, ee_pos_w, ee_quat_w)
+    root_pose_w = torch.cat([root_pos_w, root_quat_w], dim=-1)
+    ee_pose_w = torch.cat([ee_pos_w, ee_quat_w], dim=-1)
+    ee_pose_b = torch.cat([ee_pos_b, ee_quat_b], dim=-1)
+
+    # Compute the current velocity of the end-effector
+    ee_vel_w = robot.data.body_vel_w[:, ee_frame_idx, :]  # Extract end-effector velocity in the world frame
+    root_vel_w = robot.data.root_vel_w  # Extract root velocity in the world frame
+    relative_vel_w = ee_vel_w - root_vel_w  # Compute the relative velocity in the world frame
+    ee_lin_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 0:3])  # From world to root frame
+    ee_ang_vel_b = quat_apply_inverse(robot.data.root_quat_w, relative_vel_w[:, 3:6])
+    ee_vel_b = torch.cat([ee_lin_vel_b, ee_ang_vel_b], dim=-1)
+
+    # Calculate the contact force
+    ee_force_w = torch.zeros(scene.num_envs, 3, device=sim.device)
+    sim_dt = sim.get_physics_dt()
+    contact_forces.update(sim_dt)  # update contact sensor
+    # Calculate the contact force by averaging over last four time steps (i.e., to smoothen) and
+    # taking the max of three surfaces as only one should be the contact of interest
+    ee_force_w, _ = torch.max(torch.mean(contact_forces.data.net_forces_w_history, dim=1), dim=1)
+
+    # This is a simplification, only for the sake of testing.
+    ee_force_b = ee_force_w
+
+    # Get joint positions and velocities
+    joint_pos = robot.data.joint_pos[:, arm_joint_ids]
+    joint_vel = robot.data.joint_vel[:, arm_joint_ids]
+
+    return (
+        jacobian_b,
+        mass_matrix,
+        gravity,
+        ee_pose_b,
+        ee_vel_b,
+        root_pose_w,
+        ee_pose_w,
+        ee_force_b,
+        joint_pos,
+        joint_vel,
+    )
+```
+- [4] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.6401126980781555)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Differential inverse kinematics (IK) #
+Action dimensions: "3" (relative/absolute position), "6" (relative pose), or "7" (absolute pose)
+Inverse kinematics converts the task-space tracking error to joint-space error. In its most typical implementation,
+the pose error in the task-sace, \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\) , is computed as the cartesian
+distance between the desired and current task-space positions, and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations.
+Using the geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) , that relates task-space velocity to joint-space velocities,
+we design the control law to obtain the desired joint positions as:
+where \(\eta\) is a scaling parameter and \(J_{eO}^{-}\) is the pseudo-inverse of the Jacobian.
+It is possible to compute the pseudo-inverse of the Jacobian using different formulations:
+Moore-Penrose pseduo-inverse: \(A^{-} = A^T(AA^T)^{-1}\) .
+Levenberg-Marquardt pseduo-inverse (damped least-squares): \(A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}\) .
+Tanspose pseudo-inverse: \(A^{-} = A^T\) .
+Adaptive singular-vale decomposition (SVD) pseduo-inverse from Buss [ Bus04 ] .
+These implementations are available through the DifferentialInverseKinematics class.
+- [5] [merged] Function  Maths 8H 1A0E9Fcce948836337C6A5Ba6E6Efbfc1D [rag_isaacsim_api3] (type=api, rel=0.682585597038269)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a0e9fcce948836337c6a5ba6e6efbfc1d.html
+  Content:
+GetRotationQuat #
+GetRotationQuat
+- [6] [merged] Classisaacsim 1 1Asset 1 1Importer 1 1Mjcf 1 1 M J C F Inertial [rag_isaacsim_api3] (type=api, rel=0.6686295866966248)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/classisaacsim_1_1asset_1_1importer_1_1mjcf_1_1_m_j_c_f_inertial.html
+  Content:
+MJCFInertial #
+Fully qualified name: isaacsim::asset::importer::mjcf::MJCFInertial
+MJCFInertial
+Inertial properties of a body in the MJCF model.
+Defines the mass distribution and inertial properties of a rigid body. Contains mass, center of mass position, and moment of inertia tensor information needed for dynamics computation.
+Public Functions
+MJCFInertial
+Public Members
+mass
+Total mass of the body.
+pos
+Position of the center of mass relative to the body frame.
+diaginertia
+Diagonal elements of the inertia tensor.
+principalAxes
+Principal axes orientation as a quaternion.
+hasFullInertia
+Whether the full inertia tensor is specified.
+- [7] [merged] Structomni 1 1Isaac 1 1Dynamic  Control 1 1 Dc Rigid Body Properties [rag_isaacsim_api3] (type=api, rel=0.6607581973075867)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structomni_1_1isaac_1_1dynamic__control_1_1_dc_rigid_body_properties.html
+  Content:
+DcRigidBodyProperties #
+Fully qualified name: omni::isaac::dynamic_control::DcRigidBodyProperties
+DcRigidBodyProperties
+Properties of a rigid body.
+Contains settings that control the behavior of a rigid body
+Public Members
+mass
+Mass of the rigid body.
+moment
+Moment of inertia of the rigid body.
+cMassLocalPose
+Local pose of the center of mass.
+maxDepenetrationVelocity
+Maximum velocity used for depenetration.
+maxContactImpulse
+Maximum impulse that can be applied at a contact.
+solverPositionIterationCount
+Number of position iterations for the solver.
+solverVelocityIterationCount
+Number of velocity iterations for the solver.
+- [8] [merged] Namespace Omni  Isaac  Dynamic  Control  Conversions [rag_isaacsim_api3] (type=api, rel=0.6589314341545105)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_omni__isaac__dynamic__control__conversions.html
+  Content:
+Functions #
+Converts USD position and orientation into Dynamic Control transform.
+Converts USD double precision position and orientation into Dynamic Control transform.
+Converts a DcTransform to a GfMatrix4d.
+Converts a DcTransform to a GfMatrix4f.
+Converts a DcTransform to a transposed GfMatrix4f.
+Converts a carb::Float4 into a pxr::GfQuatd.
+Converts a carb::Float4 into a pxr::GfQuatf.
+Converts a carb::Float4 into a pxr::GfRotation.
+Converts a DcTransform into a pxr::GfTransform.
+Converts a carb::Float3 into a pxr::GfVec3d.
+Converts a carb::Float3 into a pxr::GfVec3f.
+Converts DcTransform into PhysX transform.
+- [9] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.6846044659614563)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+Compute the steering angle offset between the left and right steering wheels:
+where \(R_{icr}\) is the radius to the instantaneous center of rotation, \(\theta_{steer}\) is the desired steering angle, \(l_{wb}\) is the distance between rear and front axles (wheel base), \(l_{tw}\) is the track width
+Compute the individual wheel velocities (Forward steering case):
+First step is to find the distance between the wheels and the instantaneous center of rotation.
+Then desired wheel velocity can be computed
+Where \(V_{desired}\) is the desired linear velocity, \(r_{front}\) is the desired front wheel radius, and \(r_{rear}\) is the desired rear wheel radius.
+- [10] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.6670785546302795)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+where \(\omega\) is the desired angular velocity, \(V\) is the desired linear velocity, \(r\) is the radius of the wheels, and \(l_{tw}\) is the distance between them. \(\omega_R\) is the desired right wheel angular velocity and \(\omega_L\) is the desired left wheel angular velocity.
+- [11] [merged] Robots Simulation [rag_isaacsim3] (type=reference, rel=0.659398078918457)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Velocity Control #
+```
+ 1from pxr import UsdPhysics
+ 2stage = omni.usd.get_context().get_stage()
+ 3for prim in stage.TraverseAll():
+ 4    prim_type = prim.GetTypeName()
+ 5    if prim_type in ["PhysicsRevoluteJoint" , "PhysicsPrismaticJoint"]:
+ 6        if prim_type == "PhysicsRevoluteJoint":
+ 7            drive = UsdPhysics.DriveAPI.Get(prim, "angular")
+ 8        else:
+ 9            drive = UsdPhysics.DriveAPI.Get(prim, "linear")
+10        if drive:
+11            drive.GetStiffnessAttr().Set(0)
+12from omni.isaac.dynamic_control import _dynamic_control
+13import numpy as np
+14dc = _dynamic_control.acquire_dynamic_control_interface()
+15#Note: getting the articulation has to happen after changing the drive stiffness
+16articulation = dc.get_articulation("/Franka")
+17dc.wake_up_articulation(articulation)
+18joint_vels = [-np.random.rand(9)*10]
+19dc.set_articulation_dof_velocity_targets(articulation, joint_vels)
+```
+- [12] [merged] Ext Isaacsim Inspect Physics [rag_isaacsim3] (type=reference, rel=0.6591320633888245)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/ext_isaacsim_inspect_physics.html
+  Content:
+Conventions #
+The simulation data visualizer provides the following information:
+Position : in Stage units [X, Y, Z]
+Rotation : in degrees [X, Y, Z]
+Linear Velocity : in Stage units/s
+Angular Velocity : in degrees/s
+Linear Acceleration : in Stage units/s^2
+Mass : in Stage mass unit
+Moment of Inertia : in Stage mass unit* Stage units^2
+For velocities, thereâs a fourth plot M , which is the magnitude of the vector.
+Articulations and Physics Scenes have residual error reporting. The available residual information is Position and Velocity RMS and Max in Stage units .

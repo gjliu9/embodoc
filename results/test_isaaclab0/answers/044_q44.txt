@@ -1,0 +1,731 @@
+ID: q44
+Question: How to add energy penalty based on joint torques and velocities?
+
+Answer:
+To add an energy penalty based on joint torques and velocities in the IsaacLab framework, you can utilize the reward functions provided in the `isaaclab.envs.mdp` module. Specifically, you can use functions like `joint_torques_l2` and `joint_vel_l2` to penalize joint torques and velocities.
+
+Here's a step-by-step guide on how to implement this:
+
+### Step 1: Import the Necessary Functions
+First, ensure that you import the functions needed for penalizing joint torques and velocities.
+
+```python
+from isaaclab.envs.mdp import joint_torques_l2, joint_vel_l2
+```
+
+### Step 2: Configure the Reward Terms
+You need to configure the reward terms using `isaaclab.managers.RewardTermCfg`. You will pass the functions `joint_torques_l2` and `joint_vel_l2` to this configuration to include their penalties in your environment.
+
+```python
+from isaaclab.managers import RewardTermCfg
+
+reward_config = RewardTermCfg(
+    rewards=[
+        joint_torques_l2,
+        joint_vel_l2
+    ]
+)
+```
+
+### Step 3: Apply the Configuration to Your Environment
+When setting up your environment, use the reward configuration you created. This setup will ensure that the environment penalizes the joint torques and velocities according to the specified functions.
+
+```python
+env = YourEnvironment(reward_term_cfg=reward_config)
+```
+
+### Step 4: Check Joint IDs (Optional)
+If you want to specify which joints to include in the penalty calculations, you might need to configure joint IDs in the asset configuration. Ensure that these IDs are correctly set in `asset_cfg.joint_ids` so that only the relevant joints contribute to the penalty.
+
+### Explanation of Functions
+- **`joint_torques_l2(env[, asset_cfg])`:** This function penalizes the joint torques applied on the articulation using an L2 squared kernel. Only the joints configured in `asset_cfg.joint_ids` will contribute to this term.
+- **`joint_vel_l2(env[, asset_cfg])`:** This function penalizes joint velocities on the articulation using an L2 squared kernel. Similarly, only the joints configured in `asset_cfg.joint_ids` will contribute to this term.
+
+### Additional Notes
+- Make sure that your environment is compatible with these reward configurations and that you have correctly set up the necessary asset configurations.
+- Adjustments to the penalty weights can be made if you want to change the impact of these penalties on the overall reward function.
+
+By following these steps, you can effectively add energy penalties based on joint torques and velocities to your environment in IsaacLab.
+
+Sources:
+  - isaaclab.envs.mdp (api) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+  - Joint Tuning (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] isaaclab.envs.mdp [rag_isaaclab] (type=api, rel=0.604270875453949)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html#module-isaaclab.envs.mdp.rewards
+  Content:
+Common functions that can be used to enable reward functions.
+The functions can be passed to the isaaclab.managers.RewardTermCfg object to include
+the reward introduced by the function.
+Functions:
+is_alive (env) Reward for being alive. is_terminated (env) Penalize terminated episodes that don't correspond to episodic timeouts. lin_vel_z_l2 (env[,Â asset_cfg]) Penalize z-axis base linear velocity using L2 squared kernel. ang_vel_xy_l2 (env[,Â asset_cfg]) Penalize xy-axis base angular velocity using L2 squared kernel. flat_orientation_l2 (env[,Â asset_cfg]) Penalize non-flat base orientation using L2 squared kernel. base_height_l2 (env,Â target_height[,Â ...]) Penalize asset height from its target using L2 squared kernel. body_lin_acc_l2 (env[,Â asset_cfg]) Penalize the linear acceleration of bodies using L2-kernel. joint_torques_l2 (env[,Â asset_cfg]) Penalize joint torques applied on the articulation using L2 squared kernel. joint_vel_l1 (env,Â asset_cfg) Penalize joint velocities on the articulation using an L1-kernel. joint_vel_l2 (env[,Â asset_cfg]) Penalize joint velocities on the articulation using L2 squared kernel. joint_acc_l2 (env[,Â asset_cfg]) Penalize joint accelerations on the articulation using L2 squared kernel. joint_deviation_l1 (env[,Â asset_cfg]) Penalize joint positions that deviate from the default one. joint_pos_limits (env[,Â asset_cfg]) Penalize joint positions if they cross the soft limits. joint_vel_limits (env,Â soft_ratio[,Â asset_cfg]) Penalize joint velocities if they cross the soft limits. applied_torque_limits (env[,Â asset_cfg]) Penalize applied torques if they cross the limits. action_rate_l2 (env) Penalize the rate of change of the actions using L2 squared kernel. action_l2 (env) Penalize the actions using L2 squared kernel. undesired_contacts (env,Â threshold,Â sensor_cfg) Penalize undesired contacts as the number of violations that are above a threshold. desired_contacts (env,Â sensor_cfg[,Â threshold]) Penalize if none of the desired contacts are present. contact_forces (env,Â threshold,Â sensor_cfg) Penalize contact forces as the amount of violations of the net contact force. track_lin_vel_xy_exp (env,Â std,Â command_name) Reward tracking of linear velocity commands (xy axes) using exponential kernel. track_ang_vel_z_exp (env,Â std,Â command_name) Reward tracking of angular velocity commands (yaw) using exponential kernel.
+is_alive (env)
+Reward for being alive.
+is_terminated (env)
+Penalize terminated episodes that don't correspond to episodic timeouts.
+lin_vel_z_l2 (env[,Â asset_cfg])
+Penalize z-axis base linear velocity using L2 squared kernel.
+ang_vel_xy_l2 (env[,Â asset_cfg])
+Penalize xy-axis base angular velocity using L2 squared kernel.
+flat_orientation_l2 (env[,Â asset_cfg])
+Penalize non-flat base orientation using L2 squared kernel.
+base_height_l2 (env,Â target_height[,Â ...])
+Penalize asset height from its target using L2 squared kernel.
+body_lin_acc_l2 (env[,Â asset_cfg])
+Penalize the linear acceleration of bodies using L2-kernel.
+joint_torques_l2 (env[,Â asset_cfg])
+Penalize joint torques applied on the articulation using L2 squared kernel.
+joint_vel_l1 (env,Â asset_cfg)
+Penalize joint velocities on the articulation using an L1-kernel.
+joint_vel_l2 (env[,Â asset_cfg])
+Penalize joint velocities on the articulation using L2 squared kernel.
+joint_acc_l2 (env[,Â asset_cfg])
+Penalize joint accelerations on the articulation using L2 squared kernel.
+joint_deviation_l1 (env[,Â asset_cfg])
+Penalize joint positions that deviate from the default one.
+joint_pos_limits (env[,Â asset_cfg])
+Penalize joint positions if they cross the soft limits.
+joint_vel_limits (env,Â soft_ratio[,Â asset_cfg])
+Penalize joint velocities if they cross the soft limits.
+applied_torque_limits (env[,Â asset_cfg])
+Penalize applied torques if they cross the limits.
+action_rate_l2 (env)
+Penalize the rate of change of the actions using L2 squared kernel.
+action_l2 (env)
+Penalize the actions using L2 squared kernel.
+undesired_contacts (env,Â threshold,Â sensor_cfg)
+Penalize undesired contacts as the number of violations that are above a threshold.
+desired_contacts (env,Â sensor_cfg[,Â threshold])
+Penalize if none of the desired contacts are present.
+contact_forces (env,Â threshold,Â sensor_cfg)
+Penalize contact forces as the amount of violations of the net contact force.
+track_lin_vel_xy_exp (env,Â std,Â command_name)
+Reward tracking of linear velocity commands (xy axes) using exponential kernel.
+track_ang_vel_z_exp (env,Â std,Â command_name)
+Reward tracking of angular velocity commands (yaw) using exponential kernel.
+Classes:
+is_terminated_term Penalize termination for specific terms that don't correspond to episodic timeouts.
+is_terminated_term
+Penalize termination for specific terms that don't correspond to episodic timeouts.
+Reward for being alive.
+Penalize terminated episodes that donât correspond to episodic timeouts.
+Penalize termination for specific terms that donât correspond to episodic timeouts.
+The parameters are as follows:
+attr: term_keys : The termination terms to penalize. This can be a string, a list of strings
+or regular expressions. Default is â.*â which penalizes all terminations.
+attr: term_keys : The termination terms to penalize. This can be a string, a list of strings
+or regular expressions. Default is â.*â which penalizes all terminations.
+The reward is computed as the sum of the termination terms that are not episodic timeouts.
+This means that the reward is 0 if the episode is terminated due to an episodic timeout. Otherwise,
+if two termination terms are active, the reward is 2.
+Methods:
+__init__ (cfg,Â env) Initialize the manager term.
+__init__ (cfg,Â env)
+Initialize the manager term.
+Initialize the manager term.
+cfg â The configuration object.
+cfg â The configuration object.
+env â The environment instance.
+env â The environment instance.
+Penalize z-axis base linear velocity using L2 squared kernel.
+Penalize xy-axis base angular velocity using L2 squared kernel.
+Penalize non-flat base orientation using L2 squared kernel.
+This is computed by penalizing the xy-components of the projected gravity vector.
+Penalize asset height from its target using L2 squared kernel.
+Note For flat terrain, target height is in the world frame. For rough terrain,
+sensor readings can adjust the target height to account for the terrain.
+Note
+For flat terrain, target height is in the world frame. For rough terrain,
+sensor readings can adjust the target height to account for the terrain.
+Penalize the linear acceleration of bodies using L2-kernel.
+Penalize joint torques applied on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint torques contribute to the term.
+Penalize joint velocities on the articulation using an L1-kernel.
+Penalize joint velocities on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint velocities contribute to the term.
+Penalize joint accelerations on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint accelerations contribute to the term.
+Penalize joint positions that deviate from the default one.
+Penalize joint positions if they cross the soft limits.
+This is computed as a sum of the absolute value of the difference between the joint position and the soft limits.
+Penalize joint velocities if they cross the soft limits.
+This is computed as a sum of the absolute value of the difference between the joint velocity and the soft limits.
+soft_ratio â The ratio of the soft limits to be used.
+Penalize applied torques if they cross the limits.
+This is computed as a sum of the absolute value of the difference between the applied torques and the limits.
+Caution Currently, this only works for explicit actuators since we manually compute the applied torques.
+For implicit actuators, we currently cannot retrieve the applied torques from the physics engine.
+Caution
+Currently, this only works for explicit actuators since we manually compute the applied torques.
+For implicit actuators, we currently cannot retrieve the applied torques from the physics engine.
+Penalize the rate of change of the actions using L2 squared kernel.
+Penalize the actions using L2 squared kernel.
+Penalize undesired contacts as the number of violations that are above a threshold.
+Penalize if none of the desired contacts are present.
+Penalize contact forces as the amount of violations of the net contact force.
+Reward tracking of linear velocity commands (xy axes) using exponential kernel.
+Reward tracking of angular velocity commands (yaw) using exponential kernel.
+Terminations # Common functions that can be used to activate certain terminations. The functions can be passed to the isaaclab.managers.TerminationTermCfg object to enable
+the termination introduced by the function. Functions: time_out (env) Terminate the episode when the episode length exceeds the maximum episode length. command_resample (env,Â command_name[,Â ...]) Terminate the episode based on the total number of times commands have been re-sampled. bad_orientation (env,Â limit_angle[,Â asset_cfg]) Terminate when the asset's orientation is too far from the desired orientation limits. root_height_below_minimum (env,Â minimum_height) Terminate when the asset's root height is below the minimum height. joint_pos_out_of_limit (env[,Â asset_cfg]) Terminate when the asset's joint positions are outside of the soft joint limits. joint_pos_out_of_manual_limit (env,Â bounds[,Â ...]) Terminate when the asset's joint positions are outside of the configured bounds. joint_vel_out_of_limit (env[,Â asset_cfg]) Terminate when the asset's joint velocities are outside of the soft joint limits. joint_vel_out_of_manual_limit (env,Â max_velocity) Terminate when the asset's joint velocities are outside the provided limits. joint_effort_out_of_limit (env[,Â asset_cfg]) Terminate when effort applied on the asset's joints are outside of the soft joint limits. illegal_contact (env,Â threshold,Â sensor_cfg) Terminate when the contact force on the sensor exceeds the force threshold. isaaclab.envs.mdp.terminations. time_out ( env : ManagerBasedRLEnv ) → torch.Tensor [source] # Terminate the episode when the episode length exceeds the maximum episode length. isaaclab.envs.mdp.terminations. command_resample ( env : ManagerBasedRLEnv , command_name : str , num_resamples : int = 1 ) → torch.Tensor [source] # Terminate the episode based on the total number of times commands have been re-sampled. This makes the maximum episode length fluid in nature as it depends on how the commands are
+sampled. It is useful in situations where delayed rewards are used [ RHBH22 ] . isaaclab.envs.mdp.terminations. bad_orientation ( env : ManagerBasedRLEnv , limit_angle : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs orientation is too far from the desired orientation limits. This is computed by checking the angle between the projected gravity vector and the z-axis. isaaclab.envs.mdp.terminations. root_height_below_minimum ( env : ManagerBasedRLEnv , minimum_height : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs root height is below the minimum height. Note This is currently only supported for flat terrains, i.e. the minimum height is in the world frame. isaaclab.envs.mdp.terminations. joint_pos_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint positions are outside of the soft joint limits. isaaclab.envs.mdp.terminations. joint_pos_out_of_manual_limit ( env : ManagerBasedRLEnv , bounds : tuple [ float , float ] , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint positions are outside of the configured bounds. Note This function is similar to joint_pos_out_of_limit() but allows the user to specify the bounds manually. isaaclab.envs.mdp.terminations. joint_vel_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint velocities are outside of the soft joint limits. isaaclab.envs.mdp.terminations. joint_vel_out_of_manual_limit ( env : ManagerBasedRLEnv , max_velocity : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint velocities are outside the provided limits. isaaclab.envs.mdp.terminations. joint_effort_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when effort applied on the assetâs joints are outside of the soft joint limits. In the actuators, the applied torque are the efforts applied on the joints. These are computed by clipping
+the computed torques to the joint limits. Hence, we check if the computed torques are equal to the applied
+torques. If they are not, it means that clipping has occurred. isaaclab.envs.mdp.terminations. illegal_contact ( env : ManagerBasedRLEnv , threshold : float , sensor_cfg : SceneEntityCfg ) → torch.Tensor [source] # Terminate when the contact force on the sensor exceeds the force threshold.
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5958053469657898)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+post_physics_step
+ |-- _get_dones()
+ |-- _get_rewards()
+ |-- _reset_idx()
+ |-- _get_observations() In Isaac Lab, we also separate the pre_physics_step API for processing actions from the policy with
+the apply_action API, which sets the actions into the simulation. This provides more flexibility in controlling
+when actions should be written to simulation when decimation is used. pre_physics_step will be called once per step before stepping simulation. apply_actions will be called decimation number of times for each RL step, once before each simulation step call. With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets. We have also performed some renamings of APIs: create_sim(self) â> _setup_scene(self) pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self) reset_idx(self, env_ids) â> _reset_idx(self, env_ids) compute_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs} compute_reward(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer post_physics_step(self) â> moved to the base class In addition, Isaac Lab requires the implementation of _is_done(self) , which should return two buffers: the reset buffer and the time_out buffer. Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the IsaacGymEnvs implementation and the Isaac Lab implementation. Task Config # IsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 asset : assetRoot : "../../assets" assetFileName : "urdf/cartpole.urdf" enableCameraSensors : False sim : dt : 0.0166 # 1/60 s substeps : 2 up_axis : "z" use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] physx : num_threads : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${contains:"cuda",${....sim_device}} num_position_iterations : 4 num_velocity_iterations : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 max_depenetration_velocity : 100.0 default_buffer_size_multiplier : 2.0 max_gpu_contact_pairs : 1048576 # 1024*1024 num_subscenes : ${....num_subscenes} contact_collection : 0 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 Task Setup # Isaac Lab no longer requires pre-initialization of buffers through the acquire_* APIs that were used in IsaacGymEnvs.
+It is also no longer necessary to wrap and unwrap tensors. IsaacGymEnvs Isaac Lab class Cartpole ( VecTask ): def __init__ ( self , cfg , rl_device , sim_device , graphics_device_id , headless , virtual_screen_capture , force_render ): self . cfg = cfg self . reset_dist = self . cfg [ "env" ][ "resetDist" ] self . max_push_effort = self . cfg [ "env" ][ "maxEffort" ] self . max_episode_length = 500 self . cfg [ "env" ][ "numObservations" ] = 4 self . cfg [ "env" ][ "numActions" ] = 1 super () . __init__ ( config = self . cfg , rl_device = rl_device , sim_device = sim_device , graphics_device_id = graphics_device_id , headless = headless , virtual_screen_capture = virtual_screen_capture , force_render = force_render ) dof_state_tensor = self . gym . acquire_dof_state_tensor ( self . sim ) self . dof_state = gymtorch . wrap_tensor ( dof_state_tensor ) self . dof_pos = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 0 ] self . dof_vel = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 1 ] class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # Scene setup is now done through the Cloner API and by specifying actor attributes in config objects.
+This eliminates the need to loop through the number of environments to set up the environments and avoids
+the need to set simulation parameters for actors in the task implementation. IsaacGymEnvs Isaac Lab def create_sim ( self ): # set the up axis to be z-up given that assets are y-up by default self . up_axis = self . cfg [ "sim" ][ "up_axis" ] self . sim = super () . create_sim ( self . device_id , self . graphics_device_id , self . physics_engine , self . sim_params ) self . _create_ground_plane () self . _create_envs ( self . num_envs , self . cfg [ "env" ][ 'envSpacing' ], int ( np . sqrt ( self . num_envs ))) def _create_ground_plane ( self ): plane_params = gymapi . PlaneParams () # set the normal force to be z dimension plane_params . normal = ( gymapi . Vec3 ( 0.0 , 0.0 , 1.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.0 , 1.0 , 0.0 )) self . gym . add_ground ( self . sim , plane_params ) def _create_envs ( self , num_envs , spacing , num_per_row ): # define plane on which environments are initialized lower = ( gymapi . Vec3 ( 0.5 * - spacing , - spacing , 0.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.5 * - spacing , 0.0 , - spacing )) upper = gymapi . Vec3 ( 0.5 * spacing , spacing , spacing ) asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), "../../assets" ) asset_file = "urdf/cartpole.urdf" if "asset" in self . cfg [ "env" ]: asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), self . cfg [ "env" ][ "asset" ] . get ( "assetRoot" , asset_root )) asset_file = self . cfg [ "env" ][ "asset" ] . get ( "assetFileName" , asset_file ) asset_path = os . path . join ( asset_root , asset_file ) asset_root = os . path . dirname ( asset_path ) asset_file = os . path . basename ( asset_path ) asset_options = gymapi . AssetOptions () asset_options . fix_base_link = True cartpole_asset = self . gym . load_asset ( self . sim , asset_root , asset_file , asset_options ) self . num_dof = self . gym . get_asset_dof_count ( cartpole_asset ) pose = gymapi . Transform () if self . up_axis == 'z' : pose . p . z = 2.0 pose . r = gymapi . Quat ( 0.0 , 0.0 , 0.0 , 1.0 ) else : pose . p . y = 2.0 pose . r = gymapi . Quat ( - np . sqrt ( 2 ) / 2 , 0.0 , 0.0 , np . sqrt ( 2 ) / 2 ) self . cartpole_handles = [] self . envs = [] for i in range ( self . num_envs ): # create env instance env_ptr = self . gym . create_env ( self . sim , lower , upper , num_per_row ) cartpole_handle = self . gym . create_actor ( env_ptr , cartpole_asset , pose , "cartpole" , i , 1 , 0 ) dof_props = self . gym . get_actor_dof_properties ( env_ptr , cartpole_handle ) dof_props [ 'driveMode' ][ 0 ] = gymapi . DOF_MODE_EFFORT dof_props [ 'driveMode' ][ 1 ] = gymapi . DOF_MODE_NONE dof_props [ 'stiffness' ][:] = 0.0 dof_props [ 'damping' ][:] = 0.0 self . gym . set_actor_dof_properties ( env_ptr , c artpole_handle , dof_props ) self . envs . append ( env_ptr ) self . cartpole_handles . append ( cartpole_handle ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Pre and Post Physics Step # In IsaacGymEnvs, due to limitations of the GPU APIs, observations had stale data when environments had to perform resets.
+This restriction has been eliminated in Isaac Lab, and thus, tasks follow the correct workflow of applying actions, stepping simulation,
+collecting states, computing dones, calculating rewards, performing resets, and finally computing observations.
+This workflow is done automatically by the framework such that a post_physics_step API is not required in the task.
+However, individual tasks can override the step() API to control the workflow. IsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ): actions_tensor = torch . zeros ( self . num_envs * self . num_dof , device = self . device , dtype = torch . float ) actions_tensor [:: self . num_dof ] = actions . to ( self . device ) . squeeze () * self . max_push_effort forces = gymtorch . unwrap_tensor ( actions_tensor ) self . gym . set_dof_actuation_force_tensor ( self . sim , forces ) def post_physics_step ( self ): self . progress_buf += 1 env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( env_ids ) > 0 : self . reset_idx ( env_ids ) self . compute_observations () self . compute_reward () def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, dones are computed in the _get_dones() method and should return two variables: resets and time_out .
+Tracking of the progress_buf has been moved to the base class and is now automatically incremented and reset by the framework.
+The progress_buf variable has also been renamed to episode_length_buf . IsaacGymEnvs Isaac Lab def reset_idx ( self , env_ids ): positions = 0.2 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) velocities = 0.5 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) self . dof_pos [ env_ids , :] = positions [:] self . dof_vel [ env_ids , :] = velocities [:] env_ids_int32 = env_ids . to ( dtype = torch . int32 ) self . gym . set_dof_state_tensor_indexed ( self . sim , gymtorch . unwrap_tensor ( self . dof_state ), gymtorch . unwrap_tensor ( env_ids_int32 ), len ( env_ids_int32 )) self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Observations # In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer. IsaacGymEnvs Isaac Lab def compute_observations ( self , env_ids = None ): if env_ids is None : env_ids = np . arange ( self . num_envs ) self . gym . refresh_dof_state_tensor ( self . sim ) self . obs_buf [ env_ids , 0 ] = self . dof_pos [ env_ids , 0 ] self . obs_buf [ env_ids , 1 ] = self . dof_vel [ env_ids , 0 ] self . obs_buf [ env_ids , 2 ] = self . dof_pos [ env_ids , 1 ] self . obs_buf [ env_ids , 3 ] = self . dof_vel [ env_ids , 1 ] return self . obs_buf def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations Rewards # In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation. IsaacGymEnvs Isaac Lab def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset ) def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Launching Training # To launch a training in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/train.py --task = Isaac-Cartpole-Direct-v0 --headless Launching Inferencing # To launch inferencing in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/play.py --task = Isaac-Cartpole-Direct-v0 --num_envs = 25 --checkpoint = <path/to/checkpoint> previous IO Descriptors 101 next From OmniIsaacGymEnvs
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+From IsaacGymEnvs Contents Task Config Setup Simulation Config Scene Config Task Config RL Config Setup Environment Creation Ground Plane Actors Simulation Parameters for Actors Cloner Accessing States from Simulation Quaternion Convention Articulation Joint Order Creating a New Environment Task Logic Putting It All Together Task Config Task Setup Scene Setup Pre and Post Physics Step Dones and Resets Observations Rewards Launching Training Launching Inferencing
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.589698314666748)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html#task-logic
+  Content:
+With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets.
+We have also performed some renamings of APIs:
+set_up_scene(self, scene) â> _setup_scene(self)
+set_up_scene(self, scene) â> _setup_scene(self)
+post_reset(self) â> __init__(...)
+post_reset(self) â> __init__(...)
+pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self)
+pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self)
+reset_idx(self, env_ids) â> _reset_idx(self, env_ids)
+reset_idx(self, env_ids) â> _reset_idx(self, env_ids)
+get_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs}
+get_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs}
+calculate_metrics(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer
+calculate_metrics(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer
+is_done(self) â> _get_dones(self) - _get_dones() should now return 2 buffers: reset and time_out buffers
+is_done(self) â> _get_dones(self) - _get_dones() should now return 2 buffers: reset and time_out buffers
+Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the OmniIsaacGymEnvs
+implementation and the Isaac Lab implementation. Task Config # Task config in Isaac Lab can be split into the main task configuration class and individual config objects for the actors. OmniIsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 controlFrequencyInv : 2 # 60 Hz sim : dt : 0.0083 # 1/120 s use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] add_ground_plane : True add_distant_light : False use_fabric : True enable_scene_query_support : False disable_contact_processing : False enable_cameras : False default_physics_material : static_friction : 1.0 dynamic_friction : 1.0 restitution : 0.0 physx : worker_thread_count : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${eq:${....sim_device},"gpu"} # set to False to... solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 friction_offset_threshold : 0.04 friction_correlation_distance : 0.025 enable_sleeping : True enable_stabilization : True max_depenetration_velocity : 100.0 # GPU buffers gpu_max_rigid_contact_count : 524288 gpu_max_rigid_patch_count : 81920 gpu_found_lost_pairs_capacity : 1024 gpu_found_lost_aggregate_pairs_capacity : 262144 gpu_total_aggregate_pairs_capacity : 1024 gpu_max_soft_body_contacts : 1048576 gpu_max_particle_contacts : 1048576 gpu_heap_capacity : 67108864 gpu_temp_buffer_capacity : 16777216 gpu_max_num_partitions : 8 Cartpole : override_usd_defaults : False enable_self_collisions : False enable_gyroscopic_forces : True solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 sleep_threshold : 0.005 stabilization_threshold : 0.001 density : -1 max_depenetration_velocity : 100.0 contact_offset : 0.02 rest_offset : 0.001 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Task Setup # The post_reset API in OmniIsaacGymEnvs is no longer required in Isaac Lab.
+Everything that was previously done in post_reset can be done in the __init__ method after
+executing the base classâs __init__ . At this point, simulation has already started. OmniIsaacGymEnvs Isaac Lab class CartpoleTask ( RLTask ): def __init__ ( self , name , sim_config , env , offset = None ) -> None : self . update_config ( sim_config ) self . _max_episode_length = 500 self . _num_observations = 4 self . _num_actions = 1 RLTask . __init__ ( self , name , env ) def update_config ( self , sim_config ): self . _sim_config = sim_config self . _cfg = sim_config . config self . _task_cfg = sim_config . task_config self . _num_envs = self . _task_cfg [ "env" ][ "numEnvs" ] self . _env_spacing = self . _task_cfg [ "env" ][ "envSpacing" ] self . _cartpole_positions = torch . tensor ([ 0.0 , 0.0 , 2.0 ]) self . _reset_dist = self . _task_cfg [ "env" ][ "resetDist" ] self . _max_push_effort = self . _task_cfg [ "env" ][ "maxEffort" ] def post_reset ( self ): self . _cart_dof_idx = self . _cartpoles . get_dof_index ( "cartJoint" ) self . _pole_dof_idx = self . _cartpoles . get_dof_index ( "poleJoint" ) # randomize all envs indices = torch . arange ( self . _cartpoles . count , dtype = torch . int64 , device = self . _device ) self . reset_idx ( indices ) class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # The set_up_scene method in OmniIsaacGymEnvs has been replaced by the _setup_scene API in the task class in
+Isaac Lab. Additionally, scene cloning and collision filtering have been provided as APIs for the task class to
+call when necessary. Similarly, adding ground plane and lights should also be taken care of in the task class.
+Adding actors to the scene has been replaced by self.scene.articulations["cartpole"] = self.cartpole . OmniIsaacGymEnvs Isaac Lab def set_up_scene ( self , scene ) -> None : self . get_cartpole () super () . set_up_scene ( scene ) self . _cartpoles = ArticulationView ( prim_paths_expr = "/World/envs/.*/Cartpole" , name = "cartpole_view" , reset_xform_properties = False ) scene . add ( self . _cartpoles ) return def get_cartpole ( self ): cartpole = Cartpole ( prim_path = self . default_zero_env_path + "/Cartpole" , name = "Cartpole" , translation = self . _cartpole_positions ) # applies articulation settings from the # task configuration yaml file self . _sim_config . apply_articulation_settings ( "Cartpole" , get_prim_at_path ( cartpole . prim_path ), self . _sim_config . parse_actor_config ( "Cartpole" ) ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) Pre-Physics Step # Note that resets are no longer performed in the pre_physics_step API. In addition, the separation of the _pre_physics_step and _apply_action methods allow for more flexibility in processing the action buffer
+and setting actions into simulation. OmniIsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ) -> None : if not self . world . is_playing (): return reset_env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( reset_env_ids ) > 0 : self . reset_idx ( reset_env_ids ) actions = actions . to ( self . _device ) forces = torch . zeros (( self . _cartpoles . count , self . _cartpoles . num_dof ), dtype = torch . float32 , device = self . _device ) forces [:, self . _cart_dof_idx ] = self . _max_push_effort * actions [:, 0 ] indices = torch . arange ( self . _cartpoles . count , dtype = torch . int32 , device = self . _device ) self . _cartpoles . set_joint_efforts ( forces , indices = indices ) def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, the dones are computed in the _get_dones() method and should return two variables: resets and time_out . The _reset_idx() method is also called after stepping simulation instead of before, as it was done in
+OmniIsaacGymEnvs. The progress_buf tensor has been renamed to episode_length_buf in Isaac Lab and the
+bookkeeping is now done automatically by the framework. Task implementations no longer need to increment or
+reset the episode_length_buf buffer. OmniIsaacGymEnvs Isaac Lab def is_done ( self ) -> None : resets = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , 1 , 0 ) resets = torch . where ( torch . abs ( self . pole_pos ) > math . pi / 2 , 1 , resets ) resets = torch . where ( self . progress_buf >= self . _max_episode_length , 1 , resets ) self . reset_buf [:] = resets def reset_idx ( self , env_ids ): num_resets = len ( env_ids ) # randomize DOF positions dof_pos = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_pos [:, self . _cart_dof_idx ] = 1.0 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_pos [:, self . _pole_dof_idx ] = 0.125 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # randomize DOF velocities dof_vel = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_vel [:, self . _cart_dof_idx ] = 0.5 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_vel [:, self . _pole_dof_idx ] = 0.25 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # apply resets indices = env_ids . to ( dtype = torch . int32 ) self . _cartpoles . set_joint_positions ( dof_pos , indices = indices ) self . _cartpoles . set_joint_velocities ( dof_vel , indices = indices ) # bookkeeping self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . joint_vel [ env_ids ] = joint_vel self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Rewards # In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation. OmniIsaacGymEnvs Isaac Lab def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Observations # In Isaac Lab, the _get_observations() API must return a dictionary with the key policy that has the observation buffer as the value.
+When working with asymmetric actor-critic states, the states for the critic should have the key critic and be returned
+with the observation buffer in the same dictionary. OmniIsaacGymEnvs Isaac Lab def get_observations ( self ) -> dict : dof_pos = self . _cartpoles . get_joint_positions ( clone = False ) dof_vel = self . _cartpoles . get_joint_velocities ( clone = False ) self . cart_pos = dof_pos [:, self . _cart_dof_idx ] self . cart_vel = dof_vel [:, self . _cart_dof_idx ] self . pole_pos = dof_pos [:, self . _pole_dof_idx ] self . pole_vel = dof_vel [:, self . _pole_dof_idx ] self . obs_buf [:, 0 ] = self . cart_pos self . obs_buf [:, 1 ] = self . cart_vel self . obs_buf [:, 2 ] = self . pole_pos self . obs_buf [:, 3 ] = self . pole_vel observations = { self . _cartpoles . name : { "obs_buf" : self . obs_buf }} return observations def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5891565680503845)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#rewards
+  Content:
+```
+def
+ 
+compute_reward
+(
+self
+):
+
+# retrieve environment observations from buffer
+
+pole_angle
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+2
+]
+
+pole_vel
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+3
+]
+
+cart_vel
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+1
+]
+
+cart_pos
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+0
+]
+
+self
+.
+rew_buf
+[:],
+ 
+self
+.
+reset_buf
+[:]
+ 
+=
+ 
+compute_cartpole_reward
+(
+
+pole_angle
+,
+ 
+pole_vel
+,
+ 
+cart_vel
+,
+ 
+cart_pos
+,
+
+self
+.
+reset_dist
+,
+ 
+self
+.
+reset_buf
+,
+
+self
+.
+progress_buf
+,
+ 
+self
+.
+max_episode_length
+
+)
+
+@torch
+.
+jit
+.
+script
+
+def
+ 
+compute_cartpole_reward
+(
+pole_angle
+,
+ 
+pole_vel
+,
+
+cart_vel
+,
+ 
+cart_pos
+,
+
+reset_dist
+,
+ 
+reset_buf
+,
+
+progress_buf
+,
+ 
+max_episode_length
+):
+
+reward
+ 
+=
+ 
+(
+1.0
+ 
+-
+ 
+pole_angle
+ 
+*
+ 
+pole_angle
+ 
+-
+
+0.01
+ 
+*
+ 
+torch
+.
+abs
+(
+cart_vel
+)
+ 
+-
+
+0.005
+ 
+*
+ 
+torch
+.
+abs
+(
+pole_vel
+))
+
+# adjust reward for reset agents
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+cart_pos
+)
+ 
+>
+ 
+reset_dist
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+pole_angle
+)
+ 
+>
+ 
+np
+.
+pi
+ 
+/
+ 
+2
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+cart_pos
+)
+ 
+>
+ 
+reset_dist
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset_buf
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+pole_angle
+)
+ 
+>
+ 
+np
+.
+pi
+ 
+/
+ 
+2
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset_buf
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+progress_buf
+ 
+>=
+ 
+max_episode_length
+ 
+-
+ 
+1
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset
+)
+
+```
+
+def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+
+```
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+compute_rewards
+(
+
+self
+.
+cfg
+.
+rew_scale_alive
+,
+
+self
+.
+cfg
+.
+rew_scale_terminated
+,
+
+self
+.
+cfg
+.
+rew_scale_pole_pos
+,
+
+self
+.
+cfg
+.
+rew_scale_cart_vel
+,
+
+self
+.
+cfg
+.
+rew_scale_pole_vel
+,
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+- [5] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.5510792136192322)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 11: Tuning Joint Drive Gains
+Tutorial 11: Tuning Joint Drive Gains # Learning Objectives # In this tutorial, you learn how to use the Gain Tuner to tune joints on a robot so that it behaves as expected. For a more detailed explanation of how the Gain Tuner works and the physics behind it, see Gain Tuner Extension . Prerequisite # If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim. The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied. We also encourage you to setup your robot based on recommended Asset Structure . This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner . To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu. You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links. Gain Tuning # Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots. Note The specific tuning process may vary based on the characteristics of the robot and its control system. Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity. Velocity Drive # For each joint of the robot: Start by setting the Stiffness to zero and only tuning the damping. Increase the damping until the joint is able to converge near the target velocity. If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load. You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort. Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally. Visualize Results # The results of the tests are visualized in the form of a plot, where the tracked Joint Positions and Velocities are compared against the commanded trajectory. Select the desired joint to visualize the results on the left panel, and their respective test results will be displayed on the plots. The test results are color-coded by joint, with the measured values being a faded version of the commanded trajectoryâs color. Even if the joint is not listed on the Robot Schema, it will still be visualized in the plots, if itâs part of the physical robot. To select more than one joint, users can hold down the control key and click on the desired joint, or select the first joint and then hold down the shift key and click on the last desired joint, and all joints between them will be selected. Note The visualization results are only available when the tests are finished running, so depending on the configuration of the tests, it may take some time to get the results. Tips # A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target. Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller. Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy. Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high. Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+Tutorial 11: Tuning Joint Drive Gains # Learning Objectives # In this tutorial, you learn how to use the Gain Tuner to tune joints on a robot so that it behaves as expected. For a more detailed explanation of how the Gain Tuner works and the physics behind it, see Gain Tuner Extension . Prerequisite # If the robot is in URDF format, follow Tutorial: Import URDF to import a URDF file into Isaac Sim. The Gain Tuner extension is designed to be used on Robot assets, which are USD assets that contain the Robot Schema applied. We also encourage you to setup your robot based on recommended Asset Structure . This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.robot_setup.gain_tuner . To access this Extension, go to the top menu bar and click Tools > Robotics > Asset Editors > Gain Tuner . The robots that are available for tuning will automatically populate under the Gain Tuner Select Robot Dropdown menu. You can import any robot on the library and work on the joint drive parameters. For a more isolated test, you can also author a simple prismatic joint connected to a fixed base and model gains based on a rigid body with a given mass that moves along this prismatic joint. Remember you need to apply : Robot Schema to the robot before the Gain Tuner can recognize the relevant joints and links. Gain Tuning # Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots. Note The specific tuning process may vary based on the characteristics of the robot and its control system. Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity. Velocity Drive # For each joint of the robot: Start by setting the Stiffness to zero and only tuning the damping. Increase the damping until the joint is able to converge near the target velocity. If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load. You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort. Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally. Visualize Results # The results of the tests are visualized in the form of a plot, where the tracked Joint Positions and Velocities are compared against the commanded trajectory. Select the desired joint to visualize the results on the left panel, and their respective test results will be displayed on the plots. The test results are color-coded by joint, with the measured values being a faded version of the commanded trajectoryâs color. Even if the joint is not listed on the Robot Schema, it will still be visualized in the plots, if itâs part of the physical robot. To select more than one joint, users can hold down the control key and click on the desired joint, or select the first joint and then hold down the shift key and click on the last desired joint, and all joints between them will be selected. Note The visualization results are only available when the tests are finished running, so depending on the configuration of the tests, it may take some time to get the results. Tips # A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target. Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller. Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy. Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high. Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [6] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.5456755757331848)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration previous Tutorial 12: Asset Optimization next Asset Validation On this page Learning Objectives Setting Initial Robot Position Setting Joint Configuration Verify Joint Configuration Summary
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration previous Tutorial 12: Asset Optimization next Asset Validation
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+Robot Setup Robot Setup Tutorials Series Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+- [7] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim] (type=reference, rel=0.5414215922355652)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html#ext_isaacsim_robot_setup_gain_tuner.html#tools
+  Content:
+Tuning Gains # The Joint Gains are a pair of Stiffness and Damping values that are used to drive the joint. They are applied to the joint in the form of a drive that applies an effort (Force/Torque) to the joint, based on the error between the desired position and velocity or both. This Effort is computed as: \[Effort = K_p * (Position_{Desired} - Position_{Current}) + K_d * (Velocity_{Desired} - Velocity_{Current})\] Where \(K_p\) is the Stiffness and \(K_d\) is the Damping. From this formula, you can describe the different modes of the joint drive: Position Drive: When the joint drive is in position mode, the desired position is the target position. This requires the stiffness to be greater than 0 , and the damping to be any value. Velocity Drive: When the joint drive is in velocity mode, the desired position is the current position, and the desired velocity is the target velocity. This requires the stiffness to be 0 and the damping to be any value. None: When the joint drive is in none mode, the joint drive is not active. The joint can still be controlled by applying a direct effort. This requires the stiffness to be 0 and the damping to be 0 . Mimic: When the joint drive is in mimic mode, the joint drive is driven by the mimic joint. This means that the joint drive will not be active, but the mimic jointâs attributes of Natural Frequency and Damping Ratio can still be configured through the Tuner. This Dampener-Spring model can also be described in terms of the natural frequency and damping ratio: \[ \begin{align}\begin{aligned}\omega_n = \sqrt{\frac{K_p}{m}}\\\zeta = \frac{K_d}{2 m \omega_n}\end{aligned}\end{align} \] Where \(\omega_n\) is the natural frequency and \(\zeta\) is the damping ratio, and \(m\) is the computed joint inertia based on the mass of the robot at both sides of the joint. The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped. From the above formula, observe that there are two ways to Tune Gains: Directly editing Stiffness and Damping values: On the joints table, you can directly edit the Stiffness and Damping values for each joint. Natural Frequency: The Gain tuner can also automatically compute the Stiffness and Damping values for each joint based on the desired natural frequency and damping ratio. Note Because the robot is a structure that is made of multiple links and moving joints, the natural frequency of each joint is dependent on the robotâs configuration. To establish a standard, the natural frequency of the robot at its home configuration is used. Tuning Options # In the Tuning Options, you can select the tuning mode between Stiffness and Natural Frequency. On the joints table, observe the following options: Mode : The mode of the joint drive (Position, Velocity, None, Mimic) Type : The type of the joint drive (Force, Acceleration). In Force, the effort is applied directly to the joint. In Acceleration, the effort is Normalized by the jointâs mass, and is thus invariant to the robotâs configuration, behaving as an ideal actuator. Stiffness (Stiffness Mode): The stiffness of the joint drive. Changing this will lead to a change in the natural frequency of the joint. Damping (Stiffness Mode): The damping of the joint drive. Changing this will lead to a change in the damping ratio of the joint. Natural Frequency (Natural Frequency Mode): The natural frequency of the joint drive. Damping Ratio (Natural Frequency Mode): The damping ratio of the joint drive. The configurable Degrees of Freedom (DOF) of the robot are displayed in accordance with what is defined in the Robotâs Joints list.
+- [8] [merged] Tutorial Replicator Isaac Randomizers [rag_isaacsim] (type=tutorial, rel=0.5409502387046814)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_randomizers.html#tutorial_replicator_isaac_randomizers.html#sequential-randomizations
+  Content:
+Physics-based Randomized Volume Filling # The snippet randomizes the stacking of objects on multiple surfaces. It randomly spawns a given number of pallets in the selected areas and then spawns physically simulated boxes on top of them. A temporary collision box area is created around the pallets to prevent the boxes from falling off. After all the boxes have been dropped, they are moved in various directions and finally pulled towards the center of the pallet for more stable stacking. Finally, the collision area is removed, after which the boxes can also fall to the ground. To allow easier sliding of the boxes into more stable positions, their friction is temporarily reduced during the simulation. Physics-based Randomized Volume Filling 1 import asyncio 2 import random 3 from itertools import chain 4 5 import carb 6 import omni.kit.app 7 import omni.usd 8 from isaacsim.core.utils.bounds import compute_aabb , compute_obb , create_bbox_cache 9 from isaacsim.storage.native import get_assets_root_path 10 from omni.physx import get_physx_simulation_interface 11 from pxr import ( 12 Gf , 13 PhysicsSchemaTools , 14 PhysxSchema , 15 Sdf , 16 Usd , 17 UsdGeom , 18 UsdPhysics , 19 UsdShade , 20 UsdUtils , 21 ) 22 23 24 # Add transformation properties to the prim (if not already present) 25 def set_transform_attributes ( prim , location = None , orientation = None , rotation = None , scale = None ): 26 if location is not None : 27 if not prim . HasAttribute ( "xformOp:translate" ): 28 UsdGeom . Xformable ( prim ) . AddTranslateOp () 29 prim . GetAttribute ( "xformOp:translate" ) . Set ( location ) 30 if orientation is not None : 31 if not prim . HasAttribute ( "xformOp:orient" ): 32 UsdGeom . Xformable ( prim ) . AddOrientOp () 33 prim . GetAttribute ( "xformOp:orient" ) . Set ( orientation ) 34 if rotation is not None : 35 if not prim . HasAttribute ( "xformOp:rotateXYZ" ): 36 UsdGeom . Xformable ( prim ) . AddRotateXYZOp () 37 prim . GetAttribute ( "xformOp:rotateXYZ" ) . Set ( rotation ) 38 if scale is not None : 39 if not prim . HasAttribute ( "xformOp:scale" ): 40 UsdGeom . Xformable ( prim ) . AddScaleOp () 41 prim . GetAttribute ( "xformOp:scale" ) . Set ( scale ) 42 43 44 # Enables collisions with the asset (without rigid body dynamics the asset will be static) 45 def add_colliders ( prim ): 46 # Iterate descendant prims (including root) and add colliders to mesh or primitive types 47 for desc_prim in Usd . PrimRange ( prim ): 48 if desc_prim . IsA ( UsdGeom . Mesh ) or desc_prim . IsA ( UsdGeom . Gprim ): 49 # Physics 50 if not desc_prim . HasAPI ( UsdPhysics . CollisionAPI ): 51 collision_api = UsdPhysics . CollisionAPI . Apply ( desc_prim ) 52 else : 53 collision_api = UsdPhysics . CollisionAPI ( desc_prim ) 54 collision_api . CreateCollisionEnabledAttr ( True ) 55 56 # Add mesh specific collision properties only to mesh types 57 if desc_prim . IsA ( UsdGeom . Mesh ): 58 if not desc_prim . HasAPI ( UsdPhysics . MeshCollisionAPI ): 59 mesh_collision_api = UsdPhysics . MeshCollisionAPI . Apply ( desc_prim ) 60 else : 61 mesh_collision_api = UsdPhysics . MeshCollisionAPI ( desc_prim ) 62 mesh_collision_api . CreateApproximationAttr () . Set ( "convexHull" ) 63 64 65 # Enables rigid body dynamics (physics simulation) on the prim (having valid colliders is recommended) 66 def add_rigid_body_dynamics ( prim , disable_gravity = False , angular_damping = None ): 67 # Physics 68 if not prim . HasAPI ( UsdPhysics . RigidBodyAPI ): 69 rigid_body_api = UsdPhysics . RigidBodyAPI . Apply ( prim ) 70 else : 71 rigid_body_api = UsdPhysics . RigidBodyAPI ( prim ) 72 rigid_body_api . CreateRigidBodyEnabledAttr ( True ) 73 # PhysX 74 if not prim . HasAPI ( PhysxSchema . PhysxRigidBodyAPI ): 75 physx_rigid_body_api = PhysxSchema . PhysxRigidBodyAPI . Apply ( prim ) 76 else : 77 physx_rigid_body_api = PhysxSchema . PhysxRigidBodyAPI ( prim ) 78 physx_rigid_body_api . GetDisableGravityAttr () . Set ( disable_gravity ) 79 if angular_damping is not None : 80 physx_rigid_body_api . CreateAngularDampingAttr () . Set ( angular_damping ) 81 82 83 # Create a new prim with the provided asset URL and transform properties 84 def create_asset ( stage , asset_url , path , location = None , rotation = None , orientation = None , scale = None ): 85 prim_path = omni . usd . get_stage_next_free_path ( stage , path , False ) 86 reference_url = asset_url if asset_url . startswith ( "omniverse://" ) else get_assets_root_path () + asset_url 87 prim = stage . DefinePrim ( prim_path , "Xform" ) 88 prim . GetReferences () . AddReference ( reference_url ) 89 set_transform_attributes ( prim , location = location , rotation = rotation , orientation = orientation , scale = scale ) 90 return prim 91 92 93 # Create a new prim with the provided asset URL and transform properties including colliders 94 def create_asset_with_colliders ( stage , asset_url , path , location = None , rotation = None , orientation = None , scale = None ): 95 prim = create_asset ( stage , asset_url , path , location , rotation , orientation , scale ) 96 add_colliders ( prim ) 97 return prim 98 99 100 # Create collision walls around the top surface of the prim with the given height and thickness 101 def create_collision_walls ( stage , prim , bbox_cache = None , height = 2 , thickness = 0.3 , material = None , visible = False ): 102 # Use the untransformed axis-aligned bounding box to calculate the prim surface size and center 103 if bbox_cache is None : 104 bbox_cache = UsdGeom . BBoxCache ( Usd . TimeCode . Default (), includedPurposes = [ UsdGeom . Tokens . default_ ]) 105 local_range = bbox_cache . ComputeWorldBound ( prim ) . GetRange () 106 width , depth , local_height = local_range . GetSize () 107 # Raise the midpoint height to the prim's surface 108 mid = local_range . GetMidpoint () + Gf . Vec3d ( 0 , 0 , local_height / 2 ) 109 110 # Define the walls (name, location, size) with the specified thickness added externally to the surface and height 111 walls = [ 112 ( "floor" , ( mid [ 0 ], mid [ 1 ], mid [ 2 ] - thickness / 2 ), ( width , depth , thickness )), 113 ( "ceiling" , ( mid [ 0 ], mid [ 1 ], mid [ 2 ] + height + thickness / 2 ), ( width , depth , thickness )), 114 ( "left_wall" , ( mid [ 0 ] - ( width + thickness ) / 2 , mid [ 1 ], mid [ 2 ] + height / 2 ), ( thickness , depth , height )), 115 ( "right_wall" , ( mid [ 0 ] + ( width + thickness ) / 2 , mid [ 1 ], mid [ 2 ] + height / 2 ), ( thickness , depth , height )), 116 ( "front_wall" , ( mid [ 0 ], mid [ 1 ] + ( depth + thickness ) / 2 , mid [ 2 ] + height / 2 ), ( width , thickness , height )), 117 ( "back_wall" , ( mid [ 0 ], mid [ 1 ] - ( depth + thickness ) / 2 , mid [ 2 ] + height / 2 ), ( width , thickness , height )), 118 ] 119 120 # Use the parent prim path to create the walls as children (use local coordinates) 121 prim_path = prim . GetPath () 122 collision_walls = [] 123 for name , location , size in walls : 124 prim = stage . DefinePrim ( f " { prim_path } / { name } " , "Cube" ) 125 scale = ( size [ 0 ] / 2.0 , size [ 1 ] / 2.0 , size [ 2 ] / 2.0 ) 126 set_transform_attributes ( prim , location = location , scale = scale ) 127 add_colliders ( prim ) 128 if not visible : 129 UsdGeom . Imageable ( prim ) . MakeInvisible () 130 if material is not None : 131 mat_binding_api = UsdShade . MaterialBindingAPI . Apply ( prim ) 132 mat_binding_api . Bind ( material , UsdShade . Tokens . weakerThanDescendants , "physics" ) 133 collision_walls . append ( prim ) 134 return collision_walls 135 136 137 # Slide the assets independently in perpendicular directions and then pull them all together towards the given center 138 async def apply_forces_async ( stage , boxes , pallet , strength = 550 , strength_center_multiplier = 2 ): 139 timeline = omni . timeline . get_timeline_interface () 140 timeline . play () 141 # Get the pallet center and forward vector to apply forces in the perpendicular directions and towards the center 142 pallet_tf : Gf . Matrix4d = UsdGeom . Xformable ( pallet ) . ComputeLocalToWorldTransform ( Usd . TimeCode . Default ()) 143 pallet_center = pallet_tf . ExtractTranslation () 144 pallet_rot : Gf . Rotation = pallet_tf . ExtractRotation () 145 force_forward = Gf . Vec3d ( pallet_rot . TransformDir ( Gf . Vec3d ( 1 , 0 , 0 ))) * strength 146 force_right = Gf . Vec3d ( pallet_rot . TransformDir ( Gf . Vec3d ( 0 , 1 , 0 ))) * strength 147 148 physx_api = get_physx_simulation_interface () 149 stage_id = UsdUtils . StageCache . Get () . GetId ( stage ) . ToLongInt () 150 for box_prim in boxes : 151 body_path = PhysicsSchemaTools . sdfPathToInt ( box_prim . GetPath ()) 152 forces = [ force_forward , force_right , - force_forward , - force_right ] 153 for force in chain ( forces , forces ): 154 box_tf : Gf . Matrix4d = UsdGeom . Xformable ( box_prim ) . ComputeLocalToWorldTransform ( Usd . TimeCode . Default ()) 155 box_position = carb . Float3 ( * box_tf . ExtractTranslation ()) 156 physx_api . apply_force_at_pos ( stage_id , body_path , carb . Float3 ( force ), box_position , "Force" ) 157 for _ in range ( 10 ): 158 await omni . kit . app . get_app () . next_update_async () 159 160 # Pull all box at once to the pallet center 161 for box_prim in boxes : 162 body_path = PhysicsSchemaTools . sdfPathToInt ( box_prim . GetPath ()) 163 box_tf : Gf . Matrix4d = UsdGeom . Xformable ( box_prim ) . ComputeLocalToWorldTransform ( Usd . TimeCode . Default ()) 164 box_location = box_tf . ExtractTranslation () 165 force_to_center = ( pallet_center - box_location ) * strength * strength_center_multiplier 166 physx_api . apply_force_at_pos ( stage_id , body_path , carb . Float3 ( * force_to_center ), carb . Float3 ( * box_location )) 167 for _ in range ( 20 ): 168 await omni . kit . app . get_app () . next_update_async () 169 timeline . pause () 170 171 172 # Create a new stage and and run the example scenario 173 async def stack_boxes_on_pallet_async ( pallet_prim , boxes_urls_and_weights , num_boxes , drop_height = 1.5 , drop_margin = 0.2 ): 174 pallet_path = pallet_prim . GetPath () 175 print ( f "[BoxStacking] Running scenario for pallet { pallet_path } with { num_boxes } boxes.." ) 176 stage = omni . usd . get_context () . get_stage () 177 bbox_cache = UsdGeom . BBoxCache ( Usd . TimeCode . Default (), includedPurposes = [ UsdGeom . Tokens . default_ ]) 178 179 # Create a custom physics material to allow the boxes to easily slide into stacking positions 180 material_path = f " { pallet_path } /Looks/PhysicsMaterial" 181 default_material = UsdShade . Material . Define ( stage , material_path ) 182 physics_material = UsdPhysics . MaterialAPI . Apply ( default_material . GetPrim ()) 183 physics_material . CreateRestitutionAttr () . Set ( 0.0 ) # Inelastic collision (no bouncing) 184 physics_material . CreateStaticFrictionAttr () . Set ( 0.01 ) # Small friction to allow sliding of stationary boxes 185 physics_material . CreateDynamicFrictionAttr () . Set ( 0.01 ) # Small friction to allow sliding of moving boxes 186 187 # Apply the physics material to the pallet 188 mat_binding_api = UsdShade . MaterialBindingAPI . Apply ( pallet_prim ) 189 mat_binding_api . Bind ( default_material , UsdShade . Tokens . weakerThanDescendants , "physics" ) 190 191 # Create collision walls around the top of the pallet and apply the physics material to them 192 collision_walls = create_collision_walls ( 193 stage , pallet_prim , bbox_cache , height = drop_height + drop_margin , material = default_material 194 ) 195 196 # Create the random boxes (without physics) with the specified weights and sort them by size (volume) 197 box_urls , box_weights = zip ( * boxes_urls_and_weights ) 198 rand_boxes_urls = random . choices ( box_urls , weights = box_weights , k = num_boxes ) 199 boxes = [ create_asset ( stage , box_url , f " { pallet_path } _Boxes/Box_ { i } " ) for i , box_url in enumerate ( rand_boxes_urls )] 200 boxes . sort ( key = lambda box : bbox_cache . ComputeLocalBound ( box ) . GetVolume (), reverse = True ) 201 202 # Calculate the drop area above the pallet taking into account the pallet surface, drop height and the margin 203 # Note: The boxes can be spawned colliding with the surrounding collision walls as they will be pushed inwards 204 pallet_range = bbox_cache . ComputeWorldBound ( pallet_prim ) . GetRange () 205 pallet_width , pallet_depth , pallet_heigth = pallet_range . GetSize () 206 # Move the spawn center at the given height above the pallet surface 207 spawn_center = pallet_range . GetMidpoint () + Gf . Vec3d ( 0 , 0 , pallet_heigth / 2 + drop_height ) 208 spawn_width , spawn_depth = pallet_width / 2 - drop_margin , pallet_depth / 2 - drop_margin 209 210 # Use the pallet local-to-world transform to apply the local random offsets relative to the pallet 211 pallet_tf : Gf . Matrix4d = UsdGeom . Xformable ( pallet_prim ) . ComputeLocalToWorldTransform ( Usd . TimeCode . Default ()) 212 pallet_rot : Gf . Rotation = pallet_tf . ExtractRotation () 213 214 # Simulate dropping the boxes from random poses on the pallet 215 timeline = omni . timeline . get_timeline_interface () 216 for box_prim in boxes : 217 # Create a random location and orientation for the box within the drop area in local frame 218 local_loc = spawn_center + Gf . Vec3d ( 219 random . uniform ( - spawn_width , spawn_width ), random . uniform ( - spawn_depth , spawn_depth ), 0 220 ) 221 axes = [ Gf . Vec3d ( 1 , 0 , 0 ), Gf . Vec3d ( 0 , 1 , 0 ), Gf . Vec3d ( 0 , 0 , 1 )] 222 angles = [ random . choice ([ 180 , 90 , 0 , - 90 , - 180 ]) + random . uniform ( - 3 , 3 ) for _ in axes ] 223 local_rot = Gf . Rotation () 224 for axis , angle in zip ( axes , angles ): 225 local_rot *= Gf . Rotation ( axis , angle ) 226 227 # Transform the local pose to the pallet's world coordinate system 228 world_loc = pallet_tf . Transform ( local_loc ) 229 world_quat = Gf . Quatf (( pallet_rot * local_rot ) . GetQuat ()) 230 231 # Set the spawn pose and enable collisions and rigid body dynamics with dampened angular movements 232 set_transform_attributes ( box_prim , location = world_loc , orientation = world_quat ) 233 add_colliders ( box_prim ) 234 add_rigid_body_dynamics ( box_prim , angular_damping = 0.9 ) 235 236 # Bind the physics material to the box (allow frictionless sliding) 237 mat_binding_api = UsdShade . MaterialBindingAPI . Apply ( box_prim ) 238 mat_binding_api . Bind ( default_material , UsdShade . Tokens . weakerThanDescendants , "physics" ) 239 # Wait for an app update to load the new attributes 240 await omni . kit . app . get_app () . next_update_async () 241 242 # Play simulation for a few frames for each box 243 timeline . play () 244 for _ in range ( 20 ): 245 await omni . kit . app . get_app () . next_update_async () 246 timeline . pause () 247 248 # Iteratively apply forces to the boxes to move them around then pull them all together towards the pallet center 249 await apply_forces_async ( stage , boxes , pallet_prim ) 250 251 # Remove rigid body dynamics of the boxes until all other scenarios are completed 252 for box in boxes : 253 UsdPhysics . RigidBodyAPI ( box ) . GetRigidBodyEnabledAttr () . Set ( False ) 254 255 # Increase the friction to prevent sliding of the boxes on the pallet before removing the collision walls 256 physics_material . CreateStaticFrictionAttr () . Set ( 0.9 ) 257 physics_material . CreateDynamicFrictionAttr () . Set ( 0.9 ) 258 259 # Remove collision walls 260 for wall in collision_walls : 261 stage . RemovePrim ( wall . GetPath ()) 262 return boxes 263 264 265 # Run the example scenario 266 async def run_box_stacking_scenarios_async ( num_pallets = 1 , env_url = None ): 267 # List of pallets and boxes to randomly choose from with their respective weights 268 pallets_urls_and_weights = [ 269 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_01.usd" , 0.25 ), 270 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_PaletteA_02.usd" , 0.75 ), 271 ] 272 boxes_urls_and_weights = [ 273 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxA_01.usd" , 0.02 ), 274 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxB_01.usd" , 0.06 ), 275 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxC_01.usd" , 0.12 ), 276 ( "/Isaac/Environments/Simple_Warehouse/Props/SM_CardBoxD_01.usd" , 0.80 ), 277 ] 278 279 # Load a predefined or create a new stage 280 if env_url is not None : 281 env_path = env_url if env_url . startswith ( "omniverse://" ) else get_assets_root_path () + env_url 282 omni . usd . get_context () . open_stage ( env_path ) 283 stage = omni . usd . get_context () . get_stage () 284 else : 285 omni . usd . get_context () . new_stage () 286 stage = omni . usd . get_context () . get_stage () 287 distant_light = stage . DefinePrim ( "/World/Lights/DistantLight" , "DistantLight" ) 288 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 400.0 ) 289 if not distant_light . HasAttribute ( "xformOp:rotateXYZ" ): 290 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 291 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( 0 , 60 , 0 )) 292 dome_light = stage . DefinePrim ( "/World/Lights/DomeLight" , "DomeLight" ) 293 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 500.0 ) 294 295 # Spawn the pallets 296 pallets = [] 297 pallets_urls , pallets_weights = zip ( * pallets_urls_and_weights ) 298 rand_pallet_urls = random . choices ( pallets_urls , weights = pallets_weights , k = num_pallets ) 299 # Custom pallet poses for the environment 300 custom_pallet_locations = [ 301 ( - 9.3 , 5.3 , 1.3 ), 302 ( - 9.3 , 7.3 , 1.3 ), 303 ( - 9.3 , - 0.6 , 1.3 ), 304 ] 305 random . shuffle ( custom_pallet_locations ) 306 for i , pallet_url in enumerate ( rand_pallet_urls ): 307 # Use a custom location for every other pallet 308 if env_url is not None : 309 if i % 2 == 0 and custom_pallet_locations : 310 rand_loc = Gf . Vec3d ( * custom_pallet_locations . pop ()) 311 else : 312 rand_loc = Gf . Vec3d ( - 6.5 , i * 1.75 , 0 ) + Gf . Vec3d ( random . uniform ( - 0.2 , 0.2 ), random . uniform ( 0 , 0.2 ), 0 ) 313 else : 314 rand_loc = Gf . Vec3d ( i * 1.5 , 0 , 0 ) + Gf . Vec3d ( random . uniform ( 0 , 0.2 ), random . uniform ( - 0.2 , 0.2 ), 0 ) 315 rand_rot = ( 0 , 0 , random . choice ([ 180 , 90 , 0 , - 90 , - 180 ]) + random . uniform ( - 15 , 15 )) 316 pallet_prim = create_asset_with_colliders ( 317 stage , pallet_url , f "/World/Pallet_ { i } " , location = rand_loc , rotation = rand_rot 318 ) 319 pallets . append ( pallet_prim ) 320 321 # Stack the boxes on the pallets 322 total_boxes = [] 323 for pallet in pallets : 324 if env_url is not None : 325 rand_num_boxes = random . randint ( 8 , 15 ) 326 stacked_boxes = await stack_boxes_on_pallet_async ( 327 pallet , boxes_urls_and_weights , num_boxes = rand_num_boxes , drop_height = 1.0 328 ) 329 else : 330 rand_num_boxes = random . randint ( 12 , 20 ) 331 stacked_boxes = await stack_boxes_on_pallet_async ( pallet , boxes_urls_and_weights , num_boxes = rand_num_boxes ) 332 total_boxes . extend ( stacked_boxes ) 333 334 # Re-enable rigid body dynamics of the boxes and run the simulation for a while 335 for box in total_boxes : 336 UsdPhysics . RigidBodyAPI ( box ) . GetRigidBodyEnabledAttr () . Set ( True ) 337 timeline = omni . timeline . get_timeline_interface () 338 timeline . play () 339 for _ in range ( 200 ): 340 await omni . kit . app . get_app () . next_update_async () 341 timeline . pause () 342 343 344 async def run_scenarios_async (): 345 await run_box_stacking_scenarios_async ( num_pallets = 6 ) 346 await run_box_stacking_scenarios_async ( num_pallets = 6 , env_url = "/Isaac/Environments/Simple_Warehouse/warehouse.usd" ) 347 348 349 asyncio . ensure_future ( run_scenarios_async ())

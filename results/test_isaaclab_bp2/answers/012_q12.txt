@@ -1,0 +1,314 @@
+ID: q12
+Question: How to set joint velocity targets using robot.set_joint_velocity_targets()?
+
+Answer:
+To set joint velocity targets using the `robot.set_joint_velocity_targets()` method, you typically follow a process similar to setting joint position targets. This involves specifying a list or array of target velocities for each joint in your robot. Here's how you can do it:
+
+### Steps to Set Joint Velocity Targets
+
+1. **Prepare Velocity Targets**:
+   - Determine the desired velocity for each joint in your robot. The velocities are usually specified in radians per second.
+
+2. **Use `set_joint_velocity_targets()`**:
+   - Call the `set_joint_velocity_targets()` method on your robot object, passing the list of target velocities.
+
+Here’s a basic example:
+
+```python
+# Assuming you have a robot object with joints you want to control
+# The robot object should have a method set_joint_velocity_targets()
+
+import torch
+
+# Define target velocities for each joint
+# This is an example list; replace with actual target velocities
+target_velocities = torch.tensor([0.1, 0.2, -0.2, 0.0, 0.3])
+
+# Set the joint velocity targets
+robot.set_joint_velocity_targets(target_velocities)
+```
+
+### Important Considerations
+
+- **Order of Joints**: Ensure the order of the velocities matches the order of the joints in your robot's configuration. This order is typically defined by the robot model.
+
+- **Units**: Verify that the units of the target velocities (e.g., radians per second) are consistent with what the simulation framework expects.
+
+- **Initialization**: Ensure the robot is properly initialized and that the simulation is running, as setting velocity targets typically requires an active simulation environment.
+
+### Additional Tips
+
+- **Consistency with Limits**: Ensure that the specified velocities do not exceed the robot's joint velocity limits to prevent errors or unexpected behavior.
+
+- **Monitoring**: After setting the targets, monitor the joint velocities to ensure they are achieving the desired rates.
+
+- **Error Handling**: Handle any errors that may occur when setting joint targets, especially concerning limits or simulation state.
+
+By following these steps, you can set joint velocity targets effectively using the `set_joint_velocity_targets()` method. If you encounter specific issues, providing additional context or error messages can assist in troubleshooting.
+
+Sources:
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - Robot Wizard Tutorials (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.6745350360870361)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#tips
+  Content:
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [2] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6667842864990234)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html
+  Content:
+Robot Setup
+Robot Setup Tutorials Series
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy # The objective of this tutorial is to explain the process of rigging a legged robot to match the configuration specified by the locomotion policy.
+The Isaac Sim Policy Controller Class for inference in Isaac Sim is already handling the process of rigging the robot at run time,
+so this tutorial is only relevant if you want to run the robot policy with an external process like ROS. Learning Objectives # In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy. Setting initial robot position Setting joint configuration Verifying joint configuration Note The H1 flat terrain policy environment definition file is available here . Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again. Setting Joint Configuration # Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file. The snippet below shows the actuator configuration for the H1 robot legs. 1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint. To set the joint configurations: Left click on a joint such as left_hip_yaw for example. In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file. Note Remember to convert stiffness and damping to degrees. The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas: \[S_{deg} = S_{rad} \times \frac{\pi}{180}\] \[D_{deg} = D_{rad} \times \frac{\pi}{180}\] The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API. Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file. For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees. \[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\] Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs. Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd . Summary # This tutorial covered the following topics: Setting initial robot position Setting joint configuration Verifying joint configuration
+- [3] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6617321372032166)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-joint-configuration
+  Content:
+Set the joint configuration to match the policyâs robot configuration, this maybe different from the value stored in the USD file.
+The joint drive configuration is specified under scene:robot:actuators section of the environment definition file.
+The snippet below shows the actuator configuration for the H1 robot legs.
+1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null
+1 actuators:k 2 legs : 3 class_type : omni.isaac.lab.actuators.actuator_pd:ImplicitActuator 4 joint_names_expr : 5 - .*_hip_yaw 6 - .*_hip_roll 7 - .*_hip_pitch 8 - .*_knee 9 - torso 10 effort_limit : 300 11 velocity_limit : 100.0 12 stiffness : 13 .*_hip_yaw : 150.0 14 .*_hip_roll : 150.0 15 .*_hip_pitch : 200.0 16 .*_knee : 200.0 17 torso : 200.0 18 damping : 19 .*_hip_yaw : 5.0 20 .*_hip_roll : 5.0 21 .*_hip_pitch : 5.0 22 .*_knee : 5.0 23 torso : 5.0 24 armature : null 25 friction : null
+
+```
+ 1
+actuators:k
+
+2
+ 
+legs
+:
+
+3
+ 
+class_type
+:
+ 
+omni.isaac.lab.actuators.actuator_pd:ImplicitActuator
+
+4
+ 
+joint_names_expr
+:
+
+5
+ 
+-
+ 
+.*_hip_yaw
+
+6
+ 
+-
+ 
+.*_hip_roll
+
+7
+ 
+-
+ 
+.*_hip_pitch
+
+8
+ 
+-
+ 
+.*_knee
+
+9
+ 
+-
+ 
+torso
+
+10
+ 
+effort_limit
+:
+ 
+300
+
+11
+ 
+velocity_limit
+:
+ 
+100.0
+
+12
+ 
+stiffness
+:
+
+13
+ 
+.*_hip_yaw
+:
+ 
+150.0
+
+14
+ 
+.*_hip_roll
+:
+ 
+150.0
+
+15
+ 
+.*_hip_pitch
+:
+ 
+200.0
+
+16
+ 
+.*_knee
+:
+ 
+200.0
+
+17
+ 
+torso
+:
+ 
+200.0
+
+18
+ 
+damping
+:
+
+19
+ 
+.*_hip_yaw
+:
+ 
+5.0
+
+20
+ 
+.*_hip_roll
+:
+ 
+5.0
+
+21
+ 
+.*_hip_pitch
+:
+ 
+5.0
+
+22
+ 
+.*_knee
+:
+ 
+5.0
+
+23
+ 
+torso
+:
+ 
+5.0
+
+24
+ 
+armature
+:
+ 
+null
+
+25
+ 
+friction
+:
+ 
+null
+
+```
+- [4] [merged] Robot Wizard Tutorials [rag_isaacsim] (type=reference, rel=0.6606384515762329)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/robot_wizard_tutorials.html#robot_wizard_tutorials.html#add-joints-and-drives
+  Content:
+Click on the Create New Joint button to add a new joint.
+Click on the Create New Joint button to add a new joint.
+Make three joints for this robot. Select Create to add the first two, and Create & Close to add the third.
+Make three joints for this robot. Select Create to add the first two, and Create & Close to add the third.
+Joint Name Joint Type Axis Parent Link Child Link Driver Type fixed_joint Fixed â â <robot_name>/link1 â slider_joint Prismatic X <robot_name>/link1 <robot_name>/link2 force rotate_joint Revolute Z <robot_name>/link2 <robot_name>/link3 force
+Joint Name
+Joint Type
+Axis
+Parent Link
+Child Link
+Driver Type
+fixed_joint
+Fixed
+â
+â
+<robot_name>/link1
+â
+slider_joint
+Prismatic
+X
+<robot_name>/link1
+<robot_name>/link2
+force
+rotate_joint
+Revolute
+Z
+<robot_name>/link2
+<robot_name>/link3
+force
+Update the joint parameters for the slider_joint ``and ``rotate_joint . Click on the joint name in the table to open the joint settings for the selected joint.
+Update the joint parameters for the slider_joint ``and ``rotate_joint . Click on the joint name in the table to open the joint settings for the selected joint.
+Prismatic joint
+set the joint limit to 0 to 3 set the target position to 1 set the stiffness to 1e5 and damping to 2e4
+set the joint limit to 0 to 3 set the target position to 1 set the stiffness to 1e5 and damping to 2e4
+set the joint limit to 0 to 3
+set the joint limit to 0 to 3
+set the target position to 1
+set the target position to 1
+set the stiffness to 1e5 and damping to 2e4
+set the stiffness to 1e5 and damping to 2e4
+Revolute joint
+uncheck the Joint Range is Limited checkbox so that this joint can rotate perpetually set the target velocity to 100 set the stiffness to 0 to enable pure velocity drive
+uncheck the Joint Range is Limited checkbox so that this joint can rotate perpetually set the target velocity to 100 set the stiffness to 0 to enable pure velocity drive
+uncheck the Joint Range is Limited checkbox so that this joint can rotate perpetually
+uncheck the Joint Range is Limited checkbox so that this joint can rotate perpetually
+set the target velocity to 100
+set the target velocity to 100
+set the stiffness to 0 to enable pure velocity drive
+set the stiffness to 0 to enable pure velocity drive
+Click Save Robot to save the robot and move on to the next page.
+Click Save Robot to save the robot and move on to the next page.
+Verify that the Joints folder is populated with the three created joints. You can confirm the settings for each joint by clicking on the joint name in the stage tree. Then use the property panel to validate the joint and drive parameters.
+Save Robot # Select the âfixed_jointâ as the âArticulation Rootâ. Select to add a light and physics scene to the main robot file. The ground is optional because the robot has a fixed joint to the world. Click Save Robot to finish the process. After saving the robot, all the appropriate USD files are created in the robot root folder. Verify that the viewport has the robot from the main robot file with physics variant applied. Click play to observe the joints move. Validate that the slider joint moves to a target position and that the revolute joint rotates perpetually.

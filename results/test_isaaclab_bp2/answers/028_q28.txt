@@ -1,0 +1,153 @@
+ID: q28
+Question: How to enable or disable self-collision detection?
+
+Answer:
+In IsaacSim, enabling or disabling self-collision detection for a robot or articulated object can be important for performance optimization and accurate simulation of physical interactions. Here's how you can manage self-collision settings:
+
+### Enabling/Disabling Self-Collision
+
+To enable or disable self-collision detection for a robot, you typically need to adjust the collision settings at the articulation or joint level. Here's how you can do it:
+
+1. **Access the Articulation or Joint Configuration**: Locate the specific articulation or joints for which you want to modify the self-collision setting.
+2. **Modify Self-Collision Setting**: Adjust the self-collision setting based on your requirements.
+
+### Example Code
+
+Below is a general example of how you might enable or disable self-collision in a simulation setup:
+
+```python
+from omni.isaac.core.articulation import Articulation
+
+# Assume you have an articulation object representing the robot
+robot = Articulation(prim_path="/World/MyRobot")
+
+# Disable self-collision
+robot.set_self_collision(False)
+
+# Alternatively, to enable self-collision
+# robot.set_self_collision(True)
+
+# Apply changes to the simulation (specific methods may vary)
+robot.update_simulation()
+```
+
+### Explanation
+
+- **Articulation Object**: Represents the entire robot or mechanism, and provides methods to configure its physical properties.
+- **set_self_collision**: A method used to enable or disable self-collision for the entire articulation. Passing `False` disables self-collision, while `True` enables it.
+- **update_simulation**: Ensure that changes are applied to the simulation by updating or synchronizing the simulation state.
+
+### Important Considerations
+
+- **Performance**: Disabling self-collision can significantly improve simulation performance by reducing computational overhead, particularly for complex robots with many links and joints.
+- **Realism**: For certain simulations, such as those involving robots with intricate linkages or hands, self-collision might be necessary to ensure realistic interactions.
+- **Use Case**: Consider whether the robot's design and intended use require self-collision. For example, a mobile robot might not need self-collision if its primary interactions are with the environment.
+
+By following these steps, you can effectively manage self-collision detection settings to balance performance and realism in your simulations using IsaacSim.
+
+Sources:
+  - Ext Isaacsim Asset Importer Urdf (reference) [rag_isaacsim]
+  - Physics Static Collision (reference) [rag_isaacsim]
+  - Physics Static Collision (reference) [rag_isaacsim]
+  - Sim Performance Optimization Handbook (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim] (type=reference, rel=0.6424911022186279)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html#ext_isaacsim_asset_importer_urdf.html#joints-and-drives
+  Content:
+Provides an interface to configure individual joints and is loaded with the default values.
+Ignore Mimic : If checked, the Mimic tag will be ignored on import. Otherwise joints with the mimic tag will receive the PhysX Mimic API, allowing it to work in tandem with the primary joint that is defined in its setup.
+Joint Configuration : Choose between configuring the joints directly through stiffness or with natural frequency. Saved values will always be in stiffness.
+Stiffness : Edit the joint drive stiffness and damping directly. The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations. Natural Frequency : Computes the joint drive stiffness and Damping ratio based on the desired natural frequency using the formula: \[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped. Multi-Edit Edit : To Edit multiple joints at the same time, you can ctrl+click at their names, to select individual joints, or shift+click to select a range of joints. After selected, the values will be applied to all selected joints.
+Stiffness : Edit the joint drive stiffness and damping directly. The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations. Natural Frequency : Computes the joint drive stiffness and Damping ratio based on the desired natural frequency using the formula: \[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped. Multi-Edit Edit : To Edit multiple joints at the same time, you can ctrl+click at their names, to select individual joints, or shift+click to select a range of joints. After selected, the values will be applied to all selected joints.
+Stiffness : Edit the joint drive stiffness and damping directly. The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.
+Stiffness : Edit the joint drive stiffness and damping directly.
+The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.
+The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.
+The stiffness value is used to control the strength of the position drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.
+Natural Frequency : Computes the joint drive stiffness and Damping ratio based on the desired natural frequency using the formula: \[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped.
+Natural Frequency : Computes the joint drive stiffness and Damping ratio based on the desired natural frequency using the formula:
+\[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped.
+\[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\] where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped.
+\[Kp = m \omega_n^2, Kd = 2 m \zeta \omega_n\]
+where \(\omega_n\) is the natural frequency, \(\zeta\) is the damping ratio, and \(m\) is the total equivalent inertia at the joint.
+The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped.
+Multi-Edit Edit : To Edit multiple joints at the same time, you can ctrl+click at their names, to select individual joints, or shift+click to select a range of joints. After selected, the values will be applied to all selected joints.
+Multi-Edit Edit : To Edit multiple joints at the same time, you can ctrl+click at their names, to select individual joints, or shift+click to select a range of joints. After selected, the values will be applied to all selected joints.
+Drive Type : The drive type can be chosen between Acceleration and Force . Acceleration drives normalize the inertia before applying the effort, making it invariant to changes in robot mass (payload not included), equivalent to ideal damped actuator. In force drives, the effort is applied directly to the joint, equivalent to a spring-damper system.
+Target : Can be chosen between None , Position , and Velocity . If the drive type is set to position, the target will be the position in radians for revolute joints, or distance units for prismatic. For velocity drives, itâs the unit per second. When the joint is configured as Mimic you cannot change the Target Type .
+Colliders :
+Collision From Visuals : If checked, the collision objects will be created from the visual meshes when a collision object is not provided. Otherwise, no collision will be created for that link. Collider Type : Select between: Convex Hull will create a single convex hull around the collision mesh. Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset. Allow self-collision : Enables self collision between adjacent links. It may cause instability if the collision meshes are intersecting at the joint. Replace Cylinders with Capsules : When selected, cylinder colliders will be replaced with capsule primitives. Note It is recommended that you set Self Collision to false unless you are certain that links on the robot are not self colliding. You must have write access to the output directory used for import, it will default to the current open stage, change this as necessary.
+Collision From Visuals : If checked, the collision objects will be created from the visual meshes when a collision object is not provided. Otherwise, no collision will be created for that link. Collider Type : Select between: Convex Hull will create a single convex hull around the collision mesh. Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset. Allow self-collision : Enables self collision between adjacent links. It may cause instability if the collision meshes are intersecting at the joint. Replace Cylinders with Capsules : When selected, cylinder colliders will be replaced with capsule primitives. Note It is recommended that you set Self Collision to false unless you are certain that links on the robot are not self colliding. You must have write access to the output directory used for import, it will default to the current open stage, change this as necessary.
+Collision From Visuals : If checked, the collision objects will be created from the visual meshes when a collision object is not provided. Otherwise, no collision will be created for that link.
+Collision From Visuals : If checked, the collision objects will be created from the visual meshes when a collision object is not provided. Otherwise, no collision will be created for that link.
+Collider Type : Select between: Convex Hull will create a single convex hull around the collision mesh. Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset.
+Convex Hull will create a single convex hull around the collision mesh.
+Convex Hull will create a single convex hull around the collision mesh.
+Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset.
+Convex Decomposition will create multiple convex hulls around the collision mesh to better match the visual asset.
+Allow self-collision : Enables self collision between adjacent links. It may cause instability if the collision meshes are intersecting at the joint.
+Allow self-collision : Enables self collision between adjacent links. It may cause instability if the collision meshes are intersecting at the joint.
+Replace Cylinders with Capsules : When selected, cylinder colliders will be replaced with capsule primitives.
+Replace Cylinders with Capsules : When selected, cylinder colliders will be replaced with capsule primitives.
+Note It is recommended that you set Self Collision to false unless you are certain that links on the robot are not self colliding. You must have write access to the output directory used for import, it will default to the current open stage, change this as necessary.
+Note
+It is recommended that you set Self Collision to false unless you are certain that links on the robot are not self colliding.
+It is recommended that you set Self Collision to false unless you are certain that links on the robot are not self colliding.
+You must have write access to the output directory used for import, it will default to the current open stage, change this as necessary.
+You must have write access to the output directory used for import, it will default to the current open stage, change this as necessary.
+Importing URDF from a ROS 2 Node # Enable the extension isaacsim.ros2.urdf to enable this feature. This will open a standalone URDF importer UI that allows to define a ROS 2 Node containing a robot description. To select the appropriate node, type in the name of the node in the Node text box. If changes were made to the import settings, or to the published node hit Refresh. If the node name is in Note This feature is only available when the ROS 2 bridge is enabled. For more on how to use the ROS 2 URDF Importer, refer to the Import from ROS 2 Node Tutorial.
+- [2] [merged] Physics Static Collision [rag_isaacsim] (type=reference, rel=0.6315714716911316)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/physics_static_collision.html
+  Content:
+Physics Physics Static Collision Extension Physics Static Collision Extension # The Physics Static Collision Extension Extension is used to visualize collision meshes. Use this Utility extension to add static collision APIs to an entire Stage . The extension can also be used to remove all physics related APIs for testing purposes. This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.utils.physics . To access this Extension, go to the top menu bar and click Tools > Physics API Editor . Note Dynamic objects are currently not supported. User Interface # The User Interface provides options to add or clear static collision on selected static objects. Configuration Options # Apply to children : Recursively create collision on all selected children; otherwise, create collision for just the selected object. Visible only : Ensure the prim is visible before creating collision. (Ignores hidden prims) Collision Type : Type of collision approximation to use Apply Static : Applies collision to the current selection. Remove Collision API : Clears the collision from the current selection. Remove All Physics APIs : Remove all Physics-related APIs (including collision) from the current selection. Enable Visualization # To visualize collision in any viewport: Select : the eye icon. Select : Show by type. Select : Physics Mesh. Check : All. Note Enable visualization after collision APIs have been applied or removed. Otherwise there will be a loss in performance while the extension traverses the desired subtree. previous Omniverseâ¢ Physics and PhysX SDK Limitations next Browsers On this page User Interface Configuration Options Enable Visualization
+Physics Physics Static Collision Extension Physics Static Collision Extension # The Physics Static Collision Extension Extension is used to visualize collision meshes. Use this Utility extension to add static collision APIs to an entire Stage . The extension can also be used to remove all physics related APIs for testing purposes. This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.utils.physics . To access this Extension, go to the top menu bar and click Tools > Physics API Editor . Note Dynamic objects are currently not supported. User Interface # The User Interface provides options to add or clear static collision on selected static objects. Configuration Options # Apply to children : Recursively create collision on all selected children; otherwise, create collision for just the selected object. Visible only : Ensure the prim is visible before creating collision. (Ignores hidden prims) Collision Type : Type of collision approximation to use Apply Static : Applies collision to the current selection. Remove Collision API : Clears the collision from the current selection. Remove All Physics APIs : Remove all Physics-related APIs (including collision) from the current selection. Enable Visualization # To visualize collision in any viewport: Select : the eye icon. Select : Show by type. Select : Physics Mesh. Check : All. Note Enable visualization after collision APIs have been applied or removed. Otherwise there will be a loss in performance while the extension traverses the desired subtree. previous Omniverseâ¢ Physics and PhysX SDK Limitations next Browsers
+Physics Physics Static Collision Extension
+Physics Physics Static Collision Extension
+Physics Physics Static Collision Extension
+Physics Physics Static Collision Extension
+- [3] [merged] Physics Static Collision [rag_isaacsim] (type=reference, rel=0.6302386522293091)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/physics/physics_static_collision.html#physics_static_collision.html#physics-static-collision-extension
+  Content:
+The Physics Static Collision Extension Extension is used to visualize collision meshes. Use this Utility extension to add static collision APIs to an entire Stage . The extension can also be used to remove all physics related APIs for testing purposes.
+This extension is enabled by default. If it is ever disabled, it can be re-enabled from the Extension Manager by searching for isaacsim.utils.physics .
+To access this Extension, go to the top menu bar and click Tools > Physics API Editor .
+Note Dynamic objects are currently not supported.
+Note
+Dynamic objects are currently not supported.
+User Interface # The User Interface provides options to add or clear static collision on selected static objects. Configuration Options # Apply to children : Recursively create collision on all selected children; otherwise, create collision for just the selected object. Visible only : Ensure the prim is visible before creating collision. (Ignores hidden prims) Collision Type : Type of collision approximation to use Apply Static : Applies collision to the current selection. Remove Collision API : Clears the collision from the current selection. Remove All Physics APIs : Remove all Physics-related APIs (including collision) from the current selection. Enable Visualization # To visualize collision in any viewport: Select : the eye icon. Select : Show by type. Select : Physics Mesh. Check : All. Note Enable visualization after collision APIs have been applied or removed. Otherwise there will be a loss in performance while the extension traverses the desired subtree.
+- [4] [merged] Sim Performance Optimization Handbook [rag_isaacsim] (type=reference, rel=0.6247707009315491)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/reference_material/sim_performance_optimization_handbook.html#sim_performance_optimization_handbook.html#robot-asset-optimizations
+  Content:
+A step-by-step tutorial to optimize a sample asset is provided in Tutorial 12: Asset Optimization .
+Merge Mesh Tool : Using the Merge Mesh tool at Tools > Robotics > Asset Editors > Mesh Merge Tool can allow for a more streamlined asset structure and reduction in total mesh count.
+Merge Mesh Tool : Using the Merge Mesh tool at Tools > Robotics > Asset Editors > Mesh Merge Tool can allow for a more streamlined asset structure and reduction in total mesh count.
+Scenegraph Instancing : Instancing enables shareable, referenceable prim subgraphs. Using pointers to shared reference assets can reduce total memory usage for assets with repeated, identical meshes (e.g. wheels). An example of instancing is described in Tutorial 12: Asset Optimization . A general guide to instanceable assets can be found at Instanceable Assets .
+Scenegraph Instancing : Instancing enables shareable, referenceable prim subgraphs. Using pointers to shared reference assets can reduce total memory usage for assets with repeated, identical meshes (e.g. wheels).
+An example of instancing is described in Tutorial 12: Asset Optimization . A general guide to instanceable assets can be found at Instanceable Assets .
+An example of instancing is described in Tutorial 12: Asset Optimization . A general guide to instanceable assets can be found at Instanceable Assets .
+Note Instancing inherently carries some limitations related to attributes as children cannot have modified attributes from the parent reference object.
+Note
+Instancing inherently carries some limitations related to attributes as children cannot have modified attributes from the parent reference object.
+Simplify Colliders : Colliders have high computational costs. The simpler, the collision shape, the more performant the simulation behaves. A reduction in contact points brings substantial performance improvements. For wheel colliders, itâs recommended to use a simple cylinder or sphere collider instead of a mesh collider. This greatly simplifies contact with the ground plane, increasing performance and allows the robot to drive smoothly over terrain. For a robot, use the simplest approximations possible that provide the needed level of precision. For example, for a mobile robot, a cube approximation is often sufficient for the body. Reducing the total number of colliders is also beneficial. Consider whether every collider added to the asset needs to be enabled. Selectively disabling/enabling colliders can greatly reduce computational cost.
+Simplify Colliders : Colliders have high computational costs. The simpler, the collision shape, the more performant the simulation behaves.
+A reduction in contact points brings substantial performance improvements. For wheel colliders, itâs recommended to use a simple cylinder or sphere collider instead of a mesh collider. This greatly simplifies contact with the ground plane, increasing performance and allows the robot to drive smoothly over terrain.
+A reduction in contact points brings substantial performance improvements. For wheel colliders, itâs recommended to use a simple cylinder or sphere collider instead of a mesh collider. This greatly simplifies contact with the ground plane, increasing performance and allows the robot to drive smoothly over terrain.
+For a robot, use the simplest approximations possible that provide the needed level of precision. For example, for a mobile robot, a cube approximation is often sufficient for the body.
+For a robot, use the simplest approximations possible that provide the needed level of precision. For example, for a mobile robot, a cube approximation is often sufficient for the body.
+Reducing the total number of colliders is also beneficial. Consider whether every collider added to the asset needs to be enabled. Selectively disabling/enabling colliders can greatly reduce computational cost.
+Reducing the total number of colliders is also beneficial. Consider whether every collider added to the asset needs to be enabled. Selectively disabling/enabling colliders can greatly reduce computational cost.
+Note Higher precision applications require using mesh colliders rather than simplified shapes. There are different approximations available and the choice of each one is a tradeoff between performance and precision.
+Note
+Higher precision applications require using mesh colliders rather than simplified shapes. There are different approximations available and the choice of each one is a tradeoff between performance and precision.
+Disable Self Collisions : Disabling self collisions from an Articulation Root could reduce computational load and create substantial speedups at runtime if not needed.
+Disable Self Collisions : Disabling self collisions from an Articulation Root could reduce computational load and create substantial speedups at runtime if not needed.
+Note This is highly usecase-dependent. With a complex articulated hand, self collisions are necessary to avoid interpenetrations and provide realistic collisions. For a wheeled mobile robot with some internal geometries, it is likely an unnecessary load to compute any collisions other than those with the external environment.
+Note
+This is highly usecase-dependent. With a complex articulated hand, self collisions are necessary to avoid interpenetrations and provide realistic collisions. For a wheeled mobile robot with some internal geometries, it is likely an unnecessary load to compute any collisions other than those with the external environment.
+Scene and Rendering Optimizations # Simplify the Scene : Reducing the complexity of the scene, implementing level of detail (LOD), culling invisible objects, and optimizing the physics settings. Note Isaac Sim provides several tools for simplifying your scene Scene Optimizer : kit extension that performs scene optimization on the USD level Mesh Merge Tool : Isaac Sim utility to merge multiple meshes to a single mesh Note During realtime simulation, the gizmos (including floor grids) automatically disappear to optimize performance. They reappear when the simulation is paused or stopped. Using RTX â Realtime Mode : (see here ) Note This affects opacity, and user may need to set partial opacity checkbox Disable Materials and Lights : Disabling all materials, set it to -1 to go back to regular. 1 import carb 2 carb . settings . get_settings () . set_int ( "/rtx/debugMaterialType" , 0 ) Hide lights Turn off rendering features in the render settings panel (these will also have equivalent carb settings that can be set in python). There is no non-rtx rendering mode in the Isaac Sim GUI application, but you can disable almost everything (reflections, transparency, etc) to increase execution speed. To disable rendering completely unless explicitly needed by a sensor, you can use the headless application workflow. Adjust DLSS Performance Mode : DLSS performance mode is toggled by the --/rtx/post/dlss/execMode=<value> setting. Values are as follows: Performance ( 0 ) - the most performant setting, reducing VRAM consumption and rendering time but decreasing render quality. This is the default value in Isaac Sim. Balanced ( 1 ) - offers both optimized performance and image quality. Quality ( 2 ) - offers higher image quality than balanced mode, at the cost of increased render time and VRAM consumption. Auto ( 3 ) - Selects the best DLSS Mode for the current output resolution. When rendering 720p cameras, Auto mode tends to select Quality, so you may see performance impacts by running in Auto mode while rendering cameras at lower resolution. Note The DLSS mode is currently set to Auto by default. Performance mode will yield the best performance, but may result in artifacts such as smearing when rendering cameras at lower resolution (720p). Disabling viewport updates in headless mode : Running in headless mode with ./python.sh still renders viewports by default. To improve performance, viewport updates can be disabled by setting the SimulationApp configuration parameter disable_viewport_updates=True . simulation_app = SimulationApp ({ "headless" : True , "disable_viewport_updates" : True }) When not using SimulationApp, users can also disable viewport updates with the following code snippet: from omni.kit.viewport.utility import get_active_viewport viewport = get_active_viewport () viewport . updates_enabled = False Note Setting disable_viewport_updates in SimulationApp is only supported if running in headless mode. For streaming usecases, this option should not be used. Disabling texture streaming : Texture streaming is a feature that helps minimize GPU memory consumption, particularly in large scenes. Disabling texture streaming can have positive performance benefits but will result in increased GPU memory consumption. Thereâs also possible negative UX impacts if memory is running low - leading to crashes or missing some textures. To disable texture streaming, modify the value of the /rtx-transient/resourcemanager/texturestreaming/enabled setting. "--/rtx-transient/resourcemanager/texturestreaming/enabled=false" Note This is not recommended for the majority of use cases. It should be used on a case-by-case basis and evaluated for each workflow to determine its suitability. This may lead to unintended rendering behavior.

@@ -1,0 +1,193 @@
+ID: q16
+Question: How to implement compliant control with robot.set_gains()?
+
+Answer:
+The provided documentation does not contain specific information about a method `robot.set_gains()` or how to implement compliant control using it. However, it does provide insights into compliant control through impedance control and gain tuning, which might be relevant to your query.
+
+### Compliant Control with Impedance Control
+
+In the context of compliant control, impedance control is an effective approach. This method allows you to achieve compliant behavior by adjusting the system's response to deviations during interaction, modeled as a mass-spring-damper system. Here's a brief overview based on the documentation:
+
+- **Impedance Control**: This is an indirect control method where deviations in motion due to interactions are related to contact forces through a mass-spring-damper model with adjustable parameters, namely stiffness and damping.
+
+- **Hybrid Force/Motion Control**: This active control method manages both motion and force, controlling them along unconstrained and constrained directions, respectively.
+
+### Gain Tuning for Compliant Control
+
+To achieve a compliant control behavior, you typically need to adjust the proportional (stiffness) and derivative (damping) gains. The documentation suggests:
+
+1. **Start with Stiffness**: Initially, set the damping to zero and adjust the stiffness until the joint can converge near the target position.
+2. **Adjust Damping**: Once you have a baseline stiffness, introduce damping with a magnitude lower than stiffness.
+3. **Fine-Tuning**: Adjust both stiffness and damping to achieve the desired balance of stability, responsiveness, and minimal overshoot.
+
+### Using Gain Tuner
+
+The Gain Tuner tool can be utilized to fine-tune these gains:
+
+- **Steps to Use Gain Tuner**:
+  1. Go to Tools > Robotics > Asset Editors > Gain Tuner.
+  2. Select your robot in the Gain Tuner window.
+  3. Adjust the gains for the robot's joints.
+  4. Test and refine the settings to achieve the desired compliant behavior.
+
+### Conclusion
+
+While the documentation does not explicitly cover `robot.set_gains()`, it does provide guidance on using impedance control and gain tuning for compliant behavior. Adjusting stiffness and damping gains through the Gain Tuner as described should help you achieve compliant control with your robot. If `robot.set_gains()` is a specific function in your framework, you may need to refer to additional documentation or support resources specific to your implementation.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Index (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7318170070648193)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.assets.RigidObject.set_external_force_and_torque() method to correctly
+deal with the body indices.
+Fixed a bug in the isaaclab.utils.math.wrap_to_pi() method to prevent self-assignment of
+the input tensor.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7311362624168396)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Fixed missing actuator indices in randomize_actuator_gains()
+- [3] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.7293837070465088)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Motion Generators #
+Robotic tasks are typically defined in task-space in terms of desired
+end-effector trajectory, while control actions are executed in the
+joint-space. This naturally leads to joint-space and task-space (operational-space) control methods. However, successful execution of
+interaction tasks using motion control often requires an accurate model
+of both the robot manipulator as well as its environment. While a
+sufficiently precise manipulatorâs model might be known, detailed
+description of environment is hard to obtain [ SSVO09 ] .
+Planning errors caused by this mismatch can be overcome by introducing a compliant behavior during interaction.
+While compliance is achievable passively through robotâs structure (such
+as elastic actuators, soft robot arms), we are more interested in
+controller designs that focus on active interaction control. These are
+broadly categorized into:
+impedance control: indirect control method where motion deviations
+caused during interaction relates to contact force as a mass-spring-damper
+system with adjustable parameters (stiffness and damping). A specialized case
+of this is stiffness control where only the static relationship between
+position error and contact force is considered.
+hybrid force/motion control: active control method which controls motion
+and force along unconstrained and constrained task directions respectively.
+Among the various schemes for hybrid motion control, the provided implementation
+is based on inverse dynamics control in the operational space [ Kha87 ] .
+- [4] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.7197868227958679)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Position control with fixed impedance #
+Action dimensions: "n" (number of joints)
+In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as:
+where \(k_p\) and \(k_d\) are the gains parsed from configuration.
+In its simplest above form,  the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" .
+However, a more complete formulation which considers the dynamics of the articulation would be:
+where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e.,
+where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) .
+Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively.
+- [5] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.7349686622619629)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_setup.gain_tuner/docs/index.html
+  Content:
+[isaacsim.robot_setup.gain_tuner] Gain Tuner #
+Version : 3.0.6
+Gain Tuner for Articulation PD Gains
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.7055820822715759)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.robot.manipulators.examples.franka #
+torque_control.py
+- [7] [merged] Namespace Isaacsim  Robot  Wheeled  Robots [rag_isaacsim_api3] (type=api, rel=0.695803165435791)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__robot__wheeled__robots.html
+  Content:
+Structs #
+Interface for wheeled robot control functionality.
+- [8] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.6912838816642761)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [9] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.742395281791687)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Tips #
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+- [10] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.733061671257019)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Position Drive #
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+- [11] [merged] Troubleshooting [rag_isaacsim3] (type=reference, rel=0.7267007827758789)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/troubleshooting.html
+  Content:
+Robot Importing tips #
+Sometimes the robot may have non-zero target positions. When the target position does not match the initial position, the robot will move to the target position on the first frame. To prevent this, either set the target position to zero or set the initial position to the target position.
+Max forces may be high or low in the URDF, set them to a more reasonable value in the USD.
+If the stiffness and damping values are too high, the robot may oscillate. If itâs too low, the robot may not move to the desired position. Use the gain tuner to test the stiffness and damping.
+If the robot have overlapping collision meshes, use a filtered pair to ignore collisions between specific meshes.
+- [12] [merged] Tutorial Configure Manipulator [rag_isaacsim3] (type=tutorial, rel=0.7180496454238892)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_configure_manipulator.html
+  Content:
+Tune Gains Using the Gain Tuner #
+Use the Gain Tuner Extension to verify the gains for the UR robot and the gripper fingers.
+To critically damp the robot gains, set the Nat. Freq. to 0.5 and the Damping Ratio to 1.0 .
+Go to Tools > Robotics > Asset Editors > Gain Tuner .
+On the Gain Tuner window, on the Select Robot dropdown, select the ur articulation in the stage.
+In the Tune Gains panel, you can adjust the gains for the robot and the gripper fingers joints. Test it with the Test Gains Settings panel.

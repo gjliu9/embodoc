@@ -1,0 +1,118 @@
+ID: q8
+Question: How to access robot.data.dof_limits_lower and dof_limits_upper for joint limits?
+
+Answer:
+The provided documentation does not directly mention `robot.data.dof_limits_lower` or `dof_limits_upper`. However, there is a reference to accessing DOF (Degree of Freedom) limits in the documentation. Here is how you can generally access DOF limits based on the available information:
+
+### Accessing DOF Limits
+
+1. **Using `prim.dof_properties`:**
+   - The documentation mentions accessing DOF upper limits through `prim.dof_properties["upper"]`. This suggests that DOF properties can be accessed using this structure:
+     ```python
+     # Get DOF upper limits
+     dof_upper_limits = prim.dof_properties["upper"]
+     ```
+
+2. **General Structure:**
+   - Although the exact `robot.data.dof_limits_lower` and `dof_limits_upper` are not mentioned, you can typically access similar properties in robotics frameworks by querying the robot model's properties using appropriate data structures or APIs provided by the framework.
+
+### Steps to Access Joint Limits
+
+- **Retrieve DOF Properties:**
+  ```python
+  # Assuming `prim` is your robot primitive or similar object
+  dof_lower_limits = prim.dof_properties["lower"]
+  dof_upper_limits = prim.dof_properties["upper"]
+  ```
+
+- **Check Framework Documentation:**
+  - It's essential to refer to your specific robotics framework documentation for exact details on accessing these properties as implementations can vary.
+
+If you require further specific information or examples, please provide additional context or refer to the specific framework's detailed documentation.
+
+Sources:
+  - Environment Design (reference) [rag_isaaclab2]
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Environment Design [rag_isaaclab2] (type=reference, rel=0.7518482208251953)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html
+  Content:
+self.
+dof_idx, _
+ 
+=
+ 
+self.
+robot.
+find_joints(
+self.
+cfg.
+dof_names
+)
+- [2] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7489629983901978)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+181
+ 
+# Get the center of the robot soft joint limits
+
+182
+ 
+joint_centers
+ 
+=
+ 
+torch.
+mean(
+robot.
+data.
+soft_joint_pos_limits
+[: arm_joint_ids
+,
+ 
+:],
+ 
+dim
+=-
+1
+)
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.808440089225769)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/index.html
+  Content:
+>>> 
+# get DOF upper limits
+
+>>> 
+prim.
+dof_properties
+[
+"upper"
+]
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.808440089225769)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/index.html
+  Content:
+>>> 
+# get DOF upper limits
+
+>>> 
+prim.
+dof_properties
+[
+"upper"
+]
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.808440089225769)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/api.html
+  Content:
+>>> 
+# get DOF upper limits
+
+>>> 
+prim.
+dof_properties
+[
+"upper"
+]

@@ -1,0 +1,134 @@
+ID: q15
+Question: How to configure joint stiffness and damping for impedance control?
+
+Answer:
+Impedance control is a technique that allows a robot to interact with its environment by controlling the dynamic relationship between force and motion. It involves configuring joint stiffness and damping to achieve desired compliance and responsiveness. Here’s how you can configure joint stiffness and damping for impedance control:
+
+### Steps to Configure Joint Stiffness and Damping for Impedance Control
+
+1. **Understand Impedance Control**:
+   - Impedance control typically requires setting a balance between stiffness (how much force is needed to move the joint) and damping (how the joint responds to velocity changes) to achieve the desired dynamic behavior.
+
+2. **Initial Configuration**:
+   - Start by setting initial values for stiffness and damping based on the specific task requirements. The values depend on whether you want a more compliant (soft) or rigid (stiff) response.
+
+3. **Setting Stiffness and Damping**:
+   - **Stiffness (`K_p`)**: Determines how much the joint resists displacement. Higher values make the joint stiffer and less compliant.
+   - **Damping (`K_d`)**: Determines how the joint resists velocity changes. Proper damping helps in avoiding oscillations and overshoot.
+
+4. **Iterative Tuning**:
+   - **Start with Stiffness**: Initially set the damping to zero and incrementally increase stiffness until the joint can reach and maintain a desired position.
+   - **Adjust Damping**: Introduce damping to stabilize the response and prevent oscillations, starting with a value one order of magnitude lower than the stiffness.
+
+5. **Fine-Tune for Desired Behavior**:
+   - Adjust both stiffness and damping iteratively to achieve the desired interaction characteristics. Consider factors such as stability, speed of response, and interaction forces.
+
+Example:
+```python
+# Assuming joint is an object with methods to set stiffness and damping
+joint.set_stiffness(500)  # Example stiffness value for moderate rigidity
+joint.set_damping(50)    # Example damping value for stability
+
+# These values are illustrative; adjust based on your specific robot and task
+```
+
+### Important Considerations
+
+- **Task Requirements**: The choice of stiffness and damping values should reflect the specific interaction goals (e.g., precision, compliance).
+- **Environmental Interaction**: If the robot interacts with unpredictable environments, consider lower stiffness for better compliance.
+- **Simulation and Testing**: Use simulations to test and refine the impedance control settings before applying them to physical robots.
+
+### Additional Tips
+
+- **Gravity Compensation**: If required, disable gravity in the simulation to isolate the effects of stiffness and damping during tuning.
+- **Dynamic Adjustment**: Consider dynamically adjusting stiffness and damping based on real-time feedback or task phase for advanced applications.
+- **Review Documentation**: Check any available documentation for your robotics framework for additional guidelines on configuring impedance control.
+
+By following these steps, you can configure joint stiffness and damping for effective impedance control, allowing your robot to interact smoothly with its environment.
+
+Sources:
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Ext Isaacsim Robot Setup Gain Tuner (reference) [rag_isaacsim]
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Joint Tuning (reference) [rag_isaacsim]
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7386913895606995)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#position-drive
+  Content:
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity.
+- [2] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim] (type=reference, rel=0.7347108721733093)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html#ext_isaacsim_robot_setup_gain_tuner.html#drive-modes
+  Content:
+This dual-proportional controller provides two main ways to control the robot:
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be. Velocity target - usually done for wheels or other free-spinning objects.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be. Velocity target - usually done for wheels or other free-spinning objects.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be.
+Velocity target - usually done for wheels or other free-spinning objects.
+Velocity target - usually done for wheels or other free-spinning objects.
+To have a position-controlled joint: set Stiffness to something greater than zero and Damping can be any value.
+To have a velocity-controlled joint: set Stiffness to zero and Damping to any value greater than zero.
+Tools # Tuning Gains # The Joint Gains are a pair of Stiffness and Damping values that are used to drive the joint. They are applied to the joint in the form of a drive that applies an effort (Force/Torque) to the joint, based on the error between the desired position and velocity or both. This Effort is computed as: \[Effort = K_p * (Position_{Desired} - Position_{Current}) + K_d * (Velocity_{Desired} - Velocity_{Current})\] Where \(K_p\) is the Stiffness and \(K_d\) is the Damping. From this formula, you can describe the different modes of the joint drive: Position Drive: When the joint drive is in position mode, the desired position is the target position. This requires the stiffness to be greater than 0 , and the damping to be any value. Velocity Drive: When the joint drive is in velocity mode, the desired position is the current position, and the desired velocity is the target velocity. This requires the stiffness to be 0 and the damping to be any value. None: When the joint drive is in none mode, the joint drive is not active. The joint can still be controlled by applying a direct effort. This requires the stiffness to be 0 and the damping to be 0 . Mimic: When the joint drive is in mimic mode, the joint drive is driven by the mimic joint. This means that the joint drive will not be active, but the mimic jointâs attributes of Natural Frequency and Damping Ratio can still be configured through the Tuner. This Dampener-Spring model can also be described in terms of the natural frequency and damping ratio: \[ \begin{align}\begin{aligned}\omega_n = \sqrt{\frac{K_p}{m}}\\\zeta = \frac{K_d}{2 m \omega_n}\end{aligned}\end{align} \] Where \(\omega_n\) is the natural frequency and \(\zeta\) is the damping ratio, and \(m\) is the computed joint inertia based on the mass of the robot at both sides of the joint. The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped. From the above formula, observe that there are two ways to Tune Gains: Directly editing Stiffness and Damping values: On the joints table, you can directly edit the Stiffness and Damping values for each joint. Natural Frequency: The Gain tuner can also automatically compute the Stiffness and Damping values for each joint based on the desired natural frequency and damping ratio. Note Because the robot is a structure that is made of multiple links and moving joints, the natural frequency of each joint is dependent on the robotâs configuration. To establish a standard, the natural frequency of the robot at its home configuration is used. Tuning Options # In the Tuning Options, you can select the tuning mode between Stiffness and Natural Frequency. On the joints table, observe the following options: Mode : The mode of the joint drive (Position, Velocity, None, Mimic) Type : The type of the joint drive (Force, Acceleration). In Force, the effort is applied directly to the joint. In Acceleration, the effort is Normalized by the jointâs mass, and is thus invariant to the robotâs configuration, behaving as an ideal actuator. Stiffness (Stiffness Mode): The stiffness of the joint drive. Changing this will lead to a change in the natural frequency of the joint. Damping (Stiffness Mode): The damping of the joint drive. Changing this will lead to a change in the damping ratio of the joint. Natural Frequency (Natural Frequency Mode): The natural frequency of the joint drive. Damping Ratio (Natural Frequency Mode): The damping ratio of the joint drive. The configurable Degrees of Freedom (DOF) of the robot are displayed in accordance with what is defined in the Robotâs Joints list. Gains Tests # The Gains Tests are a set of tests that allow the user to test the robotâs behavior with a continuous sinusoidal or Step Function trajectory for each joint within the Robotâs Limits, maximum velocities, and accelerations. The test is divided by sequences and each sequence is a group of joints to be tested together. The sequence is defined per joint and is an index of the order in which the test will be run. For each sequence, the robot resets to the initial configuration, and then the test is run for the provided duration. In addition to that, each joint can be configured to have an individual test setting, which contains the following parameters: Common Test Settings # Test : Check to run the test. Period : The period of the waveform. Phase : The phase of the waveform. Sinusoidal # Amplitude : The amplitude of the waveform, from 0 to 100%. Offset : The offset of the waveform, from 0 to 100%. Step Function # Step Minimum : The minimum value of the waveform, in the joint value units of measurement. Step Maximum : The maximum value of the waveform, in the joint value units of measurement. The tests send only Position commands for Position drives, and velocity commands for velocity Drives. In position commands, the target velocities are always zero, such that the joint damping is properly evaluated. In a real control scenario, a proper trajectory command must be ideally sent, where the velocity command is equivalent to the integrated positions of the designated trajectory.
+- [3] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7190437912940979)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#gain-tuning
+  Content:
+Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots.
+Note The specific tuning process may vary based on the characteristics of the robot and its control system.
+Note
+The specific tuning process may vary based on the characteristics of the robot and its control system.
+Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity.
+- [4] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7125536799430847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#velocity-drive
+  Content:
+For each joint of the robot:
+Start by setting the Stiffness to zero and only tuning the damping.
+Start by setting the Stiffness to zero and only tuning the damping.
+Increase the damping until the joint is able to converge near the target velocity.
+Increase the damping until the joint is able to converge near the target velocity.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally.
+- [5] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.7050871849060059)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-joint-configuration
+  Content:
+The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint.
+To set the joint configurations:
+Left click on a joint such as left_hip_yaw for example.
+Left click on a joint such as left_hip_yaw for example.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+Note Remember to convert stiffness and damping to degrees.
+Note
+Remember to convert stiffness and damping to degrees.
+The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas:
+\[S_{deg} = S_{rad} \times \frac{\pi}{180}\]
+\[D_{deg} = D_{rad} \times \frac{\pi}{180}\]
+The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API.
+Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file.
+For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees.
+\[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\]
+Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Note
+Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .

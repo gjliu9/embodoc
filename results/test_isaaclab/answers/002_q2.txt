@@ -1,0 +1,384 @@
+ID: q2
+Question: How to access robot.data.dof_vel to get joint velocities?
+
+Answer:
+The provided documentation does not directly mention how to access `robot.data.dof_vel`. However, in robotics frameworks, joint velocities are typically accessed through an attribute or method associated with the robot's data or state representation. If `robot.data.dof_vel` is a valid attribute in your environment, it would presumably hold the joint velocities.
+
+Here is a general approach you might follow to access joint velocities if `robot.data.dof_vel` exists:
+
+1. **Access the Robot's Data Structure:** Ensure you have a reference to the robot's data structure, which contains various state information, including joint velocities.
+
+2. **Access the `dof_vel` Attribute:** Use the attribute directly if it exists. For example:
+   ```python
+   joint_velocities = robot.data.dof_vel
+   ```
+
+3. **Ensure Proper Initialization:** Make sure that the robot and its data structures are properly initialized and updated in the simulation or control loop, as this might affect the availability and correctness of the data.
+
+If this attribute is not directly accessible, you may need to refer to specific API or framework documentation or functions designed to retrieve joint state data, such as joint positions, velocities, and torques.
+
+Since the specific details on `robot.data.dof_vel` are not available in the provided documentation, you might want to consult additional resources or documentation specific to the robotics framework or simulation environment you are using.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Using a task-space controller (tutorial) [rag_isaaclab3]
+  - Actuators (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Ognholonomiccontroller (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.712507963180542)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed populating default_joint_stiffness and default_joint_damping values for ImplicitActuator instances in isaaclab.assets.Articulation
+- [2] [merged] Using a task-space controller [rag_isaaclab3] (type=tutorial, rel=0.7037550210952759)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [3] [merged] Actuators [rag_isaaclab3] (type=reference, rel=0.7022880911827087)
+  URL: http://localhost:8090/source/overview/core-concepts/actuators.html
+  Content:
+Actuators #
+An articulated system comprises of actuated joints, also called the degrees of freedom (DOF).
+In a physical system, the actuation typically happens either through active components, such as
+electric or hydraulic motors, or passive components, such as springs. These components can introduce
+certain non-linear characteristics which includes delays or maximum producible velocity or torque.
+In simulation, the joints are either position, velocity, or torque-controlled. For position and velocity
+control, the physics engine internally implements a spring-damp (PD) controller which computes the torques
+applied on the actuated joints. In torque-control, the commands are set directly as the joint efforts.
+While this mimics an ideal behavior of the joint mechanism, it does not truly model how the drives work
+in the physical world. Thus, we provide a mechanism to inject external models to compute the
+joint commands that would represent the physical robotâs behavior.
+- [4] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.697548508644104)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Reverts the setting of joint velocity limits for implicit actuators
+Removes disable_contact_processing flag from SimulationContext
+Reverts to old render settings in kit experience files
+- [5] [merged] Ognholonomiccontroller [rag_isaacsim_api3] (type=reference, rel=0.7450381517410278)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Velocity Command ( outputs:jointVelocityCommand )
+double[]
+Velocity commands for the wheels joints
+None
+- [6] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.7156452536582947)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [7] [merged] Ognros2Publishodometry [rag_isaacsim_api3] (type=reference, rel=0.7062151432037354)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2PublishOdometry.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Angular Velocity ( inputs:angularVelocity )
+vectord[3]
+Angular velocity vector in rad/s
+[0.0, 0.0, 0.0]
+Chassis Frame Id ( inputs:chassisFrameId )
+string
+FrameId for robot chassis frame
+base_link
+Context ( inputs:context )
+uint64
+ROS2 context handle, Default of zero will use the default global context
+0
+Exec In ( inputs:execIn )
+execution
+The input execution port
+None
+Linear Velocity ( inputs:linearVelocity )
+vectord[3]
+Linear velocity vector in m/s
+[0.0, 0.0, 0.0]
+Node Namespace ( inputs:nodeNamespace )
+string
+Namespace of ROS2 Node, prepends any published/subscribed topic by the node namespace
+Odom Frame Id ( inputs:odomFrameId )
+string
+FrameId for ROS2 odometry message
+odom
+Orientation ( inputs:orientation )
+quatd[4]
+Orientation as a quaternion (IJKR)
+[0.0, 0.0, 0.0, 1.0]
+Position ( inputs:position )
+vectord[3]
+Position vector in meters
+[0.0, 0.0, 0.0]
+Publish Raw Velocities ( inputs:publishRawVelocities )
+bool
+When enabled, linear and angular velocities are published as provided, without transformation. When disabled, the given world velocities are projected into the robotâs frame before publishing.
+False
+Qos Profile ( inputs:qosProfile )
+string
+QoS profile config
+Queue Size ( inputs:queueSize )
+uint64
+The number of messages to queue up before throwing some away, in case messages are collected faster than they can be sent. Only honored if âhistoryâ QoS policy was set to âkeep lastâ. This setting can be overwritten by qosProfile input.
+10
+Robot Front ( inputs:robotFront )
+vectord[3]
+The front of the robot. The robotFront vector utilizes x and y, and drops the z component. We assume a robotUp vector of [0.0, 0.0, 1.0] to project given world linear and angular velocities into the robotâs local frame.
+[1.0, 0.0, 0.0]
+Timestamp ( inputs:timeStamp )
+double
+ROS2 Timestamp in seconds
+0.0
+Topic Name ( inputs:topicName )
+string
+Name of ROS2 Topic
+odom
+- [8] [merged] Ognstanleycontrolpid [rag_isaacsim_api3] (type=reference, rel=0.7001722455024719)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Angular Velocity ( outputs:angularVelocity )
+double
+Current angular speed for robot drive
+None
+Exec Out ( outputs:execOut )
+execution
+The output execution
+None
+Linear Velocity ( outputs:linearVelocity )
+double
+Current forward speed for robot drive
+None
+- [9] [merged] Mobile Robot Controllers [rag_isaacsim3] (type=reference, rel=0.7441799640655518)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+Python #
+The code snippet below computes the joint velocity output for a three wheeled NVIDIA Kaya holonomic robot with command velocity of [1.0, 1.0, 0.1]
+```
+ 1import numpy as np
+ 2import asyncio
+ 3from isaacsim.core.api import World
+ 4from isaacsim.robot.wheeled_robots.controllers.holonomic_controller import HolonomicController
+ 5from isaacsim.robot.wheeled_robots.robots import WheeledRobot
+ 6from isaacsim.storage.native import get_assets_root_path
+ 7
+ 8async def holonomic_controller_example():
+ 9    if World.instance():
+10        World.instance().clear_instance()
+11    world = World()
+12    await world.initialize_simulation_context_async()
+13
+14    world.scene.add_default_ground_plane()
+15    assets_root_path = get_assets_root_path()
+16    kaya_asset_path = assets_root_path + "/Isaac/Robots/NVIDIA/Kaya/kaya.usd"
+17    my_kaya = world.scene.add(
+18        WheeledRobot(
+19            prim_path="/World/Kaya",
+20            name="my_kaya",
+21            wheel_dof_names=["axle_0_joint", "axle_1_joint", "axle_2_joint"],
+22            create_robot=True,
+23            usd_path=kaya_asset_path,
+24            position=np.array([-1, 0, 0]),
+25        )
+26    )
+27    await world.reset_async()
+28    await world.play_async()
+29
+30    wheel_radius = [0.04, 0.04, 0.04]
+31    wheel_orientations = [[0, 0, 0, 1], [0.866, 0, 0, -0.5], [0.866, 0, 0, 0.5]]
+32    wheel_positions = [
+33    [-0.0980432, 0.000636773, -0.050501],
+34    [0.0493475, -0.084525, -0.050501],
+35    [0.0495291, 0.0856937, -0.050501],
+36    ]
+37    mecanum_angles = [90, 90, 90]
+38    command = [1.0, 1.0, 0.1]
+39
+40    controller = HolonomicController(
+41        name="holonomic_controller",
+42        wheel_radius=wheel_radius,
+43        wheel_positions=wheel_positions,
+44        wheel_orientations=wheel_orientations,
+45        mecanum_angles=mecanum_angles,
+46    )
+47    my_kaya.apply_wheel_actions(controller.forward(command))
+48
+49    await asyncio.sleep(5.0)  # Run for 5 seconds
+50    world.pause()
+51# Run the example
+52asyncio.ensure_future(holonomic_controller_example())
+```
+- [10] [merged] Motion Policy [rag_isaacsim3] (type=reference, rel=0.7251449823379517)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/motion_policy.html
+  Content:
+Outputs: Robot Joint Targets #
+MotionPolicy.compute_joints_targets(active_joint_positions, active_joints_velocities, watched_joint_positions, watched_joint_velocities,...) returns position and velocity targets for the robot Articulation on the next frame.  The joint targets are for the active joints, and so they will have the same shape as the active_joint_positions argument.  By passing a MotionPolicy to the Articulation Motion Policy helper class, the work of translating the robot state between the robot Articulation and the MotionPolicy is done automatically using the outputs of MotionPolicy.get_active_joints() and MotionPolicy.get_watched_joints() .  A MotionPolicy might expect joint targets to be used in a standard PD controller:
+Both position and velocity targets must always be returned by a MotionPolicy .  NVIDIA Isaac Sim supports providing only position targets or only velocity targets.
+To match the default behavior of the Isaac Sim controller when only one target is set, you can set the joint_velocity_targets to zero for pure damping,
+and it can set the joint_position_targets to be equal to the current joint_positions to effectively remove the position term from the PD equation.
+- [11] [merged] Tutorial Policy Deployment [rag_isaacsim3] (type=tutorial, rel=0.7078355550765991)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Robot Setup #
+The scene:robot:init_state section describes the robotâs initial position, orientation, velocity, as well as default joint position and velocity.
+```
+init_state:
+  pos: !!python/tuple
+  - 0.0
+  - 0.0
+  - 1.05
+  rot: &id003 !!python/tuple
+  - 1.0
+  - 0.0
+  - 0.0
+  - 0.0
+  lin_vel: &id001 !!python/tuple
+  - 0.0
+  - 0.0
+  - 0.0
+  ang_vel: *id001
+  joint_pos:
+    .*_hip_yaw: 0.0
+    .*_hip_roll: 0.0
+    .*_hip_pitch: -0.28
+    .*_knee: 0.79
+    .*_ankle: -0.52
+    torso: 0.0
+    .*_shoulder_pitch: 0.28
+    .*_shoulder_roll: 0.0
+    .*_shoulder_yaw: 0.0
+    .*_elbow: 0.52
+  joint_vel:
+    .*: 0.0
+```
+The scene:robot:init_state:actuators section below describes the robot joint properties such as effort and velocity limit, stiffness and dampening.
+```
+actuators:
+  legs:
+    class_type: omni.isaac.lab.actuators.actuator_pd:ImplicitActuator
+    joint_names_expr:
+    - .*_hip_yaw
+    - .*_hip_roll
+    - .*_hip_pitch
+    - .*_knee
+    - torso
+    effort_limit: 300
+    velocity_limit: 100.0
+    stiffness:
+      .*_hip_yaw: 150.0
+      .*_hip_roll: 150.0
+      .*_hip_pitch: 200.0
+      .*_knee: 200.0
+      torso: 200.0
+    damping:
+      .*_hip_yaw: 5.0
+      .*_hip_roll: 5.0
+      .*_hip_pitch: 5.0
+      .*_knee: 5.0
+      torso: 5.0
+    armature: null
+    friction: null
+```
+- [12] [merged] Ext Isaacsim.Anim.Robot [rag_isaacsim3] (type=reference, rel=0.7067689895629883)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/ext_replicator-agent/ext_isaacsim.anim.robot.html
+  Content:
+Robot Attributes #
+The following attributes can be configured for each robot actor:
+agent_name (str): Unique identifier for the agent
+linear_velocity (float): Forward movement speed in meters per second (m/s)
+angular_velocity (float): Turning speed in degrees per second (deg/s)
+forward_vec (list): Initial forward direction vector
+joints (list): List of USD prims that can be animated. For example, iw.hub uses: [ "/chassis/lift" , "/chassis/left_wheel" , "/chassis/right_wheel" , "/chassis/left_swivel/left_caster" , "/chassis/right_swivel/right_caster" , "/chassis/left_swivel" , "/chassis/right_swivel" ]
+```
+[
+    "/chassis/lift",
+    "/chassis/left_wheel",
+    "/chassis/right_wheel",
+    "/chassis/left_swivel/left_caster",
+    "/chassis/right_swivel/right_caster",
+    "/chassis/left_swivel",
+    "/chassis/right_swivel"
+]
+```
+drive_base (str): Robotâs drive system type. Supported values: differential , omni_directional
+transitions (dict): State transition graph defining robot behavior
+animation_paths (dict): Mapping of joint names to animation file paths
+asset_path (str): Path to the robotâs USD asset file

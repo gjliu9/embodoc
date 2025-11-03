@@ -1,0 +1,675 @@
+ID: q43
+Question: How to implement sparse rewards only at task completion or milestones?
+
+Answer:
+Implementing sparse rewards involves providing feedback only when the agent completes a task or reaches predefined milestones. This approach contrasts with dense reward systems, where feedback is given continuously based on the agent's state or actions. Sparse rewards can encourage exploration and simplify reward design but may slow learning without sufficient exploration strategies. Here's how to implement sparse rewards in a reinforcement learning context:
+
+### Steps to Implement Sparse Rewards
+
+1. **Define Task Completion and Milestones**:
+   - Clearly specify the conditions under which a task is considered complete and any intermediate milestones that warrant rewards. These conditions could be reaching a specific location, achieving a particular state, or completing a sequence of actions.
+
+2. **Reward Function**:
+   - Implement a reward function that checks these conditions and assigns rewards accordingly. If the conditions are met, provide a positive reward; otherwise, assign zero or no reward.
+
+3. **Environment Feedback**:
+   - Ensure the environment can detect when a milestone or task completion condition is met, using observations and state variables.
+
+4. **Integrate with Learning Algorithm**:
+   - Use the sparse reward function within the learning algorithm, adapting exploration strategies as necessary to ensure the agent can discover rewarding states.
+
+### Example Implementation
+
+Here's a Python example illustrating how to implement sparse rewards for a 2D navigation task where the agent receives a reward only upon reaching predefined milestones or the final goal:
+
+```python
+import torch
+
+# Define positions (2D for simplicity)
+current_position = torch.tensor([1.0, 2.0])
+milestones = [torch.tensor([2.0, 3.0]), torch.tensor([4.0, 5.0])]
+final_goal = torch.tensor([5.0, 7.0])
+
+# Function to check if a position is within a threshold distance to the target
+def is_near_target(current_pos, target_pos, threshold=0.1):
+    return torch.norm(current_pos - target_pos, p=2) < threshold
+
+# Function to compute sparse rewards
+def compute_sparse_reward(current_pos, milestones, final_goal):
+    reward = 0.0
+    
+    # Check for milestone completion
+    for milestone in milestones:
+        if is_near_target(current_pos, milestone):
+            reward += 1.0  # Reward for reaching a milestone
+            break  # Only reward for the first milestone reached
+    
+    # Check for task completion
+    if is_near_target(current_pos, final_goal):
+        reward += 5.0  # Larger reward for reaching the final goal
+    
+    return reward
+
+# Compute the reward
+reward = compute_sparse_reward(current_position, milestones, final_goal)
+print("Sparse Reward:", reward)
+```
+
+### Explanation
+
+- **Milestones and Final Goal**: The agent receives a reward when it reaches any milestone or the final goal. The rewards are typically larger for the final goal to emphasize task completion.
+- **Threshold Check**: The `is_near_target` function determines if the agent is close enough to a milestone or goal to receive a reward.
+- **Sparse Reward Calculation**: The reward function adds a reward only when specific conditions are met, providing sparse feedback to the agent.
+
+### Considerations
+
+- **Exploration Strategy**: Sparse rewards may require more sophisticated exploration strategies (e.g., epsilon-greedy, curiosity-driven exploration) to ensure the agent discovers rewarding states.
+- **Reward Scaling**: Properly scale rewards for milestones and the final goal to reflect their importance and encourage the desired behavior.
+- **Design of Milestones**: Choose milestones that guide the agent towards task completion without oversimplifying the task or making it too complex.
+
+### Conclusion
+
+Sparse rewards can be an effective way to guide agents in tasks where continuous feedback is unnecessary or impractical. By carefully defining milestones and task completion criteria, you can create a reward system that encourages exploration while focusing on key achievements. Adjust exploration strategies and reward scaling to optimize learning performance in environments with sparse rewards.
+
+Sources:
+  - Task Design Workflows (reference) [rag_isaaclab]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+  - Curriculum Utilities (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Task Design Workflows [rag_isaaclab] (type=reference, rel=0.576412558555603)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html#manager-based-environments
+  Content:
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5714864134788513)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html#rewards
+  Content:
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs Isaac Lab def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+OmniIsaacGymEnvs
+Isaac Lab
+def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward
+def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward
+
+```
+def
+ 
+calculate_metrics
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+reward
+ 
+=
+ 
+(
+1.0
+ 
+-
+ 
+self
+.
+pole_pos
+ 
+*
+ 
+self
+.
+pole_pos
+
+-
+ 
+0.01
+ 
+*
+ 
+torch
+.
+abs
+(
+self
+.
+cart_vel
+)
+ 
+-
+ 
+0.005
+
+*
+ 
+torch
+.
+abs
+(
+self
+.
+pole_vel
+))
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+
+torch
+.
+abs
+(
+self
+.
+cart_pos
+)
+ 
+>
+ 
+self
+.
+_reset_dist
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+
+torch
+.
+abs
+(
+self
+.
+pole_pos
+)
+ 
+>
+ 
+np
+.
+pi
+ 
+/
+ 
+2
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+self
+.
+rew_buf
+[:]
+ 
+=
+ 
+reward
+
+```
+- [3] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5708941221237183)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#rewards
+  Content:
+In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation.
+IsaacGymEnvs Isaac Lab def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset ) def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+IsaacGymEnvs
+Isaac Lab
+def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset )
+def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset )
+- [4] [merged] Curriculum Utilities [rag_isaaclab] (type=reference, rel=0.5672335624694824)
+  URL: http://localhost:8090/source/how-to/curriculums.html#modifying-reward-weights
+  Content:
+The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg .
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+class modify_reward_weight ( ManagerTermBase ): """Curriculum that modifies the reward weight based on a step-wise schedule.""" def __init__ ( self , cfg : CurriculumTermCfg , env : ManagerBasedRLEnv ): super () . __init__ ( cfg , env ) # obtain term configuration term_name = cfg . params [ "term_name" ] self . _term_cfg = env . reward_manager . get_term_cfg ( term_name ) def __call__ ( self , env : ManagerBasedRLEnv , env_ids : Sequence [ int ], term_name : str , weight : float , num_steps : int , ) -> float : # update term settings if env . common_step_counter > num_steps : self . _term_cfg . weight = weight env . reward_manager . set_term_cfg ( term_name , self . _term_cfg ) return self . _term_cfg . weight
+
+```
+class
+ 
+modify_reward_weight
+(
+ManagerTermBase
+):
+
+"""Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def
+ 
+__init__
+(
+self
+,
+ 
+cfg
+:
+ 
+CurriculumTermCfg
+,
+ 
+env
+:
+ 
+ManagerBasedRLEnv
+):
+
+super
+()
+.
+__init__
+(
+cfg
+,
+ 
+env
+)
+
+# obtain term configuration
+
+term_name
+ 
+=
+ 
+cfg
+.
+params
+[
+"term_name"
+]
+
+self
+.
+_term_cfg
+ 
+=
+ 
+env
+.
+reward_manager
+.
+get_term_cfg
+(
+term_name
+)
+
+def
+ 
+__call__
+(
+
+self
+,
+
+env
+:
+ 
+ManagerBasedRLEnv
+,
+
+env_ids
+:
+ 
+Sequence
+[
+int
+],
+
+term_name
+:
+ 
+str
+,
+
+weight
+:
+ 
+float
+,
+
+num_steps
+:
+ 
+int
+,
+
+)
+ 
+->
+ 
+float
+:
+
+# update term settings
+
+if
+ 
+env
+.
+common_step_counter
+ 
+>
+ 
+num_steps
+:
+
+self
+.
+_term_cfg
+.
+weight
+ 
+=
+ 
+weight
+
+env
+.
+reward_manager
+.
+set_term_cfg
+(
+term_name
+,
+ 
+self
+.
+_term_cfg
+)
+
+return
+ 
+self
+.
+_term_cfg
+.
+weight
+
+```
+
+Usage example :
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+from isaaclab.managers import CurriculumTermCfg import isaaclab.managers.mdp as mdp # After 100k steps, set the "sparse_reward" term weight to 0.5 sparse_reward_schedule = CurriculumTermCfg ( func = mdp . modify_reward_weight , params = { "term_name" : "sparse_reward" , "weight" : 0.5 , "num_steps" : 100_000 , } )
+
+```
+from
+ 
+isaaclab.managers
+ 
+import
+ 
+CurriculumTermCfg
+
+import
+ 
+isaaclab.managers.mdp
+ 
+as
+ 
+mdp
+
+# After 100k steps, set the "sparse_reward" term weight to 0.5
+
+sparse_reward_schedule
+ 
+=
+ 
+CurriculumTermCfg
+(
+
+func
+=
+mdp
+.
+modify_reward_weight
+,
+
+params
+=
+{
+
+"term_name"
+:
+ 
+"sparse_reward"
+,
+
+"weight"
+:
+ 
+0.5
+,
+
+"num_steps"
+:
+ 
+100_000
+,
+
+}
+
+)
+
+```

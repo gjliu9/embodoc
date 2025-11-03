@@ -1,0 +1,894 @@
+ID: q45
+Question: How to implement velocity constraints and penalties in reward?
+
+Answer:
+To implement velocity constraints and penalties in the reward function using the IsaacLab framework, you can define specific reward terms that encourage or penalize the agent based on the velocity of various components. The documentation provides examples of how to set up these reward terms using the `RewardsCfg` class.
+
+### Implementing Velocity Constraints and Penalties
+
+1. **Define Reward Terms for Velocity:**
+   You can define reward terms to penalize high velocities of specific joints. This is done by specifying a function that calculates the velocity and associating it with a negative weight to apply a penalty.
+
+2. **Example Configuration:**
+   The provided example in the documentation demonstrates how to configure reward terms for a cartpole task. Here are the relevant parts for velocity constraints:
+
+   ```python
+   @configclass
+   class RewardsCfg:
+       """Reward terms for the MDP."""
+
+       # (4) Shaping tasks: lower cart velocity
+       cart_vel = RewTerm(
+           func=mdp.joint_vel_l1,
+           weight=-0.01,
+           params={
+               "asset_cfg": SceneEntityCfg(
+                   "robot",
+                   joint_names=["slider_to_cart"]
+               )
+           },
+       )
+
+       # (5) Shaping tasks: lower pole angular velocity
+       pole_vel = RewTerm(
+           func=mdp.joint_vel_l1,
+           weight=-0.005,
+           params={
+               "asset_cfg": SceneEntityCfg(
+                   "robot",
+                   joint_names=["cart_to_pole"]
+               )
+           },
+       )
+   ```
+
+3. **Explanation:**
+   - **`cart_vel`:** This term penalizes the cart's velocity by using the `joint_vel_l1` function, which computes the L1 norm of the velocity. A negative weight of `-0.01` is applied to penalize higher velocities.
+   - **`pole_vel`:** Similarly, this term penalizes the angular velocity of the pole with a weight of `-0.005`.
+
+4. **Customizing the Reward Terms:**
+   - **Function**: You can use different functions depending on the specific constraint or requirement, such as `joint_vel_l2` for the L2 norm or other custom functions.
+   - **Weight**: Adjust the weight to change the severity of the penalty. A more negative weight will increase the penalty for higher velocities.
+   - **Parameters**: Customize the parameters to target specific joints or components by specifying the `asset_cfg` and `joint_names`.
+
+### Implementing in Your Environment
+
+- **Step 1**: Define the reward terms as shown in the example above.
+- **Step 2**: Integrate these reward terms into your environment's reward calculation logic. This typically involves using a `RewardManager` to handle multiple reward terms.
+
+By following these steps, you can effectively implement velocity constraints and penalties in the reward function of your RL environment using the IsaacLab framework.
+
+Sources:
+  - Task Design Workflows (reference) [rag_isaaclab]
+  - Environment Design (reference) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Task Design Workflows [rag_isaaclab] (type=reference, rel=0.6485721468925476)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html#manager-based-environments
+  Content:
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [2] [merged] Environment Design [rag_isaaclab] (type=reference, rel=0.6241938471794128)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html#attack-of-the-clones
+  Content:
+Notice that the _setup_scene method doesnât change and the _init__ method is simply grabbing the joint indices from the robot (remember, setup is called in super).
+The next thing our environment needs is the definitions for how to handle actions, observations, and rewards. First, replace the contents of _pre_physics_step and _apply_action with the following.
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+
+```
+def
+ 
+_pre_physics_step
+(
+self
+,
+ 
+actions
+:
+ 
+torch
+.
+Tensor
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+actions
+ 
+=
+ 
+actions
+.
+clone
+()
+
+def
+ 
+_apply_action
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+robot
+.
+set_joint_velocity_target
+(
+self
+.
+actions
+,
+ 
+joint_ids
+=
+self
+.
+dof_idx
+)
+
+```
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+self
+.
+velocity
+}
+
+return
+ 
+observations
+
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+torch
+.
+linalg
+.
+norm
+(
+self
+.
+velocity
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+return
+ 
+total_reward
+
+```
+- [3] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6216816902160645)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#defining-rewards
+  Content:
+The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called.
+For the cartpole task, we will use the following reward terms:
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Terminating Reward : Similarly penalize the agent for terminating.
+Terminating Reward : Similarly penalize the agent for terminating.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+@configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+@configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [4] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6204968094825745)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#the-code-explained
+  Content:
+We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment.
+In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ).
+Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+- [5] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.6116273403167725)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials Contents Reward and Observation Tuning
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Exploring the RL problem Contents Reward and Observation Tuning
+- [6] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.5921757817268372)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#tips
+  Content:
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+Further Learning # Read Gain Tuner Extension for more details on the physical mechanics relating joint gains to derived motions, and how the Gain Tuner works. Use Adding a Controller , if you wish to send direct effort commands and implement your own joint drives.
+- [7] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim] (type=tutorial, rel=0.5746649503707886)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html#tutorial_replicator_isaac_snippets.html#motion-blur
+  Content:
+Script Editor Motion Blur 1 import asyncio 2 import os 3 4 import carb.settings 5 import omni.kit.app 6 import omni.replicator.core as rep 7 import omni.timeline 8 import omni.usd 9 from isaacsim.storage.native import get_assets_root_path 10 from pxr import PhysxSchema , Sdf , UsdGeom , UsdPhysics 11 12 # Paths to the animated and physics-ready assets 13 PHYSICS_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned_Physics/003_cracker_box.usd" 14 ANIM_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned/003_cracker_box.usd" 15 16 # -z velocities and start locations of the animated (left side) and physics (right side) assets (stage units/s) 17 ASSET_VELOCITIES = [ 0 , 5 , 10 ] 18 ASSET_X_MIRRORED_LOCATIONS = [( 0.5 , 0 , 0.3 ), ( 0.3 , 0 , 0.3 ), ( 0.1 , 0 , 0.3 )] 19 20 # Used to calculate how many frames to animate the assets to maintain the same velocity as the physics assets 21 ANIMATION_DURATION = 10 22 23 # Create a new stage with animated and physics-enabled assets with synchronized motion 24 def setup_stage (): 25 # Create new stage 26 omni . usd . get_context () . new_stage () 27 stage = omni . usd . get_context () . get_stage () 28 timeline = omni . timeline . get_timeline_interface () 29 timeline . set_end_time ( ANIMATION_DURATION ) 30 31 # Create lights 32 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 33 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 100.0 ) 34 distant_light = stage . DefinePrim ( "/World/DistantLight" , "DistantLight" ) 35 if not distant_light . GetAttribute ( "xformOp:rotateXYZ" ): 36 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 37 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( - 75 , 0 , 0 )) 38 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 2500 ) 39 40 # Setup the physics assets with gravity disabled and the requested velocity 41 assets_root_path = get_assets_root_path () 42 physics_asset_url = assets_root_path + PHYSICS_ASSET_URL 43 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 44 prim = stage . DefinePrim ( f "/World/physics_asset_ { int ( abs ( vel )) } " , "Xform" ) 45 prim . GetReferences () . AddReference ( physics_asset_url ) 46 if not prim . GetAttribute ( "xformOp:translate" ): 47 UsdGeom . Xformable ( prim ) . AddTranslateOp () 48 prim . GetAttribute ( "xformOp:translate" ) . Set ( loc ) 49 prim . GetAttribute ( "physxRigidBody:disableGravity" ) . Set ( True ) 50 prim . GetAttribute ( "physxRigidBody:angularDamping" ) . Set ( 0.0 ) 51 prim . GetAttribute ( "physxRigidBody:linearDamping" ) . Set ( 0.0 ) 52 prim . GetAttribute ( "physics:velocity" ) . Set (( 0 , 0 , - vel )) 53 54 # Setup animated assets maintaining the same velocity as the physics assets 55 anim_asset_url = assets_root_path + ANIM_ASSET_URL 56 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 57 start_loc = ( - loc [ 0 ], loc [ 1 ], loc [ 2 ]) 58 prim = stage . DefinePrim ( f "/World/anim_asset_ { int ( abs ( vel )) } " , "Xform" ) 59 prim . GetReferences () . AddReference ( anim_asset_url ) 60 if not prim . GetAttribute ( "xformOp:translate" ): 61 UsdGeom . Xformable ( prim ) . AddTranslateOp () 62 anim_distance = vel * ANIMATION_DURATION 63 end_loc = ( start_loc [ 0 ], start_loc [ 1 ], start_loc [ 2 ] - anim_distance ) 64 end_keyframe = timeline . get_time_codes_per_seconds () * ANIMATION_DURATION 65 # Timesampled keyframe (animated) translation 66 prim . GetAttribute ( "xformOp:translate" ) . Set ( start_loc , time = 0 ) 67 prim . GetAttribute ( "xformOp:translate" ) . Set ( end_loc , time = end_keyframe ) 68 69 70 # Capture motion blur frames with the given delta time step and render mode 71 async def run_motion_blur_example_async ( 72 num_frames = 3 , custom_delta_time = None , use_path_tracing = True , pt_subsamples = 8 , pt_spp = 64 73 ): 74 # Create a new stage with the assets 75 setup_stage () 76 stage = omni . usd . get_context () . get_stage () 77 78 # Set replicator settings (capture only on request and enable motion blur) 79 carb . settings . get_settings () . set ( "/omni/replicator/captureOnPlay" , False ) 80 carb . settings . get_settings () . set ( "/omni/replicator/captureMotionBlur" , True ) 81 82 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 83 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 84 85 # Set motion blur settings based on the render mode 86 if use_path_tracing : 87 print ( f "[MotionBlur] Setting PathTracing render mode motion blur settings" ) 88 carb . settings . get_settings () . set ( "/rtx/rendermode" , "PathTracing" ) 89 # (int): Total number of samples for each rendered pixel, per frame. 90 carb . settings . get_settings () . set ( "/rtx/pathtracing/spp" , pt_spp ) 91 # (int): Maximum number of samples to accumulate per pixel. When this count is reached the rendering stops until a scene or setting change is detected, restarting the rendering process. Set to 0 to remove this limit. 92 carb . settings . get_settings () . set ( "/rtx/pathtracing/totalSpp" , pt_spp ) 93 carb . settings . get_settings () . set ( "/rtx/pathtracing/optixDenoiser/enabled" , 0 ) 94 # Number of sub samples to render if in PathTracing render mode and motion blur is enabled. 95 carb . settings . get_settings () . set ( "/omni/replicator/pathTracedMotionBlurSubSamples" , pt_subsamples ) 96 else : 97 print ( f "[MotionBlur] Setting RayTracedLighting render mode motion blur settings" ) 98 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 99 # 0: Disabled, 1: TAA, 2: FXAA, 3: DLSS, 4:RTXAA 100 carb . settings . get_settings () . set ( "/rtx/post/aa/op" , 2 ) 101 # (float): The fraction of the largest screen dimension to use as the maximum motion blur diameter. 102 carb . settings . get_settings () . set ( "/rtx/post/motionblur/maxBlurDiameterFraction" , 0.02 ) 103 # (float): Exposure time fraction in frames (1.0 = one frame duration) to sample. 104 carb . settings . get_settings () . set ( "/rtx/post/motionblur/exposureFraction" , 1.0 ) 105 # (int): Number of samples to use in the filter. A higher number improves quality at the cost of performance. 106 carb . settings . get_settings () . set ( "/rtx/post/motionblur/numSamples" , 8 ) 107 108 # Setup camera and writer 109 camera = rep . create . camera ( position = ( 0 , 1.5 , 0 ), look_at = ( 0 , 0 , 0 ), name = "MotionBlurCam" ) 110 render_product = rep . create . render_product ( camera , ( 1280 , 720 )) 111 basic_writer = rep . WriterRegistry . get ( "BasicWriter" ) 112 delta_time_str = "None" if custom_delta_time is None else f " { custom_delta_time : .4f } " 113 render_mode_str = f "pt_subsamples_ { pt_subsamples } _spp_ { pt_spp } " if use_path_tracing else "rt" 114 output_directory = os . path . join ( os . getcwd (), f "_out_motion_blur_dt_ { delta_time_str } _ { render_mode_str } " ) 115 print ( f "[MotionBlur] Output directory: { output_directory } " ) 116 basic_writer . initialize ( output_dir = output_directory , rgb = True ) 117 basic_writer . attach ( render_product ) 118 119 # Run a few updates to make sure all materials are fully loaded for capture 120 for _ in range ( 50 ): 121 await omni . kit . app . get_app () . next_update_async () 122 123 # Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time 124 physx_scene = None 125 for prim in stage . Traverse (): 126 if prim . IsA ( UsdPhysics . Scene ): 127 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 128 break 129 if physx_scene is None : 130 print ( f "[MotionBlur] Creating a new PhysicsScene" ) 131 physics_scene = UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 132 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 133 134 # Check the target physics depending on the custom delta time and the render mode 135 target_physics_fps = stage . GetTimeCodesPerSecond () if custom_delta_time is None else 1 / custom_delta_time 136 if use_path_tracing : 137 target_physics_fps *= pt_subsamples 138 139 # Check if the physics FPS needs to be increased to match the custom delta time 140 orig_physics_fps = physx_scene . GetTimeStepsPerSecondAttr () . Get () 141 if target_physics_fps > orig_physics_fps : 142 print ( f "[MotionBlur] Changing physics FPS from { orig_physics_fps } to { target_physics_fps } " ) 143 physx_scene . GetTimeStepsPerSecondAttr () . Set ( target_physics_fps ) 144 145 # Start the timeline for physics updates in the step function 146 timeline = omni . timeline . get_timeline_interface () 147 timeline . play () 148 149 # Capture frames 150 for i in range ( num_frames ): 151 print ( f "[MotionBlur] \t Capturing frame { i } " ) 152 await rep . orchestrator . step_async ( delta_time = custom_delta_time ) 153 154 # Restore the original physics FPS 155 if target_physics_fps > orig_physics_fps : 156 print ( f "[MotionBlur] Restoring physics FPS from { target_physics_fps } to { orig_physics_fps } " ) 157 physx_scene . GetTimeStepsPerSecondAttr () . Set ( orig_physics_fps ) 158 159 # Switch back to the raytracing render mode 160 if use_path_tracing : 161 print ( f "[MotionBlur] Restoring render mode to RayTracedLighting" ) 162 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 163 164 # Wait until all the data is saved to disk 165 await rep . orchestrator . wait_until_complete_async () 166 167 168 async def run_motion_blur_examples_async (): 169 motion_blur_step_duration = [ None , 1 / 30 , 1 / 60 , 1 / 240 ] 170 for custom_delta_time in motion_blur_step_duration : 171 # RayTracing examples 172 await run_motion_blur_example_async ( custom_delta_time = custom_delta_time , use_path_tracing = False ) 173 # PathTracing examples 174 spps = [ 32 , 128 ] 175 motion_blur_sub_samples = [ 4 , 16 ] 176 for motion_blur_sub_sample in motion_blur_sub_samples : 177 for spp in spps : 178 await run_motion_blur_example_async ( 179 custom_delta_time = custom_delta_time , 180 use_path_tracing = True , 181 pt_subsamples = motion_blur_sub_sample , 182 pt_spp = spp , 183 ) 184 185 186 asyncio . ensure_future ( run_motion_blur_examples_async ()) Standalone Application Motion Blur 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ({ "headless" : False }) 4 5 import os 6 7 import carb.settings 8 import omni.kit.app 9 import omni.replicator.core as rep 10 import omni.timeline 11 import omni.usd 12 from isaacsim.storage.native import get_assets_root_path 13 from pxr import PhysxSchema , Sdf , UsdGeom , UsdPhysics 14 15 # Paths to the animated and physics-ready assets 16 PHYSICS_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned_Physics/003_cracker_box.usd" 17 ANIM_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned/003_cracker_box.usd" 18 19 # -z velocities and start locations of the animated (left side) and physics (right side) assets (stage units/s) 20 ASSET_VELOCITIES = [ 0 , 5 , 10 ] 21 ASSET_X_MIRRORED_LOCATIONS = [( 0.5 , 0 , 0.3 ), ( 0.3 , 0 , 0.3 ), ( 0.1 , 0 , 0.3 )] 22 23 # Used to calculate how many frames to animate the assets to maintain the same velocity as the physics assets 24 ANIMATION_DURATION = 10 25 26 # Create a new stage with animated and physics-enabled assets with synchronized motion 27 def setup_stage (): 28 # Create new stage 29 omni . usd . get_context () . new_stage () 30 stage = omni . usd . get_context () . get_stage () 31 timeline = omni . timeline . get_timeline_interface () 32 timeline . set_end_time ( ANIMATION_DURATION ) 33 34 # Create lights 35 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 36 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 100.0 ) 37 distant_light = stage . DefinePrim ( "/World/DistantLight" , "DistantLight" ) 38 if not distant_light . GetAttribute ( "xformOp:rotateXYZ" ): 39 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 40 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( - 75 , 0 , 0 )) 41 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 2500 ) 42 43 # Setup the physics assets with gravity disabled and the requested velocity 44 assets_root_path = get_assets_root_path () 45 physics_asset_url = assets_root_path + PHYSICS_ASSET_URL 46 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 47 prim = stage . DefinePrim ( f "/World/physics_asset_ { int ( abs ( vel )) } " , "Xform" ) 48 prim . GetReferences () . AddReference ( physics_asset_url ) 49 if not prim . GetAttribute ( "xformOp:translate" ): 50 UsdGeom . Xformable ( prim ) . AddTranslateOp () 51 prim . GetAttribute ( "xformOp:translate" ) . Set ( loc ) 52 prim . GetAttribute ( "physxRigidBody:disableGravity" ) . Set ( True ) 53 prim . GetAttribute ( "physxRigidBody:angularDamping" ) . Set ( 0.0 ) 54 prim . GetAttribute ( "physxRigidBody:linearDamping" ) . Set ( 0.0 ) 55 prim . GetAttribute ( "physics:velocity" ) . Set (( 0 , 0 , - vel )) 56 57 # Setup animated assets maintaining the same velocity as the physics assets 58 anim_asset_url = assets_root_path + ANIM_ASSET_URL 59 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 60 start_loc = ( - loc [ 0 ], loc [ 1 ], loc [ 2 ]) 61 prim = stage . DefinePrim ( f "/World/anim_asset_ { int ( abs ( vel )) } " , "Xform" ) 62 prim . GetReferences () . AddReference ( anim_asset_url ) 63 if not prim . GetAttribute ( "xformOp:translate" ): 64 UsdGeom . Xformable ( prim ) . AddTranslateOp () 65 anim_distance = vel * ANIMATION_DURATION 66 end_loc = ( start_loc [ 0 ], start_loc [ 1 ], start_loc [ 2 ] - anim_distance ) 67 end_keyframe = timeline . get_time_codes_per_seconds () * ANIMATION_DURATION 68 # Timesampled keyframe (animated) translation 69 prim . GetAttribute ( "xformOp:translate" ) . Set ( start_loc , time = 0 ) 70 prim . GetAttribute ( "xformOp:translate" ) . Set ( end_loc , time = end_keyframe ) 71 72 73 # Capture motion blur frames with the given delta time step and render mode 74 def run_motion_blur_example ( num_frames = 3 , custom_delta_time = None , use_path_tracing = True , pt_subsamples = 8 , pt_spp = 64 ): 75 # Create a new stage with the assets 76 setup_stage () 77 stage = omni . usd . get_context () . get_stage () 78 79 # Set replicator settings (capture only on request and enable motion blur) 80 carb . settings . get_settings () . set ( "/omni/replicator/captureOnPlay" , False ) 81 carb . settings . get_settings () . set ( "/omni/replicator/captureMotionBlur" , True ) 82 83 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 84 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 85 86 # Set motion blur settings based on the render mode 87 if use_path_tracing : 88 print ( f "[MotionBlur] Setting PathTracing render mode motion blur settings" ) 89 carb . settings . get_settings () . set ( "/rtx/rendermode" , "PathTracing" ) 90 # (int): Total number of samples for each rendered pixel, per frame. 91 carb . settings . get_settings () . set ( "/rtx/pathtracing/spp" , pt_spp ) 92 # (int): Maximum number of samples to accumulate per pixel. When this count is reached the rendering stops until a scene or setting change is detected, restarting the rendering process. Set to 0 to remove this limit. 93 carb . settings . get_settings () . set ( "/rtx/pathtracing/totalSpp" , pt_spp ) 94 carb . settings . get_settings () . set ( "/rtx/pathtracing/optixDenoiser/enabled" , 0 ) 95 # Number of sub samples to render if in PathTracing render mode and motion blur is enabled. 96 carb . settings . get_settings () . set ( "/omni/replicator/pathTracedMotionBlurSubSamples" , pt_subsamples ) 97 else : 98 print ( f "[MotionBlur] Setting RayTracedLighting render mode motion blur settings" ) 99 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 100 # 0: Disabled, 1: TAA, 2: FXAA, 3: DLSS, 4:RTXAA 101 carb . settings . get_settings () . set ( "/rtx/post/aa/op" , 2 ) 102 # (float): The fraction of the largest screen dimension to use as the maximum motion blur diameter. 103 carb . settings . get_settings () . set ( "/rtx/post/motionblur/maxBlurDiameterFraction" , 0.02 ) 104 # (float): Exposure time fraction in frames (1.0 = one frame duration) to sample. 105 carb . settings . get_settings () . set ( "/rtx/post/motionblur/exposureFraction" , 1.0 ) 106 # (int): Number of samples to use in the filter. A higher number improves quality at the cost of performance. 107 carb . settings . get_settings () . set ( "/rtx/post/motionblur/numSamples" , 8 ) 108 109 # Setup camera and writer 110 camera = rep . create . camera ( position = ( 0 , 1.5 , 0 ), look_at = ( 0 , 0 , 0 ), name = "MotionBlurCam" ) 111 render_product = rep . create . render_product ( camera , ( 1280 , 720 )) 112 basic_writer = rep . WriterRegistry . get ( "BasicWriter" ) 113 delta_time_str = "None" if custom_delta_time is None else f " { custom_delta_time : .4f } " 114 render_mode_str = f "pt_subsamples_ { pt_subsamples } _spp_ { pt_spp } " if use_path_tracing else "rt" 115 output_directory = os . path . join ( os . getcwd (), f "_out_motion_blur_dt_ { delta_time_str } _ { render_mode_str } " ) 116 print ( f "[MotionBlur] Output directory: { output_directory } " ) 117 basic_writer . initialize ( output_dir = output_directory , rgb = True ) 118 basic_writer . attach ( render_product ) 119 120 # Run a few updates to make sure all materials are fully loaded for capture 121 for _ in range ( 50 ): 122 simulation_app . update () 123 124 # Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time 125 physx_scene = None 126 for prim in stage . Traverse (): 127 if prim . IsA ( UsdPhysics . Scene ): 128 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 129 break 130 if physx_scene is None : 131 print ( f "[MotionBlur] Creating a new PhysicsScene" ) 132 physics_scene = UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 133 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 134 135 # Check the target physics depending on the custom delta time and the render mode 136 target_physics_fps = stage . GetTimeCodesPerSecond () if custom_delta_time is None else 1 / custom_delta_time 137 if use_path_tracing : 138 target_physics_fps *= pt_subsamples 139 140 # Check if the physics FPS needs to be increased to match the custom delta time 141 orig_physics_fps = physx_scene . GetTimeStepsPerSecondAttr () . Get () 142 if target_physics_fps > orig_physics_fps : 143 print ( f "[MotionBlur] Changing physics FPS from { orig_physics_fps } to { target_physics_fps } " ) 144 physx_scene . GetTimeStepsPerSecondAttr () . Set ( target_physics_fps ) 145 146 # Start the timeline for physics updates in the step function 147 timeline = omni . timeline . get_timeline_interface () 148 timeline . play () 149 150 # Capture frames 151 for i in range ( num_frames ): 152 print ( f "[MotionBlur] \t Capturing frame { i } " ) 153 rep . orchestrator . step ( delta_time = custom_delta_time ) 154 155 # Restore the original physics FPS 156 if target_physics_fps > orig_physics_fps : 157 print ( f "[MotionBlur] Restoring physics FPS from { target_physics_fps } to { orig_physics_fps } " ) 158 physx_scene . GetTimeStepsPerSecondAttr () . Set ( orig_physics_fps ) 159 160 # Switch back to the raytracing render mode 161 if use_path_tracing : 162 print ( f "[MotionBlur] Restoring render mode to RayTracedLighting" ) 163 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 164 165 # Wait until all the data is saved to disk 166 rep . orchestrator . wait_until_complete () 167 168 169 def run_motion_blur_examples (): 170 motion_blur_step_duration = [ None , 1 / 30 , 1 / 60 , 1 / 240 ] 171 for custom_delta_time in motion_blur_step_duration : 172 # RayTracing examples 173 run_motion_blur_example ( custom_delta_time = custom_delta_time , use_path_tracing = False ) 174 # PathTracing examples 175 spps = [ 32 , 128 ] 176 motion_blur_sub_samples = [ 4 , 16 ] 177 for motion_blur_sub_sample in motion_blur_sub_samples : 178 for spp in spps : 179 run_motion_blur_example ( 180 custom_delta_time = custom_delta_time , 181 use_path_tracing = True , 182 pt_subsamples = motion_blur_sub_sample , 183 pt_spp = spp , 184 ) 185 186 187 run_motion_blur_examples () 188 189 simulation_app . close ()
+Motion Blur 1 import asyncio 2 import os 3 4 import carb.settings 5 import omni.kit.app 6 import omni.replicator.core as rep 7 import omni.timeline 8 import omni.usd 9 from isaacsim.storage.native import get_assets_root_path 10 from pxr import PhysxSchema , Sdf , UsdGeom , UsdPhysics 11 12 # Paths to the animated and physics-ready assets 13 PHYSICS_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned_Physics/003_cracker_box.usd" 14 ANIM_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned/003_cracker_box.usd" 15 16 # -z velocities and start locations of the animated (left side) and physics (right side) assets (stage units/s) 17 ASSET_VELOCITIES = [ 0 , 5 , 10 ] 18 ASSET_X_MIRRORED_LOCATIONS = [( 0.5 , 0 , 0.3 ), ( 0.3 , 0 , 0.3 ), ( 0.1 , 0 , 0.3 )] 19 20 # Used to calculate how many frames to animate the assets to maintain the same velocity as the physics assets 21 ANIMATION_DURATION = 10 22 23 # Create a new stage with animated and physics-enabled assets with synchronized motion 24 def setup_stage (): 25 # Create new stage 26 omni . usd . get_context () . new_stage () 27 stage = omni . usd . get_context () . get_stage () 28 timeline = omni . timeline . get_timeline_interface () 29 timeline . set_end_time ( ANIMATION_DURATION ) 30 31 # Create lights 32 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 33 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 100.0 ) 34 distant_light = stage . DefinePrim ( "/World/DistantLight" , "DistantLight" ) 35 if not distant_light . GetAttribute ( "xformOp:rotateXYZ" ): 36 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 37 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( - 75 , 0 , 0 )) 38 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 2500 ) 39 40 # Setup the physics assets with gravity disabled and the requested velocity 41 assets_root_path = get_assets_root_path () 42 physics_asset_url = assets_root_path + PHYSICS_ASSET_URL 43 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 44 prim = stage . DefinePrim ( f "/World/physics_asset_ { int ( abs ( vel )) } " , "Xform" ) 45 prim . GetReferences () . AddReference ( physics_asset_url ) 46 if not prim . GetAttribute ( "xformOp:translate" ): 47 UsdGeom . Xformable ( prim ) . AddTranslateOp () 48 prim . GetAttribute ( "xformOp:translate" ) . Set ( loc ) 49 prim . GetAttribute ( "physxRigidBody:disableGravity" ) . Set ( True ) 50 prim . GetAttribute ( "physxRigidBody:angularDamping" ) . Set ( 0.0 ) 51 prim . GetAttribute ( "physxRigidBody:linearDamping" ) . Set ( 0.0 ) 52 prim . GetAttribute ( "physics:velocity" ) . Set (( 0 , 0 , - vel )) 53 54 # Setup animated assets maintaining the same velocity as the physics assets 55 anim_asset_url = assets_root_path + ANIM_ASSET_URL 56 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 57 start_loc = ( - loc [ 0 ], loc [ 1 ], loc [ 2 ]) 58 prim = stage . DefinePrim ( f "/World/anim_asset_ { int ( abs ( vel )) } " , "Xform" ) 59 prim . GetReferences () . AddReference ( anim_asset_url ) 60 if not prim . GetAttribute ( "xformOp:translate" ): 61 UsdGeom . Xformable ( prim ) . AddTranslateOp () 62 anim_distance = vel * ANIMATION_DURATION 63 end_loc = ( start_loc [ 0 ], start_loc [ 1 ], start_loc [ 2 ] - anim_distance ) 64 end_keyframe = timeline . get_time_codes_per_seconds () * ANIMATION_DURATION 65 # Timesampled keyframe (animated) translation 66 prim . GetAttribute ( "xformOp:translate" ) . Set ( start_loc , time = 0 ) 67 prim . GetAttribute ( "xformOp:translate" ) . Set ( end_loc , time = end_keyframe ) 68 69 70 # Capture motion blur frames with the given delta time step and render mode 71 async def run_motion_blur_example_async ( 72 num_frames = 3 , custom_delta_time = None , use_path_tracing = True , pt_subsamples = 8 , pt_spp = 64 73 ): 74 # Create a new stage with the assets 75 setup_stage () 76 stage = omni . usd . get_context () . get_stage () 77 78 # Set replicator settings (capture only on request and enable motion blur) 79 carb . settings . get_settings () . set ( "/omni/replicator/captureOnPlay" , False ) 80 carb . settings . get_settings () . set ( "/omni/replicator/captureMotionBlur" , True ) 81 82 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 83 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 84 85 # Set motion blur settings based on the render mode 86 if use_path_tracing : 87 print ( f "[MotionBlur] Setting PathTracing render mode motion blur settings" ) 88 carb . settings . get_settings () . set ( "/rtx/rendermode" , "PathTracing" ) 89 # (int): Total number of samples for each rendered pixel, per frame. 90 carb . settings . get_settings () . set ( "/rtx/pathtracing/spp" , pt_spp ) 91 # (int): Maximum number of samples to accumulate per pixel. When this count is reached the rendering stops until a scene or setting change is detected, restarting the rendering process. Set to 0 to remove this limit. 92 carb . settings . get_settings () . set ( "/rtx/pathtracing/totalSpp" , pt_spp ) 93 carb . settings . get_settings () . set ( "/rtx/pathtracing/optixDenoiser/enabled" , 0 ) 94 # Number of sub samples to render if in PathTracing render mode and motion blur is enabled. 95 carb . settings . get_settings () . set ( "/omni/replicator/pathTracedMotionBlurSubSamples" , pt_subsamples ) 96 else : 97 print ( f "[MotionBlur] Setting RayTracedLighting render mode motion blur settings" ) 98 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 99 # 0: Disabled, 1: TAA, 2: FXAA, 3: DLSS, 4:RTXAA 100 carb . settings . get_settings () . set ( "/rtx/post/aa/op" , 2 ) 101 # (float): The fraction of the largest screen dimension to use as the maximum motion blur diameter. 102 carb . settings . get_settings () . set ( "/rtx/post/motionblur/maxBlurDiameterFraction" , 0.02 ) 103 # (float): Exposure time fraction in frames (1.0 = one frame duration) to sample. 104 carb . settings . get_settings () . set ( "/rtx/post/motionblur/exposureFraction" , 1.0 ) 105 # (int): Number of samples to use in the filter. A higher number improves quality at the cost of performance. 106 carb . settings . get_settings () . set ( "/rtx/post/motionblur/numSamples" , 8 ) 107 108 # Setup camera and writer 109 camera = rep . create . camera ( position = ( 0 , 1.5 , 0 ), look_at = ( 0 , 0 , 0 ), name = "MotionBlurCam" ) 110 render_product = rep . create . render_product ( camera , ( 1280 , 720 )) 111 basic_writer = rep . WriterRegistry . get ( "BasicWriter" ) 112 delta_time_str = "None" if custom_delta_time is None else f " { custom_delta_time : .4f } " 113 render_mode_str = f "pt_subsamples_ { pt_subsamples } _spp_ { pt_spp } " if use_path_tracing else "rt" 114 output_directory = os . path . join ( os . getcwd (), f "_out_motion_blur_dt_ { delta_time_str } _ { render_mode_str } " ) 115 print ( f "[MotionBlur] Output directory: { output_directory } " ) 116 basic_writer . initialize ( output_dir = output_directory , rgb = True ) 117 basic_writer . attach ( render_product ) 118 119 # Run a few updates to make sure all materials are fully loaded for capture 120 for _ in range ( 50 ): 121 await omni . kit . app . get_app () . next_update_async () 122 123 # Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time 124 physx_scene = None 125 for prim in stage . Traverse (): 126 if prim . IsA ( UsdPhysics . Scene ): 127 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 128 break 129 if physx_scene is None : 130 print ( f "[MotionBlur] Creating a new PhysicsScene" ) 131 physics_scene = UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 132 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 133 134 # Check the target physics depending on the custom delta time and the render mode 135 target_physics_fps = stage . GetTimeCodesPerSecond () if custom_delta_time is None else 1 / custom_delta_time 136 if use_path_tracing : 137 target_physics_fps *= pt_subsamples 138 139 # Check if the physics FPS needs to be increased to match the custom delta time 140 orig_physics_fps = physx_scene . GetTimeStepsPerSecondAttr () . Get () 141 if target_physics_fps > orig_physics_fps : 142 print ( f "[MotionBlur] Changing physics FPS from { orig_physics_fps } to { target_physics_fps } " ) 143 physx_scene . GetTimeStepsPerSecondAttr () . Set ( target_physics_fps ) 144 145 # Start the timeline for physics updates in the step function 146 timeline = omni . timeline . get_timeline_interface () 147 timeline . play () 148 149 # Capture frames 150 for i in range ( num_frames ): 151 print ( f "[MotionBlur] \t Capturing frame { i } " ) 152 await rep . orchestrator . step_async ( delta_time = custom_delta_time ) 153 154 # Restore the original physics FPS 155 if target_physics_fps > orig_physics_fps : 156 print ( f "[MotionBlur] Restoring physics FPS from { target_physics_fps } to { orig_physics_fps } " ) 157 physx_scene . GetTimeStepsPerSecondAttr () . Set ( orig_physics_fps ) 158 159 # Switch back to the raytracing render mode 160 if use_path_tracing : 161 print ( f "[MotionBlur] Restoring render mode to RayTracedLighting" ) 162 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 163 164 # Wait until all the data is saved to disk 165 await rep . orchestrator . wait_until_complete_async () 166 167 168 async def run_motion_blur_examples_async (): 169 motion_blur_step_duration = [ None , 1 / 30 , 1 / 60 , 1 / 240 ] 170 for custom_delta_time in motion_blur_step_duration : 171 # RayTracing examples 172 await run_motion_blur_example_async ( custom_delta_time = custom_delta_time , use_path_tracing = False ) 173 # PathTracing examples 174 spps = [ 32 , 128 ] 175 motion_blur_sub_samples = [ 4 , 16 ] 176 for motion_blur_sub_sample in motion_blur_sub_samples : 177 for spp in spps : 178 await run_motion_blur_example_async ( 179 custom_delta_time = custom_delta_time , 180 use_path_tracing = True , 181 pt_subsamples = motion_blur_sub_sample , 182 pt_spp = spp , 183 ) 184 185 186 asyncio . ensure_future ( run_motion_blur_examples_async ())
+1 import asyncio 2 import os 3 4 import carb.settings 5 import omni.kit.app 6 import omni.replicator.core as rep 7 import omni.timeline 8 import omni.usd 9 from isaacsim.storage.native import get_assets_root_path 10 from pxr import PhysxSchema , Sdf , UsdGeom , UsdPhysics 11 12 # Paths to the animated and physics-ready assets 13 PHYSICS_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned_Physics/003_cracker_box.usd" 14 ANIM_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned/003_cracker_box.usd" 15 16 # -z velocities and start locations of the animated (left side) and physics (right side) assets (stage units/s) 17 ASSET_VELOCITIES = [ 0 , 5 , 10 ] 18 ASSET_X_MIRRORED_LOCATIONS = [( 0.5 , 0 , 0.3 ), ( 0.3 , 0 , 0.3 ), ( 0.1 , 0 , 0.3 )] 19 20 # Used to calculate how many frames to animate the assets to maintain the same velocity as the physics assets 21 ANIMATION_DURATION = 10 22 23 # Create a new stage with animated and physics-enabled assets with synchronized motion 24 def setup_stage (): 25 # Create new stage 26 omni . usd . get_context () . new_stage () 27 stage = omni . usd . get_context () . get_stage () 28 timeline = omni . timeline . get_timeline_interface () 29 timeline . set_end_time ( ANIMATION_DURATION ) 30 31 # Create lights 32 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 33 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 100.0 ) 34 distant_light = stage . DefinePrim ( "/World/DistantLight" , "DistantLight" ) 35 if not distant_light . GetAttribute ( "xformOp:rotateXYZ" ): 36 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 37 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( - 75 , 0 , 0 )) 38 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 2500 ) 39 40 # Setup the physics assets with gravity disabled and the requested velocity 41 assets_root_path = get_assets_root_path () 42 physics_asset_url = assets_root_path + PHYSICS_ASSET_URL 43 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 44 prim = stage . DefinePrim ( f "/World/physics_asset_ { int ( abs ( vel )) } " , "Xform" ) 45 prim . GetReferences () . AddReference ( physics_asset_url ) 46 if not prim . GetAttribute ( "xformOp:translate" ): 47 UsdGeom . Xformable ( prim ) . AddTranslateOp () 48 prim . GetAttribute ( "xformOp:translate" ) . Set ( loc ) 49 prim . GetAttribute ( "physxRigidBody:disableGravity" ) . Set ( True ) 50 prim . GetAttribute ( "physxRigidBody:angularDamping" ) . Set ( 0.0 ) 51 prim . GetAttribute ( "physxRigidBody:linearDamping" ) . Set ( 0.0 ) 52 prim . GetAttribute ( "physics:velocity" ) . Set (( 0 , 0 , - vel )) 53 54 # Setup animated assets maintaining the same velocity as the physics assets 55 anim_asset_url = assets_root_path + ANIM_ASSET_URL 56 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 57 start_loc = ( - loc [ 0 ], loc [ 1 ], loc [ 2 ]) 58 prim = stage . DefinePrim ( f "/World/anim_asset_ { int ( abs ( vel )) } " , "Xform" ) 59 prim . GetReferences () . AddReference ( anim_asset_url ) 60 if not prim . GetAttribute ( "xformOp:translate" ): 61 UsdGeom . Xformable ( prim ) . AddTranslateOp () 62 anim_distance = vel * ANIMATION_DURATION 63 end_loc = ( start_loc [ 0 ], start_loc [ 1 ], start_loc [ 2 ] - anim_distance ) 64 end_keyframe = timeline . get_time_codes_per_seconds () * ANIMATION_DURATION 65 # Timesampled keyframe (animated) translation 66 prim . GetAttribute ( "xformOp:translate" ) . Set ( start_loc , time = 0 ) 67 prim . GetAttribute ( "xformOp:translate" ) . Set ( end_loc , time = end_keyframe ) 68 69 70 # Capture motion blur frames with the given delta time step and render mode 71 async def run_motion_blur_example_async ( 72 num_frames = 3 , custom_delta_time = None , use_path_tracing = True , pt_subsamples = 8 , pt_spp = 64 73 ): 74 # Create a new stage with the assets 75 setup_stage () 76 stage = omni . usd . get_context () . get_stage () 77 78 # Set replicator settings (capture only on request and enable motion blur) 79 carb . settings . get_settings () . set ( "/omni/replicator/captureOnPlay" , False ) 80 carb . settings . get_settings () . set ( "/omni/replicator/captureMotionBlur" , True ) 81 82 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 83 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 84 85 # Set motion blur settings based on the render mode 86 if use_path_tracing : 87 print ( f "[MotionBlur] Setting PathTracing render mode motion blur settings" ) 88 carb . settings . get_settings () . set ( "/rtx/rendermode" , "PathTracing" ) 89 # (int): Total number of samples for each rendered pixel, per frame. 90 carb . settings . get_settings () . set ( "/rtx/pathtracing/spp" , pt_spp ) 91 # (int): Maximum number of samples to accumulate per pixel. When this count is reached the rendering stops until a scene or setting change is detected, restarting the rendering process. Set to 0 to remove this limit. 92 carb . settings . get_settings () . set ( "/rtx/pathtracing/totalSpp" , pt_spp ) 93 carb . settings . get_settings () . set ( "/rtx/pathtracing/optixDenoiser/enabled" , 0 ) 94 # Number of sub samples to render if in PathTracing render mode and motion blur is enabled. 95 carb . settings . get_settings () . set ( "/omni/replicator/pathTracedMotionBlurSubSamples" , pt_subsamples ) 96 else : 97 print ( f "[MotionBlur] Setting RayTracedLighting render mode motion blur settings" ) 98 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 99 # 0: Disabled, 1: TAA, 2: FXAA, 3: DLSS, 4:RTXAA 100 carb . settings . get_settings () . set ( "/rtx/post/aa/op" , 2 ) 101 # (float): The fraction of the largest screen dimension to use as the maximum motion blur diameter. 102 carb . settings . get_settings () . set ( "/rtx/post/motionblur/maxBlurDiameterFraction" , 0.02 ) 103 # (float): Exposure time fraction in frames (1.0 = one frame duration) to sample. 104 carb . settings . get_settings () . set ( "/rtx/post/motionblur/exposureFraction" , 1.0 ) 105 # (int): Number of samples to use in the filter. A higher number improves quality at the cost of performance. 106 carb . settings . get_settings () . set ( "/rtx/post/motionblur/numSamples" , 8 ) 107 108 # Setup camera and writer 109 camera = rep . create . camera ( position = ( 0 , 1.5 , 0 ), look_at = ( 0 , 0 , 0 ), name = "MotionBlurCam" ) 110 render_product = rep . create . render_product ( camera , ( 1280 , 720 )) 111 basic_writer = rep . WriterRegistry . get ( "BasicWriter" ) 112 delta_time_str = "None" if custom_delta_time is None else f " { custom_delta_time : .4f } " 113 render_mode_str = f "pt_subsamples_ { pt_subsamples } _spp_ { pt_spp } " if use_path_tracing else "rt" 114 output_directory = os . path . join ( os . getcwd (), f "_out_motion_blur_dt_ { delta_time_str } _ { render_mode_str } " ) 115 print ( f "[MotionBlur] Output directory: { output_directory } " ) 116 basic_writer . initialize ( output_dir = output_directory , rgb = True ) 117 basic_writer . attach ( render_product ) 118 119 # Run a few updates to make sure all materials are fully loaded for capture 120 for _ in range ( 50 ): 121 await omni . kit . app . get_app () . next_update_async () 122 123 # Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time 124 physx_scene = None 125 for prim in stage . Traverse (): 126 if prim . IsA ( UsdPhysics . Scene ): 127 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 128 break 129 if physx_scene is None : 130 print ( f "[MotionBlur] Creating a new PhysicsScene" ) 131 physics_scene = UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 132 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 133 134 # Check the target physics depending on the custom delta time and the render mode 135 target_physics_fps = stage . GetTimeCodesPerSecond () if custom_delta_time is None else 1 / custom_delta_time 136 if use_path_tracing : 137 target_physics_fps *= pt_subsamples 138 139 # Check if the physics FPS needs to be increased to match the custom delta time 140 orig_physics_fps = physx_scene . GetTimeStepsPerSecondAttr () . Get () 141 if target_physics_fps > orig_physics_fps : 142 print ( f "[MotionBlur] Changing physics FPS from { orig_physics_fps } to { target_physics_fps } " ) 143 physx_scene . GetTimeStepsPerSecondAttr () . Set ( target_physics_fps ) 144 145 # Start the timeline for physics updates in the step function 146 timeline = omni . timeline . get_timeline_interface () 147 timeline . play () 148 149 # Capture frames 150 for i in range ( num_frames ): 151 print ( f "[MotionBlur] \t Capturing frame { i } " ) 152 await rep . orchestrator . step_async ( delta_time = custom_delta_time ) 153 154 # Restore the original physics FPS 155 if target_physics_fps > orig_physics_fps : 156 print ( f "[MotionBlur] Restoring physics FPS from { target_physics_fps } to { orig_physics_fps } " ) 157 physx_scene . GetTimeStepsPerSecondAttr () . Set ( orig_physics_fps ) 158 159 # Switch back to the raytracing render mode 160 if use_path_tracing : 161 print ( f "[MotionBlur] Restoring render mode to RayTracedLighting" ) 162 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 163 164 # Wait until all the data is saved to disk 165 await rep . orchestrator . wait_until_complete_async () 166 167 168 async def run_motion_blur_examples_async (): 169 motion_blur_step_duration = [ None , 1 / 30 , 1 / 60 , 1 / 240 ] 170 for custom_delta_time in motion_blur_step_duration : 171 # RayTracing examples 172 await run_motion_blur_example_async ( custom_delta_time = custom_delta_time , use_path_tracing = False ) 173 # PathTracing examples 174 spps = [ 32 , 128 ] 175 motion_blur_sub_samples = [ 4 , 16 ] 176 for motion_blur_sub_sample in motion_blur_sub_samples : 177 for spp in spps : 178 await run_motion_blur_example_async ( 179 custom_delta_time = custom_delta_time , 180 use_path_tracing = True , 181 pt_subsamples = motion_blur_sub_sample , 182 pt_spp = spp , 183 ) 184 185 186 asyncio . ensure_future ( run_motion_blur_examples_async ())
+1 import asyncio 2 import os 3 4 import carb.settings 5 import omni.kit.app 6 import omni.replicator.core as rep 7 import omni.timeline 8 import omni.usd 9 from isaacsim.storage.native import get_assets_root_path 10 from pxr import PhysxSchema , Sdf , UsdGeom , UsdPhysics 11 12 # Paths to the animated and physics-ready assets 13 PHYSICS_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned_Physics/003_cracker_box.usd" 14 ANIM_ASSET_URL = "/Isaac/Props/YCB/Axis_Aligned/003_cracker_box.usd" 15 16 # -z velocities and start locations of the animated (left side) and physics (right side) assets (stage units/s) 17 ASSET_VELOCITIES = [ 0 , 5 , 10 ] 18 ASSET_X_MIRRORED_LOCATIONS = [( 0.5 , 0 , 0.3 ), ( 0.3 , 0 , 0.3 ), ( 0.1 , 0 , 0.3 )] 19 20 # Used to calculate how many frames to animate the assets to maintain the same velocity as the physics assets 21 ANIMATION_DURATION = 10 22 23 # Create a new stage with animated and physics-enabled assets with synchronized motion 24 def setup_stage (): 25 # Create new stage 26 omni . usd . get_context () . new_stage () 27 stage = omni . usd . get_context () . get_stage () 28 timeline = omni . timeline . get_timeline_interface () 29 timeline . set_end_time ( ANIMATION_DURATION ) 30 31 # Create lights 32 dome_light = stage . DefinePrim ( "/World/DomeLight" , "DomeLight" ) 33 dome_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 100.0 ) 34 distant_light = stage . DefinePrim ( "/World/DistantLight" , "DistantLight" ) 35 if not distant_light . GetAttribute ( "xformOp:rotateXYZ" ): 36 UsdGeom . Xformable ( distant_light ) . AddRotateXYZOp () 37 distant_light . GetAttribute ( "xformOp:rotateXYZ" ) . Set (( - 75 , 0 , 0 )) 38 distant_light . CreateAttribute ( "inputs:intensity" , Sdf . ValueTypeNames . Float ) . Set ( 2500 ) 39 40 # Setup the physics assets with gravity disabled and the requested velocity 41 assets_root_path = get_assets_root_path () 42 physics_asset_url = assets_root_path + PHYSICS_ASSET_URL 43 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 44 prim = stage . DefinePrim ( f "/World/physics_asset_ { int ( abs ( vel )) } " , "Xform" ) 45 prim . GetReferences () . AddReference ( physics_asset_url ) 46 if not prim . GetAttribute ( "xformOp:translate" ): 47 UsdGeom . Xformable ( prim ) . AddTranslateOp () 48 prim . GetAttribute ( "xformOp:translate" ) . Set ( loc ) 49 prim . GetAttribute ( "physxRigidBody:disableGravity" ) . Set ( True ) 50 prim . GetAttribute ( "physxRigidBody:angularDamping" ) . Set ( 0.0 ) 51 prim . GetAttribute ( "physxRigidBody:linearDamping" ) . Set ( 0.0 ) 52 prim . GetAttribute ( "physics:velocity" ) . Set (( 0 , 0 , - vel )) 53 54 # Setup animated assets maintaining the same velocity as the physics assets 55 anim_asset_url = assets_root_path + ANIM_ASSET_URL 56 for loc , vel in zip ( ASSET_X_MIRRORED_LOCATIONS , ASSET_VELOCITIES ): 57 start_loc = ( - loc [ 0 ], loc [ 1 ], loc [ 2 ]) 58 prim = stage . DefinePrim ( f "/World/anim_asset_ { int ( abs ( vel )) } " , "Xform" ) 59 prim . GetReferences () . AddReference ( anim_asset_url ) 60 if not prim . GetAttribute ( "xformOp:translate" ): 61 UsdGeom . Xformable ( prim ) . AddTranslateOp () 62 anim_distance = vel * ANIMATION_DURATION 63 end_loc = ( start_loc [ 0 ], start_loc [ 1 ], start_loc [ 2 ] - anim_distance ) 64 end_keyframe = timeline . get_time_codes_per_seconds () * ANIMATION_DURATION 65 # Timesampled keyframe (animated) translation 66 prim . GetAttribute ( "xformOp:translate" ) . Set ( start_loc , time = 0 ) 67 prim . GetAttribute ( "xformOp:translate" ) . Set ( end_loc , time = end_keyframe ) 68 69 70 # Capture motion blur frames with the given delta time step and render mode 71 async def run_motion_blur_example_async ( 72 num_frames = 3 , custom_delta_time = None , use_path_tracing = True , pt_subsamples = 8 , pt_spp = 64 73 ): 74 # Create a new stage with the assets 75 setup_stage () 76 stage = omni . usd . get_context () . get_stage () 77 78 # Set replicator settings (capture only on request and enable motion blur) 79 carb . settings . get_settings () . set ( "/omni/replicator/captureOnPlay" , False ) 80 carb . settings . get_settings () . set ( "/omni/replicator/captureMotionBlur" , True ) 81 82 # Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto) 83 carb . settings . get_settings () . set ( "rtx/post/dlss/execMode" , 2 ) 84 85 # Set motion blur settings based on the render mode 86 if use_path_tracing : 87 print ( f "[MotionBlur] Setting PathTracing render mode motion blur settings" ) 88 carb . settings . get_settings () . set ( "/rtx/rendermode" , "PathTracing" ) 89 # (int): Total number of samples for each rendered pixel, per frame. 90 carb . settings . get_settings () . set ( "/rtx/pathtracing/spp" , pt_spp ) 91 # (int): Maximum number of samples to accumulate per pixel. When this count is reached the rendering stops until a scene or setting change is detected, restarting the rendering process. Set to 0 to remove this limit. 92 carb . settings . get_settings () . set ( "/rtx/pathtracing/totalSpp" , pt_spp ) 93 carb . settings . get_settings () . set ( "/rtx/pathtracing/optixDenoiser/enabled" , 0 ) 94 # Number of sub samples to render if in PathTracing render mode and motion blur is enabled. 95 carb . settings . get_settings () . set ( "/omni/replicator/pathTracedMotionBlurSubSamples" , pt_subsamples ) 96 else : 97 print ( f "[MotionBlur] Setting RayTracedLighting render mode motion blur settings" ) 98 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 99 # 0: Disabled, 1: TAA, 2: FXAA, 3: DLSS, 4:RTXAA 100 carb . settings . get_settings () . set ( "/rtx/post/aa/op" , 2 ) 101 # (float): The fraction of the largest screen dimension to use as the maximum motion blur diameter. 102 carb . settings . get_settings () . set ( "/rtx/post/motionblur/maxBlurDiameterFraction" , 0.02 ) 103 # (float): Exposure time fraction in frames (1.0 = one frame duration) to sample. 104 carb . settings . get_settings () . set ( "/rtx/post/motionblur/exposureFraction" , 1.0 ) 105 # (int): Number of samples to use in the filter. A higher number improves quality at the cost of performance. 106 carb . settings . get_settings () . set ( "/rtx/post/motionblur/numSamples" , 8 ) 107 108 # Setup camera and writer 109 camera = rep . create . camera ( position = ( 0 , 1.5 , 0 ), look_at = ( 0 , 0 , 0 ), name = "MotionBlurCam" ) 110 render_product = rep . create . render_product ( camera , ( 1280 , 720 )) 111 basic_writer = rep . WriterRegistry . get ( "BasicWriter" ) 112 delta_time_str = "None" if custom_delta_time is None else f " { custom_delta_time : .4f } " 113 render_mode_str = f "pt_subsamples_ { pt_subsamples } _spp_ { pt_spp } " if use_path_tracing else "rt" 114 output_directory = os . path . join ( os . getcwd (), f "_out_motion_blur_dt_ { delta_time_str } _ { render_mode_str } " ) 115 print ( f "[MotionBlur] Output directory: { output_directory } " ) 116 basic_writer . initialize ( output_dir = output_directory , rgb = True ) 117 basic_writer . attach ( render_product ) 118 119 # Run a few updates to make sure all materials are fully loaded for capture 120 for _ in range ( 50 ): 121 await omni . kit . app . get_app () . next_update_async () 122 123 # Use the physics scene to modify the physics FPS (if needed) to guarantee motion samples at any custom delta time 124 physx_scene = None 125 for prim in stage . Traverse (): 126 if prim . IsA ( UsdPhysics . Scene ): 127 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 128 break 129 if physx_scene is None : 130 print ( f "[MotionBlur] Creating a new PhysicsScene" ) 131 physics_scene = UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 132 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 133 134 # Check the target physics depending on the custom delta time and the render mode 135 target_physics_fps = stage . GetTimeCodesPerSecond () if custom_delta_time is None else 1 / custom_delta_time 136 if use_path_tracing : 137 target_physics_fps *= pt_subsamples 138 139 # Check if the physics FPS needs to be increased to match the custom delta time 140 orig_physics_fps = physx_scene . GetTimeStepsPerSecondAttr () . Get () 141 if target_physics_fps > orig_physics_fps : 142 print ( f "[MotionBlur] Changing physics FPS from { orig_physics_fps } to { target_physics_fps } " ) 143 physx_scene . GetTimeStepsPerSecondAttr () . Set ( target_physics_fps ) 144 145 # Start the timeline for physics updates in the step function 146 timeline = omni . timeline . get_timeline_interface () 147 timeline . play () 148 149 # Capture frames 150 for i in range ( num_frames ): 151 print ( f "[MotionBlur] \t Capturing frame { i } " ) 152 await rep . orchestrator . step_async ( delta_time = custom_delta_time ) 153 154 # Restore the original physics FPS 155 if target_physics_fps > orig_physics_fps : 156 print ( f "[MotionBlur] Restoring physics FPS from { target_physics_fps } to { orig_physics_fps } " ) 157 physx_scene . GetTimeStepsPerSecondAttr () . Set ( orig_physics_fps ) 158 159 # Switch back to the raytracing render mode 160 if use_path_tracing : 161 print ( f "[MotionBlur] Restoring render mode to RayTracedLighting" ) 162 carb . settings . get_settings () . set ( "/rtx/rendermode" , "RayTracedLighting" ) 163 164 # Wait until all the data is saved to disk 165 await rep . orchestrator . wait_until_complete_async () 166 167 168 async def run_motion_blur_examples_async (): 169 motion_blur_step_duration = [ None , 1 / 30 , 1 / 60 , 1 / 240 ] 170 for custom_delta_time in motion_blur_step_duration : 171 # RayTracing examples 172 await run_motion_blur_example_async ( custom_delta_time = custom_delta_time , use_path_tracing = False ) 173 # PathTracing examples 174 spps = [ 32 , 128 ] 175 motion_blur_sub_samples = [ 4 , 16 ] 176 for motion_blur_sub_sample in motion_blur_sub_samples : 177 for spp in spps : 178 await run_motion_blur_example_async ( 179 custom_delta_time = custom_delta_time , 180 use_path_tracing = True , 181 pt_subsamples = motion_blur_sub_sample , 182 pt_spp = spp , 183 ) 184 185 186 asyncio . ensure_future ( run_motion_blur_examples_async ())
+- [8] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim] (type=reference, rel=0.5738528966903687)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html#ext_isaacsim_asset_importer_urdf.html#robot-properties
+  Content:
+5
+# Set the velocity drive target in degrees/second
+
+6
+left_wheel_drive
+.
+GetTargetVelocityAttr
+()
+.
+Set
+(
+150
+)
+
+7
+right_wheel_drive
+.
+GetTargetVelocityAttr
+()
+.
+Set
+(
+150
+)
+
+8
+
+9
+# Set the drive damping, which controls the strength of the velocity drive
+
+10
+left_wheel_drive
+.
+GetDampingAttr
+()
+.
+Set
+(
+15000
+)
+
+11
+right_wheel_drive
+.
+GetDampingAttr
+()
+.
+Set
+(
+15000
+)
+
+12
+
+13
+# Set the drive stiffness, which controls the strength of the position drive
+
+14
+# In this case because we want to do velocity control this should be set to zero
+
+15
+left_wheel_drive
+.
+GetStiffnessAttr
+()
+.
+Set
+(
+0
+)
+
+16
+right_wheel_drive
+.
+GetStiffnessAttr
+()
+.
+Set
+(
+0
+)
+
+```
+- [9] [merged] Ext Isaacsim Asset Importer Mjcf [rag_isaacsim] (type=reference, rel=0.5738528966903687)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_mjcf.html#ext_isaacsim_asset_importer_mjcf.html#robot-properties
+  Content:
+5
+# Set the velocity drive target in degrees/second
+
+6
+left_wheel_drive
+.
+GetTargetVelocityAttr
+()
+.
+Set
+(
+150
+)
+
+7
+right_wheel_drive
+.
+GetTargetVelocityAttr
+()
+.
+Set
+(
+150
+)
+
+8
+
+9
+# Set the drive damping, which controls the strength of the velocity drive
+
+10
+left_wheel_drive
+.
+GetDampingAttr
+()
+.
+Set
+(
+15000
+)
+
+11
+right_wheel_drive
+.
+GetDampingAttr
+()
+.
+Set
+(
+15000
+)
+
+12
+
+13
+# Set the drive stiffness, which controls the strength of the position drive
+
+14
+# In this case because we want to do velocity control this should be set to zero
+
+15
+left_wheel_drive
+.
+GetStiffnessAttr
+()
+.
+Set
+(
+0
+)
+
+16
+right_wheel_drive
+.
+GetStiffnessAttr
+()
+.
+Set
+(
+0
+)
+
+```
+- [10] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim] (type=tutorial, rel=0.5667131543159485)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html#tutorial_replicator_isaac_snippets.html#subscribers-and-events-at-custom-fps
+  Content:
+Script Editor Subscribers and Events at Custom FPS 1 import asyncio 2 import time 3 4 import carb.eventdispatcher 5 import carb.settings 6 import omni.kit.app 7 import omni.physx 8 import omni.timeline 9 import omni.usd 10 from pxr import PhysxSchema , UsdPhysics 11 12 # TIMELINE / STAGE 13 USE_CUSTOM_TIMELINE_SETTINGS = True 14 USE_FIXED_TIME_STEPPING = True 15 PLAY_EVERY_FRAME = True 16 PLAY_DELAY_COMPENSATION = 0.0 17 SUBSAMPLE_RATE = 1 18 STAGE_FPS = 30.0 19 20 # PHYSX 21 USE_CUSTOM_PHYSX_FPS = False 22 PHYSX_FPS = 60.0 23 MIN_SIM_FPS = 30 24 25 # Simulations can also be enabled/disabled at runtime 26 DISABLE_SIMULATIONS = False 27 28 # APP / RENDER 29 LIMIT_APP_FPS = False 30 APP_FPS = 120 31 32 # Number of app updates to run while collecting events 33 NUM_APP_UPDATES = 100 34 35 # Print the captured events 36 VERBOSE = False 37 38 async def run_subscribers_and_events_async (): 39 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 40 nonlocal timeline_events 41 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 42 timeline_events . append ( event . payload ) 43 if VERBOSE : 44 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 45 46 def on_physics_step ( dt : float ): 47 nonlocal physx_events 48 physx_events . append ( dt ) 49 if VERBOSE : 50 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 51 52 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 53 nonlocal stage_render_events 54 stage_render_events . append ( event . event_name ) 55 if VERBOSE : 56 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 57 58 def on_app_update ( event : carb . eventdispatcher . Event ): 59 nonlocal app_update_events 60 app_update_events . append ( event . event_name ) 61 if VERBOSE : 62 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 63 64 stage = omni . usd . get_context () . get_stage () 65 timeline = omni . timeline . get_timeline_interface () 66 67 if USE_CUSTOM_TIMELINE_SETTINGS : 68 # Ideal to make simulation and animation synchronized. 69 # Default: True in editor, False in standalone. 70 # NOTE: 71 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 72 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 73 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 74 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 75 76 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 77 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 78 # Default: 0.0 79 # NOTE: 80 # - only effective if `useFixedTimeStepping` is set to True 81 # - setting a large value results in long fast playback after a huge lag spike 82 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 83 84 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 85 # Default: False 86 # NOTE: 87 # - only effective if `useFixedTimeStepping` is set to True 88 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 89 # - useful for recording 90 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 91 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 92 93 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 94 # Default: 1 95 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 96 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 97 98 # Time codes per second for the stage 99 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 100 timeline . set_time_codes_per_second ( STAGE_FPS ) 101 102 # Create a PhysX scene to set the physics time step 103 if USE_CUSTOM_PHYSX_FPS : 104 physx_scene = None 105 for prim in stage . Traverse (): 106 if prim . IsA ( UsdPhysics . Scene ): 107 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 108 break 109 if physx_scene is None : 110 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 111 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 112 113 # Time step for the physics simulation 114 # Default: 60.0 115 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 116 117 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 118 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 119 # Default: 30.0 120 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 121 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 122 123 # Throttle Render/UI/Main thread update rate 124 if LIMIT_APP_FPS : 125 # Enable rate limiting of the main run loop (UI, rendering, etc.) 126 # Default: False 127 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 128 129 # FPS limit of the main run loop (UI, rendering, etc.) 130 # Default: 120 131 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 132 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 133 134 # Simulations can be selectively disabled (or toggled at specific times) 135 if DISABLE_SIMULATIONS : 136 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 137 138 print ( "Configuration:" ) 139 print ( f " Timeline:" ) 140 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 141 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 142 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 143 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 144 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 145 print ( f " Physics:" ) 146 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 147 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 148 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 149 print ( f " Rendering:" ) 150 print ( 151 f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" 152 ) 153 154 # Start the timeline 155 print ( f "Starting the timeline..." ) 156 timeline . set_current_time ( 0 ) 157 timeline . set_end_time ( 10000 ) 158 timeline . set_looping ( False ) 159 timeline . play () 160 timeline . commit () 161 wall_start_time = time . time () 162 163 # Subscribe to events 164 print ( f "Subscribing to events..." ) 165 timeline_events = [] 166 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 167 physx_events = [] 168 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 169 stage_render_events = [] 170 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 171 event_name = omni . usd . get_context () . stage_rendering_event_name ( 172 omni . usd . StageRenderingEventType . NEW_FRAME , True 173 ), 174 on_event = on_stage_render_event , 175 observer_name = "subscribers_and_events.on_stage_render_event" , 176 ) 177 app_update_events = [] 178 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 179 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 180 on_event = on_app_update , 181 observer_name = "subscribers_and_events.on_app_update" , 182 ) 183 184 # Run app updates and cache events 185 print ( f "Starting running the application for { NUM_APP_UPDATES } updates..." ) 186 for i in range ( NUM_APP_UPDATES ): 187 if VERBOSE : 188 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 189 await omni . kit . app . get_app () . next_update_async () 190 elapsed_wall_time = time . time () - wall_start_time 191 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 192 193 # Stop timeline and unsubscribe from all events 194 print ( f "Stopping timeline and unsubscribing from all events..." ) 195 timeline . stop () 196 if app_sub : 197 app_sub . reset () 198 app_sub = None 199 if stage_render_sub : 200 stage_render_sub . reset () 201 stage_render_sub = None 202 if physx_sub : 203 physx_sub . unsubscribe () 204 physx_sub = None 205 if timeline_sub : 206 timeline_sub . unsubscribe () 207 timeline_sub = None 208 209 # Print summary statistics 210 print ( " \n Stats:" ) 211 print ( f "- App updates: { NUM_APP_UPDATES } " ) 212 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 213 print ( f "- Timeline events: { len ( timeline_events ) } " ) 214 print ( f "- Physics events: { len ( physx_events ) } " ) 215 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 216 print ( f "- App update events: { len ( app_update_events ) } " ) 217 218 # Calculate and display real-time performance factor 219 if len ( physx_events ) > 0 : 220 sim_time = sum ( physx_events ) 221 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 222 print ( f "- Simulation time: { sim_time : .4f } s" ) 223 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 224 225 asyncio . ensure_future ( run_subscribers_and_events_async ()) Standalone Application Subscribers and Events at Custom FPS 1 from isaacsim import SimulationApp 2 3 simulation_app = SimulationApp ({ "headless" : False }) 4 5 import time 6 7 import carb.eventdispatcher 8 import carb.settings 9 import omni.kit.app 10 import omni.physx 11 import omni.timeline 12 import omni.usd 13 from pxr import PhysxSchema , UsdPhysics 14 15 # TIMELINE / STAGE 16 USE_CUSTOM_TIMELINE_SETTINGS = True 17 USE_FIXED_TIME_STEPPING = True 18 PLAY_EVERY_FRAME = True 19 PLAY_DELAY_COMPENSATION = 0.0 20 SUBSAMPLE_RATE = 1 21 STAGE_FPS = 30.0 22 23 # PHYSX 24 USE_CUSTOM_PHYSX_FPS = False 25 PHYSX_FPS = 60.0 26 MIN_SIM_FPS = 30 27 28 # Simulations can also be enabled/disabled at runtime 29 DISABLE_SIMULATIONS = False 30 31 # APP / RENDER 32 LIMIT_APP_FPS = False 33 APP_FPS = 120 34 35 # Number of app updates to run while collecting events 36 NUM_APP_UPDATES = 100 37 38 # Print the captured events 39 VERBOSE = False 40 41 42 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 43 global timeline_events 44 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 45 timeline_events . append ( event . payload ) 46 if VERBOSE : 47 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 48 49 50 def on_physics_step ( dt : float ): 51 global physx_events 52 physx_events . append ( dt ) 53 if VERBOSE : 54 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 55 56 57 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 58 global stage_render_events 59 stage_render_events . append ( event . event_name ) 60 if VERBOSE : 61 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 62 63 64 def on_app_update ( event : carb . eventdispatcher . Event ): 65 global app_update_events 66 app_update_events . append ( event . event_name ) 67 if VERBOSE : 68 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 69 70 71 stage = omni . usd . get_context () . get_stage () 72 timeline = omni . timeline . get_timeline_interface () 73 74 75 if USE_CUSTOM_TIMELINE_SETTINGS : 76 # Ideal to make simulation and animation synchronized. 77 # Default: True in editor, False in standalone. 78 # NOTE: 79 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 80 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 81 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 82 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 83 84 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 85 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 86 # Default: 0.0 87 # NOTE: 88 # - only effective if `useFixedTimeStepping` is set to True 89 # - setting a large value results in long fast playback after a huge lag spike 90 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 91 92 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 93 # Default: False 94 # NOTE: 95 # - only effective if `useFixedTimeStepping` is set to True 96 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 97 # - useful for recording 98 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 99 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 100 101 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 102 # Default: 1 103 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 104 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 105 106 # Time codes per second for the stage 107 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 108 timeline . set_time_codes_per_second ( STAGE_FPS ) 109 110 111 # Create a PhysX scene to set the physics time step 112 if USE_CUSTOM_PHYSX_FPS : 113 physx_scene = None 114 for prim in stage . Traverse (): 115 if prim . IsA ( UsdPhysics . Scene ): 116 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 117 break 118 if physx_scene is None : 119 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 120 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 121 122 # Time step for the physics simulation 123 # Default: 60.0 124 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 125 126 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 127 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 128 # Default: 30.0 129 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 130 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 131 132 133 # Throttle Render/UI/Main thread update rate 134 if LIMIT_APP_FPS : 135 # Enable rate limiting of the main run loop (UI, rendering, etc.) 136 # Default: False 137 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 138 139 # FPS limit of the main run loop (UI, rendering, etc.) 140 # Default: 120 141 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 142 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 143 144 145 # Simulations can be selectively disabled (or toggled at specific times) 146 if DISABLE_SIMULATIONS : 147 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 148 149 print ( "Configuration:" ) 150 print ( f " Timeline:" ) 151 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 152 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 153 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 154 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 155 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 156 print ( f " Physics:" ) 157 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 158 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 159 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 160 print ( f " Rendering:" ) 161 print ( f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" ) 162 163 164 # Start the timeline 165 print ( f "Starting the timeline..." ) 166 timeline . set_current_time ( 0 ) 167 timeline . set_end_time ( 10000 ) 168 timeline . set_looping ( False ) 169 timeline . play () 170 timeline . commit () 171 wall_start_time = time . time () 172 173 # Subscribe to events 174 print ( f "Subscribing to events..." ) 175 timeline_events = [] 176 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 177 physx_events = [] 178 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 179 stage_render_events = [] 180 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 181 event_name = omni . usd . get_context () . stage_rendering_event_name ( omni . usd . StageRenderingEventType . NEW_FRAME , True ), 182 on_event = on_stage_render_event , 183 observer_name = "subscribers_and_events.on_stage_render_event" , 184 ) 185 app_update_events = [] 186 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 187 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 188 on_event = on_app_update , 189 observer_name = "subscribers_and_events.on_app_update" , 190 ) 191 192 # Run app updates and cache events 193 print ( f "Starting running the application for { NUM_APP_UPDATES } updates." ) 194 for i in range ( NUM_APP_UPDATES ): 195 if VERBOSE : 196 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 197 simulation_app . update () 198 elapsed_wall_time = time . time () - wall_start_time 199 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 200 201 # Stop timeline and unsubscribe from all events 202 timeline . stop () 203 if app_sub : 204 app_sub . reset () 205 app_sub = None 206 if stage_render_sub : 207 stage_render_sub . reset () 208 stage_render_sub = None 209 if physx_sub : 210 physx_sub . unsubscribe () 211 physx_sub = None 212 if timeline_sub : 213 timeline_sub . unsubscribe () 214 timeline_sub = None 215 216 217 # Print summary statistics 218 print ( " \n Stats:" ) 219 print ( f "- App updates: { NUM_APP_UPDATES } " ) 220 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 221 print ( f "- Timeline events: { len ( timeline_events ) } " ) 222 print ( f "- Physics events: { len ( physx_events ) } " ) 223 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 224 print ( f "- App update events: { len ( app_update_events ) } " ) 225 226 # Calculate and display real-time performance factor 227 if len ( physx_events ) > 0 : 228 sim_time = sum ( physx_events ) 229 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 230 print ( f "- Simulation time: { sim_time : .4f } s" ) 231 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 232 233 simulation_app . close ()
+Subscribers and Events at Custom FPS 1 import asyncio 2 import time 3 4 import carb.eventdispatcher 5 import carb.settings 6 import omni.kit.app 7 import omni.physx 8 import omni.timeline 9 import omni.usd 10 from pxr import PhysxSchema , UsdPhysics 11 12 # TIMELINE / STAGE 13 USE_CUSTOM_TIMELINE_SETTINGS = True 14 USE_FIXED_TIME_STEPPING = True 15 PLAY_EVERY_FRAME = True 16 PLAY_DELAY_COMPENSATION = 0.0 17 SUBSAMPLE_RATE = 1 18 STAGE_FPS = 30.0 19 20 # PHYSX 21 USE_CUSTOM_PHYSX_FPS = False 22 PHYSX_FPS = 60.0 23 MIN_SIM_FPS = 30 24 25 # Simulations can also be enabled/disabled at runtime 26 DISABLE_SIMULATIONS = False 27 28 # APP / RENDER 29 LIMIT_APP_FPS = False 30 APP_FPS = 120 31 32 # Number of app updates to run while collecting events 33 NUM_APP_UPDATES = 100 34 35 # Print the captured events 36 VERBOSE = False 37 38 async def run_subscribers_and_events_async (): 39 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 40 nonlocal timeline_events 41 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 42 timeline_events . append ( event . payload ) 43 if VERBOSE : 44 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 45 46 def on_physics_step ( dt : float ): 47 nonlocal physx_events 48 physx_events . append ( dt ) 49 if VERBOSE : 50 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 51 52 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 53 nonlocal stage_render_events 54 stage_render_events . append ( event . event_name ) 55 if VERBOSE : 56 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 57 58 def on_app_update ( event : carb . eventdispatcher . Event ): 59 nonlocal app_update_events 60 app_update_events . append ( event . event_name ) 61 if VERBOSE : 62 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 63 64 stage = omni . usd . get_context () . get_stage () 65 timeline = omni . timeline . get_timeline_interface () 66 67 if USE_CUSTOM_TIMELINE_SETTINGS : 68 # Ideal to make simulation and animation synchronized. 69 # Default: True in editor, False in standalone. 70 # NOTE: 71 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 72 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 73 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 74 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 75 76 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 77 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 78 # Default: 0.0 79 # NOTE: 80 # - only effective if `useFixedTimeStepping` is set to True 81 # - setting a large value results in long fast playback after a huge lag spike 82 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 83 84 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 85 # Default: False 86 # NOTE: 87 # - only effective if `useFixedTimeStepping` is set to True 88 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 89 # - useful for recording 90 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 91 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 92 93 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 94 # Default: 1 95 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 96 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 97 98 # Time codes per second for the stage 99 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 100 timeline . set_time_codes_per_second ( STAGE_FPS ) 101 102 # Create a PhysX scene to set the physics time step 103 if USE_CUSTOM_PHYSX_FPS : 104 physx_scene = None 105 for prim in stage . Traverse (): 106 if prim . IsA ( UsdPhysics . Scene ): 107 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 108 break 109 if physx_scene is None : 110 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 111 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 112 113 # Time step for the physics simulation 114 # Default: 60.0 115 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 116 117 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 118 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 119 # Default: 30.0 120 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 121 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 122 123 # Throttle Render/UI/Main thread update rate 124 if LIMIT_APP_FPS : 125 # Enable rate limiting of the main run loop (UI, rendering, etc.) 126 # Default: False 127 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 128 129 # FPS limit of the main run loop (UI, rendering, etc.) 130 # Default: 120 131 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 132 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 133 134 # Simulations can be selectively disabled (or toggled at specific times) 135 if DISABLE_SIMULATIONS : 136 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 137 138 print ( "Configuration:" ) 139 print ( f " Timeline:" ) 140 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 141 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 142 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 143 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 144 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 145 print ( f " Physics:" ) 146 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 147 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 148 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 149 print ( f " Rendering:" ) 150 print ( 151 f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" 152 ) 153 154 # Start the timeline 155 print ( f "Starting the timeline..." ) 156 timeline . set_current_time ( 0 ) 157 timeline . set_end_time ( 10000 ) 158 timeline . set_looping ( False ) 159 timeline . play () 160 timeline . commit () 161 wall_start_time = time . time () 162 163 # Subscribe to events 164 print ( f "Subscribing to events..." ) 165 timeline_events = [] 166 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 167 physx_events = [] 168 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 169 stage_render_events = [] 170 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 171 event_name = omni . usd . get_context () . stage_rendering_event_name ( 172 omni . usd . StageRenderingEventType . NEW_FRAME , True 173 ), 174 on_event = on_stage_render_event , 175 observer_name = "subscribers_and_events.on_stage_render_event" , 176 ) 177 app_update_events = [] 178 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 179 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 180 on_event = on_app_update , 181 observer_name = "subscribers_and_events.on_app_update" , 182 ) 183 184 # Run app updates and cache events 185 print ( f "Starting running the application for { NUM_APP_UPDATES } updates..." ) 186 for i in range ( NUM_APP_UPDATES ): 187 if VERBOSE : 188 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 189 await omni . kit . app . get_app () . next_update_async () 190 elapsed_wall_time = time . time () - wall_start_time 191 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 192 193 # Stop timeline and unsubscribe from all events 194 print ( f "Stopping timeline and unsubscribing from all events..." ) 195 timeline . stop () 196 if app_sub : 197 app_sub . reset () 198 app_sub = None 199 if stage_render_sub : 200 stage_render_sub . reset () 201 stage_render_sub = None 202 if physx_sub : 203 physx_sub . unsubscribe () 204 physx_sub = None 205 if timeline_sub : 206 timeline_sub . unsubscribe () 207 timeline_sub = None 208 209 # Print summary statistics 210 print ( " \n Stats:" ) 211 print ( f "- App updates: { NUM_APP_UPDATES } " ) 212 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 213 print ( f "- Timeline events: { len ( timeline_events ) } " ) 214 print ( f "- Physics events: { len ( physx_events ) } " ) 215 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 216 print ( f "- App update events: { len ( app_update_events ) } " ) 217 218 # Calculate and display real-time performance factor 219 if len ( physx_events ) > 0 : 220 sim_time = sum ( physx_events ) 221 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 222 print ( f "- Simulation time: { sim_time : .4f } s" ) 223 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 224 225 asyncio . ensure_future ( run_subscribers_and_events_async ())
+1 import asyncio 2 import time 3 4 import carb.eventdispatcher 5 import carb.settings 6 import omni.kit.app 7 import omni.physx 8 import omni.timeline 9 import omni.usd 10 from pxr import PhysxSchema , UsdPhysics 11 12 # TIMELINE / STAGE 13 USE_CUSTOM_TIMELINE_SETTINGS = True 14 USE_FIXED_TIME_STEPPING = True 15 PLAY_EVERY_FRAME = True 16 PLAY_DELAY_COMPENSATION = 0.0 17 SUBSAMPLE_RATE = 1 18 STAGE_FPS = 30.0 19 20 # PHYSX 21 USE_CUSTOM_PHYSX_FPS = False 22 PHYSX_FPS = 60.0 23 MIN_SIM_FPS = 30 24 25 # Simulations can also be enabled/disabled at runtime 26 DISABLE_SIMULATIONS = False 27 28 # APP / RENDER 29 LIMIT_APP_FPS = False 30 APP_FPS = 120 31 32 # Number of app updates to run while collecting events 33 NUM_APP_UPDATES = 100 34 35 # Print the captured events 36 VERBOSE = False 37 38 async def run_subscribers_and_events_async (): 39 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 40 nonlocal timeline_events 41 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 42 timeline_events . append ( event . payload ) 43 if VERBOSE : 44 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 45 46 def on_physics_step ( dt : float ): 47 nonlocal physx_events 48 physx_events . append ( dt ) 49 if VERBOSE : 50 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 51 52 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 53 nonlocal stage_render_events 54 stage_render_events . append ( event . event_name ) 55 if VERBOSE : 56 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 57 58 def on_app_update ( event : carb . eventdispatcher . Event ): 59 nonlocal app_update_events 60 app_update_events . append ( event . event_name ) 61 if VERBOSE : 62 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 63 64 stage = omni . usd . get_context () . get_stage () 65 timeline = omni . timeline . get_timeline_interface () 66 67 if USE_CUSTOM_TIMELINE_SETTINGS : 68 # Ideal to make simulation and animation synchronized. 69 # Default: True in editor, False in standalone. 70 # NOTE: 71 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 72 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 73 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 74 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 75 76 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 77 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 78 # Default: 0.0 79 # NOTE: 80 # - only effective if `useFixedTimeStepping` is set to True 81 # - setting a large value results in long fast playback after a huge lag spike 82 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 83 84 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 85 # Default: False 86 # NOTE: 87 # - only effective if `useFixedTimeStepping` is set to True 88 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 89 # - useful for recording 90 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 91 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 92 93 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 94 # Default: 1 95 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 96 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 97 98 # Time codes per second for the stage 99 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 100 timeline . set_time_codes_per_second ( STAGE_FPS ) 101 102 # Create a PhysX scene to set the physics time step 103 if USE_CUSTOM_PHYSX_FPS : 104 physx_scene = None 105 for prim in stage . Traverse (): 106 if prim . IsA ( UsdPhysics . Scene ): 107 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 108 break 109 if physx_scene is None : 110 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 111 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 112 113 # Time step for the physics simulation 114 # Default: 60.0 115 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 116 117 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 118 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 119 # Default: 30.0 120 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 121 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 122 123 # Throttle Render/UI/Main thread update rate 124 if LIMIT_APP_FPS : 125 # Enable rate limiting of the main run loop (UI, rendering, etc.) 126 # Default: False 127 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 128 129 # FPS limit of the main run loop (UI, rendering, etc.) 130 # Default: 120 131 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 132 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 133 134 # Simulations can be selectively disabled (or toggled at specific times) 135 if DISABLE_SIMULATIONS : 136 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 137 138 print ( "Configuration:" ) 139 print ( f " Timeline:" ) 140 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 141 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 142 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 143 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 144 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 145 print ( f " Physics:" ) 146 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 147 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 148 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 149 print ( f " Rendering:" ) 150 print ( 151 f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" 152 ) 153 154 # Start the timeline 155 print ( f "Starting the timeline..." ) 156 timeline . set_current_time ( 0 ) 157 timeline . set_end_time ( 10000 ) 158 timeline . set_looping ( False ) 159 timeline . play () 160 timeline . commit () 161 wall_start_time = time . time () 162 163 # Subscribe to events 164 print ( f "Subscribing to events..." ) 165 timeline_events = [] 166 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 167 physx_events = [] 168 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 169 stage_render_events = [] 170 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 171 event_name = omni . usd . get_context () . stage_rendering_event_name ( 172 omni . usd . StageRenderingEventType . NEW_FRAME , True 173 ), 174 on_event = on_stage_render_event , 175 observer_name = "subscribers_and_events.on_stage_render_event" , 176 ) 177 app_update_events = [] 178 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 179 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 180 on_event = on_app_update , 181 observer_name = "subscribers_and_events.on_app_update" , 182 ) 183 184 # Run app updates and cache events 185 print ( f "Starting running the application for { NUM_APP_UPDATES } updates..." ) 186 for i in range ( NUM_APP_UPDATES ): 187 if VERBOSE : 188 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 189 await omni . kit . app . get_app () . next_update_async () 190 elapsed_wall_time = time . time () - wall_start_time 191 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 192 193 # Stop timeline and unsubscribe from all events 194 print ( f "Stopping timeline and unsubscribing from all events..." ) 195 timeline . stop () 196 if app_sub : 197 app_sub . reset () 198 app_sub = None 199 if stage_render_sub : 200 stage_render_sub . reset () 201 stage_render_sub = None 202 if physx_sub : 203 physx_sub . unsubscribe () 204 physx_sub = None 205 if timeline_sub : 206 timeline_sub . unsubscribe () 207 timeline_sub = None 208 209 # Print summary statistics 210 print ( " \n Stats:" ) 211 print ( f "- App updates: { NUM_APP_UPDATES } " ) 212 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 213 print ( f "- Timeline events: { len ( timeline_events ) } " ) 214 print ( f "- Physics events: { len ( physx_events ) } " ) 215 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 216 print ( f "- App update events: { len ( app_update_events ) } " ) 217 218 # Calculate and display real-time performance factor 219 if len ( physx_events ) > 0 : 220 sim_time = sum ( physx_events ) 221 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 222 print ( f "- Simulation time: { sim_time : .4f } s" ) 223 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 224 225 asyncio . ensure_future ( run_subscribers_and_events_async ())
+1 import asyncio 2 import time 3 4 import carb.eventdispatcher 5 import carb.settings 6 import omni.kit.app 7 import omni.physx 8 import omni.timeline 9 import omni.usd 10 from pxr import PhysxSchema , UsdPhysics 11 12 # TIMELINE / STAGE 13 USE_CUSTOM_TIMELINE_SETTINGS = True 14 USE_FIXED_TIME_STEPPING = True 15 PLAY_EVERY_FRAME = True 16 PLAY_DELAY_COMPENSATION = 0.0 17 SUBSAMPLE_RATE = 1 18 STAGE_FPS = 30.0 19 20 # PHYSX 21 USE_CUSTOM_PHYSX_FPS = False 22 PHYSX_FPS = 60.0 23 MIN_SIM_FPS = 30 24 25 # Simulations can also be enabled/disabled at runtime 26 DISABLE_SIMULATIONS = False 27 28 # APP / RENDER 29 LIMIT_APP_FPS = False 30 APP_FPS = 120 31 32 # Number of app updates to run while collecting events 33 NUM_APP_UPDATES = 100 34 35 # Print the captured events 36 VERBOSE = False 37 38 async def run_subscribers_and_events_async (): 39 def on_timeline_event ( event : omni . timeline . TimelineEventType ): 40 nonlocal timeline_events 41 if event . type == omni . timeline . TimelineEventType . CURRENT_TIME_TICKED . value : 42 timeline_events . append ( event . payload ) 43 if VERBOSE : 44 print ( f " [timeline][ { len ( timeline_events ) } ] { event . payload } " ) 45 46 def on_physics_step ( dt : float ): 47 nonlocal physx_events 48 physx_events . append ( dt ) 49 if VERBOSE : 50 print ( f " [physics][ { len ( physx_events ) } ] dt= { dt } " ) 51 52 def on_stage_render_event ( event : carb . eventdispatcher . Event ): 53 nonlocal stage_render_events 54 stage_render_events . append ( event . event_name ) 55 if VERBOSE : 56 print ( f " [stage render][ { len ( stage_render_events ) } ] { event . event_name } " ) 57 58 def on_app_update ( event : carb . eventdispatcher . Event ): 59 nonlocal app_update_events 60 app_update_events . append ( event . event_name ) 61 if VERBOSE : 62 print ( f " [app update][ { len ( app_update_events ) } ] { event . event_name } " ) 63 64 stage = omni . usd . get_context () . get_stage () 65 timeline = omni . timeline . get_timeline_interface () 66 67 if USE_CUSTOM_TIMELINE_SETTINGS : 68 # Ideal to make simulation and animation synchronized. 69 # Default: True in editor, False in standalone. 70 # NOTE: 71 # - It may limit the frame rate (see 'timeline.set_play_every_frame') such that the elapsed wall clock time matches the frame's delta time. 72 # - If the app runs slower than this, animation playback may slow down (see 'CompensatePlayDelayInSecs'). 73 # - For performance benchmarks, turn this off or set a very high target in `timeline.set_target_framerate` 74 carb . settings . get_settings () . set ( "/app/player/useFixedTimeStepping" , USE_FIXED_TIME_STEPPING ) 75 76 # This compensates for frames that require more computation time than the frame's fixed delta time, by temporarily speeding up playback. 77 # The parameter represents the length of these "faster" playback periods, which means that it must be larger than the fixed frame time to take effect. 78 # Default: 0.0 79 # NOTE: 80 # - only effective if `useFixedTimeStepping` is set to True 81 # - setting a large value results in long fast playback after a huge lag spike 82 carb . settings . get_settings () . set ( "/app/player/CompensatePlayDelayInSecs" , PLAY_DELAY_COMPENSATION ) 83 84 # If set to True, no frames are skipped and in every frame time advances by `1 / TimeCodesPerSecond`. 85 # Default: False 86 # NOTE: 87 # - only effective if `useFixedTimeStepping` is set to True 88 # - simulation is usually faster than real-time and processing is only limited by the frame rate of the runloop 89 # - useful for recording 90 # - same as `carb.settings.get_settings().set("/app/player/useFastMode", PLAY_EVERY_FRAME)` 91 timeline . set_play_every_frame ( PLAY_EVERY_FRAME ) 92 93 # Timeline sub-stepping, i.e. how many times updates are called (update events are dispatched) each frame. 94 # Default: 1 95 # NOTE: same as `carb.settings.get_settings().set("/app/player/timelineSubsampleRate", SUBSAMPLE_RATE)` 96 timeline . set_ticks_per_frame ( SUBSAMPLE_RATE ) 97 98 # Time codes per second for the stage 99 # NOTE: same as `stage.SetTimeCodesPerSecond(STAGE_FPS)` and `carb.settings.get_settings().set("/app/stage/timeCodesPerSecond", STAGE_FPS)` 100 timeline . set_time_codes_per_second ( STAGE_FPS ) 101 102 # Create a PhysX scene to set the physics time step 103 if USE_CUSTOM_PHYSX_FPS : 104 physx_scene = None 105 for prim in stage . Traverse (): 106 if prim . IsA ( UsdPhysics . Scene ): 107 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( prim ) 108 break 109 if physx_scene is None : 110 UsdPhysics . Scene . Define ( stage , "/PhysicsScene" ) 111 physx_scene = PhysxSchema . PhysxSceneAPI . Apply ( stage . GetPrimAtPath ( "/PhysicsScene" )) 112 113 # Time step for the physics simulation 114 # Default: 60.0 115 physx_scene . GetTimeStepsPerSecondAttr () . Set ( PHYSX_FPS ) 116 117 # Minimum simulation frequency to prevent clamping; if the frame rate drops below this, 118 # physics steps are discarded to avoid app slowdown if the overall frame rate is too low. 119 # Default: 30.0 120 # NOTE: Matching `minFrameRate` with `TimeStepsPerSecond` ensures a single physics step per update. 121 carb . settings . get_settings () . set ( "/persistent/simulation/minFrameRate" , MIN_SIM_FPS ) 122 123 # Throttle Render/UI/Main thread update rate 124 if LIMIT_APP_FPS : 125 # Enable rate limiting of the main run loop (UI, rendering, etc.) 126 # Default: False 127 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitEnabled" , LIMIT_APP_FPS ) 128 129 # FPS limit of the main run loop (UI, rendering, etc.) 130 # Default: 120 131 # NOTE: disabled if `/app/player/useFixedTimeStepping` is False 132 carb . settings . get_settings () . set ( "/app/runLoops/main/rateLimitFrequency" , int ( APP_FPS )) 133 134 # Simulations can be selectively disabled (or toggled at specific times) 135 if DISABLE_SIMULATIONS : 136 carb . settings . get_settings () . set ( "/app/player/playSimulations" , False ) 137 138 print ( "Configuration:" ) 139 print ( f " Timeline:" ) 140 print ( f " - Stage FPS: { STAGE_FPS } (/app/stage/timeCodesPerSecond)" ) 141 print ( f " - Fixed time stepping: { USE_FIXED_TIME_STEPPING } (/app/player/useFixedTimeStepping)" ) 142 print ( f " - Play every frame: { PLAY_EVERY_FRAME } (/app/player/useFastMode)" ) 143 print ( f " - Subsample rate: { SUBSAMPLE_RATE } (/app/player/timelineSubsampleRate)" ) 144 print ( f " - Play delay compensation: { PLAY_DELAY_COMPENSATION } s (/app/player/CompensatePlayDelayInSecs)" ) 145 print ( f " Physics:" ) 146 print ( f " - PhysX FPS: { PHYSX_FPS } (physxScene.timeStepsPerSecond)" ) 147 print ( f " - Min simulation FPS: { MIN_SIM_FPS } (/persistent/simulation/minFrameRate)" ) 148 print ( f " - Simulations enabled: { not DISABLE_SIMULATIONS } (/app/player/playSimulations)" ) 149 print ( f " Rendering:" ) 150 print ( 151 f " - App FPS limit: { APP_FPS if LIMIT_APP_FPS else 'unlimited' } (/app/runLoops/main/rateLimitFrequency)" 152 ) 153 154 # Start the timeline 155 print ( f "Starting the timeline..." ) 156 timeline . set_current_time ( 0 ) 157 timeline . set_end_time ( 10000 ) 158 timeline . set_looping ( False ) 159 timeline . play () 160 timeline . commit () 161 wall_start_time = time . time () 162 163 # Subscribe to events 164 print ( f "Subscribing to events..." ) 165 timeline_events = [] 166 timeline_sub = timeline . get_timeline_event_stream () . create_subscription_to_pop ( on_timeline_event ) 167 physx_events = [] 168 physx_sub = omni . physx . get_physx_interface () . subscribe_physics_step_events ( on_physics_step ) 169 stage_render_events = [] 170 stage_render_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 171 event_name = omni . usd . get_context () . stage_rendering_event_name ( 172 omni . usd . StageRenderingEventType . NEW_FRAME , True 173 ), 174 on_event = on_stage_render_event , 175 observer_name = "subscribers_and_events.on_stage_render_event" , 176 ) 177 app_update_events = [] 178 app_sub = carb . eventdispatcher . get_eventdispatcher () . observe_event ( 179 event_name = omni . kit . app . GLOBAL_EVENT_UPDATE , 180 on_event = on_app_update , 181 observer_name = "subscribers_and_events.on_app_update" , 182 ) 183 184 # Run app updates and cache events 185 print ( f "Starting running the application for { NUM_APP_UPDATES } updates..." ) 186 for i in range ( NUM_APP_UPDATES ): 187 if VERBOSE : 188 print ( f "[app update loop][ { i + 1 } / { NUM_APP_UPDATES } ]" ) 189 await omni . kit . app . get_app () . next_update_async () 190 elapsed_wall_time = time . time () - wall_start_time 191 print ( f "Finished running the application for { NUM_APP_UPDATES } updates..." ) 192 193 # Stop timeline and unsubscribe from all events 194 print ( f "Stopping timeline and unsubscribing from all events..." ) 195 timeline . stop () 196 if app_sub : 197 app_sub . reset () 198 app_sub = None 199 if stage_render_sub : 200 stage_render_sub . reset () 201 stage_render_sub = None 202 if physx_sub : 203 physx_sub . unsubscribe () 204 physx_sub = None 205 if timeline_sub : 206 timeline_sub . unsubscribe () 207 timeline_sub = None 208 209 # Print summary statistics 210 print ( " \n Stats:" ) 211 print ( f "- App updates: { NUM_APP_UPDATES } " ) 212 print ( f "- Wall time: { elapsed_wall_time : .4f } seconds" ) 213 print ( f "- Timeline events: { len ( timeline_events ) } " ) 214 print ( f "- Physics events: { len ( physx_events ) } " ) 215 print ( f "- Stage render events: { len ( stage_render_events ) } " ) 216 print ( f "- App update events: { len ( app_update_events ) } " ) 217 218 # Calculate and display real-time performance factor 219 if len ( physx_events ) > 0 : 220 sim_time = sum ( physx_events ) 221 realtime_factor = sim_time / elapsed_wall_time if elapsed_wall_time > 0 else 0 222 print ( f "- Simulation time: { sim_time : .4f } s" ) 223 print ( f "- Real-time factor: { realtime_factor : .2f } x" ) 224 225 asyncio . ensure_future ( run_subscribers_and_events_async ())

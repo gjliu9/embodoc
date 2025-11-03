@@ -1,0 +1,395 @@
+ID: q5
+Question: How to access robot.data.root_state_w to get base position and orientation?
+
+Answer:
+The provided documentation does not explicitly describe how to access `robot.data.root_state_w` to retrieve the base position and orientation. However, I can guide you on a general approach based on typical practices in such frameworks:
+
+### Accessing Robot Base Position and Orientation
+
+1. **Understanding the Data Structure:**
+   - The `root_state_w` attribute likely contains the position and orientation of the robot in the world frame. This kind of data is usually stored in a structured format, such as a tensor or array, where the first three elements represent position (x, y, z) and the next four elements represent orientation in quaternion format (x, y, z, w).
+
+2. **Retrieving Data:**
+   - If `robot.data.root_state_w` is structured as described, you can access it directly if you have a reference to the `robot` object in your script.
+   - You can typically access the position and orientation like this:
+
+     ```python
+     # Assuming 'robot' is your robot object
+     root_state = robot.data.root_state_w
+     
+     # Extract position and orientation
+     position = root_state[:3]  # [x, y, z]
+     orientation = root_state[3:7]  # [x, y, z, w]
+     ```
+
+3. **Considerations for Access:**
+   - Ensure that `root_state_w` is updated and reflects the current state of the robot at the time of access. You might need to call an update function or step the simulation to get the latest values.
+
+4. **Alternative Methods:**
+   - If `root_state_w` is not directly available or you need to access it through a simulation API, refer to functions like `Get Prim Local to World Transform` mentioned in the documentation, which can provide current position and orientation data.
+
+If the attribute `root_state_w` has been renamed or replaced in your version of the framework (as hinted by some name changes in the documentation), ensure you're using the correct attribute name. Always refer to the latest documentation for any updates or changes in the API.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Curriculum Utilities (reference) [rag_isaaclab3]
+  - Ognquinticpathplanner (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6970899701118469)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Changed the name of attribute default_root_state_w to default_root_state . The latter is
+more correct since the data is actually in the local environment frame and not the simulation world frame.
+- [2] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab3] (type=tutorial, rel=0.6949766278266907)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+# copy the default root state to the sim for the jetbot's orientation and velocity
+ scene["Jetbot"].write_root_pose_to_sim(root_jetbot_state[:, :7])
+ scene["Jetbot"].write_root_velocity_to_sim(root_jetbot_state[:, 7:])
+ scene["Dofbot"].write_root_pose_to_sim(root_dofbot_state[:, :7])
+ scene["Dofbot"].write_root_velocity_to_sim(root_dofbot_state[:, 7:])
+
+# copy the default joint states to the sim
+ joint_pos, joint_vel = (
+ scene["Jetbot"].data.default_joint_pos.clone(),
+ scene["Jetbot"].data.default_joint_vel.clone(),
+ )
+ scene["Jetbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ joint_pos, joint_vel = (
+ scene["Dofbot"].data.default_joint_pos.clone(),
+ scene["Dofbot"].data.default_joint_vel.clone(),
+ )
+ scene["Dofbot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ # clear internal buffers
+ scene.reset()
+ print("[INFO]: Resetting Jetbot and Dofbot state...")
+
+# drive around
+ if count % 100 < 75:
+ # Drive straight by setting equal wheel velocities
+ action = torch.Tensor([[10.0, 10.0]])
+ else:
+ # Turn by applying different velocities
+ action = torch.Tensor([[5.0, -5.0]])
+
+scene["Jetbot"].set_joint_velocity_target(action)
+
+# wave
+ wave_action = scene["Dofbot"].data.default_joint_pos
+ wave_action[:, 0:4] = 0.25 * np.sin(2 * np.pi * 0.5 * sim_time)
+ scene["Dofbot"].set_joint_position_target(wave_action)
+
+scene.write_data_to_sim()
+ sim.step()
+ sim_time += sim_dt
+ count += 1
+ scene.update(sim_dt)
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6867067813873291)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Automated identification of the root prim in the isaaclab.assets.RigidObject and isaaclab.assets.Articulation classes. Earlier, the root prim was hard-coded to
+the spawn prim path. Now, the class searches for the root prim under the spawn prim path.
+- [4] [merged] Curriculum Utilities [rag_isaaclab3] (type=reference, rel=0.6836409568786621)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Args:
+ root: The main object from which to resolve the attribute.
+ path: Dotted path string to the attribute variable. For e.g., "foo.bar[2].baz".
+
+Returns:
+ A tuple of two functions (getter, setter), where:
+ the getter retrieves the current value of the attribute, and
+ the setter writes a new value back to the attribute.
+ """
+ # Turn "a.b[2].c" into ["a", ("b", 2), "c"] and store in parts
+ path_parts: list[str | tuple[str, int]] = []
+ for part in path.split("."):
+ m = re.compile(r"^(\w+)\[(\d+)\]$").match(part)
+ if m:
+ path_parts.append((m.group(1), int(m.group(2))))
+ else:
+ path_parts.append(part)
+
+# Traverse the parts to find the container
+ container = root
+ for container_path in path_parts[:-1]:
+ if isinstance(container_path, tuple):
+ # we are accessing a list element
+ name, idx = container_path
+ # find underlying attribute
+ if isinstance(container_path, dict):
+ seq = container[name] # type: ignore[assignment]
+ else:
+ seq = getattr(container, name)
+ # save the container for the next iteration
+ container = seq[idx]
+ else:
+ # we are accessing a dictionary key or an attribute
+ if isinstance(container, dict):
+ container = container[container_path]
+ else:
+ container = getattr(container, container_path)
+
+# save the container and the last part of the path
+ self._container = container
+ self._last_path = path_parts[-1] # for "a.b[2].c", this is "c", while for "a.b[2]" it is 2
+
+# build the getter and setter
+ if isinstance(self._container, tuple):
+ get_value = lambda: self._container[self._last_path] # noqa: E731
+
+def set_value(val):
+ tuple_list = list(self._container)
+ tuple_list[self._last_path] = val
+ self._container = tuple(tuple_list)
+
+elif isinstance(self._container, (list, dict)):
+ get_value = lambda: self._container[self._last_path] # noqa: E731
+
+def set_value(val):
+ self._container[self._last_path] = val
+
+elif isinstance(self._container, object):
+ get_value = lambda: getattr(self._container, self._last_path) # noqa: E731
+ set_value = lambda val: setattr(self._container, self._last_path, val) # noqa: E731
+ else:
+ raise TypeError(
+ f"Unable to build accessors for address '{path}'. Unknown type found for access variable:"
+ f" '{type(self._container)}'. Expected a list, dict, or object with attributes."
+ )
+
+return get_value, set_value
+
+class modify_term_cfg(modify_env_param):
+ """Curriculum for modifying a manager term configuration at runtime.
+
+This class inherits from :class:`modify_env_param` and is specifically designed to modify
+ the configuration of a manager term in the environment. It mainly adds the convenience of
+ using a simplified address style that uses "s." as a prefix to refer to the manager's configuration.
+
+For instance, instead of writing "event_manager.cfg.object_physics_material.func.material_buckets",
+ you can write "events.object_physics_material.func.material_buckets" to refer to the same term configuration.
+ The same applies to other managers, such as "observations", "commands", "rewards", and "terminations".
+
+Internally, it replaces the first occurrence of "s." in the address with "_manager.cfg.",
+ thus transforming the simplified address into a full manager path.
+
+Usage:
+ .. code-block:: python
+
+def override_value(env, env_ids, data, value, num_steps):
+ if env.common_step_counter > num_steps:
+ return value
+ return mdp.modify_term_cfg.NO_CHANGE
+
+command_object_pose_xrange_adr = CurrTerm(
+ func=mdp.modify_term_cfg,
+ params={
+ "address": "commands.object_pose.ranges.pos_x", # note: `_manager.cfg` is omitted
+ "modify_fn": override_value,
+ "modify_params": {"value": (-.75, -.25), "num_steps": 12000}
+ }
+ )
+ """
+
+def __init__(self, cfg, env):
+ # initialize the parent
+ super().__init__(cfg, env)
+ # overwrite the simplified address with the full manager path
+ self._address = self._address.replace("s.", "_manager.cfg.", 1)
+```
+- [5] [merged] Ognquinticpathplanner [rag_isaacsim_api3] (type=reference, rel=0.7273358702659607)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnQuinticPathPlanner.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Goal Accel ( inputs:goalAccel )
+double
+Goal acceleration
+0.02
+Goal Velocity ( inputs:goalVelocity )
+double
+Goal velocity
+0.5
+Initial Accel ( inputs:initialAccel )
+double
+Initial acceleration
+0.02
+Initial Velocity ( inputs:initialVelocity )
+double
+Initial velocity
+0.5
+Max Accel ( inputs:maxAccel )
+double
+Max acceleration
+1.5
+Max Jerk ( inputs:maxJerk )
+double
+Max jerk
+0.3
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target Orientation ( inputs:targetOrientation )
+quatd[4]
+Target orientation (used if no targetPrim provided)
+[0.0, 0.0, 0.0, 0.0]
+Target Position ( inputs:targetPosition )
+vectord[3]
+Target position (used if no targetPrim provided)
+[0.0, 0.0, 0.0]
+Target Prim ( inputs:targetPrim )
+target
+USD prim reference to the goal position/orientation prim
+None
+- [6] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.7218372225761414)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+- [7] [merged] Ognstanleycontrolpid [rag_isaacsim_api3] (type=reference, rel=0.7062819600105286)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Current Orientation ( inputs:currentOrientation )
+quatd[4]
+Current rotation of the robot as a quaternion (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0, 0.0]
+Current Position ( inputs:currentPosition )
+vectord[3]
+Current position of the robot (recommended to use Get Prim Local to World Transform node)
+[0.0, 0.0, 0.0]
+Current Speed ( inputs:currentSpeed )
+vectord[3]
+Current linear velocity of the robot
+[0.0, 0.0, 0.0]
+Draw Path ( inputs:drawPath )
+bool
+Draw the provided path curve onto the stage
+False
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Gains ( inputs:gains )
+double[3]
+control, velocity and steering gains
+[0.5, 0.1, 0.0872665]
+Max Velocity ( inputs:maxVelocity )
+double
+Maximum linear velocity of the robot
+1.5
+Path Arrays ( inputs:pathArrays )
+double[]
+The path v, x, y, and yaw arrays
+[]
+Reached Goal ( inputs:reachedGoal )
+bool[]
+Position and orientation thresholds at target
+[False, False]
+Step ( inputs:step )
+double
+Step
+0.16666666667
+Target ( inputs:target )
+double[3]
+Target position and orientation
+[0, 0, 0]
+Target Changed ( inputs:targetChanged )
+bool
+Target position/orientation has changed
+False
+Thresholds ( inputs:thresholds )
+double[2]
+Position and orientation thresholds at target
+[0.1, 0.1]
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the centers of the front and rear wheels
+0.4132
+- [8] [merged] Namespace Isaacsim  Robot  Wheeled  Robots [rag_isaacsim_api3] (type=api, rel=0.6715667843818665)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__robot__wheeled__robots.html
+  Content:
+Structs #
+Interface for wheeled robot control functionality.
+- [9] [merged] Path Planner [rag_isaacsim3] (type=reference, rel=0.7067849636077881)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/path_planner.html
+  Content:
+Inputs: Robot State #
+There are two methods for specifying robot state in a PathPlanner:
+The base pose of the robot can be specified to a PathPlanner using PathPlanner.set_robot_base_pose() .  If this function is never called, the policy implementation can make a reasonable assumption about the position of the robot. Lula RRT assumes that the robot is at the origin of the stage until it is told otherwise.
+PathPlanner.compute_path(active_joint_positions, watched_joint_positions) expects robot joint positions and velocities to be passed in using the order specified by PathPlanner.get_active_joints() and PathPlanner.get_watched_joints() .
+- [10] [merged] Kinematics Solver [rag_isaacsim3] (type=reference, rel=0.6948965787887573)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html
+  Content:
+Robot Base Pose #
+As with a Motion Policy Algorithm , a the KinematicsSolver interface includes a function set_robot_base_pose() that allows the caller to specify the location of the robot base.  If this function has been called,
+the KinematicsSolver must apply appropriate transformations when computing forward and inverse kinematics.
+A KinematicsSolver operates in world coordinates.  The solution to the forward kinematics will be translated and rotated according to the robot base pose to return the position of the end effector relative to the world frame,
+and the input to the inverse kinematics will be provided in the world coordinates and transformed so that it is relative to the robot base frame.  If you prefers that the solver inputs are relative to the robot base frame,
+they can simply set the robot base pose to the origin.
+- [11] [merged] Tutorial Ros2 Tf [rag_isaacsim3] (type=tutorial, rel=0.6898521780967712)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_tf.html
+  Content:
+Publish Relative Transforms #
+By default, the transforms are in reference to the world frame. You can check that the /base_link transform of the Turtlebot is published relative to the /World . If you want to get the transforms relative to something else, such as a camera, make sure to indicate that in the parentPrim field. Add Camera_1 in the parentPrim field, Stop and Play the simulation between property changes, and you can observe that the /base_link transform is now relative to Camera_1 .
+- [12] [merged] Motion Policy [rag_isaacsim3] (type=reference, rel=0.6850465536117554)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/motion_policy.html
+  Content:
+Inputs: Robot State #
+There are two methods for specifying robot state in a MotionPolicy:
+The base pose of the robot can be specified to a MotionPolicy using MotionPolicy.set_robot_base_pose() .  If this function is never called, the policy implementation can make a reasonable assumption about the position of the robot. RMPflow assumes that the robot is at the origin of the stage until it is told otherwise.
+MotionPolicy.compute_joint_targets(active_joint_positions, active_joints_velocities, watched_joint_positions, watched_joint_velocities,...) expects robot joint positions and velocities to be passed in using the order specified by MotionPolicy.get_active_joints() and MotionPolicy.get_watched_joints() .

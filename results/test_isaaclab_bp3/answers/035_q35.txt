@@ -1,0 +1,56 @@
+ID: q35
+Question: How to configure sensor update frequency and resolutions?
+
+Answer:
+The provided documentation does not contain specific information on how to configure sensor update frequency and resolutions within the IsaacLab robotics learning framework. The documents referenced mainly relate to general sensor management and enabling certain sensor functionalities, but they do not detail the configuration of sensor update frequencies or resolutions.
+
+For configuring sensor update frequency and resolutions, you would typically look into the specific sensor API or configuration files that manage these parameters. In many robotics or simulation frameworks, such configurations are handled in the sensor setup or initialization phase, often within a configuration file or through specific API calls.
+
+If you have access to the full IsaacLab or IsaacSim documentation, I recommend looking for sections dedicated to sensor configuration or initialization. Alternatively, checking the API documentation for specific sensor classes may provide methods or properties for setting these parameters.
+
+If further assistance is needed, please consult the official documentation or support resources provided by the IsaacLab framework.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab2]
+  - isaaclab.sensors (api) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab2] (type=reference, rel=0.7815783619880676)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added Added environment config flag `rerender_on_reset` to allow updating sensor data after a reset.
+- [2] [merged] isaaclab.sensors [rag_isaaclab2] (type=api, rel=0.778353750705719)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+```
+# update sensors if needed
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6911465525627136)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx/docs/index.html
+  Content:
+```
+APP_SCRIPT.
+(
+sh
+|
+bat
+)
+ 
+--enable
+ 
+isaacsim.sensors.rtx
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6884596943855286)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.rtx.ui/docs/index.html
+  Content:
+```
+APP_SCRIPT.
+(
+sh
+|
+bat
+)
+ 
+--enable
+ 
+isaacsim.sensors.rtx.ui

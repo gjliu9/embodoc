@@ -1,0 +1,238 @@
+ID: q10
+Question: How to access robot.data.mass for getting link or total robot mass?
+
+Answer:
+The provided documentation does not contain specific information on accessing `robot.data.mass` to get the mass of individual links or the total mass of the robot. Therefore, I cannot provide a detailed method for achieving this based on the available documents.
+
+If you're working with a specific robotics framework or library, I recommend consulting its official documentation or API reference for detailed instructions on accessing the mass properties of a robot.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Using a task-space controller (tutorial) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Exploring the RL problem (reference) [rag_isaaclab3]
+  - Ognisaacarticulationcontroller (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6775193810462952)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.assets.RigidObject.set_external_force_and_torque() method to correctly
+deal with the body indices.
+Fixed a bug in the isaaclab.utils.math.wrap_to_pi() method to prevent self-assignment of
+the input tensor.
+- [2] [merged] Using a task-space controller [rag_isaaclab3] (type=tutorial, rel=0.6649525761604309)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6559276580810547)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Previously, physx returns the rigid bodies and articulations velocities in the com of bodies rather than the
+link frame, while poses are in link frames. We now explicitly provide body_link_state and body_com_state APIs replacing the previous body_state API. Previous APIs are now marked as
+deprecated. Please update any code using the previous pose and velocity APIs to use the new *_link_* or *_com_* APIs in isaaclab.assets.RigidBody , isaaclab.assets.RigidBodyCollection , and isaaclab.assets.Articulation .
+- [4] [merged] Exploring the RL problem [rag_isaaclab3] (type=reference, rel=0.6531280279159546)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [5] [merged] Ognisaacarticulationcontroller [rag_isaacsim_api3] (type=reference, rel=0.6705935001373291)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacArticulationController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Effort Command ( inputs:effortCommand )
+double[]
+effort commands Force Units:       linear (kg*m/s^2) i.e. a force     angular (kg*m^2/s^2) i.e. a torque Acceleration Units:     linear (m/s^2), i.e. a linear acceleration     angular (rad/s^2) i.e. an angular acceleration
+[]
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Joint Indices ( inputs:jointIndices )
+int[]
+commanded joint indices, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Joint Names ( inputs:jointNames )
+token[]
+commanded joint names, use either Joint Names or Joint Indices, if neither is given, default to all joints
+[]
+Position Command ( inputs:positionCommand )
+double[]
+position commands Units:     linear (m)     angular (rad)
+[]
+Robot Path ( inputs:robotPath )
+string
+path to the robot articulation root. If this is populated, targetPrim is ignored.
+Target Prim ( inputs:targetPrim )
+target
+The target robot prim with robot articulation root. Ensure robotPath is empty for this to be considered.
+None
+Velocity Command ( inputs:velocityCommand )
+double[]
+velocity commands Units:     linear (m/s)     angular (rad/s)
+[]
+- [6] [merged] Enum Robot  Schema 8H 1Abc99F0309F60Cbedc92F53Ee61Fb5699 [rag_isaacsim_api3] (type=api, rel=0.6702561974525452)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum_robot__schema_8h_1abc99f0309f60cbedc92f53ee61fb5699.html
+  Content:
+Classes #
+Fully qualified name: isaacsim::robot::schema::Classes
+isaacsim::robot::schema:: Classes
+Values:
+ROBOT_API
+LINK_API
+REFERENCE_POINT_API
+JOINT_API
+SURFACE_GRIPPER
+ATTACHMENT_POINT_API
+- [7] [merged] Enum Robot  Schema 8H 1A95B32Af2D8Eec3F0D4Aeaa0Fb1887550 [rag_isaacsim_api3] (type=api, rel=0.6622425317764282)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/enum_robot__schema_8h_1a95b32af2d8eec3f0d4aeaa0fb1887550.html
+  Content:
+Relations #
+Fully qualified name: isaacsim::robot::schema::Relations
+isaacsim::robot::schema:: Relations
+Values:
+ROBOT_LINKS
+ROBOT_JOINTS
+ATTACHMENT_POINTS
+GRIPPED_OBJECTS
+- [8] [merged] Structisaacsim 1 1Asset 1 1Importer 1 1Urdf 1 1 Urdf Robot [rag_isaacsim_api3] (type=api, rel=0.6586924195289612)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/structisaacsim_1_1asset_1_1importer_1_1urdf_1_1_urdf_robot.html
+  Content:
+UrdfRobot #
+Fully qualified name: isaacsim::asset::importer::urdf::UrdfRobot
+UrdfRobot
+Complete URDF robot model definition.
+Represents the entire robot model containing all links, joints, materials, and metadata. Serves as the root container for the robot description.
+Public Members
+name
+Name identifier for the robot.
+rootLink
+Name of the root link in the kinematic tree.
+urdfPath
+File path to the original URDF file.
+assetRoot
+Root directory for resolving relative asset paths.
+links
+Map of all links in the robot indexed by name.
+joints
+Map of all joints in the robot indexed by name.
+loopJoints
+Map of all loop joints in the robot indexed by name.
+materials
+Map of all materials in the robot indexed by name.
+- [9] [merged] Export Urdf [rag_isaacsim3] (type=reference, rel=0.6927168965339661)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/export_urdf.html
+  Content:
+Exporting A Robot #
+To convert a robot USD file to a URDF file and cover some advanced options:
+- [10] [merged] Robot Schema [rag_isaacsim3] (type=reference, rel=0.6908358335494995)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Link API #
+The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes:
+Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used.
+Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed.
+All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not.
+- [11] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim3] (type=reference, rel=0.6836925148963928)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html
+  Content:
+Example #
+```
+ 1<robot>
+ 2    <link name="root_link"/>
+ 3    <joint name="root_to_base" type="fixed">
+ 4        <parent link="root_link"/>
+ 5        <child link="link_1"/>
+ 6    </joint>
+ 7    <link name="link_1"/>
+ 8
+ 9    <sensor name="custom_lidar" type="ray" update_rate="30" isaac_sim_config="../lidar_sensor_template/lidar_template.json">
+10        <parent link="link_1"/>
+11        <origin xyz="0.5 0.5 0" rpy="0 0 0"/>
+12    </sensor>
+13
+14    <sensor name="preconfigured_lidar" type="ray" update_rate="30" isaac_sim_config="Velodyne_VLS128">
+15        <parent link="link_1"/>
+16        <origin xyz="0.5 1.5 0" rpy="0 0 0"/>
+17    </sensor>
+18</robot>
+```
+- [12] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim3] (type=reference, rel=0.670103907585144)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html
+  Content:
+Import Options #
+Model : Provides the Options to Import in Stage, or add as a referenced model. If Create in Stage is selected. Choose the options to set as the default prim, and Clear Stage on Import . By default both are left unchecked.
+Links : Choose between a Moveable base (for example, a wheeled robot) or a Static base (for example, a 6DoF robotic arm). If the robot is a moveable base, the base link will be set to moveable. If the robot is a static base, the base link will be fixed in place with a root_joint .
+The Default Density is used for links that do not have a mass specified in the URDF. If the density is set to 0 , the physics engine will automatically compute the density with its default value.

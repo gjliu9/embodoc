@@ -1,0 +1,344 @@
+ID: q14
+Question: How to switch between position and velocity control modes?
+
+Answer:
+To switch between position and velocity control modes in the IsaacLab robotics framework, you need to configure the stiffness and damping parameters of the joints appropriately, and use the correct settings for commands in your code.
+
+### Steps to Switch Control Modes:
+
+1. **Position Control Mode:**
+   - Set the joint's stiffness to a value greater than zero.
+   - The damping can be any value.
+   - This mode is used when you want to control the position of the joints by setting a target distance or angle.
+
+2. **Velocity Control Mode:**
+   - Set the joint's stiffness to zero.
+   - The damping should be any value greater than zero.
+   - This mode is typically used for wheels or other free-spinning objects where you want to control the speed.
+
+### Example Code to Implement Control Modes:
+
+- **Position Control Example:**
+  ```python
+  import rclpy
+  from sensor_msgs.msg import JointState
+
+  rclpy.init()
+  node = rclpy.create_node('position_publisher')
+  pub = node.create_publisher(JointState, 'joint_command', 10)
+
+  joint_state_position = JointState()
+  joint_state_position.name = ["joint1", "joint2", "joint3"]
+  joint_state_position.position = [0.2, 0.2, 0.2]
+
+  rate = node.create_rate(10)
+  while rclpy.ok():
+      pub.publish(joint_state_position)
+      rate.sleep()
+  rclpy.shutdown()
+  ```
+
+- **Velocity Control Example:**
+  ```python
+  import rclpy
+  from sensor_msgs.msg import JointState
+
+  rclpy.init()
+  node = rclpy.create_node('velocity_publisher')
+  pub = node.create_publisher(JointState, 'joint_command', 10)
+
+  joint_state_velocity = JointState()
+  joint_state_velocity.name = ["wheel_left_joint", "wheel_right_joint"]
+  joint_state_velocity.velocity = [20.0, -20.0]
+
+  rate = node.create_rate(10)
+  while rclpy.ok():
+      pub.publish(joint_state_velocity)
+      rate.sleep()
+  rclpy.shutdown()
+  ```
+
+### Combining Control Modes:
+
+If you need to control some joints in position mode and others in velocity mode simultaneously, you can either:
+- Publish separate messages for position-controlled and velocity-controlled joints.
+- Combine them into a single message, using `float('nan')` for joints that are not being controlled by a particular mode.
+
+### Example for Combined Control:
+```python
+joint_state = JointState()
+joint_state.name = ["joint1", "joint2", "joint3", "wheel_left_joint", "wheel_right_joint"]
+joint_state.position = [0.2, 0.2, 0.2, float('nan'), float('nan')]
+joint_state.velocity = [float('nan'), float('nan'), float('nan'), 20.0, -20.0]
+```
+
+By setting up your control modes as described, you can effectively switch between and manage position and velocity control in your robotic applications.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Release Notes (reference) [rag_isaaclab3]
+  - Ognstanleycontrolpid (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6866163015365601)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Adapted the A and D button bindings inside isaaclab.device.Se3Keyboard() to make them now
+more-intuitive to control the y-axis motion based on the right-hand rule.
+- [2] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.6830238103866577)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Velocity control #
+Action dimensions: "n" (number of joints)
+In velocity control mode, a proportional control law is required to reduce the error between the
+current and desired joint velocities. Based on input actions, the joint torques commands are computed as:
+where \(k_d\) are the gains parsed from configuration.
+This control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "v_abs" or "v_rel" .
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6796971559524536)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Changed the default control mode of the PANDA_HAND_MIMIC_GROUP_CFG to be from "v_abs" to "p_abs" .
+Using velocity control for the mimic group can cause the hand to move in a jerky manner.
+- [4] [merged] Release Notes [rag_isaaclab3] (type=reference, rel=0.6772922873497009)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Breaking Changes #
+Reverts the setting of joint velocity limits for implicit actuators
+Removes disable_contact_processing flag from SimulationContext
+Reverts to old render settings in kit experience files
+- [5] [merged] Ognstanleycontrolpid [rag_isaacsim_api3] (type=reference, rel=0.6957862377166748)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Stanley Control PID #
+Drive to Target Steering
+- [6] [merged] Ognholonomiccontroller [rag_isaacsim_api3] (type=reference, rel=0.6839293241500854)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnHolonomicController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Joint Velocity Command ( outputs:jointVelocityCommand )
+double[]
+Velocity commands for the wheels joints
+None
+- [7] [merged] Ognackermanncontroller [rag_isaacsim_api3] (type=reference, rel=0.6650946736335754)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnAckermannController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Acceleration ( inputs:acceleration )
+double
+Magnitude of acceleration for the robot in m/s^2. Set to 0.0 to instantly set velocity to desired forward speed
+0.0
+Back Wheel Radius ( inputs:backWheelRadius )
+double
+Radius of the back wheels of the robot in meters
+0.0
+Dt ( inputs:dt )
+double
+Delta time for the simulation step
+0.0
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Front Wheel Radius ( inputs:frontWheelRadius )
+double
+Radius of the front wheels of the robot in meters
+0.0
+Invert Steering ( inputs:invertSteering )
+bool
+Flips the sign of the steering angle, Set to true for rear wheel steering
+False
+Max Acceleration ( inputs:maxAcceleration )
+double
+Maximum magnitude of acceleration for the robot in m/s^2. Parameter is ignored if set to 0.0
+0.0
+Max Steering Angle Velocity ( inputs:maxSteeringAngleVelocity )
+double
+Maximum magnitude of desired rate of change for steering angle in rad/s. Parameter is ignored if set to 0.0
+0.0
+Max Wheel Rotation ( inputs:maxWheelRotation )
+double
+Magnitude of maximum angle of rotation for the front wheels in radians. Parameter is ignored if set to 0.0
+6.28
+Max Wheel Velocity ( inputs:maxWheelVelocity )
+double
+Maximum magnitude of angular velocity of the robot wheel in rad/s. Parameter is ignored if set to 0.0
+0.0
+Speed ( inputs:speed )
+double
+Desired forward speed in m/s
+0.0
+Steering Angle ( inputs:steeringAngle )
+double
+Desired virtual angle in radians. Corresponds to the yaw of a virtual wheel located at the center of the front axle. By default it is positive for turning left and negative for turning right for front wheel drive.
+0.0
+Steering Angle Velocity ( inputs:steeringAngleVelocity )
+double
+Magnitude of desired rate of change for steering angle in rad/s. Set to 0.0 to instantly snap wheels to desired steering angle
+0.0
+Track Width ( inputs:trackWidth )
+double
+Distance between the left and right rear wheels of the robot in meters
+0.0
+Wheel Base ( inputs:wheelBase )
+double
+Distance between the front and rear axles of the robot in meters
+0.0
+- [8] [merged] Ognisaacconveyor [rag_isaacsim_api3] (type=reference, rel=0.6639086604118347)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.asset.gen.conveyor/docs/ogn/OgnIsaacConveyor.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Animate Direction ( inputs:animateDirection )
+float[2]
+relative direction to apply to UV texture
+[1.0, 0.0]
+Animate Scale ( inputs:animateScale )
+float
+how fast to scale animate texture
+1.0
+Animate Texture ( inputs:animateTexture )
+bool
+If configured, Animates the texture based on the conveyor velocity. may affect performance specially if multiple instances are added to a scene.
+False
+Conveyor Prim ( inputs:conveyorPrim )
+target
+the prim reference to the conveyor
+None
+Curved ( inputs:curved )
+bool
+If the conveyor belt is curved, check this box to apply angular velocities. The rotation origin will be the rigid body origin.
+False
+Delta ( inputs:delta )
+float
+time since last step in seconds
+0.0
+Direction ( inputs:direction )
+float[3]
+relative direction to apply velocity
+[1.0, 0.0, 0.0]
+Enabled ( inputs:enabled )
+bool
+node does not execute if disabled
+True
+On Step ( inputs:onStep )
+execution
+step to animate textures
+None
+Velocity ( inputs:velocity )
+float
+the velocity of the conveyor unit
+0.0
+- [9] [merged] Tutorial Ros2 Manipulation [rag_isaacsim3] (type=tutorial, rel=0.7408568263053894)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_manipulation.html
+  Content:
+Position and Velocity Control Modes #
+The joint state subscriber supports position and velocity control. Each joint can only be controlled by a single mode at a time, but different joints on the same articulation tree can be controlled by different modes. Make sure each jointâs stiffness and damping parameters are setup appropriately for the desired control mode (position control: stiffness >> damping, velocity control: stiffness = 0).
+The snippet is an example of how to command a robot using both position and velocity controls by grouping joints that use the same mode into one message, and create two different messages for position control joints and velocity controlled joints. Separating them is for organization and potentially sending them at different rates.
+```
+import threading
+
+import rclpy
+from sensor_msgs.msg import JointState
+
+rclpy.init()
+node = rclpy.create_node('position_velocity_publisher')
+pub = node.create_publisher(JointState, 'joint_command', 10)
+
+# Spin in a separate thread
+thread = threading.Thread(target=rclpy.spin, args=(node, ), daemon=True)
+thread.start()
+
+joint_state_position = JointState()
+joint_state_velocity = JointState()
+
+joint_state_position.name = ["joint1", "joint2","joint3"]
+joint_state_velocity.name = ["wheel_left_joint", "wheel_right_joint"]
+joint_state_position.position = [0.2,0.2,0.2]
+joint_state_velocity.velocity = [20.0, -20.0]
+
+rate = node.create_rate(10)
+try:
+    while rclpy.ok():
+        pub.publish(joint_state_position)
+        pub.publish(joint_state_velocity)
+        rate.sleep()
+except KeyboardInterrupt:
+    pass
+rclpy.shutdown()
+thread.join()
+```
+They can be combined into a single message if desired. Use ânanâ for joints that are not being controlled by that control mode.
+```
+joint_state = JointState()
+joint_state.name = ["joint1", "joint2","joint3", "wheel_left_joint", "wheel_right_joint"]
+joint_state.position = [0.2,0.2,0.2, float('nan'), float('nan')]
+joint_state.velocity = [float('nan'), float('nan'), float('nan'), 20.0, -20.0]
+```
+- [10] [merged] Robots Simulation [rag_isaacsim3] (type=reference, rel=0.7357370257377625)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Velocity Control #
+```
+ 1from pxr import UsdPhysics
+ 2stage = omni.usd.get_context().get_stage()
+ 3for prim in stage.TraverseAll():
+ 4    prim_type = prim.GetTypeName()
+ 5    if prim_type in ["PhysicsRevoluteJoint" , "PhysicsPrismaticJoint"]:
+ 6        if prim_type == "PhysicsRevoluteJoint":
+ 7            drive = UsdPhysics.DriveAPI.Get(prim, "angular")
+ 8        else:
+ 9            drive = UsdPhysics.DriveAPI.Get(prim, "linear")
+10        if drive:
+11            drive.GetStiffnessAttr().Set(0)
+12from omni.isaac.dynamic_control import _dynamic_control
+13import numpy as np
+14dc = _dynamic_control.acquire_dynamic_control_interface()
+15#Note: getting the articulation has to happen after changing the drive stiffness
+16articulation = dc.get_articulation("/Franka")
+17dc.wake_up_articulation(articulation)
+18joint_vels = [-np.random.rand(9)*10]
+19dc.set_articulation_dof_velocity_targets(articulation, joint_vels)
+```
+- [11] [merged] Robots Simulation [rag_isaacsim3] (type=reference, rel=0.7220597863197327)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Single DOF Velocity Control #
+```
+ 1from pxr import UsdPhysics
+ 2stage = omni.usd.get_context().get_stage()
+ 3panda_joint2_drive = UsdPhysics.DriveAPI.Get(stage.GetPrimAtPath("/Franka/panda_link1/panda_joint2"), "angular")
+ 4panda_joint2_drive.GetStiffnessAttr().Set(0)
+ 5from omni.isaac.dynamic_control import _dynamic_control
+ 6import numpy as np
+ 7dc = _dynamic_control.acquire_dynamic_control_interface()
+ 8#Note: getting the articulation has to happen after changing the drive stiffness
+ 9articulation = dc.get_articulation("/Franka")
+10dc.wake_up_articulation(articulation)
+11dof_ptr = dc.find_articulation_dof(articulation, "panda_joint2")
+12dc.set_dof_velocity_target(dof_ptr, 0.2)
+```
+- [12] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim3] (type=reference, rel=0.7127940058708191)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html
+  Content:
+Drive Modes #
+This dual-proportional controller provides two main ways to control the robot:
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be.
+Velocity target - usually done for wheels or other free-spinning objects.
+To have a position-controlled joint: set Stiffness to something greater than zero and Damping can be any value.
+To have a velocity-controlled joint: set Stiffness to zero and Damping to any value greater than zero.

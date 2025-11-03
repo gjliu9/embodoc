@@ -1,0 +1,1002 @@
+ID: q37
+Question: How to access perception sensors like lidar or ray casting?
+
+Answer:
+To access perception sensors such as lidar or ray casting in the IsaacLab robotics learning framework, you can follow these steps based on the provided documentation:
+
+### Ray-Casting Sensor
+
+#### Initialization
+1. **Define the Configuration**:
+   You need to define a configuration for the RayCaster sensor. This involves specifying parameters such as the paths of meshes to cast rays against, the update period, and the ray pattern configuration.
+
+   ```python
+   from isaaclab.sensors.ray_caster import RayCasterCfg, patterns
+
+   ray_caster = RayCasterCfg(
+       prim_path="{ENV_REGEX_NS}/Robot/base/lidar_cage",
+       update_period=1 / 60,
+       offset=RayCasterCfg.OffsetCfg(pos=(0, 0, 0.5)),
+       mesh_prim_paths=["/World/Ground"],
+       ray_alignment="yaw",
+       pattern_cfg=patterns.LidarPatternCfg(
+           channels=100, vertical_fov_range=[-90, 90], horizontal_fov_range=[-90, 90], horizontal_res=1.0
+       ),
+       debug_vis=True,  # Set to True to enable visualization
+   )
+   ```
+
+2. **Attach to a Scene**:
+   After defining the configuration, the ray caster needs to be attached to a parent transform (xform) in the scene.
+
+#### Accessing Sensor Data
+
+1. **Query Data**:
+   During the simulation runtime, you can access the sensor data, which includes information about ray hits.
+
+   ```python
+   def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+       while simulation_app.is_running():
+           sim.step()
+           scene.update(sim.get_physics_dt())
+           print("Ray cast hit results: ", scene["ray_caster"].data.ray_hits_w)
+   ```
+
+   - `ray_hits_w` contains the ray hit positions in the world frame. Its shape is `[N, B, 3]` where:
+     - `N` is the number of sensors.
+     - `B` is the number of rays in the scan pattern per sensor.
+
+### Lidar Sensor
+
+The documentation doesn't provide explicit instructions on setting up a lidar sensor using `isaacsim::sensors::physx::LidarSensorInterface`, but it does provide methods to access lidar data.
+
+#### Accessing Lidar Data
+
+1. **Methods Available**:
+   - `getPointCloud`: Access the point cloud data buffer.
+   - `getDepthData`: Access the raw depth data buffer.
+   - `getAzimuthData`: Access the azimuth angle data buffer.
+   - `getZenithData`: Access the zenith angle data buffer.
+
+   These methods require a path to the sensor in the scene.
+
+2. **Example Usage**:
+   You would typically call these methods within your simulation loop to retrieve the data.
+
+### Summary
+- **Ray Caster**: Initialize using `RayCasterCfg`, attach to a scene, and access data via properties like `ray_hits_w`.
+- **Lidar Sensor**: Use methods like `getPointCloud` from `LidarSensorInterface` to access specific data, although detailed setup instructions aren't provided in the documentation.
+
+If more detailed setup or usage examples are needed for the lidar sensor, you may need to refer to additional documentation or examples specific to the `isaacsim::sensors::physx::LidarSensorInterface`.
+
+Sources:
+  - isaaclab.sensors (api) [rag_isaaclab3]
+  - Ray Caster (reference) [rag_isaaclab3]
+  - Ray Caster (reference) [rag_isaaclab3]
+  - isaaclab.sensors (api) [rag_isaaclab3]
+  - Namespace Isaacsim  Sensors  Rtx (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] isaaclab.sensors [rag_isaaclab3] (type=api, rel=0.7338534593582153)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+Ray-Cast Sensor #
+class isaaclab.sensors. RayCaster
+Bases: SensorBase
+A ray-casting sensor.
+The ray-caster uses a set of rays to detect collisions with meshes in the scene. The rays are
+defined in the sensorâs local coordinate frame. The sensor can be configured to ray-cast against
+a set of meshes with a given ray pattern.
+The meshes are parsed from the list of primitive paths provided in the configuration. These are then
+converted to warp meshes and stored in the warp_meshes list. The ray-caster then ray-casts against
+these warp meshes using the ray pattern provided in the configuration.
+Attributes:
+cfg
+The configuration parameters.
+num_instances
+Number of instances of the sensor.
+data
+Data from the sensor.
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg)
+Initializes the ray-caster object.
+reset ([env_ids])
+Resets the sensor internals.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+:RayCasterCfg cfg
+The configuration parameters.
+__init__
+Initializes the ray-caster object.
+cfg â The configuration parameters.
+property num_instances
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+property data
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+```
+# update sensors if needed
+self._update_outdated_buffers()
+# return the data (where `_data` is the data for the sensor)
+return self._data
+```
+reset
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+property device
+Memory device for computation.
+property has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+property is_initialized
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+set_debug_vis
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+class isaaclab.sensors. RayCasterData
+Data container for the ray-cast sensor.
+Attributes:
+pos_w
+Position of the sensor origin in world frame.
+quat_w
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+ray_hits_w
+The ray hit positions in the world frame.
+:torch.Tensor pos_w
+Position of the sensor origin in world frame.
+Shape is (N, 3), where N is the number of sensors.
+:torch.Tensor quat_w
+Orientation of the sensor origin in quaternion (w, x, y, z) in world frame.
+Shape is (N, 4), where N is the number of sensors.
+:torch.Tensor ray_hits_w
+The ray hit positions in the world frame.
+Shape is (N, B, 3), where N is the number of sensors, B is the number of rays
+in the scan pattern per sensor.
+class isaaclab.sensors. RayCasterCfg
+Bases: SensorBaseCfg
+Configuration for the ray-cast sensor.
+Classes:
+OffsetCfg
+The offset pose of the sensor's frame from the sensor's parent frame.
+Attributes:
+mesh_prim_paths
+The list of mesh primitive paths to ray cast against.
+offset
+The offset pose of the sensor's frame from the sensor's parent frame.
+attach_yaw_only
+Whether the rays' starting positions and directions only track the yaw orientation.
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+ray_alignment
+Specify in what frame the rays are projected onto the ground.
+pattern_cfg
+The pattern that defines the local ray starting positions and directions.
+max_distance
+Maximum distance (in meters) from the sensor to ray cast to.
+drift_range
+The range of drift (in meters) to add to the ray starting positions (xyz) in world frame.
+ray_cast_drift_range
+The range of drift (in meters) to add to the projected ray points in local projection frame.
+visualizer_cfg
+The configuration object for the visualization markers.
+class OffsetCfg
+Bases: object
+The offset pose of the sensorâs frame from the sensorâs parent frame.
+Attributes:
+pos
+Translation w.r.t.
+rot
+Quaternion rotation (w, x, y, z) w.r.t.
+:tuple[float,float,float] pos
+Translation w.r.t. the parent frame. Defaults to (0.0, 0.0, 0.0).
+:tuple[float,float,float,float] rot
+Quaternion rotation (w, x, y, z) w.r.t. the parent frame. Defaults to (1.0, 0.0, 0.0, 0.0).
+:list[str] mesh_prim_paths
+The list of mesh primitive paths to ray cast against.
+:OffsetCfg offset
+The offset pose of the sensorâs frame from the sensorâs parent frame. Defaults to identity.
+:bool|None attach_yaw_only
+Whether the raysâ starting positions and directions only track the yaw orientation.
+Defaults to None, which doesnât raise a warning of deprecated usage.
+This is useful for ray-casting height maps, where only yaw rotation is needed.
+Deprecated since version 2.1.1: This attribute is deprecated and will be removed in the future. Please use ray_alignment instead.
+To get the same behavior as setting this parameter to True or False , set ray_alignment to "yaw" or âbaseâ respectively.
+:str prim_path
+Prim path (or expression) to the sensor.
+:float update_period
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+:int history_length
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+:bool debug_vis
+Whether to visualize the sensor. Defaults to False.
+:Literal['base','yaw','world'] ray_alignment
+Specify in what frame the rays are projected onto the ground. Default is âbaseâ.
+The options are:
+base if the raysâ starting positions and directions track the full root position and orientation.
+yaw if the raysâ starting positions and directions track root position and only yaw component of orientation.
+This is useful for ray-casting height maps.
+world if raysâ starting positions and directions are always fixed. This is useful in combination with a mapping
+package on the robot and querying ray-casts in a global frame.
+:PatternBaseCfg pattern_cfg
+The pattern that defines the local ray starting positions and directions.
+:float max_distance
+Maximum distance (in meters) from the sensor to ray cast to. Defaults to 1e6.
+:tuple[float,float] drift_range
+The range of drift (in meters) to add to the ray starting positions (xyz) in world frame. Defaults to (0.0, 0.0).
+For floating base robots, this is useful for simulating drift in the robotâs pose estimation.
+:dict[str,tuple[float,float]] ray_cast_drift_range
+The range of drift (in meters) to add to the projected ray points in local projection frame. Defaults to
+a dictionary with zero drift for each x, y and z axis.
+For floating base robots, this is useful for simulating drift in the robotâs pose estimation.
+:VisualizationMarkersCfg visualizer_cfg
+The configuration object for the visualization markers. Defaults to RAY_CASTER_MARKER_CFG.
+- [2] [merged] Ray Caster [rag_isaaclab3] (type=reference, rel=0.7281562089920044)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/ray_caster.html
+  Content:
+Ray Caster #
+The Ray Caster sensor (and the ray caster camera) are similar to RTX based rendering in that they both involve casting rays. The difference here is that the rays cast by the Ray Caster sensor return strictly collision information along the cast, and the direction of each individual ray can be specified. They do not bounce, nor are they affected by things like materials or opacity. For each ray specified by the sensor, a line is traced along the path of the ray and the location of first collision with the specified mesh is returned. This is the method used by some of our quadruped examples to measure the local height field.
+To keep the sensor performant when there are many cloned environments, the line tracing is done directly in Warp . This is the reason why specific meshes need to be identified to cast against: that mesh data is loaded onto the device by warp when the sensor is initialized. As a consequence, the current iteration of this sensor only works for literally static meshes (meshes that are not changed from the defaults specified in their USD file ). This constraint will be removed in future releases.
+Using a ray caster sensor requires a pattern and a parent xform to be attached to. The pattern defines how the rays are cast, while the prim properties defines the orientation and position of the sensor (additional offsets can be specified for more exact placement). Isaac Lab supports a number of ray casting pattern configurations, including a generic LIDAR and grid pattern.
+```
+@configclass
+class RaycasterSensorSceneCfg(InteractiveSceneCfg):
+ """Design the scene with sensors on the robot."""
+
+# ground plane
+ ground = AssetBaseCfg(
+ prim_path="/World/Ground",
+ spawn=sim_utils.UsdFileCfg(
+ usd_path=f"{ISAAC_NUCLEUS_DIR}/Environments/Terrains/rough_plane.usd",
+ scale=(1, 1, 1),
+ ),
+ )
+
+# lights
+ dome_light = AssetBaseCfg(
+ prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ )
+
+# robot
+ robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+- [3] [merged] Ray Caster [rag_isaaclab3] (type=reference, rel=0.7151508331298828)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/ray_caster.html
+  Content:
+ray_caster = RayCasterCfg(
+ prim_path="{ENV_REGEX_NS}/Robot/base/lidar_cage",
+ update_period=1 / 60,
+ offset=RayCasterCfg.OffsetCfg(pos=(0, 0, 0.5)),
+ mesh_prim_paths=["/World/Ground"],
+ ray_alignment="yaw",
+ pattern_cfg=patterns.LidarPatternCfg(
+ channels=100, vertical_fov_range=[-90, 90], horizontal_fov_range=[-90, 90], horizontal_res=1.0
+ ),
+ debug_vis=not args_cli.headless,
+ )
+```
+Notice that the units on the pattern config is in degrees! Also, we enable visualization here to explicitly show the pattern in the rendering, but this is not required and should be disabled for performance tuning.
+Querying the sensor for data can be done at simulation run time like any other sensor.
+```
+def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ .
+ .
+ .
+ # Simulate physics
+ while simulation_app.is_running():
+ .
+ .
+ .
+ # print information from the sensors
+ print("-------------------------------")
+ print(scene["ray_caster"])
+ print("Ray cast hit results: ", scene["ray_caster"].data.ray_hits_w)
+```
+```
+-------------------------------
+Ray-caster @ '/World/envs/env_.*/Robot/base/lidar_cage':
+ view type : <class 'isaacsim.core.prims.xform_prim.XFormPrim'>
+ update period (s) : 0.016666666666666666
+ number of meshes : 1
+ number of sensors : 1
+ number of rays/sensor: 18000
+ total number of rays : 18000
+Ray cast hit results: tensor([[[-0.3698, 0.0357, 0.0000],
+ [-0.3698, 0.0357, 0.0000],
+ [-0.3698, 0.0357, 0.0000],
+ ...,
+ [ inf, inf, inf],
+ [ inf, inf, inf],
+ [ inf, inf, inf]]], device='cuda:0')
+-------------------------------
+```
+Here we can see the data returned by the sensor itself. Notice first that there are 3 closed brackets at the beginning and the end: this is because the data returned is batched by the number of sensors. The ray cast pattern itself has also been flattened, and so the dimensions of the array are [N, B, 3] where N is the number of sensors, B is the number of cast rays in the pattern, and 3 is the dimension of the casting space. Finally, notice that the first several values in this casting pattern are the same: this is because the lidar pattern is spherical and we have specified our FOV to be hemispherical, which includes the poles. In this configuration, the âflattening patternâ becomes apparent: the first 180 entries will be the same because itâs the bottom pole of this hemisphere, and there will be 180 of them because our horizontal FOV is 180 degrees with a resolution of 1 degree.
+You can use this script to experiment with pattern configurations and build an intuition about how the data is stored by altering the triggered variable on line 81.
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6import argparse
+ 7import numpy as np
+ 8
+ 9from isaaclab.app import AppLauncher
+ 10
+ 11# add argparse arguments
+ 12parser = argparse.ArgumentParser(description="Example on using the raycaster sensor.")
+ 13parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+ 14# append AppLauncher cli args
+ 15AppLauncher.add_app_launcher_args(parser)
+ 16# parse the arguments
+ 17args_cli = parser.parse_args()
+ 18
+ 19# launch omniverse app
+ 20app_launcher = AppLauncher(args_cli)
+ 21simulation_app = app_launcher.app
+ 22
+ 23"""Rest everything follows."""
+ 24
+ 25import torch
+ 26
+ 27import isaaclab.sim as sim_utils
+ 28from isaaclab.assets import AssetBaseCfg
+ 29from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+ 30from isaaclab.sensors.ray_caster import RayCasterCfg, patterns
+ 31from isaaclab.utils import configclass
+ 32from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
+ 33
+ 34##
+ 35# Pre-defined configs
+ 36##
+ 37from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip
+ 38
+ 39
+ 40@configclass
+ 41class RaycasterSensorSceneCfg(InteractiveSceneCfg):
+ 42 """Design the scene with sensors on the robot."""
+ 43
+ 44 # ground plane
+ 45 ground = AssetBaseCfg(
+ 46 prim_path="/World/Ground",
+ 47 spawn=sim_utils.UsdFileCfg(
+ 48 usd_path=f"{ISAAC_NUCLEUS_DIR}/Environments/Terrains/rough_plane.usd",
+ 49 scale=(1, 1, 1),
+ 50 ),
+ 51 )
+ 52
+ 53 # lights
+ 54 dome_light = AssetBaseCfg(
+ 55 prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ 56 )
+ 57
+ 58 # robot
+ 59 robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+ 60
+ 61 ray_caster = RayCasterCfg(
+ 62 prim_path="{ENV_REGEX_NS}/Robot/base/lidar_cage",
+ 63 update_period=1 / 60,
+ 64 offset=RayCasterCfg.OffsetCfg(pos=(0, 0, 0.5)),
+ 65 mesh_prim_paths=["/World/Ground"],
+ 66 ray_alignment="yaw",
+ 67 pattern_cfg=patterns.LidarPatternCfg(
+ 68 channels=100, vertical_fov_range=[-90, 90], horizontal_fov_range=[-90, 90], horizontal_res=1.0
+ 69 ),
+ 70 debug_vis=not args_cli.headless,
+ 71 )
+ 72
+ 73
+ 74def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ 75 """Run the simulator."""
+ 76 # Define simulation stepping
+ 77 sim_dt = sim.get_physics_dt()
+ 78 sim_time = 0.0
+ 79 count = 0
+ 80
+ 81 triggered = True
+ 82 countdown = 42
+ 83
+ 84 # Simulate physics
+ 85 while simulation_app.is_running():
+ 86
+ 87 if count % 500 == 0:
+ 88 # reset counter
+ 89 count = 0
+ 90 # reset the scene entities
+ 91 # root state
+ 92 # we offset the root state by the origin since the states are written in simulation world frame
+ 93 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+ 94 root_state = scene["robot"].data.default_root_state.clone()
+ 95 root_state[:, :3] += scene.env_origins
+ 96 scene["robot"].write_root_pose_to_sim(root_state[:, :7])
+ 97 scene["robot"].write_root_velocity_to_sim(root_state[:, 7:])
+ 98 # set joint positions with some noise
+ 99 joint_pos, joint_vel = (
+100 scene["robot"].data.default_joint_pos.clone(),
+101 scene["robot"].data.default_joint_vel.clone(),
+102 )
+103 joint_pos += torch.rand_like(joint_pos) * 0.1
+104 scene["robot"].write_joint_state_to_sim(joint_pos, joint_vel)
+105 # clear internal buffers
+106 scene.reset()
+107 print("[INFO]: Resetting robot state...")
+108 # Apply default actions to the robot
+109 # -- generate actions/commands
+110 targets = scene["robot"].data.default_joint_pos
+111 # -- apply action to the robot
+112 scene["robot"].set_joint_position_target(targets)
+113 # -- write data to sim
+114 scene.write_data_to_sim()
+115 # perform step
+116 sim.step()
+117 # update sim-time
+118 sim_time += sim_dt
+119 count += 1
+120 # update buffers
+121 scene.update(sim_dt)
+122
+123 # print information from the sensors
+124 print("-------------------------------")
+125 print(scene["ray_caster"])
+126 print("Ray cast hit results: ", scene["ray_caster"].data.ray_hits_w)
+127
+128 if not triggered:
+129 if countdown > 0:
+130 countdown -= 1
+131 continue
+132 data = scene["ray_caster"].data.ray_hits_w.cpu().numpy()
+133 np.save("cast_data.npy", data)
+134 triggered = True
+135 else:
+136 continue
+137
+138
+139def main():
+140 """Main function."""
+141
+142 # Initialize the simulation context
+143 sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args_cli.device)
+144 sim = sim_utils.SimulationContext(sim_cfg)
+145 # Set main camera
+146 sim.set_camera_view(eye=[3.5, 3.5, 3.5], target=[0.0, 0.0, 0.0])
+147 # design scene
+148 scene_cfg = RaycasterSensorSceneCfg(num_envs=args_cli.num_envs, env_spacing=2.0)
+149 scene = InteractiveScene(scene_cfg)
+150 # Play the simulator
+151 sim.reset()
+152 # Now we are ready!
+153 print("[INFO]: Setup complete...")
+154 # Run the simulator
+155 run_simulator(sim, scene)
+156
+157
+158if __name__ == "__main__":
+159 # run the main function
+160 main()
+161 # close sim app
+162 simulation_app.close()
+```
+- [4] [merged] isaaclab.sensors [rag_isaaclab3] (type=api, rel=0.7143858671188354)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+Ray-Cast Camera #
+class isaaclab.sensors. RayCasterCamera
+Bases: RayCaster
+A ray-casting camera sensor.
+The ray-caster camera uses a set of rays to get the distances to meshes in the scene. The rays are
+defined in the sensorâs local coordinate frame. The sensor has the same interface as the isaaclab.sensors.Camera that implements the camera class through USD camera prims.
+However, this class provides a faster image generation. The sensor converts meshes from the list of
+primitive paths provided in the configuration to Warp meshes. The camera then ray-casts against these
+Warp meshes only.
+Currently, only the following annotators are supported:
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"normals" : An image containing the local surface normal vectors at each pixel.
+Attributes:
+cfg
+The configuration parameters.
+UNSUPPORTED_TYPES
+A set of sensor types that are not supported by the ray-caster camera.
+data
+Data from the sensor.
+image_shape
+A tuple containing (height, width) of the camera sensor.
+frame
+Frame number when the measurement took place.
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+num_instances
+Number of instances of the sensor.
+Methods:
+__init__ (cfg)
+Initializes the camera object.
+set_intrinsic_matrices (matrices[,Â ...])
+Set the intrinsic matrix of the camera.
+reset ([env_ids])
+Resets the sensor internals.
+set_world_poses ([positions,Â orientations,Â ...])
+Set the pose of the camera w.r.t.
+set_world_poses_from_view (eyes,Â targets[,Â ...])
+Set the poses of the camera from the eye position and look-at target position.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+:RayCasterCameraCfg cfg
+The configuration parameters.
+:ClassVar[set[str]] UNSUPPORTED_TYPES
+A set of sensor types that are not supported by the ray-caster camera.
+__init__
+Initializes the camera object.
+cfg â The configuration parameters.
+ValueError â If the provided data types are not supported by the ray-caster camera.
+property data
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+```
+# update sensors if needed
+self._update_outdated_buffers()
+# return the data (where `_data` is the data for the sensor)
+return self._data
+```
+property image_shape
+A tuple containing (height, width) of the camera sensor.
+property frame
+Frame number when the measurement took place.
+set_intrinsic_matrices
+Set the intrinsic matrix of the camera.
+matrices â The intrinsic matrices for the camera. Shape is (N, 3, 3).
+focal_length â Focal length to use when computing aperture values (in cm). Defaults to 1.0.
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+reset
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+set_world_poses
+Set the pose of the camera w.r.t. the world frame using specified convention.
+Since different fields use different conventions for camera orientations, the method allows users to
+set the camera poses in the specified convention. Possible conventions are:
+"opengl" - forward axis: -Z - up axis +Y - Offset is applied in the OpenGL (Usd.Camera) convention
+"ros" - forward axis: +Z - up axis -Y - Offset is applied in the ROS convention
+"world" - forward axis: +X - up axis +Z - Offset is applied in the World Frame convention
+See isaaclab.utils.maths.convert_camera_frame_orientation_convention() for more details
+on the conventions.
+positions â The cartesian coordinates (in meters). Shape is (N, 3).
+Defaults to None, in which case the camera position in not changed.
+orientations â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the camera orientation in not changed.
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+convention â The convention in which the poses are fed. Defaults to ârosâ.
+RuntimeError â If the camera prim is not set. Need to call initialize() method first.
+set_world_poses_from_view
+Set the poses of the camera from the eye position and look-at target position.
+eyes â The positions of the cameraâs eye. Shape is N, 3).
+targets â The target locations to look at. Shape is (N, 3).
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+RuntimeError â If the camera prim is not set. Need to call initialize() method first.
+NotImplementedError â If the stage up-axis is not âYâ or âZâ.
+property device
+Memory device for computation.
+property has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+property is_initialized
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+property num_instances
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+set_debug_vis
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+class isaaclab.sensors. RayCasterCameraCfg
+Bases: RayCasterCfg
+Configuration for the ray-cast sensor.
+Classes:
+OffsetCfg
+The offset pose of the sensor's frame from the sensor's parent frame.
+Attributes:
+offset
+The offset pose of the sensor's frame from the sensor's parent frame.
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+mesh_prim_paths
+The list of mesh primitive paths to ray cast against.
+attach_yaw_only
+Whether the rays' starting positions and directions only track the yaw orientation.
+ray_alignment
+Specify in what frame the rays are projected onto the ground.
+max_distance
+Maximum distance (in meters) from the sensor to ray cast to.
+drift_range
+The range of drift (in meters) to add to the ray starting positions (xyz) in world frame.
+ray_cast_drift_range
+The range of drift (in meters) to add to the projected ray points in local projection frame.
+visualizer_cfg
+The configuration object for the visualization markers.
+data_types
+List of sensor names/types to enable for the camera.
+depth_clipping_behavior
+Clipping behavior for the camera for values exceed the maximum value.
+pattern_cfg
+The pattern that defines the local ray starting positions and directions in a pinhole camera pattern.
+class OffsetCfg
+Bases: object
+The offset pose of the sensorâs frame from the sensorâs parent frame.
+Attributes:
+pos
+Translation w.r.t.
+rot
+Quaternion rotation (w, x, y, z) w.r.t.
+convention
+The convention in which the frame offset is applied.
+:tuple[float,float,float] pos
+Translation w.r.t. the parent frame. Defaults to (0.0, 0.0, 0.0).
+:tuple[float,float,float,float] rot
+Quaternion rotation (w, x, y, z) w.r.t. the parent frame. Defaults to (1.0, 0.0, 0.0, 0.0).
+:Literal['opengl','ros','world'] convention
+The convention in which the frame offset is applied. Defaults to ârosâ.
+"opengl" - forward axis: -Z - up axis: +Y - Offset is applied in the OpenGL (Usd.Camera) convention.
+"ros" - forward axis: +Z - up axis: -Y - Offset is applied in the ROS convention.
+"world" - forward axis: +X - up axis: +Z - Offset is applied in the World Frame convention.
+:OffsetCfg offset
+The offset pose of the sensorâs frame from the sensorâs parent frame. Defaults to identity.
+:str prim_path
+Prim path (or expression) to the sensor.
+:float update_period
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+:int history_length
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+:bool debug_vis
+Whether to visualize the sensor. Defaults to False.
+:list[str] mesh_prim_paths
+The list of mesh primitive paths to ray cast against.
+:bool|None attach_yaw_only
+Whether the raysâ starting positions and directions only track the yaw orientation.
+Defaults to None, which doesnât raise a warning of deprecated usage.
+This is useful for ray-casting height maps, where only yaw rotation is needed.
+Deprecated since version 2.1.1: This attribute is deprecated and will be removed in the future. Please use ray_alignment instead.
+To get the same behavior as setting this parameter to True or False , set ray_alignment to "yaw" or âbaseâ respectively.
+:Literal['base','yaw','world'] ray_alignment
+Specify in what frame the rays are projected onto the ground. Default is âbaseâ.
+The options are:
+base if the raysâ starting positions and directions track the full root position and orientation.
+yaw if the raysâ starting positions and directions track root position and only yaw component of orientation.
+This is useful for ray-casting height maps.
+world if raysâ starting positions and directions are always fixed. This is useful in combination with a mapping
+package on the robot and querying ray-casts in a global frame.
+:float max_distance
+Maximum distance (in meters) from the sensor to ray cast to. Defaults to 1e6.
+:tuple[float,float] drift_range
+The range of drift (in meters) to add to the ray starting positions (xyz) in world frame. Defaults to (0.0, 0.0).
+For floating base robots, this is useful for simulating drift in the robotâs pose estimation.
+:dict[str,tuple[float,float]] ray_cast_drift_range
+The range of drift (in meters) to add to the projected ray points in local projection frame. Defaults to
+a dictionary with zero drift for each x, y and z axis.
+For floating base robots, this is useful for simulating drift in the robotâs pose estimation.
+:VisualizationMarkersCfg visualizer_cfg
+The configuration object for the visualization markers. Defaults to RAY_CASTER_MARKER_CFG.
+:list[str] data_types
+List of sensor names/types to enable for the camera. Defaults to [âdistance_to_image_planeâ].
+:Literal['max','zero','none'] depth_clipping_behavior
+Clipping behavior for the camera for values exceed the maximum value. Defaults to ânoneâ.
+"max" : Values are clipped to the maximum value.
+"zero" : Values are clipped to zero.
+"none : No clipping is applied. Values will be returned as inf for distance_to_camera and nan for distance_to_image_plane data type.
+:PinholeCameraPatternCfg pattern_cfg
+The pattern that defines the local ray starting positions and directions in a pinhole camera pattern.
+- [5] [merged] Namespace Isaacsim  Sensors  Rtx [rag_isaacsim_api3] (type=api, rel=0.741316556930542)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__sensors__rtx.html
+  Content:
+Classes #
+Helper class for managing LiDAR sensor configuration.
+- [6] [merged] Class Structisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor Interface [rag_isaacsim_api3] (type=api, rel=0.7325894236564636)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/class_structisaacsim_1_1sensors_1_1physx_1_1_lidar_sensor_interface.html
+  Content:
+LidarSensorInterface #
+Fully qualified name: isaacsim::sensors::physx::LidarSensorInterface
+LidarSensorInterface
+Interface for accessing LIDAR sensor data and properties.
+Provides methods to access various aspects of LIDAR sensor data including depth measurements, beam timing, point clouds, and sensor configuration.
+Public Members
+getNumCols
+Gets the number of columns in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of columns in the scan pattern.
+getNumRows
+Gets the number of rows in the LIDAR scan pattern.
+[in] Path to the sensor in the scene.
+Number of rows in the scan pattern.
+getNumColsTicked
+Gets the number of columns processed in the current tick.
+[in] Path to the sensor in the scene.
+Number of columns processed.
+getDepthData
+Gets the raw depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the depth data buffer.
+getBeamTimeData
+Gets the beam timing data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the beam time data buffer.
+getLinearDepthData
+Gets the linear depth data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the linear depth data buffer.
+getIntensityData
+Gets the intensity data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the intensity data buffer.
+getZenithData
+Gets the zenith angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the zenith angle data buffer.
+getAzimuthData
+Gets the azimuth angle data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the azimuth angle data buffer.
+getPointCloud
+Gets the point cloud data buffer.
+[in] Path to the sensor in the scene.
+Pointer to the point cloud data buffer.
+getPrimData
+Gets the primitive data for hit objects.
+[in] Path to the sensor in the scene.
+Vector of primitive paths that were hit.
+isLidarSensor
+Checks if a given path refers to a LIDAR sensor.
+[in] Path to check.
+True if path refers to a LIDAR sensor, false otherwise.
+getSequenceNumber
+Gets the sequence number of the current scan.
+[in] Path to the sensor in the scene.
+Current sequence number.
+getAzimuthRange
+Gets the azimuth angle range of the sensor.
+[in] Path to the sensor in the scene.
+Azimuth range as (min, max) angles.
+getZenithRange
+Gets the zenith angle range of the sensor.
+[in] Path to the sensor in the scene.
+Zenith range as (min, max) angles.
+- [7] [merged] Classisaacsim 1 1Sensors 1 1Physx 1 1 Lidar Sensor [rag_isaacsim_api3] (type=api, rel=0.7216366529464722)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/classisaacsim_1_1sensors_1_1physx_1_1_lidar_sensor.html
+  Content:
+LidarSensor #
+Fully qualified name: isaacsim::sensors::physx::LidarSensor
+LidarSensor
+A LiDAR (Light Detection and Ranging) sensor implementation.
+This class simulates a LiDAR sensor with configurable parameters such as rotation rate, field of view, and resolution. It provides both depth and intensity data, along with optional semantic information about detected objects. The sensor performs ray casting in the physics scene to detect objects and measure distances.
+Public Functions
+LidarSensor
+Constructs a new LiDAR sensor instance.
+physxPtr â [in] Pointer to the PhysX interface for physics simulation
+~LidarSensor
+Virtual destructor for proper cleanup.
+onStart
+Initializes the LiDAR sensor when the component starts.
+Sets up initial parameters, allocates memory for scan data, and prepares the sensor for operation
+preTick
+Performs pre-tick operations before the main sensor update.
+Updates sensor parameters and prepares for the next scan cycle
+tick
+Performs the main sensor update during each tick.
+Executes the LiDAR scanning operation, updates sensor data, and processes results
+onComponentChange
+Handles component property changes.
+Updates sensor configuration when properties are modified through the interface
+getNumCols
+Gets the number of columns (horizontal samples) in the scan pattern.
+Number of columns in the scan grid
+getNumRows
+Gets the number of rows (vertical samples) in the scan pattern.
+Number of rows in the scan grid
+getNumColsTicked
+Gets the number of columns processed in the last tick.
+Number of columns processed in the most recent update
+getDepthData
+Gets the latest depth data from the sensor.
+Reference to vector containing normalized depth values (0-65535)
+getBeamTimeData
+Gets the timestamp for each beam in the scan.
+Reference to vector containing beam timestamps in seconds
+getLinearDepthData
+Gets the latest linear depth data in meters.
+Reference to vector containing depth values in meters
+getIntensityData
+Gets the latest intensity data from the sensor.
+Reference to vector containing intensity values (0-255)
+getZenithData
+Gets the zenith angles for each sensor ray.
+Reference to vector containing zenith angles in radians
+getAzimuthData
+Gets the azimuth angles for each sensor ray.
+Reference to vector containing azimuth angles in radians
+getPrimData
+Gets the primitive data for each hit point.
+Reference to vector containing primitive names/identifiers
+getAzimuthRange
+Gets the azimuth angle range of the sensor.
+Pair of minimum and maximum azimuth angles in radians
+getZenithRange
+Gets the zenith angle range of the sensor.
+Pair of minimum and maximum zenith angles in radians
+initialize
+Initializes various pointers and handles in the component.
+Must be called after creation, can be overridden to initialize subcomponents
+prim â [in] The USD prim representing this sensor
+stage â [in] The USD stage containing the sensor prim
+onPhysicsStep
+Called after each physics step to update sensor data.
+This function is called after each physics simulation step to process and update the range sensor data based on the latest physics state
+onPhysicsStep
+Called during each physics simulation step.
+Override this to implement physics-based behavior
+dt â [in] Time step size in seconds
+draw
+Called after all sensors have simulated to perform any drawing related tasks.
+Renders the debug visualization for both points and lines if enabled
+onStop
+Run when stop is pressed.
+Clears all visualization data and ensures itâs properly rendered
+updateTimestamp
+Updates timestamps for component.
+timeSeconds â [in] Current simulation time in seconds
+dt â [in] Time step duration in seconds
+timeNano â [in] Current simulation time in nanoseconds
+getDrawPoints
+Gets the draw points visualization state.
+True if point visualization is enabled, false otherwise
+getDrawLines
+Gets the draw lines visualization state.
+True if line visualization is enabled, false otherwise
+getPointCloud
+Gets the latest point cloud data from the range sensor.
+Returns a reference to the vector containing the most recent hit positions detected by the range sensor. Each point represents a detected surface in 3D space.
+Reference to vector of 3D points representing the latest point cloud data
+onRenderEvent
+Called for each rendered frame.
+Override this to implement render-specific behavior or visual updates
+getPrim
+Retrieves the componentâs USD prim.
+Reference to the componentâs USD prim
+getEnabled
+Checks if the component is enabled.
+true if the component is enabled, false otherwise
+getSequenceNumber
+Gets the componentâs sequence number.
+The componentâs sequence number
+Public Members
+mDoStart
+Flag indicating whether onStart should be called.
+Protected Attributes
+m_drawPoints
+Flag to enable/disable point visualization.
+m_drawLines
+Flag to enable/disable line visualization.
+m_lastHitPos
+Vector storing the most recent hit positions from the sensor.
+m_minRange
+Minimum range of the sensor in meters.
+m_maxRange
+Maximum range of the sensor in meters.
+m_metersPerUnit
+Conversion factor from scene units to meters.
+m_parentPrim
+Reference to the parent USD prim containing this sensor.
+m_physx
+Pointer to the PhysX interface.
+m_pxScene
+Pointer to the PhysX scene.
+m_timeline
+Pointer to the timeline interface.
+m_token
+Pointer to the fabric token interface.
+m_tasking
+Pointer to the tasking interface.
+m_lineDrawing
+Helper for drawing debug lines.
+m_pointDrawing
+Helper for drawing debug points.
+m_rangeSensorPrim
+Reference to the range sensor USD prim.
+m_parentPrimTimeCode
+Time code for the parent primâs current state.
+m_isParentPrimTimeSampled
+Flag indicating if the parent prim has time-sampled transforms.
+m_firstFrame
+Flag indicating if this is the first frame.
+m_prim
+USD prim reference storing component settings.
+m_stage
+Weak pointer to the USD stage containing the prim.
+m_usdrtStage
+Runtime USD stage reference.
+m_timeSeconds
+Current simulation time in seconds.
+m_timeNanoSeconds
+Current simulation time in nanoseconds.
+m_timeDelta
+Time delta for current tick in seconds.
+m_sequenceNumber
+Component sequence number for ordering/identification.
+m_enabled
+Component enabled state flag.
+- [8] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.7120095491409302)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.rtx #
+inspect_lidar_metadata.py
+inspect_radar_metadata.py
+resolve_object_ids_from_gmo.py
+rotating_lidar_rtx.py
+specify_non_visual_materials.py
+- [9] [merged] Isaacsim Sensors Physx Lidar [rag_isaacsim3] (type=reference, rel=0.7181488275527954)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physx_lidar.html
+  Content:
+PhysX SDK Lidar #
+The PhysX SDK Lidar sensor in Isaac Sim uses PhysX SDK raycasts to simulate a Lidar.
+You can set horizontal and vertical beam resolution, rotation rate, and other Lidar parameters; the
+PhysX SDK Lidar will then report depth information from each beam. The PhysX SDK Lidar cannot interact with
+non-visual materials, it will always report ground truth information. For example, the Lidar will measure depth
+of a transparent object with respect to the Lidar, even if a beam would normally pass through the transparent
+object in real life.
+See the Isaac Sim Conventions documentation for a complete list of Isaac Sim conventions.
+- [10] [merged] Isaacsim Sensors Physx Lidar [rag_isaacsim3] (type=reference, rel=0.7081060409545898)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physx_lidar.html
+  Content:
+PhysX SDK Lidar Sensor Example #
+To run the example:
+Activate Robotics Examples tab from Windows > Examples > Robotics Examples .
+Click Robotics Examples > Sensors > Physx Lidar Sensor .
+Press the Load Sensor button.
+Press the Load Scene button.
+Press the Open Source Code button to view the source code. The source code illustrates how to add and control the sensor using the Python API.
+Press the PLAY button to begin simulating.
+- [11] [merged] Tutorial Ros2 Rtx Lidar [rag_isaacsim3] (type=tutorial, rel=0.7056998610496521)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_rtx_lidar.html
+  Content:
+Further Learning #
+Explore the inner workings of RTX Lidar sensors by learning Overview and how to get RTX Sensor Annotators .
+- [12] [merged] Reference Architecture [rag_isaacsim3] (type=reference, rel=0.704754650592804)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/introduction/reference_architecture.html
+  Content:
+Adding Sensors #
+Isaac Sim sensor simulation extensions can simulate ground truth perception and
+physics-based sensors, and has a library of realistic sensor models. You can simulate
+camera, lidar, radar, and physics-based sensors. It is possible to use camera calibration
+parameters obtained from OpenCV or ROS by converting them to Isaac Sim units, refer to the Camera Sensors page.
+RTX Lidar and Radar sensors are simulated at render time on the GPU with RTX hardware. A variety of physics-based sensors
+like contact sensors, IMUs sensor, force sensor, effort sensor, and proximity sensor are also included. These sensors can be added
+at the appropriate locations in the stage hierarchy (for example, a camera or lidar might be
+added near the front/top of the robot). The Camera and Depth Sensors and Non-Visual Sensors pages
+highlight all the available physical sensor assets available with Isaac Sim

@@ -1,0 +1,296 @@
+ID: q25
+Question: How to calculate linear and angular momentum of the robot?
+
+Answer:
+The provided documentation does not contain specific information on calculating the linear and angular momentum of a robot. Calculating these quantities generally involves using the robot's mass and velocity information, but without specific methods or formulas mentioned in the documentation, I can't provide detailed steps from the IsaacLab framework.
+
+However, I can give you a general idea of how these calculations are typically performed:
+
+### Linear Momentum
+Linear momentum (\( \mathbf{p} \)) of a robot is calculated using the formula:
+\[ \mathbf{p} = m \cdot \mathbf{v} \]
+- \( m \) is the mass of the robot.
+- \( \mathbf{v} \) is the linear velocity vector of the robot.
+
+### Angular Momentum
+Angular momentum (\( \mathbf{L} \)) is calculated using the formula:
+\[ \mathbf{L} = \mathbf{r} \times \mathbf{p} \]
+or
+\[ \mathbf{L} = \mathbf{I} \cdot \boldsymbol{\omega} \]
+- \( \mathbf{r} \) is the position vector from the axis of rotation to the point of interest.
+- \( \mathbf{I} \) is the moment of inertia tensor.
+- \( \boldsymbol{\omega} \) is the angular velocity vector.
+- \( \times \) denotes the cross product.
+
+### Steps to Calculate
+1. **Linear Momentum:**
+   - Obtain the mass of the robot.
+   - Get the linear velocity of the robot (often available from sensors or simulation data).
+   - Multiply the mass by the linear velocity vector.
+
+2. **Angular Momentum:**
+   - Determine the position vector relative to the center of rotation.
+   - Obtain the linear momentum or use the inertia tensor and angular velocity if applicable.
+   - Use the cross product of the position vector and linear momentum, or multiply the inertia tensor by the angular velocity.
+
+For specific implementation using tools like IsaacLab, you would typically access the velocity and mass properties from the robot's data structures, such as `robot.data.root_com_vel_w` for velocity in the world frame, and apply the formulas above.
+
+If you have access to the full IsaacLab environment, you should check for built-in functions or utilities that might simplify these calculations, as frameworks often provide optimized methods for such common tasks.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Exploring the RL problem (reference) [rag_isaaclab_e5]
+  - Ogndifferentialcontroller (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7156627774238586)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added base yaw heading and body acceleration into isaaclab.assets.RigidObjectData class.
+These quantities are computed inside the RigidObject class.
+- [2] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7125864028930664)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Computing robot command #
+The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency.
+The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame.
+```
+            # reset controller
+            diff_ik_controller.reset()
+            diff_ik_controller.set_command(ik_commands)
+```
+We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine.
+```
+            # obtain quantities from simulation
+            jacobian = robot.root_physx_view.get_jacobians()[:, ee_jacobi_idx, :, robot_entity_cfg.joint_ids]
+            ee_pose_w = robot.data.body_pose_w[:, robot_entity_cfg.body_ids[0]]
+            root_pose_w = robot.data.root_pose_w
+            joint_pos = robot.data.joint_pos[:, robot_entity_cfg.joint_ids]
+            # compute frame in root frame
+            ee_pos_b, ee_quat_b = subtract_frame_transforms(
+                root_pose_w[:, 0:3], root_pose_w[:, 3:7], ee_pose_w[:, 0:3], ee_pose_w[:, 3:7]
+            )
+            # compute the joint commands
+            joint_pos_des = diff_ik_controller.compute(ee_pos_b, ee_quat_b, jacobian, joint_pos)
+```
+The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials.
+```
+        # apply actions
+        robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)
+        scene.write_data_to_sim()
+```
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7119539976119995)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added configuration for the Inverted Double Pendulum on a Cart robot.
+- [4] [merged] Exploring the RL problem [rag_isaaclab_e5] (type=reference, rel=0.7117478847503662)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [5] [merged] Ogndifferentialcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7422661781311035)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnDifferentialController.html
+  Content:
+Inputs #
+Name
+Type
+Descripton
+Default
+Desired Angular Velocity ( inputs:angularVelocity )
+double
+Desired rotation velocity in rad/s
+0.0
+Dt ( inputs:dt )
+double
+Delta time in seconds
+0.0
+Exec In ( inputs:execIn )
+execution
+The input execution
+None
+Desired Linear Velocity ( inputs:linearVelocity )
+double
+Desired linear velocity in m/s
+0.0
+Max Acceleration ( inputs:maxAcceleration )
+double
+Maximum linear acceleration of the robot for forward and reverse in m/s^2, 0.0 means not set
+0.0
+Max Angular Acceleration ( inputs:maxAngularAcceleration )
+double
+Maximum angular acceleration of the robot in rad/s^2, 0.0 means not set
+0.0
+Max Angular Speed ( inputs:maxAngularSpeed )
+double
+Max angular speed allowed for vehicle in rad/s, 0.0 means not set
+0.0
+Max Deceleration ( inputs:maxDeceleration )
+double
+Maximum linear braking of the robot in m/s^2, 0.0 means not set.
+0.0
+Max Linear Speed ( inputs:maxLinearSpeed )
+double
+Max linear speed allowed for vehicle in m/s, 0.0 means not set
+0.0
+Max Wheel Speed ( inputs:maxWheelSpeed )
+double
+Max wheel speed allowed in rad/s, 0.0 means not set
+0.0
+Wheel Distance ( inputs:wheelDistance )
+double
+Distance between the two wheels in meters
+0.0
+Wheel Radius ( inputs:wheelRadius )
+double
+Radius of the wheels in meters
+0.0
+- [6] [merged] Ogndifferentialcontroller [rag_isaacsim_api_e5] (type=reference, rel=0.7336038947105408)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnDifferentialController.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Velocity Command ( outputs:velocityCommand )
+double[]
+Velocity commands Units:     linear (m/s)     angular (rad/s)
+[0.0, 0.0]
+- [7] [merged] Ognros2Subscribetwist [rag_isaacsim_api_e5] (type=reference, rel=0.7324784398078918)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2SubscribeTwist.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Angular Velocity ( outputs:angularVelocity )
+vectord[3]
+Angular velocity vector in rad/s
+[0.0, 0.0, 0.0]
+Exec Out ( outputs:execOut )
+execution
+Output execution triggers when a new message is received
+None
+Linear Velocity ( outputs:linearVelocity )
+vectord[3]
+Linear velocity vector in m/s
+[0.0, 0.0, 0.0]
+- [8] [merged] Ognstanleycontrolpid [rag_isaacsim_api_e5] (type=reference, rel=0.732171893119812)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnStanleyControlPID.html
+  Content:
+Outputs #
+Name
+Type
+Descripton
+Default
+Angular Velocity ( outputs:angularVelocity )
+double
+Current angular speed for robot drive
+None
+Exec Out ( outputs:execOut )
+execution
+The output execution
+None
+Linear Velocity ( outputs:linearVelocity )
+double
+Current forward speed for robot drive
+None
+- [9] [merged] Manipulators Robot Description Editor [rag_isaacsim_e5] (type=reference, rel=0.7451892495155334)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_robot_description_editor.html
+  Content:
+Further Learning #
+To get the robot moving around with Lula algorithms, review the following tutorials:
+Configuring RMPflow for a New Manipulator
+Lula Kinematics Solver
+Lula Trajectory Generator
+- [10] [merged] Mobile Robot Controllers [rag_isaacsim_e5] (type=reference, rel=0.7360867857933044)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+The cost funciton is defined as the control input to the robot joints. By minimizing the control inputs, excess acceleration and be reduced.
+The equality constrains are set by the linear and angular target velocity Inputs:
+- [11] [merged] Mobile Robot Controllers [rag_isaacsim_e5] (type=reference, rel=0.7349631786346436)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+The Math #
+where \(\omega\) is the desired angular velocity, \(V\) is the desired linear velocity, \(r\) is the radius of the wheels, and \(l_{tw}\) is the distance between them. \(\omega_R\) is the desired right wheel angular velocity and \(\omega_L\) is the desired left wheel angular velocity.
+- [12] [merged] Mobile Robot Controllers [rag_isaacsim_e5] (type=reference, rel=0.7318968176841736)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/mobile_robot_controllers.html
+  Content:
+OmniGraph Node #
+Input Commands
+description
+execIn
+Input execution
+wheelRadius
+Radius of the wheels in meters
+wheelDistance
+Distance between the wheels in meters
+dt
+Delta time in seconds
+maxAcceleration
+Max linear acceleration for moving forward and reverse in m/s^2, 0.0 means not set
+maxDeceleration
+Max linear breaking of the robot in m/s^2, 0.0 means not set
+maxAngularAcceleration
+Max angular acceleration of the robot in rad/s^2, 0.0 means not set
+maxLinearSpeed
+Max linear speed allowed for the robot in m/s, 0.0 means not set
+maxAngularSpeed
+Max angular speed allowed for the robot in rad/s, 0.0 means not set
+maxWheelSpeed
+Max wheel speed in rad/s
+Desired Linear Velocity
+Desired linear velocity in m/s
+Desired Angular Velocity
+Desired angular velocity in rad/s
+Output Commands
+description
+VelocityCommand
+Velocity command for the left and right wheel in m/s and rad/s

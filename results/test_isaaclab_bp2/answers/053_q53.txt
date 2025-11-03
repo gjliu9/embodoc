@@ -1,0 +1,623 @@
+ID: q53
+Question: How to implement episode termination conditions based on task state?
+
+Answer:
+Implementing episode termination conditions based on the task state involves defining specific criteria that, when met, will result in the termination of the current episode. This is crucial for managing the learning process in reinforcement learning environments, especially when certain states represent task success or failure.
+
+### Steps to Implement Episode Termination Conditions
+
+1. **Define Termination Criteria**: Clearly specify the conditions under which an episode should terminate. These can be based on the task state, such as reaching a goal, exceeding a time limit, or encountering a failure state.
+
+2. **Implement Termination Logic**: Integrate the termination logic into the environment's step function or through a dedicated termination manager.
+
+3. **Configure Termination Manager**: If using a framework like IsaacLab, configure the termination manager with these criteria.
+
+### Detailed Implementation
+
+#### Step 1: Define Termination Criteria
+
+Identify specific conditions that should trigger the end of an episode. Examples include:
+
+- **Success State**: The agent reaches a goal state.
+- **Failure State**: The agent enters an unsafe or invalid state.
+- **Timeout**: The episode exceeds a maximum number of steps.
+
+```python
+def check_termination(state):
+    # Example: Success if the agent reaches a goal position
+    if state["position"] == goal_position:
+        return True, "success"
+
+    # Example: Failure if the agent goes out of bounds
+    if state["position"] < min_bound or state["position"] > max_bound:
+        return True, "out_of_bounds"
+
+    return False, None
+```
+
+#### Step 2: Implement Termination Logic
+
+Integrate the termination check within the environment's stepping logic.
+
+```python
+def step(action):
+    # Update the environment state based on the action
+    state, reward, done, info = env.step(action)
+
+    # Check for termination conditions
+    done, termination_reason = check_termination(state)
+    
+    # Update the info dictionary with the termination reason
+    if done:
+        info["termination_reason"] = termination_reason
+
+    return state, reward, done, info
+```
+
+#### Step 3: Configure Termination Manager
+
+In frameworks like IsaacLab, you can configure a termination manager to handle these conditions. The termination manager computes the termination signal as a logical OR of all defined termination terms.
+
+```python
+from isaaclab.managers import TerminationManager, TerminationTermCfg
+
+# Define termination configuration
+termination_cfg = {
+    "goal_reached": TerminationTermCfg(func=goal_reached, time_out=False),
+    "out_of_bounds": TerminationTermCfg(func=out_of_bounds, time_out=False),
+    "max_steps": TerminationTermCfg(func=max_steps_reached, time_out=True)
+}
+
+# Initialize the termination manager
+termination_manager = TerminationManager(cfg=termination_cfg, env=env)
+
+# In the environment step function, compute the termination signal
+termination_signal = termination_manager.compute()
+```
+
+### Important Considerations
+
+- **Clarity and Specificity**: Ensure termination conditions are clearly defined and specific to the task. This helps in debugging and improving task performance.
+  
+- **Flexibility**: Design the termination conditions to be flexible enough to accommodate changes in task requirements or environment dynamics.
+
+- **Logging and Analysis**: Use the `info` dictionary to log termination reasons, which can be useful for analyzing agent performance and diagnosing potential issues.
+
+By following these steps, you can effectively implement episode termination conditions based on task state, thereby ensuring your reinforcement learning environment behaves in a controlled and predictable manner.
+
+Sources:
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - isaaclab.managers (api) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - isaaclab_mimic.envs (api) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6458335518836975)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#defining-termination-criteria
+  Content:
+Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration.
+The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met:
+Episode Length The episode length is greater than the defined max_episode_length
+Episode Length The episode length is greater than the defined max_episode_length
+Cart out of bounds The cart goes outside of the bounds [-3, 3]
+Cart out of bounds The cart goes outside of the bounds [-3, 3]
+The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation .
+@configclass class TerminationsCfg : """Termination terms for the MDP.""" # (1) Time out time_out = DoneTerm ( func = mdp . time_out , time_out = True ) # (2) Cart out of bounds cart_out_of_bounds = DoneTerm ( func = mdp . joint_pos_out_of_manual_limit , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, )
+@configclass class TerminationsCfg : """Termination terms for the MDP.""" # (1) Time out time_out = DoneTerm ( func = mdp . time_out , time_out = True ) # (2) Cart out of bounds cart_out_of_bounds = DoneTerm ( func = mdp . joint_pos_out_of_manual_limit , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, )
+
+```
+@configclass
+
+class
+ 
+TerminationsCfg
+:
+
+ 
+"""Termination terms for the MDP."""
+
+ 
+# (1) Time out
+
+ 
+time_out
+ 
+=
+ 
+DoneTerm
+(
+func
+=
+mdp
+.
+time_out
+,
+ 
+time_out
+=
+True
+)
+
+ 
+# (2) Cart out of bounds
+
+ 
+cart_out_of_bounds
+ 
+=
+ 
+DoneTerm
+(
+
+ 
+func
+=
+mdp
+.
+joint_pos_out_of_manual_limit
+,
+
+ 
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+]),
+ 
+"bounds"
+:
+ 
+(
+-
+3.0
+,
+ 
+3.0
+)},
+
+ 
+)
+
+```
+
+Defining commands # For various goal-conditioned tasks, it is useful to specify the goals or commands for the agent. These are
+handled through the managers.CommandManager . The command manager handles resampling and updating the
+commands at each step. It can also be used to provide the commands as an observation to the agent. For this simple task, we do not use any commands. Hence, we leave this attribute as its default value, which is None.
+You can see an example of how to define a command manager in the other locomotion or manipulation tasks.
+- [2] [merged] isaaclab.managers [rag_isaaclab] (type=api, rel=0.6211340427398682)
+  URL: http://localhost:8090/source/api/lab/isaaclab.managers.html#reward-manager
+  Content:
+Termination Manager # class isaaclab.managers. TerminationManager [source] # Bases: ManagerBase Manager for computing done signals for a given world. The termination manager computes the termination signal (also called dones) as a combination
+of termination terms. Each termination term is a function which takes the environment as an
+argument and returns a boolean tensor of shape (num_envs,). The termination manager
+computes the termination signal as the union (logical or) of all the termination terms. Following the Gymnasium API ,
+the termination signal is computed as the logical OR of the following signals: Time-out : This signal is set to true if the environment has ended after an externally defined condition
+(that is outside the scope of a MDP). For example, the environment may be terminated if the episode has
+timed out (i.e. reached max episode length). Terminated : This signal is set to true if the environment has reached a terminal state defined by the
+environment. This state may correspond to task success, task failure, robot falling, etc. These signals can be individually accessed using the time_outs and terminated properties. The termination terms are parsed from a config class containing the managerâs settings and each termâs
+parameters. Each termination term should instantiate the TerminationTermCfg class. The termâs
+configuration TerminationTermCfg.time_out decides whether the term is a timeout or a termination term. Methods: __init__ (cfg,Â env) Initializes the termination manager. reset ([env_ids]) Returns the episodic counts of individual termination terms. compute () Computes the termination signal as union of individual terms. get_term (name) Returns the termination term with the specified name. get_active_iterable_terms (env_idx) Returns the active terms as iterable sequence of tuples. set_term_cfg (term_name,Â cfg) Sets the configuration of the specified term into the manager. get_term_cfg (term_name) Gets the configuration for the specified term. find_terms (name_keys) Find terms in the manager based on the names. Attributes: active_terms Name of active termination terms. dones The net termination signal. time_outs The timeout signal (reaching max episode length). terminated The terminated signal (reaching a terminal state). device Device on which to perform computations. num_envs Number of environments. __init__ ( cfg : object , env : ManagerBasedRLEnv ) [source] # Initializes the termination manager. Parameters : cfg â The configuration object or dictionary ( dict[str, TerminationTermCfg] ). env â An environment object. property active_terms : list [ str ] # Name of active termination terms. property dones : torch.Tensor # The net termination signal. Shape is (num_envs,). property time_outs : torch.Tensor # The timeout signal (reaching max episode length). Shape is (num_envs,). This signal is set to true if the environment has ended after an externally defined condition
+(that is outside the scope of a MDP). For example, the environment may be terminated if the episode has
+timed out (i.e. reached max episode length). property terminated : torch.Tensor # The terminated signal (reaching a terminal state). Shape is (num_envs,). This signal is set to true if the environment has reached a terminal state defined by the environment.
+This state may correspond to task success, task failure, robot falling, etc. reset ( env_ids : Sequence [ int ] | None = None ) → dict [ str , torch.Tensor ] [source] # Returns the episodic counts of individual termination terms. Parameters : env_ids â The environment ids. Defaults to None, in which case
+all environments are considered. Returns : Dictionary of episodic sum of individual reward terms. compute ( ) → torch.Tensor [source] # Computes the termination signal as union of individual terms. This function calls each termination term managed by the class and performs a logical OR operation
+to compute the net termination signal. Returns : The combined termination signal of shape (num_envs,). get_term ( name : str ) → torch.Tensor [source] # Returns the termination term with the specified name. Parameters : name â The name of the termination term. Returns : The corresponding termination term value. Shape is (num_envs,). get_active_iterable_terms ( env_idx : int ) → Sequence [ tuple [ str , collections.abc.Sequence [ float ] ] ] [source] # Returns the active terms as iterable sequence of tuples. The first element of the tuple is the name of the term and the second element is the raw value(s) of the term. Parameters : env_idx â The specific environment to pull the active terms from. Returns : The active terms. set_term_cfg ( term_name : str , cfg : TerminationTermCfg ) [source] # Sets the configuration of the specified term into the manager. Parameters : term_name â The name of the termination term. cfg â The configuration for the termination term. Raises : ValueError â If the term name is not found. get_term_cfg ( term_name : str ) → TerminationTermCfg [source] # Gets the configuration for the specified term. Parameters : term_name â The name of the termination term. Returns : The configuration of the termination term. Raises : ValueError â If the term name is not found. property device : str # Device on which to perform computations. find_terms ( name_keys : str | Sequence [ str ] ) → list [ str ] # Find terms in the manager based on the names. This function searches the manager for terms based on the names. The names can be
+specified as regular expressions or a list of regular expressions. The search is
+performed on the active terms in the manager. Please check the resolve_matching_names() function for more
+information on the name matching. Parameters : name_keys â A regular expression or a list of regular expressions to match the term names. Returns : A list of term names that match the input keys. property num_envs : int # Number of environments. class isaaclab.managers. TerminationTermCfg [source] # Configuration for a termination term. Attributes: params The parameters to be passed to the function as keyword arguments. func The name of the function to be called. time_out Whether the termination term contributes towards episodic timeouts. params : dict [ str , Any | SceneEntityCfg ] # The parameters to be passed to the function as keyword arguments. Defaults to an empty dict. Note If the value is a SceneEntityCfg object, the manager will query the scene entity
+from the InteractiveScene and process the entityâs joints and bodies as specified
+in the SceneEntityCfg object. func : Callable [ ... , torch.Tensor ] # The name of the function to be called. This function should take the environment object and any other parameters
+as input and return the termination signals as torch boolean tensors of
+shape (num_envs,). time_out : bool # Whether the termination term contributes towards episodic timeouts. Defaults to False. Note These usually correspond to tasks that have a fixed time limit.
+- [3] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6127836108207703)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#the-code
+  Content:
+The Code Explained # We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment. In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ). Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, ) Defining termination criteria # Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration. The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met: Episode Length The episode length is greater than the defined max_episode_length Cart out of bounds The cart goes outside of the bounds [-3, 3] The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation . @configclass class TerminationsCfg : """Termination terms for the MDP.""" # (1) Time out time_out = DoneTerm ( func = mdp . time_out , time_out = True ) # (2) Cart out of bounds cart_out_of_bounds = DoneTerm ( func = mdp . joint_pos_out_of_manual_limit , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, ) Defining commands # For various goal-conditioned tasks, it is useful to specify the goals or commands for the agent. These are
+handled through the managers.CommandManager . The command manager handles resampling and updating the
+commands at each step. It can also be used to provide the commands as an observation to the agent. For this simple task, we do not use any commands. Hence, we leave this attribute as its default value, which is None.
+You can see an example of how to define a command manager in the other locomotion or manipulation tasks. Defining curriculum # Often times when training a learning agent, it helps to start with a simple task and gradually increase the
+tasksâs difficulty as the agent training progresses. This is the idea behind curriculum learning. In Isaac Lab,
+we provide a managers.CurriculumManager class that can be used to define a curriculum for your environment. In this tutorial we donât implement a curriculum for simplicity, but you can see an example of a
+curriculum definition in the other locomotion or manipulation tasks. Tying it all together # With all the above components defined, we can now create the ManagerBasedRLEnvCfg configuration for the
+cartpole environment. This is similar to the ManagerBasedEnvCfg defined in Creating a Manager-Based Base Environment ,
+only with the added RL components explained in the above sections. @configclass class CartpoleEnvCfg ( ManagerBasedRLEnvCfg ): """Configuration for the cartpole environment.""" # Scene settings scene : CartpoleSceneCfg = CartpoleSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , clone_in_fabric = True ) # Basic settings observations : ObservationsCfg = ObservationsCfg () actions : ActionsCfg = ActionsCfg () events : EventCfg = EventCfg () # MDP settings rewards : RewardsCfg = RewardsCfg () terminations : TerminationsCfg = TerminationsCfg () # Post initialization def __post_init__ ( self ) -> None : """Post initialization.""" # general settings self . decimation = 2 self . episode_length_s = 5 # viewer settings self . viewer . eye = ( 8.0 , 0.0 , 5.0 ) # simulation settings self . sim . dt = 1 / 120 self . sim . render_interval = self . decimation Running the simulation loop # Coming back to the run_cartpole_rl_env.py script, the simulation loop is similar to the previous tutorial.
+The only difference is that we create an instance of envs.ManagerBasedRLEnv instead of the envs.ManagerBasedEnv . Consequently, now the envs.ManagerBasedRLEnv.step() method returns additional signals
+such as the reward and termination status. The information dictionary also maintains logging of quantities
+such as the reward contribution from individual terms, the termination status of each term, the episode length etc. def main (): """Main function.""" # create environment configuration env_cfg = CartpoleEnvCfg () env_cfg . scene . num_envs = args_cli . num_envs env_cfg . sim . device = args_cli . device # setup RL environment env = ManagerBasedRLEnv ( cfg = env_cfg ) # simulate physics count = 0 while simulation_app . is_running (): with torch . inference_mode (): # reset if count % 300 == 0 : count = 0 env . reset () print ( "-" * 80 ) print ( "[INFO]: Resetting environment..." ) # sample random actions joint_efforts = torch . randn_like ( env . action_manager . action ) # step the environment obs , rew , terminated , truncated , info = env . step ( joint_efforts ) # print current orientation of pole print ( "[Env 0]: Pole joint: " , obs [ "policy" ][ 0 ][ 1 ] . item ()) # update counter count += 1 # close the environment env . close ()
+- [4] [merged] isaaclab_mimic.envs [rag_isaaclab] (type=api, rel=0.6105437278747559)
+  URL: http://localhost:8090/source/api/lab_mimic/isaaclab_mimic.envs.html#franka-cube-stack-ik-rel-mimic-env
+  Content:
+Isaac Lab Mimic environment wrapper class for Franka Cube Stack IK Rel env.
+Methods:
+get_robot_eef_pose (eef_name[,Â env_ids]) Get current robot end effector pose. target_eef_pose_to_action (...[,Â ...]) Takes a target pose and gripper action for the end effector controller and returns an action (usually a normalized delta pose action) to try and achieve that target pose. action_to_target_eef_pose (action) Converts action (compatible with env.step) to a target pose for the end effector controller. actions_to_gripper_actions (actions) Extracts the gripper actuation part from a sequence of env actions (compatible with env.step). get_subtask_term_signals ([env_ids]) Gets a dictionary of termination signal flags for each subtask in a task. get_expected_attached_object (eef_name,Â ...) (SkillGen) Return the expected attached object for the given EEF/subtask. __init__ (cfg[,Â render_mode]) Initialize the environment. close () Cleanup for the environment. export_IO_descriptors ([output_dir]) Export the IO descriptors for the environment. get_object_poses ([env_ids]) Gets the pose of each object relevant to Isaac Lab Mimic data generation in the current scene. get_subtask_start_signals ([env_ids]) Gets a dictionary of start signal flags for each subtask in a task. get_wrapper_attr (name) Gets the attribute name from the environment. has_wrapper_attr (name) Checks if the attribute name exists in the environment. load_managers () Load the managers for the environment. render ([recompute]) Run rendering without stepping through the physics. reset ([seed,Â env_ids,Â options]) Resets the specified environments and returns observations. reset_to (state,Â env_ids[,Â seed,Â is_relative]) Resets specified environments to provided states. seed ([seed]) Set the seed for the environment. serialize () Save all information needed to re-instantiate this environment in a dictionary. set_wrapper_attr (name,Â value,Â *[,Â force]) Sets the attribute name on the environment with value , see Wrapper.set_wrapper_attr for more info. setup_manager_visualizers () Creates live visualizers for manager terms. step (action) Execute one time-step of the environment's dynamics and reset terminated environments.
+get_robot_eef_pose (eef_name[,Â env_ids])
+Get current robot end effector pose.
+target_eef_pose_to_action (...[,Â ...])
+Takes a target pose and gripper action for the end effector controller and returns an action (usually a normalized delta pose action) to try and achieve that target pose.
+action_to_target_eef_pose (action)
+Converts action (compatible with env.step) to a target pose for the end effector controller.
+actions_to_gripper_actions (actions)
+Extracts the gripper actuation part from a sequence of env actions (compatible with env.step).
+get_subtask_term_signals ([env_ids])
+Gets a dictionary of termination signal flags for each subtask in a task.
+get_expected_attached_object (eef_name,Â ...)
+(SkillGen) Return the expected attached object for the given EEF/subtask.
+__init__ (cfg[,Â render_mode])
+Initialize the environment.
+close ()
+Cleanup for the environment.
+export_IO_descriptors ([output_dir])
+Export the IO descriptors for the environment.
+get_object_poses ([env_ids])
+Gets the pose of each object relevant to Isaac Lab Mimic data generation in the current scene.
+get_subtask_start_signals ([env_ids])
+Gets a dictionary of start signal flags for each subtask in a task.
+get_wrapper_attr (name)
+Gets the attribute name from the environment.
+has_wrapper_attr (name)
+Checks if the attribute name exists in the environment.
+load_managers ()
+Load the managers for the environment.
+render ([recompute])
+Run rendering without stepping through the physics.
+reset ([seed,Â env_ids,Â options])
+Resets the specified environments and returns observations.
+reset_to (state,Â env_ids[,Â seed,Â is_relative])
+Resets specified environments to provided states.
+seed ([seed])
+Set the seed for the environment.
+serialize ()
+Save all information needed to re-instantiate this environment in a dictionary.
+set_wrapper_attr (name,Â value,Â *[,Â force])
+Sets the attribute name on the environment with value , see Wrapper.set_wrapper_attr for more info.
+setup_manager_visualizers ()
+Creates live visualizers for manager terms.
+step (action)
+Execute one time-step of the environment's dynamics and reset terminated environments.
+Attributes:
+device The device on which the environment is running. get_IO_descriptors Get the IO descriptors for the environment. is_vector_env Whether the environment is a vectorized environment. max_episode_length Maximum episode length in environment steps. max_episode_length_s Maximum episode length in seconds. metadata Metadata for the environment. np_random Returns the environment's internal _np_random that if not set will initialise with a random seed. np_random_seed Returns the environment's internal _np_random_seed that if not set will first initialise with a random int as seed. num_envs The number of instances of the environment that are running. physics_dt The physics time-step (in s). step_dt The environment stepping time-step (in s). unwrapped Returns the base non-wrapped environment. cfg Configuration for the environment.
+device
+The device on which the environment is running.
+get_IO_descriptors
+Get the IO descriptors for the environment.
+is_vector_env
+Whether the environment is a vectorized environment.
+max_episode_length
+Maximum episode length in environment steps.
+max_episode_length_s
+Maximum episode length in seconds.
+metadata
+Metadata for the environment.
+np_random
+Returns the environment's internal _np_random that if not set will initialise with a random seed.
+np_random_seed
+Returns the environment's internal _np_random_seed that if not set will first initialise with a random int as seed.
+num_envs
+The number of instances of the environment that are running.
+physics_dt
+The physics time-step (in s).
+step_dt
+The environment stepping time-step (in s).
+unwrapped
+Returns the base non-wrapped environment.
+cfg
+Configuration for the environment.
+Get current robot end effector pose. Should be the same frame as used by the robot end-effector controller.
+eef_name â Name of the end effector.
+eef_name â Name of the end effector.
+env_ids â Environment indices to get the pose for. If None, all envs are considered.
+env_ids â Environment indices to get the pose for. If None, all envs are considered.
+A torch.Tensor eef pose matrix. Shape is (len(env_ids), 4, 4)
+Takes a target pose and gripper action for the end effector controller and returns an action
+(usually a normalized delta pose action) to try and achieve that target pose.
+Noise is added to the target pose action if specified.
+target_eef_pose_dict â Dictionary of 4x4 target eef pose for each end-effector.
+target_eef_pose_dict â Dictionary of 4x4 target eef pose for each end-effector.
+gripper_action_dict â Dictionary of gripper actions for each end-effector.
+gripper_action_dict â Dictionary of gripper actions for each end-effector.
+noise â Noise to add to the action. If None, no noise is added.
+noise â Noise to add to the action. If None, no noise is added.
+env_id â Environment index to get the action for.
+env_id â Environment index to get the action for.
+An action torch.Tensor thatâs compatible with env.step().
+Converts action (compatible with env.step) to a target pose for the end effector controller.
+Inverse of @target_eef_pose_to_action. Usually used to infer a sequence of target controller poses
+from a demonstration trajectory using the recorded actions.
+action â Environment action. Shape is (num_envs, action_dim)
+A dictionary of eef pose torch.Tensor that @action corresponds to
+Extracts the gripper actuation part from a sequence of env actions (compatible with env.step).
+actions â environment actions. The shape is (num_envs, num steps in a demo, action_dim).
+A dictionary of torch.Tensor gripper actions. Key to each dict is an eef_name.
+Gets a dictionary of termination signal flags for each subtask in a task. The flag is 1
+when the subtask has been completed and 0 otherwise. The implementation of this method is
+required if intending to enable automatic subtask term signal annotation when running the
+dataset annotation tool. This method can be kept unimplemented if intending to use manual
+subtask term signal annotation.
+env_ids â Environment indices to get the termination signals for. If None, all envs are considered.
+A dictionary termination signal flags (False or True) for each subtask.
+(SkillGen) Return the expected attached object for the given EEF/subtask.
+Assumes âstackâ subtasks place the object grasped in the preceding âgraspâ subtask.
+Returns None for âgraspâ (or others) at subtask start.
+Initialize the environment.
+cfg â The configuration for the environment.
+cfg â The configuration for the environment.
+render_mode â The render mode for the environment. Defaults to None, which
+is similar to "human" .
+render_mode â The render mode for the environment. Defaults to None, which
+is similar to "human" .
+Cleanup for the environment.
+The device on which the environment is running.
+Export the IO descriptors for the environment.
+output_dir â The directory to export the IO descriptors to.
+Get the IO descriptors for the environment.
+A dictionary with keys as the group names and values as the IO descriptors.
+Gets the pose of each object relevant to Isaac Lab Mimic data generation in the current scene.
+env_ids â Environment indices to get the pose for. If None, all envs are considered.
+A dictionary that maps object names to object pose matrix (4x4 torch.Tensor)
+Gets a dictionary of start signal flags for each subtask in a task. The flag is 1
+when the subtask has started and 0 otherwise. The implementation of this method is
+required if intending to enable automatic subtask start signal annotation when running the
+dataset annotation tool. This method can be kept unimplemented if intending to use manual
+subtask start signal annotation.
+env_ids â Environment indices to get the start signals for. If None, all envs are considered.
+A dictionary start signal flags (False or True) for each subtask.
+Gets the attribute name from the environment.
+Checks if the attribute name exists in the environment.
+Whether the environment is a vectorized environment.
+Load the managers for the environment.
+This function is responsible for creating the various managers (action, observation,
+events, etc.) for the environment. Since the managers require access to physics handles,
+they can only be created after the simulator is reset (i.e. played for the first time).
+Note In case of standalone application (when running simulator from Python), the function is called
+automatically when the class is initialized. However, in case of extension mode, the user must call this function manually after the simulator
+is reset. This is because the simulator is only reset when the user calls SimulationContext.reset_async() and it isnât possible to call async functions in the constructor.
+Note
+In case of standalone application (when running simulator from Python), the function is called
+automatically when the class is initialized.
+However, in case of extension mode, the user must call this function manually after the simulator
+is reset. This is because the simulator is only reset when the user calls SimulationContext.reset_async() and it isnât possible to call async functions in the constructor.
+Maximum episode length in environment steps.
+Maximum episode length in seconds.
+Metadata for the environment.
+Returns the environmentâs internal _np_random that if not set will initialise with a random seed.
+Instances of np.random.Generator
+Returns the environmentâs internal _np_random_seed that if not set will first initialise with a random int as seed.
+If np_random_seed was set directly instead of through reset() or set_np_random_through_seed() ,
+the seed will take the value -1.
+the seed of the current np_random or -1, if the seed of the rng is unknown
+int
+The number of instances of the environment that are running.
+The physics time-step (in s).
+This is the lowest time-decimation at which the simulation is happening.
+Run rendering without stepping through the physics.
+By convention, if mode is:
+human : Render to the current display and return nothing. Usually for human consumption.
+human : Render to the current display and return nothing. Usually for human consumption.
+rgb_array : Return a numpy.ndarray with shape (x, y, 3), representing RGB values for an
+x-by-y pixel image, suitable for turning into a video.
+rgb_array : Return a numpy.ndarray with shape (x, y, 3), representing RGB values for an
+x-by-y pixel image, suitable for turning into a video.
+recompute â Whether to force a render even if the simulator has already rendered the scene.
+Defaults to False.
+The rendered image as a numpy array if mode is ârgb_arrayâ. Otherwise, returns None.
+RuntimeError â If mode is set to ârgb_dataâ and simulation render mode does not support it.
+ In this case, the simulation render mode must be set to RenderMode.PARTIAL_RENDERING or RenderMode.FULL_RENDERING .
+RuntimeError â If mode is set to ârgb_dataâ and simulation render mode does not support it.
+ In this case, the simulation render mode must be set to RenderMode.PARTIAL_RENDERING or RenderMode.FULL_RENDERING .
+NotImplementedError â If an unsupported rendering mode is specified.
+NotImplementedError â If an unsupported rendering mode is specified.
+Resets the specified environments and returns observations.
+This function calls the _reset_idx() function to reset the specified environments.
+However, certain operations, such as procedural terrain generation, that happened during initialization
+are not repeated.
+seed â The seed to use for randomization. Defaults to None, in which case the seed is not set.
+seed â The seed to use for randomization. Defaults to None, in which case the seed is not set.
+env_ids â The environment ids to reset. Defaults to None, in which case all environments are reset.
+env_ids â The environment ids to reset. Defaults to None, in which case all environments are reset.
+options â Additional information to specify how the environment is reset. Defaults to None. Note This argument is used for compatibility with Gymnasium environment definition.
+options â Additional information to specify how the environment is reset. Defaults to None. Note This argument is used for compatibility with Gymnasium environment definition.
+Additional information to specify how the environment is reset. Defaults to None.
+Note This argument is used for compatibility with Gymnasium environment definition.
+Note
+This argument is used for compatibility with Gymnasium environment definition.
+A tuple containing the observations and extras.
+Resets specified environments to provided states.
+This function resets the environments to the provided states. The state is a dictionary
+containing the state of the scene entities. Please refer to InteractiveScene.get_state() for the format.
+The function is different from the reset() function as it resets the environments to specific states,
+instead of using the randomization events for resetting the environments.
+state â The state to reset the specified environments to. Please refer to InteractiveScene.get_state() for the format.
+state â The state to reset the specified environments to. Please refer to InteractiveScene.get_state() for the format.
+env_ids â The environment ids to reset. Defaults to None, in which case all environments are reset.
+env_ids â The environment ids to reset. Defaults to None, in which case all environments are reset.
+seed â The seed to use for randomization. Defaults to None, in which case the seed is not set.
+seed â The seed to use for randomization. Defaults to None, in which case the seed is not set.
+is_relative â If set to True, the state is considered relative to the environment origins.
+Defaults to False.
+is_relative â If set to True, the state is considered relative to the environment origins.
+Defaults to False.
+Set the seed for the environment.
+seed â The seed for random generator. Defaults to -1.
+The seed used for random generator.
+Save all information needed to re-instantiate this environment in a dictionary.
+This is the same as @env_meta - environment metadata stored in hdf5 datasets,
+and used in utils/env_utils.py.
+Sets the attribute name on the environment with value , see Wrapper.set_wrapper_attr for more info.
+Creates live visualizers for manager terms.
+Execute one time-step of the environmentâs dynamics and reset terminated environments.
+Unlike the ManagerBasedEnv.step class, the function performs the following operations:
+Process the actions.
+Process the actions.
+Perform physics stepping.
+Perform physics stepping.
+Perform rendering if gui is enabled.
+Perform rendering if gui is enabled.
+Update the environment counters and compute the rewards and terminations.
+Update the environment counters and compute the rewards and terminations.
+Reset the environments that terminated.
+Reset the environments that terminated.
+Compute the observations.
+Compute the observations.
+Return the observations, rewards, resets and extras.
+Return the observations, rewards, resets and extras.
+action â The actions to apply on the environment. Shape is (num_envs, action_dim).
+A tuple containing the observations, rewards, resets (terminated and truncated) and extras.
+The environment stepping time-step (in s).
+This is the time-step at which the environment steps forward.
+Returns the base non-wrapped environment.
+The base non-wrapped gymnasium.Env instance
+Env
+Configuration for the environment.
+Franka Cube Stack IK Rel Mimic Env Cfg # class isaaclab_mimic.envs. FrankaCubeStackIKRelMimicEnvCfg [source] # Bases: FrankaCubeStackEnvCfg , MimicEnvCfg Isaac Lab Mimic environment config class for Franka Cube Stack IK Rel env. Methods: __init__ ([datagen_config,Â subtask_configs,Â ...]) Classes: ui_window_class_type alias of ManagerBasedRLEnvWindow Attributes: viewer Viewer configuration. sim Physics simulation configuration. seed The seed for the random number generator. decimation Number of control action updates @ sim dt per policy dt. scene Scene settings. recorders Recorder settings. observations Observation space settings. actions Action space settings. events Event settings. rerender_on_reset Whether a render step is performed again after at least one environment has been reset. wait_for_textures True to wait for assets to be loaded completely, False otherwise. xr Configuration for viewing and interacting with the environment through an XR device. teleop_devices Configuration for teleoperation devices. export_io_descriptors Whether to export the IO descriptors for the environment. log_dir Directory for logging experiment artifacts. is_finite_horizon Whether the learning task is treated as a finite or infinite horizon problem for the agent. episode_length_s Duration of an episode (in seconds). rewards Reward settings. terminations Termination settings. curriculum Curriculum settings. commands Command settings. __init__ ( datagen_config: ~isaaclab.envs.mimic_env_cfg.DataGenConfig = <factory> , subtask_configs: dict[str , list[isaaclab.envs.mimic_env_cfg.SubTaskConfig]] = <factory> , task_constraint_configs: list[isaaclab.envs.mimic_env_cfg.SubTaskConstraintConfig] = <factory> , viewer: ~isaaclab.envs.common.ViewerCfg = <factory> , sim: ~isaaclab.sim.simulation_cfg.SimulationCfg = <factory> , ui_window_class_type: type | None = <class 'isaaclab.envs.ui.manager_based_rl_env_window.ManagerBasedRLEnvWindow'> , seed: int | None = <factory> , decimation: int = <factory> , scene: ~isaaclab_tasks.manager_based.manipulation.stack.stack_env_cfg.ObjectTableSceneCfg = <factory> , recorders: object = <factory> , observations: ~isaaclab_tasks.manager_based.manipulation.stack.stack_env_cfg.ObservationsCfg = <factory> , actions: ~isaaclab_tasks.manager_based.manipulation.stack.stack_env_cfg.ActionsCfg = <factory> , events: object = <factory> , rerender_on_reset: bool = <factory> , wait_for_textures: bool = <factory> , xr: ~isaaclab.devices.openxr.xr_cfg.XrCfg = <factory> , teleop_devices: ~isaaclab.devices.device_base.DevicesCfg = <factory> , export_io_descriptors: bool = <factory> , log_dir: str | None = <factory> , is_finite_horizon: bool = <factory> , episode_length_s: float = <factory> , rewards: object = <factory> , terminations: ~isaaclab_tasks.manager_based.manipulation.stack.stack_env_cfg.TerminationsCfg = <factory> , curriculum: object | None = <factory> , commands: object | None = <factory> ) → None # ui_window_class_type # alias of ManagerBasedRLEnvWindow viewer : ViewerCfg # Viewer configuration. Default is ViewerCfg(). sim : SimulationCfg # Physics simulation configuration. Default is SimulationCfg(). seed : int | None # The seed for the random number generator. Defaults to None, in which case the seed is not set. Note The seed is set at the beginning of the environment initialization. This ensures that the environment
+creation is deterministic and behaves similarly across different runs. decimation : int # Number of control action updates @ sim dt per policy dt. For instance, if the simulation dt is 0.01s and the policy dt is 0.1s, then the decimation is 10.
+This means that the control action is updated every 10 simulation steps. scene : ObjectTableSceneCfg # Scene settings. Please refer to the isaaclab.scene.InteractiveSceneCfg class for more details. recorders : object # Recorder settings. Defaults to recording nothing. Please refer to the isaaclab.managers.RecorderManager class for more details. observations : ObservationsCfg # Observation space settings. Please refer to the isaaclab.managers.ObservationManager class for more details. actions : ActionsCfg # Action space settings. Please refer to the isaaclab.managers.ActionManager class for more details. events : object # Event settings. Defaults to the basic configuration that resets the scene to its default state. Please refer to the isaaclab.managers.EventManager class for more details. rerender_on_reset : bool # Whether a render step is performed again after at least one environment has been reset.
+Defaults to False, which means no render step will be performed after reset. When this is False, data collected from sensors after performing reset will be stale and will not reflect the
+latest states in simulation caused by the reset. When this is True, an extra render step will be performed to update the sensor data
+to reflect the latest states from the reset. This comes at a cost of performance as an additional render
+step will be performed after each time an environment is reset. wait_for_textures : bool # True to wait for assets to be loaded completely, False otherwise. Defaults to True. xr : XrCfg # Configuration for viewing and interacting with the environment through an XR device. teleop_devices : DevicesCfg # Configuration for teleoperation devices. export_io_descriptors : bool # Whether to export the IO descriptors for the environment. Defaults to False. log_dir : str | None # Directory for logging experiment artifacts. Defaults to None, in which case no specific log directory is set. is_finite_horizon : bool # Whether the learning task is treated as a finite or infinite horizon problem for the agent.
+Defaults to False, which means the task is treated as an infinite horizon problem. This flag handles the subtleties of finite and infinite horizon tasks: Finite horizon : no penalty or bootstrapping value is required by the the agent for
+running out of time. However, the environment still needs to terminate the episode after the
+time limit is reached. Infinite horizon : the agent needs to bootstrap the value of the state at the end of the episode.
+This is done by sending a time-limit (or truncated) done signal to the agent, which triggers this
+bootstrapping calculation. If True, then the environment is treated as a finite horizon problem and no time-out (or truncated) done signal
+is sent to the agent. If False, then the environment is treated as an infinite horizon problem and a time-out
+(or truncated) done signal is sent to the agent. Note The base ManagerBasedRLEnv class does not use this flag directly. It is used by the environment
+wrappers to determine what type of done signal to send to the corresponding learning agent. episode_length_s : float # Duration of an episode (in seconds). Based on the decimation rate and physics time step, the episode length is calculated as: episode_length_steps = ceil ( episode_length_s / ( decimation_rate * physics_time_step )) For example, if the decimation rate is 10, the physics time step is 0.01, and the episode length is 10 seconds,
+then the episode length in steps is 100. rewards : object # Reward settings. Please refer to the isaaclab.managers.RewardManager class for more details. terminations : TerminationsCfg # Termination settings. Please refer to the isaaclab.managers.TerminationManager class for more details. curriculum : object | None # Curriculum settings. Defaults to None, in which case no curriculum is applied. Please refer to the isaaclab.managers.CurriculumManager class for more details. commands : object | None # Command settings. Defaults to None, in which case no commands are generated. Please refer to the isaaclab.managers.CommandManager class for more details.
+- [5] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6045635938644409)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Creating a Manager-Based RL Environment Contents The Code The Code Explained Defining rewards Defining termination criteria Defining commands Defining curriculum Tying it all together Running the simulation loop The Code Execution Creating a Manager-Based RL Environment # Having learnt how to create a base environment in Creating a Manager-Based Base Environment , we will now look at how to create a manager-based
+task environment for reinforcement learning. The base environment is designed as an sense-act environment where the agent can send commands to the environment
+and receive observations from the environment. This minimal interface is sufficient for many applications such as
+traditional motion planning and controls. However, many applications require a task-specification which often
+serves as the learning objective for the agent. For instance, in a navigation task, the agent may be required to
+reach a goal location. To this end, we use the envs.ManagerBasedRLEnv class which extends the base environment
+to include a task specification. Similar to other components in Isaac Lab, instead of directly modifying the base class envs.ManagerBasedRLEnv , we
+encourage users to simply implement a configuration envs.ManagerBasedRLEnvCfg for their task environment.
+This practice allows us to separate the task specification from the environment implementation, making it easier
+to reuse components of the same environment for different tasks. In this tutorial, we will configure the cartpole environment using the envs.ManagerBasedRLEnvCfg to create a manager-based task
+for balancing the pole upright. We will learn how to specify the task using reward terms, termination criteria,
+curriculum and commands. The Code # For this tutorial, we use the cartpole environment defined in isaaclab_tasks.manager_based.classic.cartpole module. Code for cartpole_env_cfg.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import math 7 8 import isaaclab.sim as sim_utils 9 from isaaclab.assets import ArticulationCfg , AssetBaseCfg 10 from isaaclab.envs import ManagerBasedRLEnvCfg 11 from isaaclab.managers import EventTermCfg as EventTerm 12 from isaaclab.managers import ObservationGroupCfg as ObsGroup 13 from isaaclab.managers import ObservationTermCfg as ObsTerm 14 from isaaclab.managers import RewardTermCfg as RewTerm 15 from isaaclab.managers import SceneEntityCfg 16 from isaaclab.managers import TerminationTermCfg as DoneTerm 17 from isaaclab.scene import InteractiveSceneCfg 18 from isaaclab.utils import configclass 19 20 import isaaclab_tasks.manager_based.classic.cartpole.mdp as mdp 21 22 ## 23 # Pre-defined configs 24 ## 25 from isaaclab_assets.robots.cartpole import CARTPOLE_CFG # isort:skip 26 27 28 ## 29 # Scene definition 30 ## 31 32 33 @configclass 34 class CartpoleSceneCfg ( InteractiveSceneCfg ): 35 """Configuration for a cart-pole scene.""" 36 37 # ground plane 38 ground = AssetBaseCfg ( 39 prim_path = "/World/ground" , 40 spawn = sim_utils . GroundPlaneCfg ( size = ( 100.0 , 100.0 )), 41 ) 42 43 # cartpole 44 robot : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 45 46 # lights 47 dome_light = AssetBaseCfg ( 48 prim_path = "/World/DomeLight" , 49 spawn = sim_utils . DomeLightCfg ( color = ( 0.9 , 0.9 , 0.9 ), intensity = 500.0 ), 50 ) 51 52 53 ## 54 # MDP settings 55 ## 56 57 58 @configclass 59 class ActionsCfg : 60 """Action specifications for the MDP.""" 61 62 joint_effort = mdp . JointEffortActionCfg ( asset_name = "robot" , joint_names = [ "slider_to_cart" ], scale = 100.0 ) 63 64 65 @configclass 66 class ObservationsCfg : 67 """Observation specifications for the MDP.""" 68 69 @configclass 70 class PolicyCfg ( ObsGroup ): 71 """Observations for policy group.""" 72 73 # observation terms (order preserved) 74 joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) 75 joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) 76 77 def __post_init__ ( self ) -> None : 78 self . enable_corruption = False 79 self . concatenate_terms = True 80 81 # observation groups 82 policy : PolicyCfg = PolicyCfg () 83 84 85 @configclass 86 class EventCfg : 87 """Configuration for events.""" 88 89 # reset 90 reset_cart_position = EventTerm ( 91 func = mdp . reset_joints_by_offset , 92 mode = "reset" , 93 params = { 94 "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), 95 "position_range" : ( - 1.0 , 1.0 ), 96 "velocity_range" : ( - 0.5 , 0.5 ), 97 }, 98 ) 99 100 reset_pole_position = EventTerm ( 101 func = mdp . reset_joints_by_offset , 102 mode = "reset" , 103 params = { 104 "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), 105 "position_range" : ( - 0.25 * math . pi , 0.25 * math . pi ), 106 "velocity_range" : ( - 0.25 * math . pi , 0.25 * math . pi ), 107 }, 108 ) 109 110 111 @configclass 112 class RewardsCfg : 113 """Reward terms for the MDP.""" 114 115 # (1) Constant running reward 116 alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) 117 # (2) Failure penalty 118 terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) 119 # (3) Primary task: keep pole upright 120 pole_pos = RewTerm ( 121 func = mdp . joint_pos_target_l2 , 122 weight =- 1.0 , 123 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, 124 ) 125 # (4) Shaping tasks: lower cart velocity 126 cart_vel = RewTerm ( 127 func = mdp . joint_vel_l1 , 128 weight =- 0.01 , 129 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, 130 ) 131 # (5) Shaping tasks: lower pole angular velocity 132 pole_vel = RewTerm ( 133 func = mdp . joint_vel_l1 , 134 weight =- 0.005 , 135 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, 136 ) 137 138 139 @configclass 140 class TerminationsCfg : 141 """Termination terms for the MDP.""" 142 143 # (1) Time out 144 time_out = DoneTerm ( func = mdp . time_out , time_out = True ) 145 # (2) Cart out of bounds 146 cart_out_of_bounds = DoneTerm ( 147 func = mdp . joint_pos_out_of_manual_limit , 148 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, 149 ) 150 151 152 ## 153 # Environment configuration 154 ## 155 156 157 @configclass 158 class CartpoleEnvCfg ( ManagerBasedRLEnvCfg ): 159 """Configuration for the cartpole environment.""" 160 161 # Scene settings 162 scene : CartpoleSceneCfg = CartpoleSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , clone_in_fabric = True ) 163 # Basic settings 164 observations : ObservationsCfg = ObservationsCfg () 165 actions : ActionsCfg = ActionsCfg () 166 events : EventCfg = EventCfg () 167 # MDP settings 168 rewards : RewardsCfg = RewardsCfg () 169 terminations : TerminationsCfg = TerminationsCfg () 170 171 # Post initialization 172 def __post_init__ ( self ) -> None : 173 """Post initialization.""" 174 # general settings 175 self . decimation = 2 176 self . episode_length_s = 5 177 # viewer settings 178 self . viewer . eye = ( 8.0 , 0.0 , 5.0 ) 179 # simulation settings 180 self . sim . dt = 1 / 120 181 self . sim . render_interval = self . decimation The script for running the environment run_cartpole_rl_env.py is present in the isaaclab/scripts/tutorials/03_envs directory. The script is similar to the cartpole_base_env.py script in the previous tutorial, except that it uses the envs.ManagerBasedRLEnv instead of the envs.ManagerBasedEnv . Code for run_cartpole_rl_env.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to run the RL environment for the cartpole balancing task. 8 9 .. code-block:: bash 10 11 ./isaaclab.sh -p scripts/tutorials/03_envs/run_cartpole_rl_env.py --num_envs 32 12 13 """ 14 15 """Launch Isaac Sim Simulator first.""" 16 17 import argparse 18 19 from isaaclab.app import AppLauncher 20 21 # add argparse arguments 22 parser = argparse . ArgumentParser ( description = "Tutorial on running the cartpole RL environment." ) 23 parser . add_argument ( "--num_envs" , type = int , default = 16 , help = "Number of environments to spawn." ) 24 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 from isaaclab.envs import ManagerBasedRLEnv 39 40 from isaaclab_tasks.manager_based.classic.cartpole.cartpole_env_cfg import CartpoleEnvCfg 41 42 43 def main (): 44 """Main function.""" 45 # create environment configuration 46 env_cfg = CartpoleEnvCfg () 47 env_cfg . scene . num_envs = args_cli . num_envs 48 env_cfg . sim . device = args_cli . device 49 # setup RL environment 50 env = ManagerBasedRLEnv ( cfg = env_cfg ) 51 52 # simulate physics 53 count = 0 54 while simulation_app . is_running (): 55 with torch . inference_mode (): 56 # reset 57 if count % 300 == 0 : 58 count = 0 59 env . reset () 60 print ( "-" * 80 ) 61 print ( "[INFO]: Resetting environment..." ) 62 # sample random actions 63 joint_efforts = torch . randn_like ( env . action_manager . action ) 64 # step the environment 65 obs , rew , terminated , truncated , info = env . step ( joint_efforts ) 66 # print current orientation of pole 67 print ( "[Env 0]: Pole joint: " , obs [ "policy" ][ 0 ][ 1 ] . item ()) 68 # update counter 69 count += 1 70 71 # close the environment 72 env . close () 73 74 75 if __name__ == "__main__" : 76 # run the main function 77 main () 78 # close sim app 79 simulation_app . close () The Code Explained # We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment. In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ). Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, ) Defining termination criteria # Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration. The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met: Episode Length The episode length is greater than the defined max_episode_length Cart out of bounds The cart goes outside of the bounds [-3, 3] The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation . @configclass class TerminationsCfg : """Termination terms for the MDP.""" # (1) Time out time_out = DoneTerm ( func = mdp . time_out , time_out = True ) # (2) Cart out of bounds cart_out_of_bounds = DoneTerm ( func = mdp . joint_pos_out_of_manual_limit , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, ) Defining commands # For various goal-conditioned tasks, it is useful to specify the goals or commands for the agent. These are
+handled through the managers.CommandManager . The command manager handles resampling and updating the
+commands at each step. It can also be used to provide the commands as an observation to the agent. For this simple task, we do not use any commands. Hence, we leave this attribute as its default value, which is None.
+You can see an example of how to define a command manager in the other locomotion or manipulation tasks. Defining curriculum # Often times when training a learning agent, it helps to start with a simple task and gradually increase the
+tasksâs difficulty as the agent training progresses. This is the idea behind curriculum learning. In Isaac Lab,
+we provide a managers.CurriculumManager class that can be used to define a curriculum for your environment. In this tutorial we donât implement a curriculum for simplicity, but you can see an example of a
+curriculum definition in the other locomotion or manipulation tasks. Tying it all together # With all the above components defined, we can now create the ManagerBasedRLEnvCfg configuration for the
+cartpole environment. This is similar to the ManagerBasedEnvCfg defined in Creating a Manager-Based Base Environment ,
+only with the added RL components explained in the above sections. @configclass class CartpoleEnvCfg ( ManagerBasedRLEnvCfg ): """Configuration for the cartpole environment.""" # Scene settings scene : CartpoleSceneCfg = CartpoleSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , clone_in_fabric = True ) # Basic settings observations : ObservationsCfg = ObservationsCfg () actions : ActionsCfg = ActionsCfg () events : EventCfg = EventCfg () # MDP settings rewards : RewardsCfg = RewardsCfg () terminations : TerminationsCfg = TerminationsCfg () # Post initialization def __post_init__ ( self ) -> None : """Post initialization.""" # general settings self . decimation = 2 self . episode_length_s = 5 # viewer settings self . viewer . eye = ( 8.0 , 0.0 , 5.0 ) # simulation settings self . sim . dt = 1 / 120 self . sim . render_interval = self . decimation Running the simulation loop # Coming back to the run_cartpole_rl_env.py script, the simulation loop is similar to the previous tutorial.
+The only difference is that we create an instance of envs.ManagerBasedRLEnv instead of the envs.ManagerBasedEnv . Consequently, now the envs.ManagerBasedRLEnv.step() method returns additional signals
+such as the reward and termination status. The information dictionary also maintains logging of quantities
+such as the reward contribution from individual terms, the termination status of each term, the episode length etc. def main (): """Main function.""" # create environment configuration env_cfg = CartpoleEnvCfg () env_cfg . scene . num_envs = args_cli . num_envs env_cfg . sim . device = args_cli . device # setup RL environment env = ManagerBasedRLEnv ( cfg = env_cfg ) # simulate physics count = 0 while simulation_app . is_running (): with torch . inference_mode (): # reset if count % 300 == 0 : count = 0 env . reset () print ( "-" * 80 ) print ( "[INFO]: Resetting environment..." ) # sample random actions joint_efforts = torch . randn_like ( env . action_manager . action ) # step the environment obs , rew , terminated , truncated , info = env . step ( joint_efforts ) # print current orientation of pole print ( "[Env 0]: Pole joint: " , obs [ "policy" ][ 0 ][ 1 ] . item ()) # update counter count += 1 # close the environment env . close () The Code Execution # Similar to the previous tutorial, we can run the environment by executing the run_cartpole_rl_env.py script. ./isaaclab.sh -p scripts/tutorials/03_envs/run_cartpole_rl_env.py --num_envs 32 This should open a similar simulation as in the previous tutorial. However, this time, the environment
+returns more signals that specify the reward and termination status. Additionally, the individual
+environments reset themselves when they terminate based on the termination criteria specified in the
+configuration. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal
+where you started the simulation. In this tutorial, we learnt how to create a task environment for reinforcement learning. We do this
+by extending the base environment to include the rewards, terminations, commands and curriculum terms.
+We also learnt how to use the envs.ManagerBasedRLEnv class to run the environment and receive various
+signals from it. While it is possible to manually create an instance of envs.ManagerBasedRLEnv class for a desired task,
+this is not scalable as it requires specialized scripts for each task. Thus, we exploit the gymnasium.make() function to create the environment with the gym interface. We will learn how to do this
+in the next tutorial. previous Creating a Manager-Based Base Environment next Creating a Direct Workflow RL Environment Contents The Code The Code Explained Defining rewards Defining termination criteria Defining commands Defining curriculum Tying it all together Running the simulation loop The Code Execution
+Repository Suggest edit Open issue .rst .pdf Creating a Manager-Based RL Environment Contents The Code The Code Explained Defining rewards Defining termination criteria Defining commands Defining curriculum Tying it all together Running the simulation loop The Code Execution Creating a Manager-Based RL Environment # Having learnt how to create a base environment in Creating a Manager-Based Base Environment , we will now look at how to create a manager-based
+task environment for reinforcement learning. The base environment is designed as an sense-act environment where the agent can send commands to the environment
+and receive observations from the environment. This minimal interface is sufficient for many applications such as
+traditional motion planning and controls. However, many applications require a task-specification which often
+serves as the learning objective for the agent. For instance, in a navigation task, the agent may be required to
+reach a goal location. To this end, we use the envs.ManagerBasedRLEnv class which extends the base environment
+to include a task specification. Similar to other components in Isaac Lab, instead of directly modifying the base class envs.ManagerBasedRLEnv , we
+encourage users to simply implement a configuration envs.ManagerBasedRLEnvCfg for their task environment.
+This practice allows us to separate the task specification from the environment implementation, making it easier
+to reuse components of the same environment for different tasks. In this tutorial, we will configure the cartpole environment using the envs.ManagerBasedRLEnvCfg to create a manager-based task
+for balancing the pole upright. We will learn how to specify the task using reward terms, termination criteria,
+curriculum and commands. The Code # For this tutorial, we use the cartpole environment defined in isaaclab_tasks.manager_based.classic.cartpole module. Code for cartpole_env_cfg.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import math 7 8 import isaaclab.sim as sim_utils 9 from isaaclab.assets import ArticulationCfg , AssetBaseCfg 10 from isaaclab.envs import ManagerBasedRLEnvCfg 11 from isaaclab.managers import EventTermCfg as EventTerm 12 from isaaclab.managers import ObservationGroupCfg as ObsGroup 13 from isaaclab.managers import ObservationTermCfg as ObsTerm 14 from isaaclab.managers import RewardTermCfg as RewTerm 15 from isaaclab.managers import SceneEntityCfg 16 from isaaclab.managers import TerminationTermCfg as DoneTerm 17 from isaaclab.scene import InteractiveSceneCfg 18 from isaaclab.utils import configclass 19 20 import isaaclab_tasks.manager_based.classic.cartpole.mdp as mdp 21 22 ## 23 # Pre-defined configs 24 ## 25 from isaaclab_assets.robots.cartpole import CARTPOLE_CFG # isort:skip 26 27 28 ## 29 # Scene definition 30 ## 31 32 33 @configclass 34 class CartpoleSceneCfg ( InteractiveSceneCfg ): 35 """Configuration for a cart-pole scene.""" 36 37 # ground plane 38 ground = AssetBaseCfg ( 39 prim_path = "/World/ground" , 40 spawn = sim_utils . GroundPlaneCfg ( size = ( 100.0 , 100.0 )), 41 ) 42 43 # cartpole 44 robot : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 45 46 # lights 47 dome_light = AssetBaseCfg ( 48 prim_path = "/World/DomeLight" , 49 spawn = sim_utils . DomeLightCfg ( color = ( 0.9 , 0.9 , 0.9 ), intensity = 500.0 ), 50 ) 51 52 53 ## 54 # MDP settings 55 ## 56 57 58 @configclass 59 class ActionsCfg : 60 """Action specifications for the MDP.""" 61 62 joint_effort = mdp . JointEffortActionCfg ( asset_name = "robot" , joint_names = [ "slider_to_cart" ], scale = 100.0 ) 63 64 65 @configclass 66 class ObservationsCfg : 67 """Observation specifications for the MDP.""" 68 69 @configclass 70 class PolicyCfg ( ObsGroup ): 71 """Observations for policy group.""" 72 73 # observation terms (order preserved) 74 joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) 75 joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) 76 77 def __post_init__ ( self ) -> None : 78 self . enable_corruption = False 79 self . concatenate_terms = True 80 81 # observation groups 82 policy : PolicyCfg = PolicyCfg () 83 84 85 @configclass 86 class EventCfg : 87 """Configuration for events.""" 88 89 # reset 90 reset_cart_position = EventTerm ( 91 func = mdp . reset_joints_by_offset , 92 mode = "reset" , 93 params = { 94 "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), 95 "position_range" : ( - 1.0 , 1.0 ), 96 "velocity_range" : ( - 0.5 , 0.5 ), 97 }, 98 ) 99 100 reset_pole_position = EventTerm ( 101 func = mdp . reset_joints_by_offset , 102 mode = "reset" , 103 params = { 104 "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), 105 "position_range" : ( - 0.25 * math . pi , 0.25 * math . pi ), 106 "velocity_range" : ( - 0.25 * math . pi , 0.25 * math . pi ), 107 }, 108 ) 109 110 111 @configclass 112 class RewardsCfg : 113 """Reward terms for the MDP.""" 114 115 # (1) Constant running reward 116 alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) 117 # (2) Failure penalty 118 terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) 119 # (3) Primary task: keep pole upright 120 pole_pos = RewTerm ( 121 func = mdp . joint_pos_target_l2 , 122 weight =- 1.0 , 123 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, 124 ) 125 # (4) Shaping tasks: lower cart velocity 126 cart_vel = RewTerm ( 127 func = mdp . joint_vel_l1 , 128 weight =- 0.01 , 129 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, 130 ) 131 # (5) Shaping tasks: lower pole angular velocity 132 pole_vel = RewTerm ( 133 func = mdp . joint_vel_l1 , 134 weight =- 0.005 , 135 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, 136 ) 137 138 139 @configclass 140 class TerminationsCfg : 141 """Termination terms for the MDP.""" 142 143 # (1) Time out 144 time_out = DoneTerm ( func = mdp . time_out , time_out = True ) 145 # (2) Cart out of bounds 146 cart_out_of_bounds = DoneTerm ( 147 func = mdp . joint_pos_out_of_manual_limit , 148 params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, 149 ) 150 151 152 ## 153 # Environment configuration 154 ## 155 156 157 @configclass 158 class CartpoleEnvCfg ( ManagerBasedRLEnvCfg ): 159 """Configuration for the cartpole environment.""" 160 161 # Scene settings 162 scene : CartpoleSceneCfg = CartpoleSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , clone_in_fabric = True ) 163 # Basic settings 164 observations : ObservationsCfg = ObservationsCfg () 165 actions : ActionsCfg = ActionsCfg () 166 events : EventCfg = EventCfg () 167 # MDP settings 168 rewards : RewardsCfg = RewardsCfg () 169 terminations : TerminationsCfg = TerminationsCfg () 170 171 # Post initialization 172 def __post_init__ ( self ) -> None : 173 """Post initialization.""" 174 # general settings 175 self . decimation = 2 176 self . episode_length_s = 5 177 # viewer settings 178 self . viewer . eye = ( 8.0 , 0.0 , 5.0 ) 179 # simulation settings 180 self . sim . dt = 1 / 120 181 self . sim . render_interval = self . decimation The script for running the environment run_cartpole_rl_env.py is present in the isaaclab/scripts/tutorials/03_envs directory. The script is similar to the cartpole_base_env.py script in the previous tutorial, except that it uses the envs.ManagerBasedRLEnv instead of the envs.ManagerBasedEnv . Code for run_cartpole_rl_env.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to run the RL environment for the cartpole balancing task. 8 9 .. code-block:: bash 10 11 ./isaaclab.sh -p scripts/tutorials/03_envs/run_cartpole_rl_env.py --num_envs 32 12 13 """ 14 15 """Launch Isaac Sim Simulator first.""" 16 17 import argparse 18 19 from isaaclab.app import AppLauncher 20 21 # add argparse arguments 22 parser = argparse . ArgumentParser ( description = "Tutorial on running the cartpole RL environment." ) 23 parser . add_argument ( "--num_envs" , type = int , default = 16 , help = "Number of environments to spawn." ) 24 25 # append AppLauncher cli args 26 AppLauncher . add_app_launcher_args ( parser ) 27 # parse the arguments 28 args_cli = parser . parse_args () 29 30 # launch omniverse app 31 app_launcher = AppLauncher ( args_cli ) 32 simulation_app = app_launcher . app 33 34 """Rest everything follows.""" 35 36 import torch 37 38 from isaaclab.envs import ManagerBasedRLEnv 39 40 from isaaclab_tasks.manager_based.classic.cartpole.cartpole_env_cfg import CartpoleEnvCfg 41 42 43 def main (): 44 """Main function.""" 45 # create environment configuration 46 env_cfg = CartpoleEnvCfg () 47 env_cfg . scene . num_envs = args_cli . num_envs 48 env_cfg . sim . device = args_cli . device 49 # setup RL environment 50 env = ManagerBasedRLEnv ( cfg = env_cfg ) 51 52 # simulate physics 53 count = 0 54 while simulation_app . is_running (): 55 with torch . inference_mode (): 56 # reset 57 if count % 300 == 0 : 58 count = 0 59 env . reset () 60 print ( "-" * 80 ) 61 print ( "[INFO]: Resetting environment..." ) 62 # sample random actions 63 joint_efforts = torch . randn_like ( env . action_manager . action ) 64 # step the environment 65 obs , rew , terminated , truncated , info = env . step ( joint_efforts ) 66 # print current orientation of pole 67 print ( "[Env 0]: Pole joint: " , obs [ "policy" ][ 0 ][ 1 ] . item ()) 68 # update counter 69 count += 1 70 71 # close the environment 72 env . close () 73 74 75 if __name__ == "__main__" : 76 # run the main function 77 main () 78 # close sim app 79 simulation_app . close () The Code Explained # We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment. In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ). Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, ) Defining termination criteria # Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration. The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met: Episode Length The episode length is greater than the defined max_episode_length Cart out of bounds The cart goes outside of the bounds [-3, 3] The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation . @configclass class TerminationsCfg : """Termination terms for the MDP.""" # (1) Time out time_out = DoneTerm ( func = mdp . time_out , time_out = True ) # (2) Cart out of bounds cart_out_of_bounds = DoneTerm ( func = mdp . joint_pos_out_of_manual_limit , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ]), "bounds" : ( - 3.0 , 3.0 )}, ) Defining commands # For various goal-conditioned tasks, it is useful to specify the goals or commands for the agent. These are
+handled through the managers.CommandManager . The command manager handles resampling and updating the
+commands at each step. It can also be used to provide the commands as an observation to the agent. For this simple task, we do not use any commands. Hence, we leave this attribute as its default value, which is None.
+You can see an example of how to define a command manager in the other locomotion or manipulation tasks. Defining curriculum # Often times when training a learning agent, it helps to start with a simple task and gradually increase the
+tasksâs difficulty as the agent training progresses. This is the idea behind curriculum learning. In Isaac Lab,
+we provide a managers.CurriculumManager class that can be used to define a curriculum for your environment. In this tutorial we donât implement a curriculum for simplicity, but you can see an example of a
+curriculum definition in the other locomotion or manipulation tasks. Tying it all together # With all the above components defined, we can now create the ManagerBasedRLEnvCfg configuration for the
+cartpole environment. This is similar to the ManagerBasedEnvCfg defined in Creating a Manager-Based Base Environment ,
+only with the added RL components explained in the above sections. @configclass class CartpoleEnvCfg ( ManagerBasedRLEnvCfg ): """Configuration for the cartpole environment.""" # Scene settings scene : CartpoleSceneCfg = CartpoleSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , clone_in_fabric = True ) # Basic settings observations : ObservationsCfg = ObservationsCfg () actions : ActionsCfg = ActionsCfg () events : EventCfg = EventCfg () # MDP settings rewards : RewardsCfg = RewardsCfg () terminations : TerminationsCfg = TerminationsCfg () # Post initialization def __post_init__ ( self ) -> None : """Post initialization.""" # general settings self . decimation = 2 self . episode_length_s = 5 # viewer settings self . viewer . eye = ( 8.0 , 0.0 , 5.0 ) # simulation settings self . sim . dt = 1 / 120 self . sim . render_interval = self . decimation Running the simulation loop # Coming back to the run_cartpole_rl_env.py script, the simulation loop is similar to the previous tutorial.
+The only difference is that we create an instance of envs.ManagerBasedRLEnv instead of the envs.ManagerBasedEnv . Consequently, now the envs.ManagerBasedRLEnv.step() method returns additional signals
+such as the reward and termination status. The information dictionary also maintains logging of quantities
+such as the reward contribution from individual terms, the termination status of each term, the episode length etc. def main (): """Main function.""" # create environment configuration env_cfg = CartpoleEnvCfg () env_cfg . scene . num_envs = args_cli . num_envs env_cfg . sim . device = args_cli . device # setup RL environment env = ManagerBasedRLEnv ( cfg = env_cfg ) # simulate physics count = 0 while simulation_app . is_running (): with torch . inference_mode (): # reset if count % 300 == 0 : count = 0 env . reset () print ( "-" * 80 ) print ( "[INFO]: Resetting environment..." ) # sample random actions joint_efforts = torch . randn_like ( env . action_manager . action ) # step the environment obs , rew , terminated , truncated , info = env . step ( joint_efforts ) # print current orientation of pole print ( "[Env 0]: Pole joint: " , obs [ "policy" ][ 0 ][ 1 ] . item ()) # update counter count += 1 # close the environment env . close () The Code Execution # Similar to the previous tutorial, we can run the environment by executing the run_cartpole_rl_env.py script. ./isaaclab.sh -p scripts/tutorials/03_envs/run_cartpole_rl_env.py --num_envs 32 This should open a similar simulation as in the previous tutorial. However, this time, the environment
+returns more signals that specify the reward and termination status. Additionally, the individual
+environments reset themselves when they terminate based on the termination criteria specified in the
+configuration. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal
+where you started the simulation. In this tutorial, we learnt how to create a task environment for reinforcement learning. We do this
+by extending the base environment to include the rewards, terminations, commands and curriculum terms.
+We also learnt how to use the envs.ManagerBasedRLEnv class to run the environment and receive various
+signals from it. While it is possible to manually create an instance of envs.ManagerBasedRLEnv class for a desired task,
+this is not scalable as it requires specialized scripts for each task. Thus, we exploit the gymnasium.make() function to create the environment with the gym interface. We will learn how to do this
+in the next tutorial. previous Creating a Manager-Based Base Environment next Creating a Direct Workflow RL Environment
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Creating a Manager-Based RL Environment Contents The Code The Code Explained Defining rewards Defining termination criteria Defining commands Defining curriculum Tying it all together Running the simulation loop The Code Execution

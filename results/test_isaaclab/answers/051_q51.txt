@@ -1,0 +1,380 @@
+ID: q51
+Question: How to get current episode step and max episode length?
+
+Answer:
+To determine the current episode step and maximum episode length in the IsaacLab framework, we need to consider two aspects: obtaining the current episode step and understanding how the maximum episode length is defined.
+
+### Current Episode Step
+The documentation does not explicitly detail how to retrieve the current episode step. However, in most reinforcement learning frameworks, the current episode step is typically tracked internally within the environment object. You would usually access it through a property or method provided by the environment class. If using a custom environment, you might need to implement this tracking yourself by incrementing a step counter at each time step within the `step()` function.
+
+### Maximum Episode Length
+The maximum episode length is defined in terms of time (seconds) rather than steps. The parameter `episode_length_s` represents the maximum duration of an episode in seconds. To convert this duration into steps, you can use the following formula:
+
+```python
+episode_length_s = dt * decimation * num_steps
+```
+
+Where:
+- `episode_length_s` is the maximum episode length in seconds.
+- `dt` is the time delta per simulation step.
+- `decimation` is a parameter that indicates how often control signals are applied (previously known as controlFrequencyInv).
+- `num_steps` is the number of steps.
+
+### Example
+To calculate the maximum number of steps for an episode given the `episode_length_s` and `decimation`:
+
+```python
+# Example values
+episode_length_s = 5.0  # seconds
+dt = 0.01  # time delta per step, for example
+decimation = 2  # control signal applied every 2 steps
+
+# Calculate num_steps
+num_steps = episode_length_s / (dt * decimation)
+```
+
+### Conclusion
+- **Current Episode Step**: Likely tracked internally by the environment. May require custom tracking if using a custom environment.
+- **Maximum Episode Length**: Given in seconds and can be converted to steps using the formula above.
+
+If the specific methods or properties to access these values are not detailed in the documentation, you may need to inspect the environment's source code or documentation further to find the exact implementation details.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - From IsaacGymEnvs (reference) [rag_isaaclab3]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Function  Platform 8H 1A2Db57098994370858B5B0C70C38Cd3E6 (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7107150554656982)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Moved initialization of episode_length_buf outside of load_managers() of ManagerBasedRLEnv to make it available for mdp functions.
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.7075355052947998)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Task Config #
+Each environment should specify its own config class that holds task specific parameters, such as the dimensions of the
+observation and action buffers. Reward term scaling parameters can also be specified in the config class.
+The following parameters must be set for each environment config:
+```
+decimation = 2
+episode_length_s = 5.0
+action_space = 1
+observation_space = 4
+state_space = 0
+```
+Note that the maximum episode length parameter (now episode_length_s ) is in seconds instead of steps as it was
+in IsaacGymEnvs. To convert between step count to seconds, use the equation: episode_length_s = dt * decimation * num_steps
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6894057989120483)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Task Config #
+Each environment should specify its own config class that holds task specific parameters, such as the dimensions of the
+observation and action buffers. Reward term scaling parameters can also be specified in the config class.
+In Isaac Lab, the controlFrequencyInv parameter has been renamed to decimation ,
+which must be specified as a parameter in the config class.
+In addition, the maximum episode length parameter (now episode_length_s ) is in seconds instead of steps as it was
+in OmniIsaacGymEnvs. To convert between step count to seconds, use the equation: episode_length_s = dt * decimation * num_steps .
+The following parameters must be set for each environment config:
+```
+decimation = 2
+episode_length_s = 5.0
+action_space = 1
+observation_space = 4
+state_space = 0
+```
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6535196304321289)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixes a high memory usage and perf slowdown issue in episode data by removing the use of torch.cat when appending to the episode data
+at each timestep. The use of torch.cat was causing the episode data to be copied at each timestep, which causes high memory usage and
+significant performance slowdown when recording longer episode data.
+Patches the configclass to allow validate dict with key is not a string.
+- [5] [merged] Function  Platform 8H 1A2Db57098994370858B5B0C70C38Cd3E6 [rag_isaacsim_api3] (type=api, rel=0.6450937390327454)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__platform_8h_1a2db57098994370858b5b0c70c38cd3e6.html
+  Content:
+GetSeconds #
+GetSeconds
+- [6] [merged] Function  Quat 8H 1A9D2Dd8Bb12Bc7B987748Aa6F4Bdd2A51 [rag_isaacsim_api3] (type=api, rel=0.623152494430542)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1a9d2dd8bb12bc7b987748aa6f4bdd2a51.html
+  Content:
+Length #
+Length
+- [7] [merged] Function  Maths 8H 1Ace18Eb7Cf6A0Aa3B966F7946D0Ba4Fff [rag_isaacsim_api3] (type=api, rel=0.6207978129386902)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1ace18eb7cf6a0aa3b966f7946d0ba4fff.html
+  Content:
+SmoothStep #
+SmoothStep
+- [8] [merged] Ogncountindices [rag_isaacsim_api3] (type=reference, rel=0.6180091500282288)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnCountIndices.html
+  Content:
+Count #
+Get length of array
+- [9] [merged] Tutorial Replicator Cosmos [rag_isaacsim3] (type=tutorial, rel=0.6246446967124939)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_cosmos.html
+  Content:
+# Capture parameters
+START_DELAY = 0.1 # Timeline duration delay before capturing the first clip
+NUM_CLIPS = 3 # Number of video clips to capture with the CosmosWriter
+NUM_FRAMES_PER_CLIP = 120 # Number of frames for each clip
+CAPTURE_INTERVAL = 2 # Capture interval between frames (capture every N simulation steps)
+
+# Stage and asset paths
+STAGE_URL = "/Isaac/Samples/Replicator/Stage/full_warehouse_worker_and_anim_cameras.usd"
+CARTER_NAV_ASSET_URL = "/Isaac/Samples/Replicator/OmniGraph/nova_carter_nav_only.usd"
+CARTER_NAV_PATH = "/NavWorld/CarterNav"
+CARTER_NAV_TARGET_PATH = f"{CARTER_NAV_PATH}/targetXform"
+CARTER_CAMERA_PATH = f"{CARTER_NAV_PATH}/chassis_link/sensors/front_hawk/left/camera_left"
+CARTER_NAV_POSITION = (-6, 4, 0)
+CARTER_NAV_TARGET_POSITION = (3, 3, 0)
+
+async def advance_timeline_by_duration_async(duration: float, max_updates: int = 1000):
+ timeline = omni.timeline.get_timeline_interface()
+ current_time = timeline.get_current_time()
+ target_time = current_time + duration
+
+if timeline.get_end_time() < target_time:
+ timeline.set_end_time(1000000)
+
+if not timeline.is_playing():
+ timeline.play()
+
+print(f"Advancing timeline from {current_time:.4f}s to {target_time:.4f}s")
+ step_count = 0
+ while current_time < target_time:
+ if step_count >= max_updates:
+ print(f"Max updates reached: {step_count}, finishing timeline advance.")
+ break
+
+prev_time = current_time
+ await omni.kit.app.get_app().next_update_async()
+ current_time = timeline.get_current_time()
+ step_count += 1
+
+if step_count % 10 == 0:
+ print(f"\tStep {step_count}, {current_time:.4f}s/{target_time:.4f}s")
+
+if current_time <= prev_time:
+ print(f"Warning: Timeline did not advance at update {step_count} (time: {current_time:.4f}s).")
+ print(f"Finished advancing timeline to {timeline.get_end_time():.4f}s in {step_count} steps")
+
+async def run_sdg_pipeline_async(
+ camera_path,
+ num_clips,
+ num_frames_per_clip,
+ capture_interval,
+ use_instance_id=True,
+ segmentation_mapping=None,
+):
+ rp = rep.create.render_product(camera_path, (1280, 720))
+ cosmos_writer = rep.WriterRegistry.get("CosmosWriter")
+ backend = rep.backends.get("DiskBackend")
+ out_dir = os.path.join(os.getcwd(), f"_out_cosmos_warehouse")
+ print(f"output_directory: {out_dir}")
+ backend.initialize(output_dir=out_dir)
+ cosmos_writer.initialize(
+ backend=backend, use_instance_id=use_instance_id, segmentation_mapping=segmentation_mapping
+ )
+ cosmos_writer.attach(rp)
+
+# Make sure the timeline is playing
+ timeline = omni.timeline.get_timeline_interface()
+ if not timeline.is_playing():
+ timeline.play()
+
+print(
+ f"Starting SDG pipeline. Capturing {num_clips} clips with {num_frames_per_clip} frames each, every {capture_interval} simulation step(s)."
+ )
+
+for clip_index in range(num_clips):
+ print(f"Starting clip {clip_index + 1}/{num_clips}")
+
+frames_captured_count = 0
+ simulation_step_index = 0
+ while frames_captured_count < num_frames_per_clip:
+ print(f"Simulation step {simulation_step_index}")
+ if simulation_step_index % capture_interval == 0:
+ print(
+ f"\t Capturing frame {frames_captured_count + 1}/{num_frames_per_clip} for clip {clip_index + 1}"
+ )
+ await rep.orchestrator.step_async(pause_timeline=False)
+ frames_captured_count += 1
+ else:
+ await omni.kit.app.get_app().next_update_async()
+ simulation_step_index += 1
+
+print(f"Finished clip {clip_index + 1}/{num_clips}. Captured {frames_captured_count} frames")
+
+# Move to next clip if not the last clip
+ if clip_index < num_clips - 1:
+ print(f"Moving to next clip...")
+ cosmos_writer.next_clip()
+
+print("Waiting to finish processing and writing the data")
+ await rep.orchestrator.wait_until_complete_async()
+ print(f"Finished SDG pipeline. Captured {num_clips} clips with {num_frames_per_clip} frames each")
+ cosmos_writer.detach()
+ rp.destroy()
+ timeline.pause()
+
+async def run_example_async(
+ num_clips,
+ num_frames_per_clip,
+ capture_interval,
+ start_delay=0.0,
+ use_instance_id=True,
+ segmentation_mapping=None,
+):
+ assets_root_path = await get_assets_root_path_async()
+ stage_path = assets_root_path + STAGE_URL
+ print(f"Opening stage: '{stage_path}'")
+ omni.usd.get_context().open_stage(stage_path)
+ stage = omni.usd.get_context().get_stage()
+
+# Enable script nodes
+ carb.settings.get_settings().set_bool("/app/omni.graph.scriptnode/opt_in", True)
+
+# Disable capture on play on the new stage, data is captured manually using the step function
+ rep.orchestrator.set_capture_on_play(False)
+
+# Set DLSS to Quality mode (2) for best SDG results (Options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)
+ carb.settings.get_settings().set("rtx/post/dlss/execMode", 2)
+
+# Load carter nova asset with its navigation graph
+ carter_url_path = assets_root_path + CARTER_NAV_ASSET_URL
+ print(f"Loading carter nova asset: '{carter_url_path}' at prim path: '{CARTER_NAV_PATH}'")
+ carter_nav_prim = add_reference_to_stage(usd_path=carter_url_path, prim_path=CARTER_NAV_PATH)
+
+if not carter_nav_prim.GetAttribute("xformOp:translate"):
+ UsdGeom.Xformable(carter_nav_prim).AddTranslateOp()
+ carter_nav_prim.GetAttribute("xformOp:translate").Set(CARTER_NAV_POSITION)
+
+# Set the navigation target position
+ carter_navigation_target_prim = stage.GetPrimAtPath(CARTER_NAV_TARGET_PATH)
+ if not carter_navigation_target_prim.IsValid():
+ print(f"Carter navigation target prim not found at path: {CARTER_NAV_TARGET_PATH}, exiting")
+ return
+ if not carter_navigation_target_prim.GetAttribute("xformOp:translate"):
+ UsdGeom.Xformable(carter_navigation_target_prim).AddTranslateOp()
+ carter_navigation_target_prim.GetAttribute("xformOp:translate").Set(CARTER_NAV_TARGET_POSITION)
+
+# Use the carter nova front hawk camera for capturing data
+ camera_prim = stage.GetPrimAtPath(CARTER_CAMERA_PATH)
+ if not camera_prim.IsValid():
+ print(f"Camera prim not found at path: {CARTER_CAMERA_PATH}, exiting")
+ return
+
+# Advance the timeline with the start delay if provided
+ if start_delay is not None and start_delay > 0:
+ await advance_timeline_by_duration_async(start_delay)
+
+# Run the SDG pipeline
+ await run_sdg_pipeline_async(
+ camera_prim.GetPath(),
+ num_clips,
+ num_frames_per_clip,
+ capture_interval,
+ use_instance_id,
+ segmentation_mapping,
+ )
+
+# Setup the environment and run the example
+asyncio.ensure_future(run_example_async(
+ num_clips=NUM_CLIPS,
+ num_frames_per_clip=NUM_FRAMES_PER_CLIP,
+ capture_interval=CAPTURE_INTERVAL,
+ start_delay=START_DELAY,
+ use_instance_id=True,
+))
+```
+This tab explains how the warehouse navigation example works and how the CosmosWriter captures multi-modal data during robot movement.
+Script Overview
+The script simulates a Carter Nova robot navigating through a warehouse while capturing synchronized multi-modal data from its front camera. The robot moves from a starting position to a target location, and the CosmosWriter generates ground truth data for Cosmos Transfer.
+```
+# Load warehouse environment
+stage_path = assets_root_path + STAGE_URL
+omni.usd.get_context().open_stage(stage_path)
+
+# Add Carter Nova robot with navigation
+carter_nav_prim = add_reference_to_stage(usd_path=carter_url_path, prim_path=CARTER_NAV_PATH)
+carter_nav_prim.GetAttribute("xformOp:translate").Set(CARTER_NAV_POSITION)
+
+# Set navigation target
+carter_navigation_target_prim.GetAttribute("xformOp:translate").Set(CARTER_NAV_TARGET_POSITION)
+- [10] [merged] Preferences [rag_isaacsim3] (type=reference, rel=0.611823320388794)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/gui/preferences.html
+  Content:
+Audio Parameters #
+Option
+Description
+Auto Stream Threshold
+- [11] [merged] Tutorial Replicator Getting Started [rag_isaacsim3] (type=tutorial, rel=0.6080446839332581)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_getting_started.html
+  Content:
+# Start the timeline (will only advance with app update)
+ timeline = omni.timeline.get_timeline_interface()
+ timeline.play()
+
+# Update the app and implicitly advance the simulation
+ drop_delta = 0.5
+ last_capture_height = cube.GetAttribute("xformOp:translate").Get()[2]
+ for i in range(100):
+ # Get the current height of the cube and the distance it dropped since the last capture
+ simulation_app.update()
+ current_height = cube.GetAttribute("xformOp:translate").Get()[2]
+ drop_since_last_capture = last_capture_height - current_height
+ print(f"Step {i}; cube height: {current_height:.3f}; drop since last capture: {drop_since_last_capture:.3f}")
+
+# Stop the simulation if the cube falls below the ground
+ if current_height < 0:
+ print(f"\t Cube fell below the ground at height {current_height:.3f}, stopping simulation..")
+ timeline.pause()
+ break
+
+# Capture every time the cube drops by the threshold distance
+ if drop_since_last_capture >= drop_delta:
+ print(f"\t Capturing at height {current_height:.3f}")
+ last_capture_height = current_height
+ # Pause the timeline to capture multiple frames of the same simulation state
+ timeline.pause()
+
+# Setting delta_time to 0.0 will make sure the step function will not advance the simulation during capture
+ rep.orchestrator.step(delta_time=0.0)
+
+# Capture again with the cube hidden
+ UsdGeom.Imageable(cube).MakeInvisible()
+ rep.orchestrator.step(delta_time=0.0)
+ UsdGeom.Imageable(cube).MakeVisible()
+
+# Resume the timeline to continue the simulation
+ timeline.play()
+
+# Destroy the render product to release resources by detaching it from the writer first
+ writer.detach()
+ rp.destroy()
+
+# Wait for the data to be written to disk
+ rep.orchestrator.wait_until_complete()
+
+# Run the example
+run_example()
+
+# Let the simulation run until it is manually closed
+while simulation_app.is_running():
+ simulation_app.update()
+
+simulation_app.close()
+```
+The output directory will contain the RGB and semantic segmentation images with the captured data at specific simulation times (cube drop height intervals) and the cube hidden during capture. During every second capture with the cube hidden, the timeline will not advance ( delta_time=0.0 ) ensuring the same simulation state can be captured multiple times.
+- [12] [merged] Tutorial Advanced Data Logging [rag_isaacsim3] (type=tutorial, rel=0.607620358467102)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html
+  Content:
+Inspect the Data #
+As shown below, the DataLogger takes care of logging the time in seconds and time step corresponding to each data frame.
+```
+1{"Isaac Sim Data": [{"current_time": 1.4833334106951952, "current_time_step": 89, "data": {"joint_positions": [0.07561380416154861, -1.2318825721740723, 0.11344202607870102, -2.4259397983551025, 0.0970514565706253, 1.6226640939712524, 0.8470714688301086, 4.0, 3.997776985168457], "applied_joint_positions": [0.07291083037853241, -1.2202218770980835, 0.1190749853849411, -2.39223575592041, 0.11230156570672989, 1.3975754976272583, 0.9029524326324463, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}}, {"current_time": 1.5000000782310963, "current_time_step": 90, "data": {"joint_positions": [0.07484950870275497, -1.2287049293518066, 0.11509127914905548, -2.416816234588623, 0.09880664199590683, 1.603981614112854, 0.8490884304046631, 4.0, 3.997793197631836], "applied_joint_positions": [0.07221028953790665, -1.2172484397888184, 0.1205318346619606, -2.3833296298980713, 0.11395926028490067, 1.3804354667663574, 0.9063650369644165, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}}, {"current_time": 1.5166667457669973, "current_time_step": 91, "data": {"joint_positions": [0.07410304993391037, -1.2255841493606567, 0.11668683588504791, -2.4077510833740234, 0.10055229812860489, 1.58543062210083, 0.8511277437210083, 4.0, 3.997816562652588], "applied_joint_positions": [0.07153353840112686, -1.2144113779067993, 0.1219213530421257, -2.3745198249816895, 0.11559101194143295, 1.363703727722168, 0.9096996784210205, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}] }
+```

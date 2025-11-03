@@ -1,0 +1,399 @@
+ID: q53
+Question: How to implement episode termination conditions based on task state?
+
+Answer:
+To implement episode termination conditions based on the task state in the IsaacLab robotics learning framework, you can use the `managers.TerminationsCfg` configuration. This allows you to define specific conditions under which an episode should terminate. Below are the steps and an example of how to set this up:
+
+### Steps to Implement Termination Conditions
+
+1. **Define Termination Conditions**:
+   You need to define what constitutes the termination of an episode. For example, an episode might terminate if a cart goes out of bounds or if the maximum episode length is exceeded.
+
+2. **Use the Terminations Configuration Class**:
+   Utilize the `TerminationsCfg` class to specify these conditions. This involves creating termination terms using functions that determine when certain conditions are met.
+
+3. **Specify Termination Functions**:
+   You can use pre-defined functions from the `isaaclab.envs.mdp.terminations` module to specify different types of termination criteria. For instance, you can terminate an episode based on time out, position limits, or custom conditions.
+
+### Example Code
+
+Here's a code snippet that shows how to configure termination conditions for a task:
+
+```python
+@configclass
+class TerminationsCfg:
+    """Termination terms for the MDP."""
+
+    # (1) Time out
+    time_out = DoneTerm(func=mdp.time_out, time_out=True)
+    
+    # (2) Cart out of bounds
+    cart_out_of_bounds = DoneTerm(
+        func=mdp.joint_pos_out_of_manual_limit,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+    )
+```
+
+### Explanation
+
+- **Time Out**: This termination condition uses the `time_out` function to end an episode when the maximum episode length is exceeded. It is marked as a time-out term using the `time_out=True` flag.
+
+- **Cart Out of Bounds**: This condition uses the `joint_pos_out_of_manual_limit` function to terminate the episode if the cart's position goes beyond the specified bounds of `[-3, 3]`. This is configured with specific parameters such as `asset_cfg` and `bounds`.
+
+### Additional Available Termination Functions
+
+- **bad_orientation**: Terminate if the asset's orientation is beyond a specified angle.
+- **root_height_below_minimum**: Terminate if the asset's root height falls below a minimum.
+- **joint_vel_out_of_manual_limit**: Terminate if the joint velocities exceed specified limits.
+- **illegal_contact**: Terminate if the contact force exceeds a threshold.
+
+These functions can be combined and customized as needed to fit the specific requirements of your task in the simulation environment.
+
+Sources:
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - isaaclab.envs.mdp (api) [rag_isaaclab_e5]
+  - Release Notes (reference) [rag_isaaclab_e5]
+  - Namespace Omni  Kit (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based RL Environment [rag_isaaclab_e5] (type=tutorial, rel=0.8059651255607605)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Defining termination criteria #
+Most learning tasks happen over a finite number of steps that we call an episode. For instance, in the cartpole
+task, we want the agent to balance the pole for as long as possible. However, if the agent reaches an unstable
+or unsafe state, we want to terminate the episode. On the other hand, if the agent is able to balance the pole
+for a long time, we want to terminate the episode and start a new one so that the agent can learn to balance the
+pole from a different starting configuration.
+The managers.TerminationsCfg configures what constitutes for an episode to terminate. In this example,
+we want the task to terminate when either of the following conditions is met:
+Episode Length The episode length is greater than the defined max_episode_length
+Cart out of bounds The cart goes outside of the bounds [-3, 3]
+The flag managers.TerminationsCfg.time_out specifies whether the term is a time-out (truncation) term
+or terminated term. These are used to indicate the two types of terminations as described in Gymnasiumâs documentation .
+```
+@configclass
+class TerminationsCfg:
+    """Termination terms for the MDP."""
+
+    # (1) Time out
+    time_out = DoneTerm(func=mdp.time_out, time_out=True)
+    # (2) Cart out of bounds
+    cart_out_of_bounds = DoneTerm(
+        func=mdp.joint_pos_out_of_manual_limit,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"]), "bounds": (-3.0, 3.0)},
+    )
+```
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7670486569404602)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the old termination manager in TerminationManager term_done logging that
+logs the instantaneous term done count at reset. This let to inaccurate aggregation of termination count,
+obscuring the what really happening during the training. Instead we log the episodic term done.
+- [3] [merged] isaaclab.envs.mdp [rag_isaaclab_e5] (type=api, rel=0.7620795965194702)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html
+  Content:
+Terminations #
+Common functions that can be used to activate certain terminations.
+The functions can be passed to the isaaclab.managers.TerminationTermCfg object to enable
+the termination introduced by the function.
+Functions:
+time_out (env)
+Terminate the episode when the episode length exceeds the maximum episode length.
+command_resample (env,Â command_name[,Â ...])
+Terminate the episode based on the total number of times commands have been re-sampled.
+bad_orientation (env,Â limit_angle[,Â asset_cfg])
+Terminate when the asset's orientation is too far from the desired orientation limits.
+root_height_below_minimum (env,Â minimum_height)
+Terminate when the asset's root height is below the minimum height.
+joint_pos_out_of_limit (env[,Â asset_cfg])
+Terminate when the asset's joint positions are outside of the soft joint limits.
+joint_pos_out_of_manual_limit (env,Â bounds[,Â ...])
+Terminate when the asset's joint positions are outside of the configured bounds.
+joint_vel_out_of_limit (env[,Â asset_cfg])
+Terminate when the asset's joint velocities are outside of the soft joint limits.
+joint_vel_out_of_manual_limit (env,Â max_velocity)
+Terminate when the asset's joint velocities are outside the provided limits.
+joint_effort_out_of_limit (env[,Â asset_cfg])
+Terminate when effort applied on the asset's joints are outside of the soft joint limits.
+illegal_contact (env,Â threshold,Â sensor_cfg)
+Terminate when the contact force on the sensor exceeds the force threshold.
+isaaclab.envs.mdp.terminations. time_out
+Terminate the episode when the episode length exceeds the maximum episode length.
+isaaclab.envs.mdp.terminations. command_resample
+Terminate the episode based on the total number of times commands have been re-sampled.
+This makes the maximum episode length fluid in nature as it depends on how the commands are
+sampled. It is useful in situations where delayed rewards are used [ RHBH22 ] .
+isaaclab.envs.mdp.terminations. bad_orientation
+Terminate when the assetâs orientation is too far from the desired orientation limits.
+This is computed by checking the angle between the projected gravity vector and the z-axis.
+isaaclab.envs.mdp.terminations. root_height_below_minimum
+Terminate when the assetâs root height is below the minimum height.
+isaaclab.envs.mdp.terminations. joint_pos_out_of_limit
+Terminate when the assetâs joint positions are outside of the soft joint limits.
+isaaclab.envs.mdp.terminations. joint_pos_out_of_manual_limit
+Terminate when the assetâs joint positions are outside of the configured bounds.
+isaaclab.envs.mdp.terminations. joint_vel_out_of_limit
+Terminate when the assetâs joint velocities are outside of the soft joint limits.
+isaaclab.envs.mdp.terminations. joint_vel_out_of_manual_limit
+Terminate when the assetâs joint velocities are outside the provided limits.
+isaaclab.envs.mdp.terminations. joint_effort_out_of_limit
+Terminate when effort applied on the assetâs joints are outside of the soft joint limits.
+In the actuators, the applied torque are the efforts applied on the joints. These are computed by clipping
+the computed torques to the joint limits. Hence, we check if the computed torques are equal to the applied
+torques. If they are not, it means that clipping has occurred.
+isaaclab.envs.mdp.terminations. illegal_contact
+Terminate when the contact force on the sensor exceeds the force threshold.
+- [4] [merged] Release Notes [rag_isaaclab_e5] (type=reference, rel=0.7564989328384399)
+  URL: http://localhost:8090/source/refs/release_notes.html
+  Content:
+Example Tasks #
+Removes contact termination redundancy by @louislelay
+Fixes memory leak in SDF by @leondavi
+Changes randomization to events in Digit envs by @fan-ziqi
+- [5] [merged] Namespace Omni  Kit [rag_isaacsim_api_e5] (type=api, rel=0.7357140183448792)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_omni__kit.html
+  Content:
+Structs #
+Interface for controlling the run loop execution.
+- [6] [merged] Namespace Isaacsim  Core  Simulation  Manager [rag_isaacsim_api_e5] (type=api, rel=0.7272264957427979)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__core__simulation__manager.html
+  Content:
+Structs #
+Interface for managing simulation state and callbacks.
+- [7] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7140279412269592)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [8] [merged] Ognisaacsimulationgate [rag_isaacsim_api_e5] (type=reference, rel=0.710532009601593)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.nodes/docs/ogn/OgnIsaacSimulationGate.html
+  Content:
+Isaac Simulation Gate #
+Gate node that only passes through execution if simulation is playing
+- [9] [merged] Tutorial Core Adding Multiple Robots [rag_isaacsim_e5] (type=tutorial, rel=0.746196448802948)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_adding_multiple_robots.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Adding multiple robots to the scene
+Controlling robot behavior with program states in the task structure.
+- [10] [merged] Tutorial Cortex 2 Decider Networks [rag_isaacsim_e5] (type=tutorial, rel=0.7392421960830688)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_2_decider_networks.html
+  Content:
+Add an end-effector monitor #
+Currently, the decider network is created with just the default context object DfContext . Weâll
+modify it to include a logical state monitor that monitors whether the end-effector has converged.
+Add the following code
+```
+class FollowContext(DfContext):
+    def __init__(self, robot):
+        super().__init__(robot)
+        self.reset()
+
+        self.add_monitors(
+            [FollowContext.monitor_end_effector, FollowContext.monitor_diagnostics]
+        )
+
+    def reset(self):
+        self.is_target_reached = False
+
+    def monitor_end_effector(self):
+        eff_p = self.robot.arm.get_fk_p()
+        target_p, _ = self.robot.follow_sphere.get_world_pose()
+        self.is_target_reached = np.linalg.norm(target_p - eff_p) < 0.01
+
+    def monitor_diagnostics(self):
+        print("is_target_reached: {}".format(self.is_target_reached))
+```
+Then modify the creation of the decider network to use this context object.
+```
+# It used to have context=DfContext(robot). Now we use the custom FollowContext class.
+world.add_decider_network(DfNetwork(DfStateMachineDecider(FollowState()), context=FollowContext(robot)))
+```
+Run the example again, and youâll see is_target_reached: <val> printed out where <val> is False when the end-effector is away from the target and True when it reaches the target.
+- [11] [merged] Tutorial Cortex 2 Decider Networks [rag_isaacsim_e5] (type=tutorial, rel=0.7383778691291809)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/cortex_tutorials/tutorial_cortex_2_decider_networks.html
+  Content:
+Statefulness of decider nodes and state machines #
+Every cycle, the decider network algorithm traces from the root to a leaf creating an execution path
+(the sequence of decider nodes visited). (See the above figure.) From cycle to cycle it keeps track
+of the execution path and uses the previous path to determine whether the decider nodes are making
+the same decisions as before, or making different decisions. Each decide node has an enter() and exit() method, and every time a new branch to a leaf is chosen, exit() is called on the
+branch no longer taken in reverse order from the leaf to the branching point, and enter() is
+called along the new branch in the order the new decider nodes are visited. The full decider node
+API is
+```
+class DfDecider(DfBindable):
+    ...
+
+    def enter(self):
+        pass
+
+    def decide(self):
+        pass
+
+    def exit(self):
+        pass
+```
+enter() is called (along with decide() ) only when the decider node is entered in the sense
+defined above. As long as the execution path to this node remains consistent from step to step, only decide() is called.  Once itâs no longer reached, exit() is called. ( DfBindable indicates that objects of this type will be able to access the custom context object as self.context during execution.)
+These concepts are analogous to the entry and exit concepts of state machines. The decision
+framework provides a DfState base class for defining state machines with an analogous API:
+```
+class DfState(DfBindable):
+    ...
+    def enter(self):
+        pass
+
+    def step(self):
+        pass
+
+    def exit(self):
+        pass
+```
+enter() is called on entry to the state, step() is called while in the state, and exit() is called when the state is exited. The step() method indicates the state machine transition
+through its return value. E.g. returning self will transition back to itself, and returning None will transition to the terminal âdo nothingâ state. More generally, state transitions to
+new states are implemented by returning a reference to that state object.
+Since the concepts of entry, step/decide, and exit align between state machines and decider nodes
+they are compatible within the decision framework. A DfStateMachineDecider is a decider node
+which takes a start state of a state machine on construction and runs the state machine. The decider
+nodeâs enter() method resets the state machine to the start state and the decide() method
+steps the state machine.
+One common use case is the sequential state machine. If State1 , State2 , and State3 are
+each DfState objects which transition to themselves while doing work and terminate (transition
+to None ) when finished, we can string them together into a sequential state machine using DfStateSequence([State1(), State2(), State3()]) . A DfStateSequence is itself a DfState object which transitions back to itself, making it a hierarchical state machine. Internally, it runs
+the states in sequence, transitioning to the next state whenever a state terminates. We can loop the
+sequence using DfStateSequence([State1(), State2(), State3()], loop=True)
+We can create a decider network that runs this state machine using:
+```
+state = DfStateSequence([State1(), State2(), State3()], loop=True)
+decider_network = DfNetwork(DfStateMachineDecider(state)), context=DfContext(robot))
+```
+To see a complete example of using a looping sequential state machine run:
+```
+isaac_python example_command_api_main.py
+```
+The robot will move the end-effector to a fixed target and maintain that target while changing the
+nullspace arm configuration and opening and closing the gripper.
+- [12] [merged] Tutorial Core Adding Manipulator [rag_isaacsim_e5] (type=tutorial, rel=0.7379895448684692)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_core_adding_manipulator.html
+  Content:
+What is a Task? #
+The Task class in NVIDIA Isaac Sim provides a way to modularize the scene
+creation, information retrieval, and calculating metrics. It is useful to create more complex scenes
+with advanced logic.  You will need to re-write the previous code using the Task class.
+```
+  1from isaacsim.examples.interactive.base_sample import BaseSample
+  2from isaacsim.robot.manipulators.examples.franka import Franka
+  3from isaacsim.core.api.objects import DynamicCuboid
+  4from isaacsim.robot.manipulators.examples.franka.controllers import PickPlaceController
+  5from isaacsim.core.api.tasks import BaseTask
+  6import numpy as np
+  7
+  8class FrankaPlaying(BaseTask):
+  9    #NOTE: we only cover here a subset of the task functions that are available,
+ 10    # checkout the base class for all the available functions to override.
+ 11    # ex: calculate_metrics, is_done..etc.
+ 12    def __init__(self, name):
+ 13        super().__init__(name=name, offset=None)
+ 14        self._goal_position = np.array([-0.3, -0.3, 0.0515 / 2.0])
+ 15        self._task_achieved = False
+ 16        return
+ 17
+ 18    # Here we setup all the assets that we care about in this task.
+ 19    def set_up_scene(self, scene):
+ 20        super().set_up_scene(scene)
+ 21        scene.add_default_ground_plane()
+ 22        self._cube = scene.add(DynamicCuboid(prim_path="/World/random_cube",
+ 23                                            name="fancy_cube",
+ 24                                            position=np.array([0.3, 0.3, 0.3]),
+ 25                                            scale=np.array([0.0515, 0.0515, 0.0515]),
+ 26                                            color=np.array([0, 0, 1.0])))
+ 27        self._franka = scene.add(Franka(prim_path="/World/Fancy_Franka",
+ 28                                        name="fancy_franka"))
+ 29        return
+ 30
+ 31    # Information exposed to solve the task is returned from the task through get_observations
+ 32    def get_observations(self):
+ 33        cube_position, _ = self._cube.get_world_pose()
+ 34        current_joint_positions = self._franka.get_joint_positions()
+ 35        observations = {
+ 36            self._franka.name: {
+ 37                "joint_positions": current_joint_positions,
+ 38            },
+ 39            self._cube.name: {
+ 40                "position": cube_position,
+ 41                "goal_position": self._goal_position
+ 42            }
+ 43        }
+ 44        return observations
+ 45
+ 46    # Called before each physics step,
+ 47    # for instance we can check here if the task was accomplished by
+ 48    # changing the color of the cube once its accomplished
+ 49    def pre_step(self, control_index, simulation_time):
+ 50        cube_position, _ = self._cube.get_world_pose()
+ 51        if not self._task_achieved and np.mean(np.abs(self._goal_position - cube_position)) < 0.02:
+ 52            # Visual Materials are applied by default to the cube
+ 53            # in this case the cube has a visual material of type
+ 54            # PreviewSurface, we can set its color once the target is reached.
+ 55            self._cube.get_applied_visual_material().set_color(color=np.array([0, 1.0, 0]))
+ 56            self._task_achieved = True
+ 57        return
+ 58
+ 59    # Called after each reset,
+ 60    # for instance we can always set the gripper to be opened at the beginning after each reset
+ 61    # also we can set the cube's color to be blue
+ 62    def post_reset(self):
+ 63        self._franka.gripper.set_joint_positions(self._franka.gripper.joint_opened_positions)
+ 64        self._cube.get_applied_visual_material().set_color(color=np.array([0, 0, 1.0]))
+ 65        self._task_achieved = False
+ 66        return
+ 67
+ 68
+ 69class HelloWorld(BaseSample):
+ 70    def __init__(self) -> None:
+ 71        super().__init__()
+ 72        return
+ 73
+ 74    def setup_scene(self):
+ 75        world = self.get_world()
+ 76        # We add the task to the world here
+ 77        world.add_task(FrankaPlaying(name="my_first_task"))
+ 78        return
+ 79
+ 80    async def setup_post_load(self):
+ 81        self._world = self.get_world()
+ 82        # The world already called the setup_scene from the task (with first reset of the world)
+ 83        # so we can retrieve the task objects
+ 84        self._franka = self._world.scene.get_object("fancy_franka")
+ 85        self._controller = PickPlaceController(
+ 86            name="pick_place_controller",
+ 87            gripper=self._franka.gripper,
+ 88            robot_articulation=self._franka,
+ 89        )
+ 90        self._world.add_physics_callback("sim_step", callback_fn=self.physics_step)
+ 91        await self._world.play_async()
+ 92        return
+ 93
+ 94    async def setup_post_reset(self):
+ 95        self._controller.reset()
+ 96        await self._world.play_async()
+ 97        return
+ 98
+ 99    def physics_step(self, step_size):
+100        # Gets all the tasks observations
+101        current_observations = self._world.get_observations()
+102        actions = self._controller.forward(
+103            picking_position=current_observations["fancy_cube"]["position"],
+104            placing_position=current_observations["fancy_cube"]["goal_position"],
+105            current_joint_positions=current_observations["fancy_franka"]["joint_positions"],
+106        )
+107        self._franka.apply_action(actions)
+108        if self._controller.is_done():
+109            self._world.pause()
+110        return
+```

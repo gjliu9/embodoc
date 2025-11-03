@@ -1,0 +1,83 @@
+ID: q24
+Question: How to compute center of mass position and velocity?
+
+Answer:
+The provided documentation does not contain specific instructions on how to compute the center of mass position and velocity. It mentions functions related to obtaining joint positions and velocities, as well as a reference to obtaining rigid body center of mass, but it does not provide detailed steps or code examples for computing the center of mass position and velocity.
+
+To compute the center of mass (COM) position and velocity in a robotics simulation, you would typically follow these general steps:
+
+1. **Obtain Mass and Position Data:**
+   - Retrieve the positions of all the rigid bodies or links in the robot.
+   - Obtain the mass of each of these bodies or links.
+
+2. **Compute Center of Mass Position:**
+   - Use the formula for the center of mass:
+     \[
+     \text{COM}_{\text{position}} = \frac{\sum (m_i \cdot p_i)}{\sum m_i}
+     \]
+     where \( m_i \) is the mass of the \( i^{th} \) body and \( p_i \) is its position.
+
+3. **Compute Center of Mass Velocity:**
+   - Similarly, compute the velocity of the center of mass using:
+     \[
+     \text{COM}_{\text{velocity}} = \frac{\sum (m_i \cdot v_i)}{\sum m_i}
+     \]
+     where \( v_i \) is the velocity of the \( i^{th} \) body.
+
+4. **Simulation Functions:**
+   - Use simulation functions to get the necessary position and velocity data—though specific functions are not detailed in the documentation provided, you would typically use functions similar to `get_joint_positions()` and `get_joint_velocities()` for the links.
+
+Since the documentation does not provide direct methods or examples for this process, you might need to refer to additional resources or the broader API documentation of the Isaac Robotics framework for specific functions related to the center of mass calculations.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Using an operational space controller (tutorial) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7092170119285583)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+```
+dof_pos
+ 
+=
+ 
+self.
+_cartpoles.
+get_joint_positions(
+clone
+=
+False
+)
+
+dof_vel
+ 
+=
+ 
+self.
+_cartpoles.
+get_joint_velocities(
+clone
+=
+False
+)
+- [2] [merged] Using an operational space controller [rag_isaaclab2] (type=tutorial, rel=0.7004976272583008)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_osc.html
+  Content:
+314
+ 
+# obtain dynamics related quantities from simulation
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.763452410697937)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+```
+>>> 
+# get all rigid body center of mass.
+- [4] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.763452410697937)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/api.html
+  Content:
+```
+>>> 
+# get all rigid body center of mass.

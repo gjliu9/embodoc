@@ -1,0 +1,651 @@
+ID: q54
+Question: How to get and use observation dictionary from environment?
+
+Answer:
+To get and use the observation dictionary from an environment, you need to interact with the environment's API to retrieve the current state observations and then process these observations as needed for your reinforcement learning agent. Here's how you can do it:
+
+### Steps to Get and Use Observation Dictionary
+
+1. **Retrieve Observations**: Use the environment's method to get the current observations. This is typically done after resetting the environment or after taking a step.
+
+2. **Understand Observation Structure**: Understand the structure of the observation dictionary to know what keys and values are available.
+
+3. **Process Observations**: Use the observations to inform your agent's decision-making process, such as selecting actions or updating policies.
+
+### Detailed Implementation
+
+#### Step 1: Retrieve Observations
+
+In most environments, you retrieve observations directly after resetting the environment or taking a step. The observations are usually returned as part of the step method.
+
+```python
+# Reset the environment to get initial observations
+initial_observations = env.reset()
+
+# After taking an action, get the next set of observations
+action = agent.select_action(current_state)
+next_observations, reward, done, info = env.step(action)
+```
+
+#### Step 2: Understand Observation Structure
+
+The observation dictionary will have keys corresponding to different observation groups or terms. For example, it might contain keys like "policy" or "critic" with tensors or arrays as values.
+
+```python
+# Example observation dictionary structure
+observations = {
+    "policy": policy_obs_tensor,
+    "critic": critic_obs_tensor  # If applicable for asymmetric policies
+}
+```
+
+#### Step 3: Process Observations
+
+Use these observations to inform your agent's decision-making process. This might involve normalizing the observations, extracting specific features, or passing them directly into a neural network for action selection.
+
+```python
+# Example of processing observations for agent input
+policy_input = observations["policy"]
+
+# Use policy_input in the agent's decision-making process
+action = agent.select_action(policy_input)
+```
+
+### Example Using IsaacLab Framework
+
+In the context of the IsaacLab framework, you typically define observation terms and groups using the `ObservationManager` and `ObservationGroupCfg` classes. Here's a brief overview:
+
+```python
+from isaaclab.managers import ObservationManager, ObservationGroupCfg, ObservationTermCfg
+
+# Define observation terms and groups
+@configclass
+class PolicyCfg(ObservationGroupCfg):
+    joint_pos_rel = ObservationTermCfg(func=mdp.joint_pos_rel)
+    joint_vel_rel = ObservationTermCfg(func=mdp.joint_vel_rel)
+
+    def __post_init__(self):
+        self.enable_corruption = False
+        self.concatenate_terms = True
+
+# Initialize the observation manager
+observation_manager = ObservationManager(groups={"policy": PolicyCfg()})
+
+# During environment step
+observations = observation_manager.compute_observations()
+policy_input = observations["policy"]
+action = agent.select_action(policy_input)
+```
+
+### Important Considerations
+
+- **Dimension Consistency**: Ensure that the dimensions of your observation tensors match the expected input dimensions of your agent's model.
+
+- **Preprocessing**: Depending on your use case, you might need to preprocess observations (e.g., normalization) before using them.
+
+- **Observation Noise and Corruption**: Consider enabling or disabling noise and corruption in observations based on your task requirements.
+
+By following these steps, you can effectively retrieve and use the observation dictionary from your environment to inform your agent's actions and learning process.
+
+Sources:
+  - Creating a Manager-Based Base Environment (tutorial) [rag_isaaclab]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based Base Environment [rag_isaaclab] (type=tutorial, rel=0.6302800178527832)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_base_env.html#defining-observations
+  Content:
+While the scene defines the state of the environment, the observations define the states
+that are observable by the agent. These observations are used by the agent to make decisions
+on what actions to take. In Isaac Lab, the observations are computed by the managers.ObservationManager class.
+Similar to the action manager, the observation manager can comprise of multiple observation terms.
+These are further grouped into observation groups which are used to define different observation
+spaces for the environment. For instance, for hierarchical control, we may want to define
+two observation groups â one for the low level controller and the other for the high level
+controller. It is assumed that all the observation terms in a group have the same dimensions.
+For this tutorial, we will only define one observation group named "policy" . While not completely
+prescriptive, this group is a necessary requirement for various wrappers in Isaac Lab.
+We define a group by inheriting from the managers.ObservationGroupCfg class. This class
+collects different observation terms and help define common properties for the group, such
+as enabling noise corruption or concatenating the observations into a single tensor.
+The individual terms are defined by inheriting from the managers.ObservationTermCfg class.
+This class takes in the managers.ObservationTermCfg.func that specifies the function or
+callable class that computes the observation for that term. It includes other parameters for
+defining the noise model, clipping, scaling, etc. However, we leave these parameters to their
+default values for this tutorial.
+@configclass class ObservationsCfg : """Observation specifications for the environment.""" @configclass class PolicyCfg ( ObsGroup ): """Observations for policy group.""" # observation terms (order preserved) joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) def __post_init__ ( self ) -> None : self . enable_corruption = False self . concatenate_terms = True # observation groups policy : PolicyCfg = PolicyCfg ()
+@configclass class ObservationsCfg : """Observation specifications for the environment.""" @configclass class PolicyCfg ( ObsGroup ): """Observations for policy group.""" # observation terms (order preserved) joint_pos_rel = ObsTerm ( func = mdp . joint_pos_rel ) joint_vel_rel = ObsTerm ( func = mdp . joint_vel_rel ) def __post_init__ ( self ) -> None : self . enable_corruption = False self . concatenate_terms = True # observation groups policy : PolicyCfg = PolicyCfg ()
+
+```
+@configclass
+
+class
+ 
+ObservationsCfg
+:
+
+"""Observation specifications for the environment."""
+
+@configclass
+
+class
+ 
+PolicyCfg
+(
+ObsGroup
+):
+
+"""Observations for policy group."""
+
+# observation terms (order preserved)
+
+joint_pos_rel
+ 
+=
+ 
+ObsTerm
+(
+func
+=
+mdp
+.
+joint_pos_rel
+)
+
+joint_vel_rel
+ 
+=
+ 
+ObsTerm
+(
+func
+=
+mdp
+.
+joint_vel_rel
+)
+
+def
+ 
+__post_init__
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+enable_corruption
+ 
+=
+ 
+False
+
+self
+.
+concatenate_terms
+ 
+=
+ 
+True
+
+# observation groups
+
+policy
+:
+ 
+PolicyCfg
+ 
+=
+ 
+PolicyCfg
+()
+
+```
+- [2] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab] (type=tutorial, rel=0.6227511167526245)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html#defining-observations
+  Content:
+The observation buffer should be computed in the _get_observations(self) function,
+which constructs the observation buffer for the environment. At the end of this API,
+a dictionary should be returned that contains policy as the key, and the full
+observation buffer as the value. For asymmetric policies, the dictionary should also
+include the key critic and the states buffer as the value.
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_pos [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), ), dim =- 1 , ) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _pole_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_pos [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), self . joint_vel [:, self . _cart_dof_idx [ 0 ]] . unsqueeze ( dim = 1 ), ), dim =- 1 , ) observations = { "policy" : obs } return observations
+
+```
+ 
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+ 
+obs
+ 
+=
+ 
+torch
+.
+cat
+(
+
+ 
+(
+
+ 
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]]
+.
+unsqueeze
+(
+dim
+=
+1
+),
+
+ 
+),
+
+ 
+dim
+=-
+1
+,
+
+ 
+)
+
+ 
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+ 
+return
+ 
+observations
+
+```
+
+Computing Dones and Performing Resets # Populating the dones buffer should be done in the _get_dones(self) method.
+This method is free to implement logic that computes which environments would need to be reset
+and which environments have reached the episode length limit. Both results should be
+returned by the _get_dones(self) function, in the form of a tuple of boolean tensors. def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out Once the indices for environments requiring reset have been computed, the _reset_idx(self, env_ids) function performs the reset operations on those environments. Within this function, new states
+for the environments requiring reset should be set directly into simulation. def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . joint_vel [ env_ids ] = joint_vel self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids )
+- [3] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.6139822006225586)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html#reward-and-observation-tuning
+  Content:
+When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following:
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_vel_w
+
+self
+.
+forwards
+ 
+=
+ 
+math_utils
+.
+quat_apply
+(
+self
+.
+robot
+.
+data
+.
+root_link_quat_w
+,
+ 
+self
+.
+robot
+.
+data
+.
+FORWARD_VEC_B
+)
+
+dot
+ 
+=
+ 
+torch
+.
+sum
+(
+self
+.
+forwards
+ 
+*
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+cross
+ 
+=
+ 
+torch
+.
+cross
+(
+self
+.
+forwards
+,
+ 
+self
+.
+commands
+,
+ 
+dim
+=-
+1
+)[:,
+-
+1
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+forward_speed
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+[:,
+0
+]
+.
+reshape
+(
+-
+1
+,
+1
+)
+
+obs
+ 
+=
+ 
+torch
+.
+hstack
+((
+dot
+,
+ 
+cross
+,
+ 
+forward_speed
+))
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.6134873628616333)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#observations
+  Content:
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+obs
+ 
+=
+ 
+torch
+.
+cat
+(
+
+(
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_cart_dof_idx
+[
+0
+]],
+
+),
+
+dim
+=-
+1
+,
+
+)
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+obs
+}
+
+return
+ 
+observations
+
+```

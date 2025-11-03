@@ -374,7 +374,7 @@ class RAGQASystem:
 
 def main():
     parser = argparse.ArgumentParser(description="IsaacLab RAG + LLM 智能问答系统")
-    parser.add_argument("--query", type=str, help="要询问的问题")
+    parser.add_argument("--query", type=str, default="如何创建机器人环境", help="要询问的问题")
     parser.add_argument("--data-dir", type=Path, default=Path("./rag_isaaclab"), 
                        help="主RAG数据目录")
     parser.add_argument("--additional-data-dirs", type=Path, nargs="*", 

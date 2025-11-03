@@ -1,0 +1,426 @@
+ID: q58
+Question: How to implement domain randomization for robustness?
+
+Answer:
+To implement domain randomization for robustness using the Isaac Sim and Replicator API, you can follow these steps based on the provided documentation:
+
+### Overview of Domain Randomization
+Domain randomization involves altering various elements of a simulation environment to enhance the diversity of the dataset. This helps in creating more robust machine learning models by exposing them to a wide range of scenarios. The key elements that can be randomized include:
+
+1. **Object Poses**: Randomize positions, orientations, and scales of assets within specified ranges.
+2. **Lighting**: Randomize properties of scene lights such as position, intensity, and color.
+3. **Textures**: Apply random textures to materials for increased visual variety.
+4. **Colors**: Randomize colors of objects to increase visual diversity.
+5. **Camera Views**: Randomize camera positions and angles to simulate different viewpoints.
+
+### Implementation Steps
+
+#### 1. Enable Domain Randomization
+First, ensure that domain randomization is enabled in the Extension Manager with `isaacsim.replicator.domain_randomization`.
+
+#### 2. Randomize Object Poses
+You can use utility functions to randomize the positions and properties of assets:
+```python
+infinigen_sdg_utils.randomize_poses(
+    assets=assets_to_randomize,
+    working_area_loc=working_area_loc
+)
+```
+
+#### 3. Randomize Lighting
+Create and randomize scene lights:
+```python
+num_scene_lights = 3
+scene_lights = infinigen_sdg_utils.create_scene_lights(
+    num_lights=num_scene_lights,
+    working_area_loc=working_area_loc
+)
+infinigen_sdg_utils.randomize_lights(scene_lights, working_area_loc)
+```
+For specific light types like sphere lights, you can define functions:
+```python
+def randomize_sphere_lights():
+    lights = rep.create.light(
+        light_type="Sphere",
+        color=rep.distribution.uniform((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)),
+        intensity=rep.distribution.uniform(100000, 3000000),
+        position=rep.distribution.uniform((-250, -250, -250), (250, 250, 100)),
+        scale=rep.distribution.uniform(1, 20),
+        count=NUM_LIGHTS,
+    )
+    return lights.node
+```
+
+#### 4. Register and Trigger Randomizations
+Register custom randomizers and set triggers to apply the randomizations at specific intervals:
+```python
+rep.randomizer.register(randomize_sphere_lights, override=True)
+
+with rep.trigger.on_frame():
+    rep.randomizer.randomize_sphere_lights()
+```
+
+#### 5. Randomize Textures and Colors
+Apply random materials and colors to objects:
+```python
+def randomize_colors(prim_path_regex):
+    prims = rep.get.prims(path_pattern=prim_path_regex)
+    mats = rep.create.material_omnipbr(
+        metallic=rep.distribution.uniform(0.0, 1.0),
+        roughness=rep.distribution.uniform(0.0, 1.0),
+        diffuse=rep.distribution.uniform((0, 0, 0), (1, 1, 1)),
+        count=100,
+    )
+    with prims:
+        rep.randomizer.materials(mats)
+    return prims.node
+
+rep.randomizer.register(randomize_colors, override=True)
+```
+
+### Conclusion
+Implementing domain randomization involves setting up various randomization functions, registering them, and then triggering these randomizations at desired intervals. By exposing the model to a wide range of scenarios through these randomizations, you can significantly improve the robustness of your model in real-world applications.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Standalone Examples List (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7317209839820862)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed a bug in Isaac-Velocity-Anymal-C-v0 where the domain randomization is
+not applicable if cloning the environments with replicate_physics=True .
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7260700464248657)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Refactored randomization functions into classes with initialization-time checks to avoid runtime overhead.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7146463394165039)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Fixed missing actuator indices in randomize_actuator_gains()
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7035669088363647)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added minimum randomization frequency for reset mode randomizations.
+- [5] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.7848735451698303)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [6] [merged] Ognintervalfiltering [rag_isaacsim_api3] (type=reference, rel=0.7202261686325073)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnIntervalFiltering.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [7] [merged] Ognwritephysicsarticulationview [rag_isaacsim_api3] (type=reference, rel=0.7202261686325073)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnWritePhysicsArticulationView.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [8] [merged] Ognonrlframe [rag_isaacsim_api3] (type=reference, rel=0.7202261686325073)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/ogn/OgnOnRLFrame.html
+  Content:
+Installation #
+To use this node enable isaacsim.replicator.domain_randomization in the Extension Manager.
+- [9] [merged] Tutorial Replicator Infinigen Sdg [rag_isaacsim3] (type=tutorial, rel=0.7092117071151733)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_infinigen_sdg.html
+  Content:
+Domain Randomization #
+To enhance the diversity of the dataset, we apply domain randomization to various elements in the scene:
+Randomizing Object Poses : Positions, orientations, and scales of assets are randomized within specified ranges.
+Randomizing Lights : Scene lights are randomized in terms of position, intensity, and color.
+Randomizing Dome Light : The environment dome light is randomized to simulate different lighting conditions.
+Randomizing Shape Distractor Colors : Colors of shape distractors are randomized to increase visual diversity.
+```
+# Randomize positions and properties of assets
+infinigen_sdg_utils.randomize_poses(
+    assets=assets_to_randomize,
+    working_area_loc=working_area_loc
+)
+
+# Create and randomize scene lights
+num_scene_lights = config.get("capture", {}).get("num_scene_lights", 3)
+scene_lights = infinigen_sdg_utils.create_scene_lights(
+    num_lights=num_scene_lights,
+    working_area_loc=working_area_loc
+)
+infinigen_sdg_utils.randomize_lights(scene_lights, working_area_loc)
+
+# Register replicator randomizers
+infinigen_sdg_utils.register_dome_light_randomizer()
+infinigen_sdg_utils.register_shape_distractors_color_randomizer(shape_distractors)
+
+# Trigger randomizations
+rep.orchestrator.register_trigger(rep.trigger.OnFrameEvent(1), infinigen_sdg_utils.randomize_dome_lights)
+rep.orchestrator.register_trigger(rep.trigger.OnFrameEvent(1), infinigen_sdg_utils.randomize_shape_distractor_colors)
+```
+Explanation:
+Asset Randomization : We randomize the poses of assets using the randomize_poses utility function.
+Scene Lights : Additional lights are created and their properties are randomized.
+Randomizers Registration : We register custom randomizers for dome lights and shape distractor colors.
+Randomizations Triggering : The randomizations are manually triggered at specific intervals using Replicator triggers.
+- [10] [merged] Tutorial Replicator Pose Estimation [rag_isaacsim3] (type=tutorial, rel=0.6841714978218079)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_pose_estimation.html
+  Content:
+Domain Randomization #
+Define the following functions for domain randomization:
+```
+ 1def randomize_sphere_lights():
+ 2    lights = rep.create.light(
+ 3        light_type="Sphere",
+ 4        color=rep.distribution.uniform((0.0, 0.0, 0.0), (1.0, 1.0, 1.0)),
+ 5        intensity=rep.distribution.uniform(100000, 3000000),
+ 6        position=rep.distribution.uniform((-250, -250, -250), (250, 250, 100)),
+ 7        scale=rep.distribution.uniform(1, 20),
+ 8        count=NUM_LIGHTS,
+ 9    )
+10    return lights.node
+```
+Randomize the color, intensity, position, and size of the sphere lights in lines 4-7 , to generate scenes under different lighting scenarios for the MESH and DOME datasets.
+```
+1def randomize_domelight(texture_paths):
+2    lights = rep.create.light(
+3        light_type="Dome",
+4        rotation=rep.distribution.uniform((0, 0, 0), (360, 360, 360)),
+5        texture=rep.distribution.choice(texture_paths)
+6    )
+7
+8    return lights.node
+```
+The rotation and texture of the Dome Light is randomized on lines 4-5 . This allows the samples similar to the DOME dataset to have a randomly selected background with realistic lighting conditions.
+```
+ 1def randomize_colors(prim_path_regex):
+ 2    prims = rep.get.prims(path_pattern=prim_path_regex)
+ 3
+ 4    mats = rep.create.material_omnipbr(
+ 5        metallic=rep.distribution.uniform(0.0, 1.0),
+ 6        roughness=rep.distribution.uniform(0.0, 1.0),
+ 7        diffuse=rep.distribution.uniform((0, 0, 0), (1, 1, 1)),
+ 8        count=100,
+ 9    )
+10    with prims:
+11        rep.randomizer.materials(mats)
+12    return prims.node
+```
+To call the domain randomization, you must register these functions with rep.randomizer . For more examples on using omni.replicator.core.randomizer , see this page .
+```
+1rep.randomizer.register(randomize_sphere_lights, override=True)
+2rep.randomizer.register(randomize_colors, override=True)
+3
+4with rep.trigger.on_frame():
+5    rep.randomizer.randomize_sphere_lights()
+6    rep.randomizer.randomize_colors("(?=.*shape)(?=.*nonglass).*")
+```
+randomize_domelight() is only registered in the __next__ function so that the Dome lights can be randomized when generating images for the MESH dataset.
+```
+1rep.randomizer.register(randomize_domelight, override=True)
+2
+3dome_texture_paths = [self.dome_texture_path + dome_texture + ".hdr" for dome_texture in DOME_TEXTURES]
+4
+5with rep.trigger.on_frame(interval=self.dome_interval):
+6    rep.randomizer.randomize_domelight(dome_texture_paths)
+```
+randomize_movement_in_view() is another custom method defined to randomize the pose of the object of interest, while keeping it in view of the camera.
+```
+ 1def randomize_movement_in_view(self, prim):
+ 2    """Randomly move and rotate prim such that it stays in view of camera"""
+ 3
+ 4    translation, orientation = get_random_world_pose_in_view(
+ 5        self.camera_path,
+ 6        MIN_DISTANCE,
+ 7        MAX_DISTANCE,
+ 8        self.fov_x,
+ 9        self.fov_y,
+10        FRACTION_TO_SCREEN_EDGE,
+11        self.rig.prim_path,
+12        MIN_ROTATION_RANGE,
+13        MAX_ROTATION_RANGE,
+14    )
+15    prim.set_world_pose(translation, orientation)
+```
+While get_random_world_pose_in_view() is a randomized version of how the pose of the collision box was determined, the set_world_pose() function is worth highlighting, as it provides a convenient way to set USD transform properties.
+Because the object of interest is wrapped with RigidPrim , you can use RigidPrim âs set_world_pose() method.
+If you want to manipulate the pose of an object that doesnât have rigid body attributes, use XFormPrim .
+- [11] [merged] Tutorial Replicator Scene Based Sdg [rag_isaacsim3] (type=tutorial, rel=0.6659886240959167)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_scene_based_sdg.html
+  Content:
+Domain Randomization #
+The following snippet provides examples of various randomization possibilities using Isaac Sim and Replicator API. It starts by spawning a forklift using the Isaac Sim API to a randomly generated pose. It then uses the forklift pose to place a pallet in front of it withing the bounds of a random distance.
+```
+# Spawn a new forklift at a random pose
+forklift_prim = prims.create_prim(
+ prim_path="/World/Forklift",
+ position=(random.uniform(-20, -2), random.uniform(-1, 3), 0),
+ orientation=euler_angles_to_quat([0, 0, random.uniform(0, math.pi)]),
+ usd_path=assets_root_path + config["forklift"]["url"],
+ semantic_label=config["forklift"]["class"],
+)
+
+# Spawn the pallet in front of the forklift with a random offset on the Y (pallet's forward) axis
+forklift_tf = omni.usd.get_world_transform_matrix(forklift_prim)
+pallet_offset_tf = Gf.Matrix4d().SetTranslate(Gf.Vec3d(0, random.uniform(-1.2, -1.8), 0))
+pallet_pos_gf = (pallet_offset_tf * forklift_tf).ExtractTranslation()
+forklift_quat_gf = forklift_tf.ExtractRotationQuat()
+forklift_quat_xyzw = (forklift_quat_gf.GetReal(), *forklift_quat_gf.GetImaginary())
+
+pallet_prim = prims.create_prim(
+ prim_path="/World/Pallet",
+ position=pallet_pos_gf,
+ orientation=forklift_quat_xyzw,
+ usd_path=assets_root_path + config["pallet"]["url"],
+ semantic_label=config["pallet"]["class"],
+)
+```
+Furthermore, using the Replicator API various randomizers are registered. It starts with a rep.randomizer.scatter_2d example, where boxes are randomly scattered on the surface of the pallet in front of the forklift. The randomizer is also randomizing the materials of the boxes using rep.randomizer.materials . The generated randomization graph is then registered using rep.randomizer.register .
+```
+# Register the boxes and materials randomizer graph
+def register_scatter_boxes(pallet_prim, assets_root_path, config):
+ # Calculate the bounds of the prim to create a scatter plane of its size
+ bb_cache = create_bbox_cache()
+ bbox3d_gf = bb_cache.ComputeLocalBound(pallet_prim)
+ prim_tf_gf = omni.usd.get_world_transform_matrix(pallet_prim)
+
+# Calculate the bounds of the prim
+ bbox3d_gf.Transform(prim_tf_gf)
+ range_size = bbox3d_gf.GetRange().GetSize()
+
+# Get the quaternion of the prim in xyzw format from usd
+ prim_quat_gf = prim_tf_gf.ExtractRotation().GetQuaternion()
+ prim_quat_xyzw = (prim_quat_gf.GetReal(), *prim_quat_gf.GetImaginary())
+
+# Create a plane on the pallet to scatter the boxes on
+ plane_scale = (range_size[0] * 0.8, range_size[1] * 0.8, 1)
+ plane_pos_gf = prim_tf_gf.ExtractTranslation() + Gf.Vec3d(0, 0, range_size[2])
+ plane_rot_euler_deg = quat_to_euler_angles(np.array(prim_quat_xyzw), degrees=True)
+ scatter_plane = rep.create.plane(
+ scale=plane_scale, position=plane_pos_gf, rotation=plane_rot_euler_deg, visible=False
+ )
+
+cardbox_mats = [
+ f"{assets_root_path}/Isaac/Environments/Simple_Warehouse/Materials/MI_PaperNotes_01.mdl",
+ f"{assets_root_path}/Isaac/Environments/Simple_Warehouse/Materials/MI_CardBoxB_05.mdl",
+ ]
+
+def scatter_boxes():
+ cardboxes = rep.create.from_usd(
+ assets_root_path + config["cardbox"]["url"], semantics=[("class", config["cardbox"]["class"])], count=5
+ )
+ with cardboxes:
+ rep.randomizer.scatter_2d(scatter_plane, check_for_collisions=True)
+ rep.randomizer.materials(cardbox_mats)
+ return cardboxes.node
+
+rep.randomizer.register(scatter_boxes)
+```
+The next randomization example calculates the corners of the bounding box of the forklift together with the pallet and uses the corners as a predefined list of locations to randomly place a traffic cone.
+```
+# Register the place cones randomizer graph
+def register_cone_placement(forklift_prim, assets_root_path, config):
+ # Get the bottom corners of the oriented bounding box (OBB) of the forklift
+ bb_cache = create_bbox_cache()
+ centroid, axes, half_extent = compute_obb(bb_cache, forklift_prim.GetPrimPath())
+ larger_xy_extent = (half_extent[0] * 1.3, half_extent[1] * 1.3, half_extent[2])
+ obb_corners = get_obb_corners(centroid, axes, larger_xy_extent)
+ bottom_corners = [
+ obb_corners[0].tolist(),
+ obb_corners[2].tolist(),
+ obb_corners[4].tolist(),
+ obb_corners[6].tolist(),
+ ]
+
+# Orient the cone using the OBB (Oriented Bounding Box)
+ obb_quat = Gf.Matrix3d(axes).ExtractRotation().GetQuaternion()
+ obb_quat_xyzw = (obb_quat.GetReal(), *obb_quat.GetImaginary())
+ obb_euler = quat_to_euler_angles(np.array(obb_quat_xyzw), degrees=True)
+
+def place_cones():
+ cones = rep.create.from_usd(
+ assets_root_path + config["cone"]["url"], semantics=[("class", config["cone"]["class"])]
+ )
+ with cones:
+ rep.modify.pose(position=rep.distribution.sequence(bottom_corners), rotation_z=obb_euler[2])
+ return cones.node
+
+rep.randomizer.register(place_cones)
+```
+The following example randomizes light parameters and their placement above the forklift and the pallet area.
+```
+# Register light randomization graph
+def register_lights_placement(forklift_prim, pallet_prim):
+ bb_cache = create_bbox_cache()
+ combined_range_arr = compute_combined_aabb(bb_cache, [forklift_prim.GetPrimPath(), pallet_prim.GetPrimPath()])
+ pos_min = (combined_range_arr[0], combined_range_arr[1], 6)
+ pos_max = (combined_range_arr[3], combined_range_arr[4], 7)
+
+def randomize_lights():
+ lights = rep.create.light(
+ light_type="Sphere",
+ color=rep.distribution.uniform((0.2, 0.1, 0.1), (0.9, 0.8, 0.8)),
+ intensity=rep.distribution.uniform(500, 2000),
+ position=rep.distribution.uniform(pos_min, pos_max),
+ scale=rep.distribution.uniform(5, 10),
+ count=3,
+ )
+ return lights.node
+
+rep.randomizer.register(randomize_lights)
+```
+Similar to the above examples, Replicator has support for many other randomizations. For more information, see Replicatorâs randomizer examples tutorials .
+The registered randomizations are setup to be trigger each frame, at every Nth frame (interval), or manually at specific events.
+```
+# Setup the randomizations to be triggered every frame
+with rep.trigger.on_frame():
+ rep.randomizer.scatter_boxes()
+ rep.randomizer.randomize_lights()
+
+# Randomize the camera position in the given area above the pallet and look at the pallet prim
+ pallet_cam_min = (pallet_pos_gf[0] - 2, pallet_pos_gf[1] - 2, 2)
+ pallet_cam_max = (pallet_pos_gf[0] + 2, pallet_pos_gf[1] + 2, 4)
+ with pallet_cam:
+ rep.modify.pose(
+ position=rep.distribution.uniform(pallet_cam_min, pallet_cam_max),
+ look_at=str(pallet_prim.GetPrimPath()),
+ )
+
+# Randomize the camera position in the given height above the forklift driver's seat and look at the pallet prim
+ driver_cam_min = (driver_cam_pos_gf[0], driver_cam_pos_gf[1], driver_cam_pos_gf[2] - 0.25)
+ driver_cam_max = (driver_cam_pos_gf[0], driver_cam_pos_gf[1], driver_cam_pos_gf[2] + 0.25)
+ with driver_cam:
+ rep.modify.pose(
+ position=rep.distribution.uniform(driver_cam_min, driver_cam_max),
+ look_at=str(pallet_prim.GetPrimPath()),
+ )
+
+# Setup the randomizations to be triggered at every nth frame (interval)
+with rep.trigger.on_frame(interval=4):
+ top_view_cam_min = (foklift_pos_gf[0], foklift_pos_gf[1], 9)
+ top_view_cam_max = (foklift_pos_gf[0], foklift_pos_gf[1], 11)
+ with top_view_cam:
+ rep.modify.pose(
+ position=rep.distribution.uniform(top_view_cam_min, top_view_cam_max),
+ rotation=rep.distribution.uniform((0, -90, -30), (0, -90, 30)),
+ )
+- [12] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.6471149921417236)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Learning Objectives #
+After completing this tutorial, you will understand how to:
+Use pre-built behavior scripts for common synthetic data generation tasks, including: Location Randomizer - randomizes prim positions within specified bounds for object placement variety Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets Look At Behavior - makes prims continuously face target locations or other prims for camera tracking Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions Texture Randomizer - applies random textures to materials for increased visual variety Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Location Randomizer - randomizes prim positions within specified bounds for object placement variety
+Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets
+Look At Behavior - makes prims continuously face target locations or other prims for camera tracking
+Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions
+Texture Randomizer - applies random textures to materials for increased visual variety
+Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Understand behavior script architecture - how modular Python scripts attach to prims and can be customized through exposed USD attributes, with configurable parameters like update intervals and randomization ranges
+Control behavior execution - configure behaviors to run on timeline events (start, update, stop) or trigger them independently using custom events for advanced workflows
+Create custom behavior scripts - develop your own behaviors using the provided templates and base classes for specific synthetic data generation needs
+Build complex SDG pipelines - combine multiple behaviors, simulations, and events to create sophisticated data generation workflows, such as physics-based object stacking followed by automated data capture

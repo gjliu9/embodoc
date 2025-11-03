@@ -1,0 +1,1053 @@
+ID: q7
+Question: How to get robot.data.dof_names to identify joint names?
+
+Answer:
+To identify joint names using `robot.data.dof_names`, you need to understand how joint names are accessed in the IsaacLab framework. The relevant information from the documentation is about accessing joint names via the `joint_names` attribute in an `Articulation`.
+
+Here's a step-by-step explanation of how you might achieve this:
+
+### Accessing Joint Names
+
+1. **Identify the Articulation:**
+   - First, ensure you have a reference to the `Articulation` object for your robot within the environment. This is typically accessed through the simulation environment's scene, using the configured asset name.
+
+2. **Access Joint Names:**
+   - The joint names for an articulation can be accessed through the `joint_names` attribute of the `Articulation` object. This attribute provides an ordered list of joint names.
+
+3. **Example Code:**
+   - Here is a basic example of how you might access the joint names in a script:
+
+```python
+# Assuming `env` is your environment object and `asset_cfg` is the configuration for your robot
+asset = env.scene[asset_cfg.name]  # Get the articulation object
+joint_names = asset.joint_names   # Access the joint names
+
+# Print or use the joint names
+print(joint_names)
+```
+
+### Context from the Documentation
+
+- The `joint_names` attribute is part of the data related to the asset, as described in Document 2. This attribute provides the ordered names of the joints in the articulation.
+
+- The code snippet provided in Document 1 under the function `record_joint_names` also shows how joint names can be recorded into a descriptor, demonstrating the access pattern to joint names via `asset.joint_names`.
+
+### Conclusion
+
+In summary, to get the joint names for a robot in the IsaacLab framework, you need to access the `joint_names` attribute of the robot's `Articulation` object. This can be done by referencing the articulation via the scene and configuration information, as illustrated in the example code. If you need to work with these names programmatically, ensure you have access to the relevant `env` and `asset_cfg` objects in your script.
+
+Sources:
+  - IO Descriptors 101 (reference) [rag_isaaclab]
+  - isaaclab.assets (api) [rag_isaaclab]
+  - Using a task-space controller (tutorial) [rag_isaaclab]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] IO Descriptors 101 [rag_isaaclab] (type=reference, rel=0.6002112627029419)
+  URL: http://localhost:8090/source/policy_deployment/01_io_descriptors/io_descriptors_101.html#attaching-io-descriptors-to-custom-observation-terms
+  Content:
+on_inspect
+=
+[
+record_joint_names
+,
+ 
+record_dtype
+,
+ 
+record_shape
+,
+ 
+record_joint_pos_offsets
+],
+
+units
+=
+"rad"
+,
+
+)
+
+def
+ 
+joint_pos_rel
+(
+env
+:
+ 
+ManagerBasedEnv
+,
+ 
+asset_cfg
+:
+ 
+SceneEntityCfg
+ 
+=
+ 
+SceneEntityCfg
+(
+"robot"
+))
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+"""The joint positions of the asset w.r.t. the default joint positions.
+
+Note: Only the joints configured in :attr:`asset_cfg.joint_ids` will have their positions returned.
+
+"""
+
+# extract the used quantities (to enable type-hinting)
+
+asset
+:
+ 
+Articulation
+ 
+=
+ 
+env
+.
+scene
+[
+asset_cfg
+.
+name
+]
+
+return
+ 
+asset
+.
+data
+.
+joint_pos
+[:,
+ 
+asset_cfg
+.
+joint_ids
+]
+ 
+-
+ 
+asset
+.
+data
+.
+default_joint_pos
+[:,
+ 
+asset_cfg
+.
+joint_ids
+]
+
+```
+
+```
+def
+ 
+record_joint_names
+(
+output
+:
+ 
+torch
+.
+Tensor
+,
+ 
+descriptor
+:
+ 
+GenericObservationIODescriptor
+,
+ 
+**
+kwargs
+)
+ 
+->
+ 
+None
+:
+
+"""Record the joint names of the output tensor.
+
+Expects the `asset_cfg` keyword argument to be set.
+
+Args:
+
+output: The output tensor.
+
+descriptor: The descriptor to record the joint names to.
+
+**kwargs: Additional keyword arguments.
+
+"""
+
+asset
+:
+ 
+Articulation
+ 
+=
+ 
+kwargs
+[
+"env"
+]
+.
+scene
+[
+kwargs
+[
+"asset_cfg"
+]
+.
+name
+]
+
+joint_ids
+ 
+=
+ 
+kwargs
+[
+"asset_cfg"
+]
+.
+joint_ids
+
+if
+ 
+joint_ids
+ 
+==
+ 
+slice
+(
+None
+,
+ 
+None
+,
+ 
+None
+):
+
+joint_ids
+ 
+=
+ 
+list
+(
+range
+(
+len
+(
+asset
+.
+joint_names
+)))
+
+descriptor
+.
+joint_names
+ 
+=
+ 
+[
+asset
+.
+joint_names
+[
+i
+]
+ 
+for
+ 
+i
+ 
+in
+ 
+joint_ids
+]
+
+```
+
+Note that we can access all the inputs of the observation term in the kwargs dictionary. Hence we can access the asset_cfg , which contains the
+configuration of the articulation that the observation term is computed on.
+To get the offsets, we can write the following function:
+def record_joint_pos_offsets ( output : torch . Tensor , descriptor : GenericObservationIODescriptor , ** kwargs ): """Record the joint position offsets of the output tensor. Expects the `asset_cfg` keyword argument to be set. Args: output: The output tensor. descriptor: The descriptor to record the joint position offsets to. **kwargs: Additional keyword arguments. """ asset : Articulation = kwargs [ "env" ] . scene [ kwargs [ "asset_cfg" ] . name ] ids = kwargs [ "asset_cfg" ] . joint_ids # Get the offsets of the joints for the first robot in the scene. # This assumes that all robots have the same joint offsets. descriptor . joint_pos_offsets = asset . data . default_joint_pos [:, ids ][ 0 ]
+def record_joint_pos_offsets ( output : torch . Tensor , descriptor : GenericObservationIODescriptor , ** kwargs ): """Record the joint position offsets of the output tensor. Expects the `asset_cfg` keyword argument to be set. Args: output: The output tensor. descriptor: The descriptor to record the joint position offsets to. **kwargs: Additional keyword arguments. """ asset : Articulation = kwargs [ "env" ] . scene [ kwargs [ "asset_cfg" ] . name ] ids = kwargs [ "asset_cfg" ] . joint_ids # Get the offsets of the joints for the first robot in the scene. # This assumes that all robots have the same joint offsets. descriptor . joint_pos_offsets = asset . data . default_joint_pos [:, ids ][ 0 ]
+
+```
+def
+ 
+record_joint_pos_offsets
+(
+output
+:
+ 
+torch
+.
+Tensor
+,
+ 
+descriptor
+:
+ 
+GenericObservationIODescriptor
+,
+ 
+**
+kwargs
+):
+
+"""Record the joint position offsets of the output tensor.
+
+Expects the `asset_cfg` keyword argument to be set.
+
+Args:
+
+output: The output tensor.
+
+descriptor: The descriptor to record the joint position offsets to.
+
+**kwargs: Additional keyword arguments.
+
+"""
+
+asset
+:
+ 
+Articulation
+ 
+=
+ 
+kwargs
+[
+"env"
+]
+.
+scene
+[
+kwargs
+[
+"asset_cfg"
+]
+.
+name
+]
+
+ids
+ 
+=
+ 
+kwargs
+[
+"asset_cfg"
+]
+.
+joint_ids
+
+# Get the offsets of the joints for the first robot in the scene.
+
+# This assumes that all robots have the same joint offsets.
+
+descriptor
+.
+joint_pos_offsets
+ 
+=
+ 
+asset
+.
+data
+.
+default_joint_pos
+[:,
+ 
+ids
+][
+0
+]
+
+```
+- [2] [merged] isaaclab.assets [rag_isaaclab] (type=api, rel=0.587588369846344)
+  URL: http://localhost:8090/source/api/lab/isaaclab.assets.html#articulation
+  Content:
+Attributes:
+cfg Configuration instance for the articulations. actuators Dictionary of actuator instances for the articulation. data Data related to the asset. num_instances Number of instances of the asset. is_fixed_base Whether the articulation is a fixed-base or floating-base system. num_joints Number of joints in articulation. num_fixed_tendons Number of fixed tendons in articulation. num_spatial_tendons Number of spatial tendons in articulation. num_bodies Number of bodies in articulation. joint_names Ordered names of joints in articulation. fixed_tendon_names Ordered names of fixed tendons in articulation. spatial_tendon_names Ordered names of spatial tendons in articulation. body_names Ordered names of bodies in articulation. root_physx_view Articulation view for the asset (PhysX). device Memory device for computation. has_debug_vis_implementation Whether the asset has a debug visualization implemented. is_initialized Whether the asset is initialized.
+cfg
+Configuration instance for the articulations.
+actuators
+Dictionary of actuator instances for the articulation.
+data
+Data related to the asset.
+num_instances
+Number of instances of the asset.
+is_fixed_base
+Whether the articulation is a fixed-base or floating-base system.
+num_joints
+Number of joints in articulation.
+num_fixed_tendons
+Number of fixed tendons in articulation.
+num_spatial_tendons
+Number of spatial tendons in articulation.
+num_bodies
+Number of bodies in articulation.
+joint_names
+Ordered names of joints in articulation.
+fixed_tendon_names
+Ordered names of fixed tendons in articulation.
+spatial_tendon_names
+Ordered names of spatial tendons in articulation.
+body_names
+Ordered names of bodies in articulation.
+root_physx_view
+Articulation view for the asset (PhysX).
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the asset has a debug visualization implemented.
+is_initialized
+Whether the asset is initialized.
+Methods:
+__init__ (cfg) Initialize the articulation. reset ([env_ids]) Resets all internal buffers of selected environments. write_data_to_sim () Write external wrenches and joint commands to the simulation. update (dt) Update the internal buffers. find_bodies (name_keys[,Â preserve_order]) Find bodies in the articulation based on the name keys. find_joints (name_keys[,Â joint_subset,Â ...]) Find joints in the articulation based on the name keys. find_fixed_tendons (name_keys[,Â ...]) Find fixed tendons in the articulation based on the name keys. find_spatial_tendons (name_keys[,Â ...]) Find spatial tendons in the articulation based on the name keys. write_root_state_to_sim (root_state[,Â env_ids]) Set the root state over selected environment indices into the simulation. write_root_com_state_to_sim (root_state[,Â ...]) Set the root center of mass state over selected environment indices into the simulation. write_root_link_state_to_sim (root_state[,Â ...]) Set the root link state over selected environment indices into the simulation. write_root_pose_to_sim (root_pose[,Â env_ids]) Set the root pose over selected environment indices into the simulation. write_root_link_pose_to_sim (root_pose[,Â env_ids]) Set the root link pose over selected environment indices into the simulation. write_root_com_pose_to_sim (root_pose[,Â env_ids]) Set the root center of mass pose over selected environment indices into the simulation. write_root_velocity_to_sim (root_velocity[,Â ...]) Set the root center of mass velocity over selected environment indices into the simulation. write_root_com_velocity_to_sim (root_velocity) Set the root center of mass velocity over selected environment indices into the simulation. write_root_link_velocity_to_sim (root_velocity) Set the root link velocity over selected environment indices into the simulation. write_joint_state_to_sim (position,Â velocity) Write joint positions and velocities to the simulation. write_joint_position_to_sim (position[,Â ...]) Write joint positions to the simulation. write_joint_velocity_to_sim (velocity[,Â ...]) Write joint velocities to the simulation. write_joint_stiffness_to_sim (stiffness[,Â ...]) Write joint stiffness into the simulation. write_joint_damping_to_sim (damping[,Â ...]) Write joint damping into the simulation. write_joint_position_limit_to_sim (limits[,Â ...]) Write joint position limits into the simulation. write_joint_velocity_limit_to_sim (limits[,Â ...]) Write joint max velocity to the simulation. write_joint_effort_limit_to_sim (limits[,Â ...]) Write joint effort limits into the simulation. write_joint_armature_to_sim (armature[,Â ...]) Write joint armature into the simulation. write_joint_friction_coefficient_to_sim (...) Write joint static friction coefficients into the simulation. set_external_force_and_torque (forces,Â torques) Set external force and torque to apply on the asset's bodies in their local frame. set_joint_position_target (target[,Â ...]) Set joint position targets into internal buffers. set_joint_velocity_target (target[,Â ...]) Set joint velocity targets into internal buffers. set_joint_effort_target (target[,Â joint_ids,Â ...]) Set joint efforts into internal buffers. set_fixed_tendon_stiffness (stiffness[,Â ...]) Set fixed tendon stiffness into internal buffers. set_fixed_tendon_damping (damping[,Â ...]) Set fixed tendon damping into internal buffers. set_fixed_tendon_limit_stiffness (limit_stiffness) Set fixed tendon limit stiffness efforts into internal buffers. set_fixed_tendon_position_limit (limit[,Â ...]) Set fixed tendon limit efforts into internal buffers. set_fixed_tendon_rest_length (rest_length[,Â ...]) Set fixed tendon rest length efforts into internal buffers. set_fixed_tendon_offset (offset[,Â ...]) Set fixed tendon offset efforts into internal buffers. write_fixed_tendon_properties_to_sim ([...]) Write fixed tendon properties into the simulation. set_spatial_tendon_stiffness (stiffness[,Â ...]) Set spatial tendon stiffness into internal buffers. set_spatial_tendon_damping (damping[,Â ...]) Set spatial tendon damping into internal buffers. set_spatial_tendon_limit_stiffness (...[,Â ...]) Set spatial tendon limit stiffness into internal buffers. set_spatial_tendon_offset (offset[,Â ...]) Set spatial tendon offset efforts into internal buffers. write_spatial_tendon_properties_to_sim ([...]) Write spatial tendon properties into the simulation. write_joint_friction_to_sim (joint_friction) Write joint friction coefficients into the simulation. set_debug_vis (debug_vis) Sets whether to visualize the asset data. set_visibility (visible[,Â env_ids]) Set the visibility of the prims corresponding to the asset. write_joint_limits_to_sim (limits[,Â ...]) Write joint limits into the simulation. set_fixed_tendon_limit (limit[,Â ...]) Set fixed tendon position limits into internal buffers.
+__init__ (cfg)
+Initialize the articulation.
+reset ([env_ids])
+Resets all internal buffers of selected environments.
+write_data_to_sim ()
+Write external wrenches and joint commands to the simulation.
+update (dt)
+Update the internal buffers.
+find_bodies (name_keys[,Â preserve_order])
+Find bodies in the articulation based on the name keys.
+find_joints (name_keys[,Â joint_subset,Â ...])
+Find joints in the articulation based on the name keys.
+find_fixed_tendons (name_keys[,Â ...])
+Find fixed tendons in the articulation based on the name keys.
+find_spatial_tendons (name_keys[,Â ...])
+Find spatial tendons in the articulation based on the name keys.
+write_root_state_to_sim (root_state[,Â env_ids])
+Set the root state over selected environment indices into the simulation.
+write_root_com_state_to_sim (root_state[,Â ...])
+Set the root center of mass state over selected environment indices into the simulation.
+write_root_link_state_to_sim (root_state[,Â ...])
+Set the root link state over selected environment indices into the simulation.
+write_root_pose_to_sim (root_pose[,Â env_ids])
+Set the root pose over selected environment indices into the simulation.
+write_root_link_pose_to_sim (root_pose[,Â env_ids])
+Set the root link pose over selected environment indices into the simulation.
+write_root_com_pose_to_sim (root_pose[,Â env_ids])
+Set the root center of mass pose over selected environment indices into the simulation.
+write_root_velocity_to_sim (root_velocity[,Â ...])
+Set the root center of mass velocity over selected environment indices into the simulation.
+write_root_com_velocity_to_sim (root_velocity)
+Set the root center of mass velocity over selected environment indices into the simulation.
+write_root_link_velocity_to_sim (root_velocity)
+Set the root link velocity over selected environment indices into the simulation.
+write_joint_state_to_sim (position,Â velocity)
+Write joint positions and velocities to the simulation.
+write_joint_position_to_sim (position[,Â ...])
+Write joint positions to the simulation.
+write_joint_velocity_to_sim (velocity[,Â ...])
+Write joint velocities to the simulation.
+write_joint_stiffness_to_sim (stiffness[,Â ...])
+Write joint stiffness into the simulation.
+write_joint_damping_to_sim (damping[,Â ...])
+Write joint damping into the simulation.
+write_joint_position_limit_to_sim (limits[,Â ...])
+Write joint position limits into the simulation.
+write_joint_velocity_limit_to_sim (limits[,Â ...])
+Write joint max velocity to the simulation.
+write_joint_effort_limit_to_sim (limits[,Â ...])
+Write joint effort limits into the simulation.
+write_joint_armature_to_sim (armature[,Â ...])
+Write joint armature into the simulation.
+write_joint_friction_coefficient_to_sim (...)
+Write joint static friction coefficients into the simulation.
+set_external_force_and_torque (forces,Â torques)
+Set external force and torque to apply on the asset's bodies in their local frame.
+set_joint_position_target (target[,Â ...])
+Set joint position targets into internal buffers.
+set_joint_velocity_target (target[,Â ...])
+Set joint velocity targets into internal buffers.
+set_joint_effort_target (target[,Â joint_ids,Â ...])
+Set joint efforts into internal buffers.
+set_fixed_tendon_stiffness (stiffness[,Â ...])
+Set fixed tendon stiffness into internal buffers.
+set_fixed_tendon_damping (damping[,Â ...])
+Set fixed tendon damping into internal buffers.
+set_fixed_tendon_limit_stiffness (limit_stiffness)
+Set fixed tendon limit stiffness efforts into internal buffers.
+set_fixed_tendon_position_limit (limit[,Â ...])
+Set fixed tendon limit efforts into internal buffers.
+set_fixed_tendon_rest_length (rest_length[,Â ...])
+Set fixed tendon rest length efforts into internal buffers.
+set_fixed_tendon_offset (offset[,Â ...])
+Set fixed tendon offset efforts into internal buffers.
+write_fixed_tendon_properties_to_sim ([...])
+Write fixed tendon properties into the simulation.
+set_spatial_tendon_stiffness (stiffness[,Â ...])
+Set spatial tendon stiffness into internal buffers.
+set_spatial_tendon_damping (damping[,Â ...])
+Set spatial tendon damping into internal buffers.
+set_spatial_tendon_limit_stiffness (...[,Â ...])
+Set spatial tendon limit stiffness into internal buffers.
+set_spatial_tendon_offset (offset[,Â ...])
+Set spatial tendon offset efforts into internal buffers.
+write_spatial_tendon_properties_to_sim ([...])
+Write spatial tendon properties into the simulation.
+write_joint_friction_to_sim (joint_friction)
+Write joint friction coefficients into the simulation.
+set_debug_vis (debug_vis)
+Sets whether to visualize the asset data.
+set_visibility (visible[,Â env_ids])
+Set the visibility of the prims corresponding to the asset.
+write_joint_limits_to_sim (limits[,Â ...])
+Write joint limits into the simulation.
+set_fixed_tendon_limit (limit[,Â ...])
+Set fixed tendon position limits into internal buffers.
+Configuration instance for the articulations.
+Dictionary of actuator instances for the articulation.
+The keys are the actuator names and the values are the actuator instances. The actuator instances
+are initialized based on the actuator configurations specified in the ArticulationCfg.actuators attribute. They are used to compute the joint commands during the write_data_to_sim() function.
+Initialize the articulation.
+cfg â A configuration instance.
+Data related to the asset.
+Number of instances of the asset.
+This is equal to the number of asset instances per environment multiplied by the number of environments.
+Whether the articulation is a fixed-base or floating-base system.
+Number of joints in articulation.
+Number of fixed tendons in articulation.
+Number of spatial tendons in articulation.
+Number of bodies in articulation.
+Ordered names of joints in articulation.
+Ordered names of fixed tendons in articulation.
+Ordered names of spatial tendons in articulation.
+Ordered names of bodies in articulation.
+Articulation view for the asset (PhysX).
+Note Use this view with caution. It requires handling of tensors in a specific way.
+Note
+Use this view with caution. It requires handling of tensors in a specific way.
+Resets all internal buffers of selected environments.
+env_ids â The indices of the object to reset. Defaults to None (all instances).
+Write external wrenches and joint commands to the simulation.
+If any explicit actuators are present, then the actuator models are used to compute the
+joint commands. Otherwise, the joint commands are directly set into the simulation.
+Note We write external wrench to the simulation here since this function is called before the simulation step.
+This ensures that the external wrench is applied at every simulation step.
+Note
+We write external wrench to the simulation here since this function is called before the simulation step.
+This ensures that the external wrench is applied at every simulation step.
+Update the internal buffers.
+The time step dt is used to compute numerical derivatives of quantities such as joint
+accelerations which are not provided by the simulator.
+dt â The amount of time passed from last update call.
+Find bodies in the articulation based on the name keys.
+Please check the isaaclab.utils.string_utils.resolve_matching_names() function for more
+information on the name matching.
+name_keys â A regular expression or a list of regular expressions to match the body names.
+name_keys â A regular expression or a list of regular expressions to match the body names.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the body indices and names.
+Find joints in the articulation based on the name keys.
+Please see the isaaclab.utils.string.resolve_matching_names() function for more information
+on the name matching.
+name_keys â A regular expression or a list of regular expressions to match the joint names.
+name_keys â A regular expression or a list of regular expressions to match the joint names.
+joint_subset â A subset of joints to search for. Defaults to None, which means all joints
+in the articulation are searched.
+joint_subset â A subset of joints to search for. Defaults to None, which means all joints
+in the articulation are searched.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the joint indices and names.
+Find fixed tendons in the articulation based on the name keys.
+Please see the isaaclab.utils.string.resolve_matching_names() function for more information
+on the name matching.
+name_keys â A regular expression or a list of regular expressions to match the joint
+names with fixed tendons.
+name_keys â A regular expression or a list of regular expressions to match the joint
+names with fixed tendons.
+tendon_subsets â A subset of joints with fixed tendons to search for. Defaults to None, which means
+all joints in the articulation are searched.
+tendon_subsets â A subset of joints with fixed tendons to search for. Defaults to None, which means
+all joints in the articulation are searched.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the tendon indices and names.
+Find spatial tendons in the articulation based on the name keys.
+Please see the isaaclab.utils.string.resolve_matching_names() function for more information
+on the name matching.
+name_keys â A regular expression or a list of regular expressions to match the tendon names.
+name_keys â A regular expression or a list of regular expressions to match the tendon names.
+tendon_subsets â A subset of tendons to search for. Defaults to None, which means all tendons
+in the articulation are searched.
+tendon_subsets â A subset of tendons to search for. Defaults to None, which means all tendons
+in the articulation are searched.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+preserve_order â Whether to preserve the order of the name keys in the output. Defaults to False.
+A tuple of lists containing the tendon indices and names.
+Set the root state over selected environment indices into the simulation.
+The root state comprises of the cartesian position, quaternion orientation in (w, x, y, z), and linear
+and angular velocity. All the quantities are in the simulation frame.
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root center of mass state over selected environment indices into the simulation.
+The root state comprises of the cartesian position, quaternion orientation in (w, x, y, z), and linear
+and angular velocity. All the quantities are in the simulation frame.
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root link state over selected environment indices into the simulation.
+The root state comprises of the cartesian position, quaternion orientation in (w, x, y, z), and linear
+and angular velocity. All the quantities are in the simulation frame.
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+root_state â Root state in simulation frame. Shape is (len(env_ids), 13).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root pose over selected environment indices into the simulation.
+The root pose comprises of the cartesian position and quaternion orientation in (w, x, y, z).
+root_pose â Root poses in simulation frame. Shape is (len(env_ids), 7).
+root_pose â Root poses in simulation frame. Shape is (len(env_ids), 7).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root link pose over selected environment indices into the simulation.
+The root pose comprises of the cartesian position and quaternion orientation in (w, x, y, z).
+root_pose â Root poses in simulation frame. Shape is (len(env_ids), 7).
+root_pose â Root poses in simulation frame. Shape is (len(env_ids), 7).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root center of mass pose over selected environment indices into the simulation.
+The root pose comprises of the cartesian position and quaternion orientation in (w, x, y, z).
+The orientation is the orientation of the principle axes of inertia.
+root_pose â Root center of mass poses in simulation frame. Shape is (len(env_ids), 7).
+root_pose â Root center of mass poses in simulation frame. Shape is (len(env_ids), 7).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root center of mass velocity over selected environment indices into the simulation.
+The velocity comprises linear velocity (x, y, z) and angular velocity (x, y, z) in that order.
+NOTE: This sets the velocity of the rootâs center of mass rather than the roots frame.
+root_velocity â Root center of mass velocities in simulation world frame. Shape is (len(env_ids), 6).
+root_velocity â Root center of mass velocities in simulation world frame. Shape is (len(env_ids), 6).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root center of mass velocity over selected environment indices into the simulation.
+The velocity comprises linear velocity (x, y, z) and angular velocity (x, y, z) in that order.
+NOTE: This sets the velocity of the rootâs center of mass rather than the roots frame.
+root_velocity â Root center of mass velocities in simulation world frame. Shape is (len(env_ids), 6).
+root_velocity â Root center of mass velocities in simulation world frame. Shape is (len(env_ids), 6).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Set the root link velocity over selected environment indices into the simulation.
+The velocity comprises linear velocity (x, y, z) and angular velocity (x, y, z) in that order.
+NOTE: This sets the velocity of the rootâs frame rather than the roots center of mass.
+root_velocity â Root frame velocities in simulation world frame. Shape is (len(env_ids), 6).
+root_velocity â Root frame velocities in simulation world frame. Shape is (len(env_ids), 6).
+env_ids â Environment indices. If None, then all indices are used.
+env_ids â Environment indices. If None, then all indices are used.
+Write joint positions and velocities to the simulation.
+position â Joint positions. Shape is (len(env_ids), len(joint_ids)).
+position â Joint positions. Shape is (len(env_ids), len(joint_ids)).
+velocity â Joint velocities. Shape is (len(env_ids), len(joint_ids)).
+velocity â Joint velocities. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+Write joint positions to the simulation.
+position â Joint positions. Shape is (len(env_ids), len(joint_ids)).
+position â Joint positions. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+Write joint velocities to the simulation.
+velocity â Joint velocities. Shape is (len(env_ids), len(joint_ids)).
+velocity â Joint velocities. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+joint_ids â The joint indices to set the targets for. Defaults to None (all joints).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+env_ids â The environment indices to set the targets for. Defaults to None (all environments).
+Write joint stiffness into the simulation.
+stiffness â Joint stiffness. Shape is (len(env_ids), len(joint_ids)).
+stiffness â Joint stiffness. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the stiffness for. Defaults to None (all joints).
+joint_ids â The joint indices to set the stiffness for. Defaults to None (all joints).
+env_ids â The environment indices to set the stiffness for. Defaults to None (all environments).
+env_ids â The environment indices to set the stiffness for. Defaults to None (all environments).
+Write joint damping into the simulation.
+damping â Joint damping. Shape is (len(env_ids), len(joint_ids)).
+damping â Joint damping. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the damping for. Defaults to None (all joints).
+joint_ids â The joint indices to set the damping for. Defaults to None (all joints).
+env_ids â The environment indices to set the damping for. Defaults to None (all environments).
+env_ids â The environment indices to set the damping for. Defaults to None (all environments).
+Write joint position limits into the simulation.
+limits â Joint limits. Shape is (len(env_ids), len(joint_ids), 2).
+limits â Joint limits. Shape is (len(env_ids), len(joint_ids), 2).
+joint_ids â The joint indices to set the limits for. Defaults to None (all joints).
+joint_ids â The joint indices to set the limits for. Defaults to None (all joints).
+env_ids â The environment indices to set the limits for. Defaults to None (all environments).
+env_ids â The environment indices to set the limits for. Defaults to None (all environments).
+warn_limit_violation â Whether to use warning or info level logging when default joint positions
+exceed the new limits. Defaults to True.
+warn_limit_violation â Whether to use warning or info level logging when default joint positions
+exceed the new limits. Defaults to True.
+Write joint max velocity to the simulation.
+The velocity limit is used to constrain the joint velocities in the physics engine. The joint will only
+be able to reach this velocity if the jointâs effort limit is sufficiently large. If the joint is moving
+faster than this velocity, the physics engine will actually try to brake the joint to reach this velocity.
+limits â Joint max velocity. Shape is (len(env_ids), len(joint_ids)).
+limits â Joint max velocity. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the max velocity for. Defaults to None (all joints).
+joint_ids â The joint indices to set the max velocity for. Defaults to None (all joints).
+env_ids â The environment indices to set the max velocity for. Defaults to None (all environments).
+env_ids â The environment indices to set the max velocity for. Defaults to None (all environments).
+Write joint effort limits into the simulation.
+The effort limit is used to constrain the computed joint efforts in the physics engine. If the
+computed effort exceeds this limit, the physics engine will clip the effort to this value.
+limits â Joint torque limits. Shape is (len(env_ids), len(joint_ids)).
+limits â Joint torque limits. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+Write joint armature into the simulation.
+The armature is directly added to the corresponding joint-space inertia. It helps improve the
+simulation stability by reducing the joint velocities.
+armature â Joint armature. Shape is (len(env_ids), len(joint_ids)).
+armature â Joint armature. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+Write joint static friction coefficients into the simulation.
+The joint static friction is a unitless quantity. It relates the magnitude of the spatial force transmitted
+from the parent body to the child body to the maximal static friction force that may be applied by the solver
+to resist the joint motion.
+Mathematically, this means that: \(F_{resist} \leq \mu F_{spatial}\) , where \(F_{resist}\) is the resisting force applied by the solver and \(F_{spatial}\) is the spatial force
+transmitted from the parent body to the child body. The simulated static friction effect is therefore
+similar to static and Coulomb static friction.
+joint_friction_coeff â Joint static friction coefficient. Shape is (len(env_ids), len(joint_ids)).
+joint_friction_coeff â Joint static friction coefficient. Shape is (len(env_ids), len(joint_ids)).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+joint_ids â The joint indices to set the joint torque limits for. Defaults to None (all joints).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+env_ids â The environment indices to set the joint torque limits for. Defaults to None (all environments).
+Set external force and torque to apply on the assetâs bodies in their local frame.
+For many applications, we want to keep the applied external force on rigid bodies constant over a period of
+time (for instance, during the policy control). This function allows us to store the external force and torque
+into buffers which are then applied to the simulation at every step. Optionally, set the position to apply the
+external wrench at (in the local link frame of the bodies).
+Caution If the function is called with empty forces and torques, then this function disables the application
+of external wrench to the simulation. # example of disabling external wrench asset . set_external_force_and_torque ( forces = torch . zeros ( 0 , 3 ), torques = torch . zeros ( 0 , 3 ))
+Caution
+If the function is called with empty forces and torques, then this function disables the application
+of external wrench to the simulation.
+# example of disabling external wrench asset . set_external_force_and_torque ( forces = torch . zeros ( 0 , 3 ), torques = torch . zeros ( 0 , 3 ))
+# example of disabling external wrench asset . set_external_force_and_torque ( forces = torch . zeros ( 0 , 3 ), torques = torch . zeros ( 0 , 3 ))
+- [3] [merged] Using a task-space controller [rag_isaaclab] (type=tutorial, rel=0.5852925777435303)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+The Code
+The Code Explained Creating an IK controller Obtaining the robotâs joint and body indices Computing robot command
+Creating an IK controller
+Obtaining the robotâs joint and body indices
+Computing robot command
+The Code Execution
+Using a task-space controller # In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions. In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command. The Code # The tutorial corresponds to the run_diff_ik.py script in the scripts/tutorials/05_controllers directory. Code for run_diff_ik.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to use the differential inverse kinematics controller with the simulator. 8 9 The differential IK controller can be configured in different modes. It uses the Jacobians computed by 10 PhysX. This helps perform parallelized computation of the inverse kinematics. 11 12 .. code-block:: bash 13 14 # Usage 15 ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py 16 17 """ 18 19 """Launch Isaac Sim Simulator first.""" 20 21 import argparse 22 23 from isaaclab.app import AppLauncher 24 25 # add argparse arguments 26 parser = argparse . ArgumentParser ( description = "Tutorial on using the differential IK controller." ) 27 parser . add_argument ( "--robot" , type = str , default = "franka_panda" , help = "Name of the robot." ) 28 parser . add_argument ( "--num_envs" , type = int , default = 128 , help = "Number of environments to spawn." ) 29 # append AppLauncher cli args 30 AppLauncher . add_app_launcher_args ( parser ) 31 # parse the arguments 32 args_cli = parser . parse_args () 33 34 # launch omniverse app 35 app_launcher = AppLauncher ( args_cli ) 36 simulation_app = app_launcher . app 37 38 """Rest everything follows.""" 39 40 import torch 41 42 import isaaclab.sim as sim_utils 43 from isaaclab.assets import AssetBaseCfg 44 from isaaclab.controllers import DifferentialIKController , DifferentialIKControllerCfg 45 from isaaclab.managers import SceneEntityCfg 46 from isaaclab.markers import VisualizationMarkers 47 from isaaclab.markers.config import FRAME_MARKER_CFG 48 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 49 from isaaclab.utils import configclass 50 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 51 from isaaclab.utils.math import subtract_frame_transforms 52 53 ## 54 # Pre-defined configs 55 ## 56 from isaaclab_assets import FRANKA_PANDA_HIGH_PD_CFG , UR10_CFG # isort:skip 57 58 59 @configclass 60 class TableTopSceneCfg ( InteractiveSceneCfg ): 61 """Configuration for a cart-pole scene.""" 62 63 # ground plane 64 ground = AssetBaseCfg ( 65 prim_path = "/World/defaultGroundPlane" , 66 spawn = sim_utils . GroundPlaneCfg (), 67 init_state = AssetBaseCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , - 1.05 )), 68 ) 69 70 # lights 71 dome_light = AssetBaseCfg ( 72 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 73 ) 74 75 # mount 76 table = AssetBaseCfg ( 77 prim_path = " {ENV_REGEX_NS} /Table" , 78 spawn = sim_utils . UsdFileCfg ( 79 usd_path = f " { ISAAC_NUCLEUS_DIR } /Props/Mounts/Stand/stand_instanceable.usd" , scale = ( 2.0 , 2.0 , 2.0 ) 80 ), 81 ) 82 83 # articulation 84 if args_cli . robot == "franka_panda" : 85 robot = FRANKA_PANDA_HIGH_PD_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 86 elif args_cli . robot == "ur10" : 87 robot = UR10_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 88 else : 89 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 90 91 92 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 # note: we only do this here for readability. 96 robot = scene [ "robot" ] 97 98 # Create controller 99 diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) 100 diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) 101 102 # Markers 103 frame_marker_cfg = FRAME_MARKER_CFG . copy () 104 frame_marker_cfg . markers [ "frame" ] . scale = ( 0.1 , 0.1 , 0.1 ) 105 ee_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_current" )) 106 goal_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_goal" )) 107 108 # Define goals for the arm 109 ee_goals = [ 110 [ 0.5 , 0.5 , 0.7 , 0.707 , 0 , 0.707 , 0 ], 111 [ 0.5 , - 0.4 , 0.6 , 0.707 , 0.707 , 0.0 , 0.0 ], 112 [ 0.5 , 0 , 0.5 , 0.0 , 1.0 , 0.0 , 0.0 ], 113 ] 114 ee_goals = torch . tensor ( ee_goals , device = sim . device ) 115 # Track the given command 116 current_goal_idx = 0 117 # Create buffers to store actions 118 ik_commands = torch . zeros ( scene . num_envs , diff_ik_controller . action_dim , device = robot . device ) 119 ik_commands [:] = ee_goals [ current_goal_idx ] 120 121 # Specify robot-specific parameters 122 if args_cli . robot == "franka_panda" : 123 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) 124 elif args_cli . robot == "ur10" : 125 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) 126 else : 127 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 128 # Resolving the scene entities 129 robot_entity_cfg . resolve ( scene ) 130 # Obtain the frame index of the end-effector 131 # For a fixed base robot, the frame index is one less than the body index. This is because 132 # the root body is not included in the returned Jacobians. 133 if robot . is_fixed_base : 134 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 135 else : 136 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] 137 138 # Define simulation stepping 139 sim_dt = sim . get_physics_dt () 140 count = 0 141 # Simulation loop 142 while simulation_app . is_running (): 143 # reset 144 if count % 150 == 0 : 145 # reset time 146 count = 0 147 # reset joint state 148 joint_pos = robot . data . default_joint_pos . clone () 149 joint_vel = robot . data . default_joint_vel . clone () 150 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 151 robot . reset () 152 # reset actions 153 ik_commands [:] = ee_goals [ current_goal_idx ] 154 joint_pos_des = joint_pos [:, robot_entity_cfg . joint_ids ] . clone () 155 # reset controller 156 diff_ik_controller . reset () 157 diff_ik_controller . set_command ( ik_commands ) 158 # change goal 159 current_goal_idx = ( current_goal_idx + 1 ) % len ( ee_goals ) 160 else : 161 # obtain quantities from simulation 162 jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] 163 ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] 164 root_pose_w = robot . data . root_pose_w 165 joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] 166 # compute frame in root frame 167 ee_pos_b , ee_quat_b = subtract_frame_transforms ( 168 root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] 169 ) 170 # compute the joint commands 171 joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) 172 173 # apply actions 174 robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) 175 scene . write_data_to_sim () 176 # perform step 177 sim . step () 178 # update sim-time 179 count += 1 180 # update buffers 181 scene . update ( sim_dt ) 182 183 # obtain quantities from simulation 184 ee_pose_w = robot . data . body_state_w [:, robot_entity_cfg . body_ids [ 0 ], 0 : 7 ] 185 # update marker positions 186 ee_marker . visualize ( ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ]) 187 goal_marker . visualize ( ik_commands [:, 0 : 3 ] + scene . env_origins , ik_commands [:, 3 : 7 ]) 188 189 190 def main (): 191 """Main function.""" 192 # Load kit helper 193 sim_cfg = sim_utils . SimulationCfg ( dt = 0.01 , device = args_cli . device ) 194 sim = sim_utils . SimulationContext ( sim_cfg ) 195 # Set main camera 196 sim . set_camera_view ([ 2.5 , 2.5 , 2.5 ], [ 0.0 , 0.0 , 0.0 ]) 197 # Design scene 198 scene_cfg = TableTopSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 199 scene = InteractiveScene ( scene_cfg ) 200 # Play the simulator 201 sim . reset () 202 # Now we are ready! 203 print ( "[INFO]: Setup complete..." ) 204 # Run the simulator 205 run_simulator ( sim , scene ) 206 207 208 if __name__ == "__main__" : 209 # run the main function 210 main () 211 # close sim app 212 simulation_app . close () The Code Explained # While using any task-space controller, it is important to ensure that the provided
+quantities are in the correct frames. When parallelizing environment instances, they are
+all existing in the same unique simulation world frame. However, typically, we want each
+environment itself to have its own local frame. This is accessible through the scene.InteractiveScene.env_origins attribute. In our APIs, we use the following notation for frames: The simulation world frame (denoted as w ), which is the frame of the entire simulation. The local environment frame (denoted as e ), which is the frame of the local environment. The robotâs base frame (denoted as b ), which is the frame of the robotâs base link. Since the asset instances are not âawareâ of the local environment frame, they return
+their states in the simulation world frame. Thus, we need to convert the obtained
+quantities to the local environment frame. This is done by subtracting the local environment
+origin from the obtained quantities. Creating an IK controller # The DifferentialIKController class computes the desired joint
+positions for a robot to reach a desired end-effector pose. The included implementation
+performs the computation in a batched format and uses PyTorch operations. It supports
+different types of inverse kinematics solvers, including the damped least-squares method
+and the pseudo-inverse method. These solvers can be specified using the ik_method argument.
+Additionally, the controller can handle commands as both relative and absolute poses. In this tutorial, we will use the damped least-squares method to compute the desired
+joint positions. Additionally, since we want to track desired end-effector poses, we
+will use the absolute pose command mode. # Create controller diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) Obtaining the robotâs joint and body indices # The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix. While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities. For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices. While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class. # Specify robot-specific parameters if args_cli . robot == "franka_panda" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) elif args_cli . robot == "ur10" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) else : raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) # Resolving the scene entities robot_entity_cfg . resolve ( scene ) # Obtain the frame index of the end-effector # For a fixed base robot, the frame index is one less than the body index. This is because # the root body is not included in the returned Jacobians. if robot . is_fixed_base : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 else : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] Computing robot command # The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency. The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame. # reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands ) We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine. # obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials. # apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim () The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py --robot franka_panda --num_envs 128 The script will start a simulation with 128 robots. The robots will be controlled using the IK controller.
+The current and desired end-effector poses should be displayed using frame markers. When the robot reaches
+the desired pose, the command should cycle through to the next pose specified in the script. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal.
+Using a task-space controller # In the previous tutorials, we have joint-space controllers to control the robot. However, in many
+cases, it is more intuitive to control the robot using a task-space controller. For example, if we
+want to teleoperate the robot, it is easier to specify the desired end-effector pose rather than
+the desired joint positions. In this tutorial, we will learn how to use a task-space controller to control the robot.
+We will use the controllers.DifferentialIKController class to track a desired
+end-effector pose command. The Code # The tutorial corresponds to the run_diff_ik.py script in the scripts/tutorials/05_controllers directory. Code for run_diff_ik.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """ 7 This script demonstrates how to use the differential inverse kinematics controller with the simulator. 8 9 The differential IK controller can be configured in different modes. It uses the Jacobians computed by 10 PhysX. This helps perform parallelized computation of the inverse kinematics. 11 12 .. code-block:: bash 13 14 # Usage 15 ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py 16 17 """ 18 19 """Launch Isaac Sim Simulator first.""" 20 21 import argparse 22 23 from isaaclab.app import AppLauncher 24 25 # add argparse arguments 26 parser = argparse . ArgumentParser ( description = "Tutorial on using the differential IK controller." ) 27 parser . add_argument ( "--robot" , type = str , default = "franka_panda" , help = "Name of the robot." ) 28 parser . add_argument ( "--num_envs" , type = int , default = 128 , help = "Number of environments to spawn." ) 29 # append AppLauncher cli args 30 AppLauncher . add_app_launcher_args ( parser ) 31 # parse the arguments 32 args_cli = parser . parse_args () 33 34 # launch omniverse app 35 app_launcher = AppLauncher ( args_cli ) 36 simulation_app = app_launcher . app 37 38 """Rest everything follows.""" 39 40 import torch 41 42 import isaaclab.sim as sim_utils 43 from isaaclab.assets import AssetBaseCfg 44 from isaaclab.controllers import DifferentialIKController , DifferentialIKControllerCfg 45 from isaaclab.managers import SceneEntityCfg 46 from isaaclab.markers import VisualizationMarkers 47 from isaaclab.markers.config import FRAME_MARKER_CFG 48 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 49 from isaaclab.utils import configclass 50 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 51 from isaaclab.utils.math import subtract_frame_transforms 52 53 ## 54 # Pre-defined configs 55 ## 56 from isaaclab_assets import FRANKA_PANDA_HIGH_PD_CFG , UR10_CFG # isort:skip 57 58 59 @configclass 60 class TableTopSceneCfg ( InteractiveSceneCfg ): 61 """Configuration for a cart-pole scene.""" 62 63 # ground plane 64 ground = AssetBaseCfg ( 65 prim_path = "/World/defaultGroundPlane" , 66 spawn = sim_utils . GroundPlaneCfg (), 67 init_state = AssetBaseCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , - 1.05 )), 68 ) 69 70 # lights 71 dome_light = AssetBaseCfg ( 72 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 73 ) 74 75 # mount 76 table = AssetBaseCfg ( 77 prim_path = " {ENV_REGEX_NS} /Table" , 78 spawn = sim_utils . UsdFileCfg ( 79 usd_path = f " { ISAAC_NUCLEUS_DIR } /Props/Mounts/Stand/stand_instanceable.usd" , scale = ( 2.0 , 2.0 , 2.0 ) 80 ), 81 ) 82 83 # articulation 84 if args_cli . robot == "franka_panda" : 85 robot = FRANKA_PANDA_HIGH_PD_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 86 elif args_cli . robot == "ur10" : 87 robot = UR10_CFG . replace ( prim_path = " {ENV_REGEX_NS} /Robot" ) 88 else : 89 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 90 91 92 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 93 """Runs the simulation loop.""" 94 # Extract scene entities 95 # note: we only do this here for readability. 96 robot = scene [ "robot" ] 97 98 # Create controller 99 diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) 100 diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) 101 102 # Markers 103 frame_marker_cfg = FRAME_MARKER_CFG . copy () 104 frame_marker_cfg . markers [ "frame" ] . scale = ( 0.1 , 0.1 , 0.1 ) 105 ee_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_current" )) 106 goal_marker = VisualizationMarkers ( frame_marker_cfg . replace ( prim_path = "/Visuals/ee_goal" )) 107 108 # Define goals for the arm 109 ee_goals = [ 110 [ 0.5 , 0.5 , 0.7 , 0.707 , 0 , 0.707 , 0 ], 111 [ 0.5 , - 0.4 , 0.6 , 0.707 , 0.707 , 0.0 , 0.0 ], 112 [ 0.5 , 0 , 0.5 , 0.0 , 1.0 , 0.0 , 0.0 ], 113 ] 114 ee_goals = torch . tensor ( ee_goals , device = sim . device ) 115 # Track the given command 116 current_goal_idx = 0 117 # Create buffers to store actions 118 ik_commands = torch . zeros ( scene . num_envs , diff_ik_controller . action_dim , device = robot . device ) 119 ik_commands [:] = ee_goals [ current_goal_idx ] 120 121 # Specify robot-specific parameters 122 if args_cli . robot == "franka_panda" : 123 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) 124 elif args_cli . robot == "ur10" : 125 robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) 126 else : 127 raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) 128 # Resolving the scene entities 129 robot_entity_cfg . resolve ( scene ) 130 # Obtain the frame index of the end-effector 131 # For a fixed base robot, the frame index is one less than the body index. This is because 132 # the root body is not included in the returned Jacobians. 133 if robot . is_fixed_base : 134 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 135 else : 136 ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] 137 138 # Define simulation stepping 139 sim_dt = sim . get_physics_dt () 140 count = 0 141 # Simulation loop 142 while simulation_app . is_running (): 143 # reset 144 if count % 150 == 0 : 145 # reset time 146 count = 0 147 # reset joint state 148 joint_pos = robot . data . default_joint_pos . clone () 149 joint_vel = robot . data . default_joint_vel . clone () 150 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 151 robot . reset () 152 # reset actions 153 ik_commands [:] = ee_goals [ current_goal_idx ] 154 joint_pos_des = joint_pos [:, robot_entity_cfg . joint_ids ] . clone () 155 # reset controller 156 diff_ik_controller . reset () 157 diff_ik_controller . set_command ( ik_commands ) 158 # change goal 159 current_goal_idx = ( current_goal_idx + 1 ) % len ( ee_goals ) 160 else : 161 # obtain quantities from simulation 162 jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] 163 ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] 164 root_pose_w = robot . data . root_pose_w 165 joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] 166 # compute frame in root frame 167 ee_pos_b , ee_quat_b = subtract_frame_transforms ( 168 root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] 169 ) 170 # compute the joint commands 171 joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) 172 173 # apply actions 174 robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) 175 scene . write_data_to_sim () 176 # perform step 177 sim . step () 178 # update sim-time 179 count += 1 180 # update buffers 181 scene . update ( sim_dt ) 182 183 # obtain quantities from simulation 184 ee_pose_w = robot . data . body_state_w [:, robot_entity_cfg . body_ids [ 0 ], 0 : 7 ] 185 # update marker positions 186 ee_marker . visualize ( ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ]) 187 goal_marker . visualize ( ik_commands [:, 0 : 3 ] + scene . env_origins , ik_commands [:, 3 : 7 ]) 188 189 190 def main (): 191 """Main function.""" 192 # Load kit helper 193 sim_cfg = sim_utils . SimulationCfg ( dt = 0.01 , device = args_cli . device ) 194 sim = sim_utils . SimulationContext ( sim_cfg ) 195 # Set main camera 196 sim . set_camera_view ([ 2.5 , 2.5 , 2.5 ], [ 0.0 , 0.0 , 0.0 ]) 197 # Design scene 198 scene_cfg = TableTopSceneCfg ( num_envs = args_cli . num_envs , env_spacing = 2.0 ) 199 scene = InteractiveScene ( scene_cfg ) 200 # Play the simulator 201 sim . reset () 202 # Now we are ready! 203 print ( "[INFO]: Setup complete..." ) 204 # Run the simulator 205 run_simulator ( sim , scene ) 206 207 208 if __name__ == "__main__" : 209 # run the main function 210 main () 211 # close sim app 212 simulation_app . close () The Code Explained # While using any task-space controller, it is important to ensure that the provided
+quantities are in the correct frames. When parallelizing environment instances, they are
+all existing in the same unique simulation world frame. However, typically, we want each
+environment itself to have its own local frame. This is accessible through the scene.InteractiveScene.env_origins attribute. In our APIs, we use the following notation for frames: The simulation world frame (denoted as w ), which is the frame of the entire simulation. The local environment frame (denoted as e ), which is the frame of the local environment. The robotâs base frame (denoted as b ), which is the frame of the robotâs base link. Since the asset instances are not âawareâ of the local environment frame, they return
+their states in the simulation world frame. Thus, we need to convert the obtained
+quantities to the local environment frame. This is done by subtracting the local environment
+origin from the obtained quantities. Creating an IK controller # The DifferentialIKController class computes the desired joint
+positions for a robot to reach a desired end-effector pose. The included implementation
+performs the computation in a batched format and uses PyTorch operations. It supports
+different types of inverse kinematics solvers, including the damped least-squares method
+and the pseudo-inverse method. These solvers can be specified using the ik_method argument.
+Additionally, the controller can handle commands as both relative and absolute poses. In this tutorial, we will use the damped least-squares method to compute the desired
+joint positions. Additionally, since we want to track desired end-effector poses, we
+will use the absolute pose command mode. # Create controller diff_ik_cfg = DifferentialIKControllerCfg ( command_type = "pose" , use_relative_mode = False , ik_method = "dls" ) diff_ik_controller = DifferentialIKController ( diff_ik_cfg , num_envs = scene . num_envs , device = sim . device ) Obtaining the robotâs joint and body indices # The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix. While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities. For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices. While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class. # Specify robot-specific parameters if args_cli . robot == "franka_panda" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ "panda_joint.*" ], body_names = [ "panda_hand" ]) elif args_cli . robot == "ur10" : robot_entity_cfg = SceneEntityCfg ( "robot" , joint_names = [ ".*" ], body_names = [ "ee_link" ]) else : raise ValueError ( f "Robot { args_cli . robot } is not supported. Valid: franka_panda, ur10" ) # Resolving the scene entities robot_entity_cfg . resolve ( scene ) # Obtain the frame index of the end-effector # For a fixed base robot, the frame index is one less than the body index. This is because # the root body is not included in the returned Jacobians. if robot . is_fixed_base : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] - 1 else : ee_jacobi_idx = robot_entity_cfg . body_ids [ 0 ] Computing robot command # The IK controller separates the operation of setting the desired command and
+computing the desired joint positions. This is done to allow for the user to
+run the IK controller at a different frequency than the robotâs control frequency. The set_command() method takes in
+the desired end-effector pose as a single batched array. The pose is specified in
+the robotâs base frame. # reset controller diff_ik_controller . reset () diff_ik_controller . set_command ( ik_commands ) We can then compute the desired joint positions using the compute() method.
+The method takes in the current end-effector pose (in base frame), Jacobian, and
+current joint positions. We read the Jacobian matrix from the robotâs data, which uses
+its value computed from the physics engine. # obtain quantities from simulation jacobian = robot . root_physx_view . get_jacobians ()[:, ee_jacobi_idx , :, robot_entity_cfg . joint_ids ] ee_pose_w = robot . data . body_pose_w [:, robot_entity_cfg . body_ids [ 0 ]] root_pose_w = robot . data . root_pose_w joint_pos = robot . data . joint_pos [:, robot_entity_cfg . joint_ids ] # compute frame in root frame ee_pos_b , ee_quat_b = subtract_frame_transforms ( root_pose_w [:, 0 : 3 ], root_pose_w [:, 3 : 7 ], ee_pose_w [:, 0 : 3 ], ee_pose_w [:, 3 : 7 ] ) # compute the joint commands joint_pos_des = diff_ik_controller . compute ( ee_pos_b , ee_quat_b , jacobian , joint_pos ) The computed joint position targets can then be applied on the robot, as done in the
+previous tutorials. # apply actions robot . set_joint_position_target ( joint_pos_des , joint_ids = robot_entity_cfg . joint_ids ) scene . write_data_to_sim () The Code Execution # Now that we have gone through the code, letâs run the script and see the result: ./isaaclab.sh -p scripts/tutorials/05_controllers/run_diff_ik.py --robot franka_panda --num_envs 128 The script will start a simulation with 128 robots. The robots will be controlled using the IK controller.
+The current and desired end-effector poses should be displayed using frame markers. When the robot reaches
+the desired pose, the command should cycle through to the next pose specified in the script. To stop the simulation, you can either close the window, or press Ctrl+C in the terminal.
+- [4] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab] (type=tutorial, rel=0.5833172798156738)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+The Code
+The Code Explained
+Adding a New Robot to Isaac Lab # Simulating and training a new robot is a multi-step process that starts with importing the robot into Isaac Sim.
+This is covered in depth in the Isaac Sim documentation here .
+Once the robot is imported and tuned for simulation, we must define those interfaces necessary to clone the robot across multiple environments, drive its joints,
+and properly reset it, regardless of the chosen workflow or training framework. In this tutorial, we will examine how to add a new robot to Isaac Lab. The key step is creating an AssetBaseCfg that defines
+the interface between the USD articulation of the robot and the learning algorithms available through Isaac Lab. The Code # The tutorial corresponds to the add_new_robot script in the scripts/tutorials/01_assets directory. Code for add_new_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close () The Code Explained # Fundamentally, a robot is an articulation with joint drives. To move a robot around in the simulation, we must apply
+targets to its drives and step the sim forward in time. However, to control a robot strictly through joint drives is tedious, especially if
+you want to control anything complex, and doubly so if you want to clone the robot across multiple environments. To facilitate this, Isaac Lab provides a collection of configuration classes that define which parts of the USD need
+to be cloned, which parts are actuators to be controlled by an agent, how it should be reset, etcâ¦ There are many ways
+you can configure a single robot asset for Isaac Lab depending on how much fine tuning the asset requires. To demonstrate,
+the tutorial script imports two robots: The first robot, the Jetbot , is configured minimally while the second robot, the Dofbot , is configured with additional parameters. The Jetbot is a simple, two wheeled differential base with a camera on top. The asset is used for a number of demonstrations and
+tutorials in Isaac Sim, so we know itâs good to go! To bring it into Isaac lab, we must first define one of these configurations.
+Because a robot is an articulation with joint drives, we define an ArticulationCfg that describes the robot. import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets import AssetBaseCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.scene import InteractiveScene , InteractiveSceneCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR JETBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, ) This is the minimal configuration for a robot in Isaac Lab. There are only two required parameters: spawn and actuators . The spawn parameter is looking for a SpawnerCfg , and is used to specify the USD asset that defines the robot in the sim.
+The Isaac Lab simulation utilities, isaaclab.sim , provides us with a USDFileCfg class that consumes a path to our USD
+asset, and generates the SpawnerCfg we need. In this case, the jetbot.usd is located
+with the Isaac Assets under Robots/Jetbot/jetbot.usd . The actuators parameter is a dictionary of Actuator Configs and defines what parts of the robot we intend to control with an agent.
+There are many different ways to update the state of a joint in time towards some target. Isaac Lab provides a collection of actuator
+classes that can be used to match common actuator models or even implement your own! In this case, we are using the ImplicitActuatorCfg class to specify
+the actuators for the robot, because they are simple wheels and the defaults are fine. Specifying joint name keys for this dictionary can be done to varying levels of specificity.
+The jetbot only has a few joints, and we are just going to use the defaults specified in the USD asset, so we can use a simple regex, .* to specify all joints.
+Other regex can also be used to group joints and associated configurations. Note Both stiffness and damping must be specified in the implicit actuator, but a value of None will use the defaults defined in the USD asset. While this is the minimal configuration, there are a number of other parameters we could specify DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, ) This configuration can be used to add a Dofbot to the scene, and it contains some of those parameters.
+The Dofbot is a hobbiest robot arm with several joints, and so we have more options available for configuration.
+The two most notable differences though is the addition of configurations for physics properties, and the initial state of the robot, init_state . The USDFileCfg has special parameters for rigid bodies and robots, among others. The rigid_props parameter expects
+a RigidBodyPropertiesCfg that allows you to specify body link properties of the robot being spawned relating to its behavior
+as a âphysical objectâ in the simulation. The articulation_props meanwhile governs the properties relating to the solver
+being used to step the joints through time, and so it expects an ArticulationRootPropertiesCfg to be configured.
+There are many other physics properties and parameters that can be specified through configurations provided by isaaclab.sim.schemas . The ArticulationCfg can optionally include the init_state parameter, that defines the initial state of the articulation.
+The initial state of an articulation is a special, user defined state that is used when the robot is spawned or reset by Isaac Lab.
+The initial joint state, joint_pos , is specified by a dictionary of floats with the USD joint names as keys ( not the actuator names).
+Something else worth noting here is the coordinate system of the initial position, pos , which is that of the environment.
+In this case, by specifying a position of (0.25, -0.25, 0.0) we are offsetting the spawn position of the robot from the origin of the environment , and not the world. Armed with the configurations for these robots, we can now add them to the scene and interact with them in the usual way
+for the direct workflow: by defining an InteractiveSceneCfg containing the articulation configs for the robots â¦ class NewRobotsSceneCfg ( InteractiveSceneCfg ): """Designs the scene.""" # Ground-plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) â¦and then stepping the simulation while updating the scene entities appropriately. def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): sim_dt = sim . get_physics_dt () sim_time = 0.0 count = 0 while simulation_app . is_running (): # reset if count % 500 == 0 : # reset counters count = 0 # reset the scene entities to their initial positions offset by the environment origins root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () root_jetbot_state [:, : 3 ] += scene . env_origins root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () root_dofbot_state [:, : 3 ] += scene . env_origins # copy the default root state to the sim for the jetbot's orientation and velocity scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) # copy the default joint states to the sim joint_pos , joint_vel = ( scene [ "Jetbot" ] . data . default_joint_pos . clone (), scene [ "Jetbot" ] . data . default_joint_vel . clone (), ) scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) joint_pos , joint_vel = ( scene [ "Dofbot" ] . data . default_joint_pos . clone (), scene [ "Dofbot" ] . data . default_joint_vel . clone (), ) scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers scene . reset () print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) # drive around if count % 100 < 75 : # Drive straight by setting equal wheel velocities action = torch . Tensor ([[ 10.0 , 10.0 ]]) else : # Turn by applying different velocities action = torch . Tensor ([[ 5.0 , - 5.0 ]]) scene [ "Jetbot" ] . set_joint_velocity_target ( action ) # wave wave_action = scene [ "Dofbot" ] . data . default_joint_pos wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) scene . write_data_to_sim () sim . step () sim_time += sim_dt count += 1 scene . update ( sim_dt ) Note You may see a warning that not all actuators are configured! This is expected because we donât handle the gripper for this tutorial.
+Adding a New Robot to Isaac Lab # Simulating and training a new robot is a multi-step process that starts with importing the robot into Isaac Sim.
+This is covered in depth in the Isaac Sim documentation here .
+Once the robot is imported and tuned for simulation, we must define those interfaces necessary to clone the robot across multiple environments, drive its joints,
+and properly reset it, regardless of the chosen workflow or training framework. In this tutorial, we will examine how to add a new robot to Isaac Lab. The key step is creating an AssetBaseCfg that defines
+the interface between the USD articulation of the robot and the learning algorithms available through Isaac Lab. The Code # The tutorial corresponds to the add_new_robot script in the scripts/tutorials/01_assets directory. Code for add_new_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close () The Code Explained # Fundamentally, a robot is an articulation with joint drives. To move a robot around in the simulation, we must apply
+targets to its drives and step the sim forward in time. However, to control a robot strictly through joint drives is tedious, especially if
+you want to control anything complex, and doubly so if you want to clone the robot across multiple environments. To facilitate this, Isaac Lab provides a collection of configuration classes that define which parts of the USD need
+to be cloned, which parts are actuators to be controlled by an agent, how it should be reset, etcâ¦ There are many ways
+you can configure a single robot asset for Isaac Lab depending on how much fine tuning the asset requires. To demonstrate,
+the tutorial script imports two robots: The first robot, the Jetbot , is configured minimally while the second robot, the Dofbot , is configured with additional parameters. The Jetbot is a simple, two wheeled differential base with a camera on top. The asset is used for a number of demonstrations and
+tutorials in Isaac Sim, so we know itâs good to go! To bring it into Isaac lab, we must first define one of these configurations.
+Because a robot is an articulation with joint drives, we define an ArticulationCfg that describes the robot. import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets import AssetBaseCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.scene import InteractiveScene , InteractiveSceneCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR JETBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, ) This is the minimal configuration for a robot in Isaac Lab. There are only two required parameters: spawn and actuators . The spawn parameter is looking for a SpawnerCfg , and is used to specify the USD asset that defines the robot in the sim.
+The Isaac Lab simulation utilities, isaaclab.sim , provides us with a USDFileCfg class that consumes a path to our USD
+asset, and generates the SpawnerCfg we need. In this case, the jetbot.usd is located
+with the Isaac Assets under Robots/Jetbot/jetbot.usd . The actuators parameter is a dictionary of Actuator Configs and defines what parts of the robot we intend to control with an agent.
+There are many different ways to update the state of a joint in time towards some target. Isaac Lab provides a collection of actuator
+classes that can be used to match common actuator models or even implement your own! In this case, we are using the ImplicitActuatorCfg class to specify
+the actuators for the robot, because they are simple wheels and the defaults are fine. Specifying joint name keys for this dictionary can be done to varying levels of specificity.
+The jetbot only has a few joints, and we are just going to use the defaults specified in the USD asset, so we can use a simple regex, .* to specify all joints.
+Other regex can also be used to group joints and associated configurations. Note Both stiffness and damping must be specified in the implicit actuator, but a value of None will use the defaults defined in the USD asset. While this is the minimal configuration, there are a number of other parameters we could specify DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, ) This configuration can be used to add a Dofbot to the scene, and it contains some of those parameters.
+The Dofbot is a hobbiest robot arm with several joints, and so we have more options available for configuration.
+The two most notable differences though is the addition of configurations for physics properties, and the initial state of the robot, init_state . The USDFileCfg has special parameters for rigid bodies and robots, among others. The rigid_props parameter expects
+a RigidBodyPropertiesCfg that allows you to specify body link properties of the robot being spawned relating to its behavior
+as a âphysical objectâ in the simulation. The articulation_props meanwhile governs the properties relating to the solver
+being used to step the joints through time, and so it expects an ArticulationRootPropertiesCfg to be configured.
+There are many other physics properties and parameters that can be specified through configurations provided by isaaclab.sim.schemas . The ArticulationCfg can optionally include the init_state parameter, that defines the initial state of the articulation.
+The initial state of an articulation is a special, user defined state that is used when the robot is spawned or reset by Isaac Lab.
+The initial joint state, joint_pos , is specified by a dictionary of floats with the USD joint names as keys ( not the actuator names).
+Something else worth noting here is the coordinate system of the initial position, pos , which is that of the environment.
+In this case, by specifying a position of (0.25, -0.25, 0.0) we are offsetting the spawn position of the robot from the origin of the environment , and not the world. Armed with the configurations for these robots, we can now add them to the scene and interact with them in the usual way
+for the direct workflow: by defining an InteractiveSceneCfg containing the articulation configs for the robots â¦ class NewRobotsSceneCfg ( InteractiveSceneCfg ): """Designs the scene.""" # Ground-plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) â¦and then stepping the simulation while updating the scene entities appropriately. def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): sim_dt = sim . get_physics_dt () sim_time = 0.0 count = 0 while simulation_app . is_running (): # reset if count % 500 == 0 : # reset counters count = 0 # reset the scene entities to their initial positions offset by the environment origins root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () root_jetbot_state [:, : 3 ] += scene . env_origins root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () root_dofbot_state [:, : 3 ] += scene . env_origins # copy the default root state to the sim for the jetbot's orientation and velocity scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) # copy the default joint states to the sim joint_pos , joint_vel = ( scene [ "Jetbot" ] . data . default_joint_pos . clone (), scene [ "Jetbot" ] . data . default_joint_vel . clone (), ) scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) joint_pos , joint_vel = ( scene [ "Dofbot" ] . data . default_joint_pos . clone (), scene [ "Dofbot" ] . data . default_joint_vel . clone (), ) scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers scene . reset () print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) # drive around if count % 100 < 75 : # Drive straight by setting equal wheel velocities action = torch . Tensor ([[ 10.0 , 10.0 ]]) else : # Turn by applying different velocities action = torch . Tensor ([[ 5.0 , - 5.0 ]]) scene [ "Jetbot" ] . set_joint_velocity_target ( action ) # wave wave_action = scene [ "Dofbot" ] . data . default_joint_pos wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) scene . write_data_to_sim () sim . step () sim_time += sim_dt count += 1 scene . update ( sim_dt ) Note You may see a warning that not all actuators are configured! This is expected because we donât handle the gripper for this tutorial.
+- [5] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.5717121958732605)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html
+  Content:
+The Code
+The Code Explained Designing the scene Running the simulation loop Resetting the simulation Stepping the simulation Updating the state
+Designing the scene
+Running the simulation loop Resetting the simulation Stepping the simulation Updating the state
+Resetting the simulation
+Stepping the simulation
+Updating the state
+The Code Execution
+Interacting with an articulation # This tutorial shows how to interact with an articulated robot in the simulation. It is a continuation of the Interacting with a rigid object tutorial, where we learned how to interact with a rigid object.
+On top of setting the root state, we will see how to set the joint state and apply commands to the articulated
+robot. The Code # The tutorial corresponds to the run_articulation.py script in the scripts/tutorials/01_assets directory. Code for run_articulation.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a cart-pole and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_articulation.py 12 13 """ 14 15 """Launch Isaac Sim Simulator first.""" 16 17 18 import argparse 19 20 from isaaclab.app import AppLauncher 21 22 # add argparse arguments 23 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with an articulation." ) 24 # append AppLauncher cli args 25 AppLauncher . add_app_launcher_args ( parser ) 26 # parse the arguments 27 args_cli = parser . parse_args () 28 29 # launch omniverse app 30 app_launcher = AppLauncher ( args_cli ) 31 simulation_app = app_launcher . app 32 33 """Rest everything follows.""" 34 35 import torch 36 37 import isaacsim.core.utils.prims as prim_utils 38 39 import isaaclab.sim as sim_utils 40 from isaaclab.assets import Articulation 41 from isaaclab.sim import SimulationContext 42 43 ## 44 # Pre-defined configs 45 ## 46 from isaaclab_assets import CARTPOLE_CFG # isort:skip 47 48 49 def design_scene () -> tuple [ dict , list [ list [ float ]]]: 50 """Designs the scene.""" 51 # Ground-plane 52 cfg = sim_utils . GroundPlaneCfg () 53 cfg . func ( "/World/defaultGroundPlane" , cfg ) 54 # Lights 55 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 56 cfg . func ( "/World/Light" , cfg ) 57 58 # Create separate groups called "Origin1", "Origin2" 59 # Each group will have a robot in it 60 origins = [[ 0.0 , 0.0 , 0.0 ], [ - 1.0 , 0.0 , 0.0 ]] 61 # Origin 1 62 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 63 # Origin 2 64 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 65 66 # Articulation 67 cartpole_cfg = CARTPOLE_CFG . copy () 68 cartpole_cfg . prim_path = "/World/Origin.*/Robot" 69 cartpole = Articulation ( cfg = cartpole_cfg ) 70 71 # return the scene information 72 scene_entities = { "cartpole" : cartpole } 73 return scene_entities , origins 74 75 76 def run_simulator ( sim : sim_utils . SimulationContext , entities : dict [ str , Articulation ], origins : torch . Tensor ): 77 """Runs the simulation loop.""" 78 # Extract scene entities 79 # note: we only do this here for readability. In general, it is better to access the entities directly from 80 # the dictionary. This dictionary is replaced by the InteractiveScene class in the next tutorial. 81 robot = entities [ "cartpole" ] 82 # Define simulation stepping 83 sim_dt = sim . get_physics_dt () 84 count = 0 85 # Simulation loop 86 while simulation_app . is_running (): 87 # Reset 88 if count % 500 == 0 : 89 # reset counter 90 count = 0 91 # reset the scene entities 92 # root state 93 # we offset the root state by the origin since the states are written in simulation world frame 94 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 95 root_state = robot . data . default_root_state . clone () 96 root_state [:, : 3 ] += origins 97 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 98 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 99 # set joint positions with some noise 100 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 101 joint_pos += torch . rand_like ( joint_pos ) * 0.1 102 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 103 # clear internal buffers 104 robot . reset () 105 print ( "[INFO]: Resetting robot state..." ) 106 # Apply random action 107 # -- generate random joint efforts 108 efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 109 # -- apply action to the robot 110 robot . set_joint_effort_target ( efforts ) 111 # -- write data to sim 112 robot . write_data_to_sim () 113 # Perform step 114 sim . step () 115 # Increment counter 116 count += 1 117 # Update buffers 118 robot . update ( sim_dt ) 119 120 121 def main (): 122 """Main function.""" 123 # Load kit helper 124 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 125 sim = SimulationContext ( sim_cfg ) 126 # Set main camera 127 sim . set_camera_view ([ 2.5 , 0.0 , 4.0 ], [ 0.0 , 0.0 , 2.0 ]) 128 # Design scene 129 scene_entities , scene_origins = design_scene () 130 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 131 # Play the simulator 132 sim . reset () 133 # Now we are ready! 134 print ( "[INFO]: Setup complete..." ) 135 # Run the simulator 136 run_simulator ( sim , scene_entities , scene_origins ) 137 138 139 if __name__ == "__main__" : 140 # run the main function 141 main () 142 # close sim app 143 simulation_app . close () The Code Explained # Designing the scene # Similar to the previous tutorial, we populate the scene with a ground plane and a distant light. Instead of
+spawning rigid objects, we now spawn a cart-pole articulation from its USD file. The cart-pole is a simple robot
+consisting of a cart and a pole attached to it. The cart is free to move along the x-axis, and the pole is free to
+rotate about the cart. The USD file for the cart-pole contains the robotâs geometry, joints, and other physical
+properties. For the cart-pole, we use its pre-defined configuration object, which is an instance of the assets.ArticulationCfg class. This class contains information about the articulationâs spawning strategy,
+default initial state, actuator models for different joints, and other meta-information. A deeper-dive into how to
+create this configuration object is provided in the Writing an Asset Configuration tutorial. As seen in the previous tutorial, we can spawn the articulation into the scene in a similar fashion by creating
+an instance of the assets.Articulation class by passing the configuration object to its constructor. # Create separate groups called "Origin1", "Origin2" # Each group will have a robot in it origins = [[ 0.0 , 0.0 , 0.0 ], [ - 1.0 , 0.0 , 0.0 ]] # Origin 1 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) # Origin 2 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) # Articulation cartpole_cfg = CARTPOLE_CFG . copy () cartpole_cfg . prim_path = "/World/Origin.*/Robot" cartpole = Articulation ( cfg = cartpole_cfg ) Running the simulation loop # Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers. Resetting the simulation # Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities. To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches. # reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset () Stepping the simulation # Applying commands to the articulation involves two steps: Setting the joint targets : This sets the desired joint position, velocity, or effort targets for the articulation. Writing the data to the simulation : Based on the articulationâs configuration, this step handles any actuation conversions and writes the converted values to the PhysX buffer. In this tutorial, we control the articulation using joint effort commands. For this to work, we need to set the
+articulationâs stiffness and damping parameters to zero. This is done a-priori inside the cart-poleâs pre-defined
+configuration object. At every step, we randomly sample joint efforts and set them to the articulation by calling the Articulation.set_joint_effort_target() method. After setting the targets, we call the Articulation.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Apply random action # -- generate random joint efforts efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 # -- apply action to the robot robot . set_joint_effort_target ( efforts ) # -- write data to sim robot . write_data_to_sim () Updating the state # Every articulation class contains a assets.ArticulationData object. This stores the state of the
+articulation. To update the state inside the buffer, we call the assets.Articulation.update() method. # Update buffers robot . update ( sim_dt ) The Code Execution # To run the code and see the results, letâs run the script from the terminal: ./isaaclab.sh -p scripts/tutorials/01_assets/run_articulation.py This command should open a stage with a ground plane, lights, and two cart-poles that are moving around randomly.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In this tutorial, we learned how to create and interact with a simple articulation. We saw how to set the state
+of an articulation (its root and joint state) and how to apply commands to it. We also saw how to update its
+buffers to read the latest state from the simulation. In addition to this tutorial, we also provide a few other scripts that spawn different robots. These are included
+in the scripts/demos directory. You can run these scripts as: # Spawn many different single-arm manipulators ./isaaclab.sh -p scripts/demos/arms.py # Spawn many different quadrupeds ./isaaclab.sh -p scripts/demos/quadrupeds.py
+Interacting with an articulation # This tutorial shows how to interact with an articulated robot in the simulation. It is a continuation of the Interacting with a rigid object tutorial, where we learned how to interact with a rigid object.
+On top of setting the root state, we will see how to set the joint state and apply commands to the articulated
+robot. The Code # The tutorial corresponds to the run_articulation.py script in the scripts/tutorials/01_assets directory. Code for run_articulation.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 """This script demonstrates how to spawn a cart-pole and interact with it. 7 8 .. code-block:: bash 9 10 # Usage 11 ./isaaclab.sh -p scripts/tutorials/01_assets/run_articulation.py 12 13 """ 14 15 """Launch Isaac Sim Simulator first.""" 16 17 18 import argparse 19 20 from isaaclab.app import AppLauncher 21 22 # add argparse arguments 23 parser = argparse . ArgumentParser ( description = "Tutorial on spawning and interacting with an articulation." ) 24 # append AppLauncher cli args 25 AppLauncher . add_app_launcher_args ( parser ) 26 # parse the arguments 27 args_cli = parser . parse_args () 28 29 # launch omniverse app 30 app_launcher = AppLauncher ( args_cli ) 31 simulation_app = app_launcher . app 32 33 """Rest everything follows.""" 34 35 import torch 36 37 import isaacsim.core.utils.prims as prim_utils 38 39 import isaaclab.sim as sim_utils 40 from isaaclab.assets import Articulation 41 from isaaclab.sim import SimulationContext 42 43 ## 44 # Pre-defined configs 45 ## 46 from isaaclab_assets import CARTPOLE_CFG # isort:skip 47 48 49 def design_scene () -> tuple [ dict , list [ list [ float ]]]: 50 """Designs the scene.""" 51 # Ground-plane 52 cfg = sim_utils . GroundPlaneCfg () 53 cfg . func ( "/World/defaultGroundPlane" , cfg ) 54 # Lights 55 cfg = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 56 cfg . func ( "/World/Light" , cfg ) 57 58 # Create separate groups called "Origin1", "Origin2" 59 # Each group will have a robot in it 60 origins = [[ 0.0 , 0.0 , 0.0 ], [ - 1.0 , 0.0 , 0.0 ]] 61 # Origin 1 62 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) 63 # Origin 2 64 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) 65 66 # Articulation 67 cartpole_cfg = CARTPOLE_CFG . copy () 68 cartpole_cfg . prim_path = "/World/Origin.*/Robot" 69 cartpole = Articulation ( cfg = cartpole_cfg ) 70 71 # return the scene information 72 scene_entities = { "cartpole" : cartpole } 73 return scene_entities , origins 74 75 76 def run_simulator ( sim : sim_utils . SimulationContext , entities : dict [ str , Articulation ], origins : torch . Tensor ): 77 """Runs the simulation loop.""" 78 # Extract scene entities 79 # note: we only do this here for readability. In general, it is better to access the entities directly from 80 # the dictionary. This dictionary is replaced by the InteractiveScene class in the next tutorial. 81 robot = entities [ "cartpole" ] 82 # Define simulation stepping 83 sim_dt = sim . get_physics_dt () 84 count = 0 85 # Simulation loop 86 while simulation_app . is_running (): 87 # Reset 88 if count % 500 == 0 : 89 # reset counter 90 count = 0 91 # reset the scene entities 92 # root state 93 # we offset the root state by the origin since the states are written in simulation world frame 94 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world 95 root_state = robot . data . default_root_state . clone () 96 root_state [:, : 3 ] += origins 97 robot . write_root_pose_to_sim ( root_state [:, : 7 ]) 98 robot . write_root_velocity_to_sim ( root_state [:, 7 :]) 99 # set joint positions with some noise 100 joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () 101 joint_pos += torch . rand_like ( joint_pos ) * 0.1 102 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) 103 # clear internal buffers 104 robot . reset () 105 print ( "[INFO]: Resetting robot state..." ) 106 # Apply random action 107 # -- generate random joint efforts 108 efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 109 # -- apply action to the robot 110 robot . set_joint_effort_target ( efforts ) 111 # -- write data to sim 112 robot . write_data_to_sim () 113 # Perform step 114 sim . step () 115 # Increment counter 116 count += 1 117 # Update buffers 118 robot . update ( sim_dt ) 119 120 121 def main (): 122 """Main function.""" 123 # Load kit helper 124 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 125 sim = SimulationContext ( sim_cfg ) 126 # Set main camera 127 sim . set_camera_view ([ 2.5 , 0.0 , 4.0 ], [ 0.0 , 0.0 , 2.0 ]) 128 # Design scene 129 scene_entities , scene_origins = design_scene () 130 scene_origins = torch . tensor ( scene_origins , device = sim . device ) 131 # Play the simulator 132 sim . reset () 133 # Now we are ready! 134 print ( "[INFO]: Setup complete..." ) 135 # Run the simulator 136 run_simulator ( sim , scene_entities , scene_origins ) 137 138 139 if __name__ == "__main__" : 140 # run the main function 141 main () 142 # close sim app 143 simulation_app . close () The Code Explained # Designing the scene # Similar to the previous tutorial, we populate the scene with a ground plane and a distant light. Instead of
+spawning rigid objects, we now spawn a cart-pole articulation from its USD file. The cart-pole is a simple robot
+consisting of a cart and a pole attached to it. The cart is free to move along the x-axis, and the pole is free to
+rotate about the cart. The USD file for the cart-pole contains the robotâs geometry, joints, and other physical
+properties. For the cart-pole, we use its pre-defined configuration object, which is an instance of the assets.ArticulationCfg class. This class contains information about the articulationâs spawning strategy,
+default initial state, actuator models for different joints, and other meta-information. A deeper-dive into how to
+create this configuration object is provided in the Writing an Asset Configuration tutorial. As seen in the previous tutorial, we can spawn the articulation into the scene in a similar fashion by creating
+an instance of the assets.Articulation class by passing the configuration object to its constructor. # Create separate groups called "Origin1", "Origin2" # Each group will have a robot in it origins = [[ 0.0 , 0.0 , 0.0 ], [ - 1.0 , 0.0 , 0.0 ]] # Origin 1 prim_utils . create_prim ( "/World/Origin1" , "Xform" , translation = origins [ 0 ]) # Origin 2 prim_utils . create_prim ( "/World/Origin2" , "Xform" , translation = origins [ 1 ]) # Articulation cartpole_cfg = CARTPOLE_CFG . copy () cartpole_cfg . prim_path = "/World/Origin.*/Robot" cartpole = Articulation ( cfg = cartpole_cfg ) Running the simulation loop # Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers. Resetting the simulation # Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities. To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches. # reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset () Stepping the simulation # Applying commands to the articulation involves two steps: Setting the joint targets : This sets the desired joint position, velocity, or effort targets for the articulation. Writing the data to the simulation : Based on the articulationâs configuration, this step handles any actuation conversions and writes the converted values to the PhysX buffer. In this tutorial, we control the articulation using joint effort commands. For this to work, we need to set the
+articulationâs stiffness and damping parameters to zero. This is done a-priori inside the cart-poleâs pre-defined
+configuration object. At every step, we randomly sample joint efforts and set them to the articulation by calling the Articulation.set_joint_effort_target() method. After setting the targets, we call the Articulation.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Apply random action # -- generate random joint efforts efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 # -- apply action to the robot robot . set_joint_effort_target ( efforts ) # -- write data to sim robot . write_data_to_sim () Updating the state # Every articulation class contains a assets.ArticulationData object. This stores the state of the
+articulation. To update the state inside the buffer, we call the assets.Articulation.update() method. # Update buffers robot . update ( sim_dt ) The Code Execution # To run the code and see the results, letâs run the script from the terminal: ./isaaclab.sh -p scripts/tutorials/01_assets/run_articulation.py This command should open a stage with a ground plane, lights, and two cart-poles that are moving around randomly.
+To stop the simulation, you can either close the window, or press Ctrl+C in the terminal. In this tutorial, we learned how to create and interact with a simple articulation. We saw how to set the state
+of an articulation (its root and joint state) and how to apply commands to it. We also saw how to update its
+buffers to read the latest state from the simulation. In addition to this tutorial, we also provide a few other scripts that spawn different robots. These are included
+in the scripts/demos directory. You can run these scripts as: # Spawn many different single-arm manipulators ./isaaclab.sh -p scripts/demos/arms.py # Spawn many different quadrupeds ./isaaclab.sh -p scripts/demos/quadrupeds.py
+- [6] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.6434739232063293)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html#robot_schema.html#joint-api
+  Content:
+The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes:
+Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used.
+Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used.
+DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored.
+DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored.
+All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not.
+Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z)
+- [7] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6379215121269226)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#verify-the-robot-joint-properties
+  Content:
+Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+- [8] [merged] Kinematics Solver [rag_isaacsim] (type=reference, rel=0.6311381459236145)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/kinematics_solver.html#kinematics_solver.html#joint-names
+  Content:
+An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_joint_names() that specifies the joints of interest to the solver, and the order in which it
+expects them. Think of a robot arm mounted on a moving base. A KinematicsSolver can use only the URDF for the robot arm without knowing about the robot base. In this case, many of
+the joints in the robot Articulation would not be recognized by the KinematicsSolver .
+When computing forward kinematics, the joint positions that are passed to the solver must correspond to the output of KinematicsSolver.get_joint_names() . Likewise, the output of
+inverse kinematics will have the same shape as KinematicsSolver.get_joint_names() . A mapping layer between the robot Articulation and the KinematicsSolver is provided in the Articulation Kinematics Solver class.
+Frame Names # An instance of the KinematicsSolver class must fulfill a function KinematicsSolver.get_all_frame_names() to provide a list of frames in the robotâs kinematics chain that can have their positions
+referenced by name when solving either forward or inverse kinematics. The frame names returned by a KinematicsSolver do not have to match the frames present in the robot Articulation . Like joint names,
+the frame names come from the individual solverâs config file structure.
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.629196047782898)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#robot-joint-order
+  Content:
+If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions.
+To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function.
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names ))
+
+```
+# Open your USD and PLAY the simulation before running this snippet
+
+prim
+ 
+=
+ 
+Articulation
+(
+prim_path
+=<
+your_robot_prim_path
+>
+)
+
+prim
+.
+initialize
+()
+
+print
+(
+str
+(
+prim
+.
+dof_names
+))
+
+```
+
+Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly.
+The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over.
+Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ.
+- [10] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.6288325190544128)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Omniverse and USD
+Robot Schema
+Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset.
+Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z)

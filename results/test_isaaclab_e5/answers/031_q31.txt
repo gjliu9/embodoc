@@ -1,0 +1,956 @@
+ID: q31
+Question: How to access camera sensors and get RGB images?
+
+Answer:
+To access camera sensors and get RGB images using the IsaacLab framework, you can follow these steps:
+
+### Step-by-Step Guide
+
+1. **Setup the Camera Sensor:**
+   You will first need to define and set up the camera sensor using the `Camera` class from the `isaaclab.sensors.camera` module. The camera is configured using `CameraCfg`, where you can specify various parameters like resolution and data types.
+
+```python
+from isaaclab.sensors.camera import Camera, CameraCfg
+import isaaclab.sim as sim_utils
+
+def define_sensor() -> Camera:
+    # Setup camera sensor configuration
+    camera_cfg = CameraCfg(
+        prim_path="/World/Origin_00/CameraSensor",
+        update_period=0,
+        height=480,
+        width=640,
+        data_types=["rgb"],
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+        ),
+    )
+    # Create camera
+    camera = Camera(cfg=camera_cfg)
+    return camera
+```
+
+2. **Integrate the Camera into the Scene:**
+   Add the camera to the scene and position it appropriately.
+
+```python
+from isaaclab.core.utils import prims as prim_utils
+
+def design_scene() -> dict:
+    scene_entities = {}
+    # Create a camera and attach it to the scene
+    camera = define_sensor()
+    scene_entities["camera"] = camera
+    return scene_entities
+```
+
+3. **Run the Simulation and Capture Images:**
+   Use the simulation loop to update the camera and retrieve RGB images.
+
+```python
+def run_simulation(sim, scene_entities):
+    camera: Camera = scene_entities["camera"]
+    
+    while sim.is_running():
+        sim.step()
+        camera.update(dt=sim.get_physics_dt())
+        
+        if "rgb" in camera.data.output.keys():
+            rgb_image = camera.data.output["rgb"]
+            print("Received RGB image with shape:", rgb_image.shape)
+```
+
+### Execution Commands
+
+- **With GUI:**
+
+  Run the script using the following command to visualize the simulation:
+
+  ```bash
+  ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+  ```
+
+- **Headless Mode:**
+
+  Alternatively, you can run it in headless mode (without GUI):
+
+  ```bash
+  ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --headless --enable_cameras
+  ```
+
+### Summary
+
+This setup involves defining a camera sensor, adding it to the scene, and running a simulation loop where the camera data is updated each step. The RGB image data is accessed through the `camera.data.output["rgb"]` key, which contains the RGB image in the specified resolution. Adjust the camera's position, orientation, and other parameters as needed for your specific use case.
+
+Sources:
+  - Saving rendered images and 3D re-projection (reference) [rag_isaaclab_e5]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - isaaclab.sensors (api) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Index (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Saving rendered images and 3D re-projection [rag_isaaclab_e5] (type=reference, rel=0.7851688861846924)
+  URL: http://localhost:8090/source/how-to/save_camera_output.html
+  Content:
+Saving rendered images and 3D re-projection #
+This guide accompanied with the run_usd_camera.py script in the IsaacLab/scripts/tutorials/04_sensors directory.
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""
+ 7This script shows how to use the camera sensor from the Isaac Lab framework.
+ 8
+ 9The camera sensor is created and interfaced through the Omniverse Replicator API. However, instead of using
+ 10the simulator or OpenGL convention for the camera, we use the robotics or ROS convention.
+ 11
+ 12.. code-block:: bash
+ 13
+ 14 # Usage with GUI
+ 15 ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+ 16
+ 17 # Usage with headless
+ 18 ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --headless --enable_cameras
+ 19
+ 20"""
+ 21
+ 22"""Launch Isaac Sim Simulator first."""
+ 23
+ 24import argparse
+ 25
+ 26from isaaclab.app import AppLauncher
+ 27
+ 28# add argparse arguments
+ 29parser = argparse.ArgumentParser(description="This script demonstrates how to use the camera sensor.")
+ 30parser.add_argument(
+ 31 "--draw",
+ 32 action="store_true",
+ 33 default=False,
+ 34 help="Draw the pointcloud from camera at index specified by ``--camera_id``.",
+ 35)
+ 36parser.add_argument(
+ 37 "--save",
+ 38 action="store_true",
+ 39 default=False,
+ 40 help="Save the data from camera at index specified by ``--camera_id``.",
+ 41)
+ 42parser.add_argument(
+ 43 "--camera_id",
+ 44 type=int,
+ 45 choices={0, 1},
+ 46 default=0,
+ 47 help=(
+ 48 "The camera ID to use for displaying points or saving the camera data. Default is 0."
+ 49 " The viewport will always initialize with the perspective of camera 0."
+ 50 ),
+ 51)
+ 52# append AppLauncher cli args
+ 53AppLauncher.add_app_launcher_args(parser)
+ 54# parse the arguments
+ 55args_cli = parser.parse_args()
+ 56
+ 57# launch omniverse app
+ 58app_launcher = AppLauncher(args_cli)
+ 59simulation_app = app_launcher.app
+ 60
+ 61"""Rest everything follows."""
+ 62
+ 63import numpy as np
+ 64import os
+ 65import random
+ 66import torch
+ 67
+ 68import isaacsim.core.utils.prims as prim_utils
+ 69import omni.replicator.core as rep
+ 70
+ 71import isaaclab.sim as sim_utils
+ 72from isaaclab.assets import RigidObject, RigidObjectCfg
+ 73from isaaclab.markers import VisualizationMarkers
+ 74from isaaclab.markers.config import RAY_CASTER_MARKER_CFG
+ 75from isaaclab.sensors.camera import Camera, CameraCfg
+ 76from isaaclab.sensors.camera.utils import create_pointcloud_from_depth
+ 77from isaaclab.utils import convert_dict_to_backend
+ 78
+ 79
+ 80def define_sensor() -> Camera:
+ 81 """Defines the camera sensor to add to the scene."""
+ 82 # Setup camera sensor
+ 83 # In contrast to the ray-cast camera, we spawn the prim at these locations.
+ 84 # This means the camera sensor will be attached to these prims.
+ 85 prim_utils.create_prim("/World/Origin_00", "Xform")
+ 86 prim_utils.create_prim("/World/Origin_01", "Xform")
+ 87 camera_cfg = CameraCfg(
+ 88 prim_path="/World/Origin_.*/CameraSensor",
+ 89 update_period=0,
+ 90 height=480,
+ 91 width=640,
+ 92 data_types=[
+ 93 "rgb",
+ 94 "distance_to_image_plane",
+ 95 "normals",
+ 96 "semantic_segmentation",
+ 97 "instance_segmentation_fast",
+ 98 "instance_id_segmentation_fast",
+ 99 ],
+100 colorize_semantic_segmentation=True,
+101 colorize_instance_id_segmentation=True,
+102 colorize_instance_segmentation=True,
+103 spawn=sim_utils.PinholeCameraCfg(
+104 focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+105 ),
+106 )
+107 # Create camera
+108 camera = Camera(cfg=camera_cfg)
+109
+110 return camera
+111
+112
+113def design_scene() -> dict:
+114 """Design the scene."""
+115 # Populate scene
+116 # -- Ground-plane
+117 cfg = sim_utils.GroundPlaneCfg()
+118 cfg.func("/World/defaultGroundPlane", cfg)
+119 # -- Lights
+120 cfg = sim_utils.DistantLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+121 cfg.func("/World/Light", cfg)
+122
+123 # Create a dictionary for the scene entities
+124 scene_entities = {}
+125
+126 # Xform to hold objects
+127 prim_utils.create_prim("/World/Objects", "Xform")
+128 # Random objects
+129 for i in range(8):
+130 # sample random position
+131 position = np.random.rand(3) - np.asarray([0.05, 0.05, -1.0])
+132 position *= np.asarray([1.5, 1.5, 0.5])
+133 # sample random color
+134 color = (random.random(), random.random(), random.random())
+135 # choose random prim type
+136 prim_type = random.choice(["Cube", "Cone", "Cylinder"])
+137 common_properties = {
+138 "rigid_props": sim_utils.RigidBodyPropertiesCfg(),
+139 "mass_props": sim_utils.MassPropertiesCfg(mass=5.0),
+140 "collision_props": sim_utils.CollisionPropertiesCfg(),
+141 "visual_material": sim_utils.PreviewSurfaceCfg(diffuse_color=color, metallic=0.5),
+142 "semantic_tags": [("class", prim_type)],
+143 }
+144 if prim_type == "Cube":
+145 shape_cfg = sim_utils.CuboidCfg(size=(0.25, 0.25, 0.25), **common_properties)
+146 elif prim_type == "Cone":
+147 shape_cfg = sim_utils.ConeCfg(radius=0.1, height=0.25, **common_properties)
+148 elif prim_type == "Cylinder":
+149 shape_cfg = sim_utils.CylinderCfg(radius=0.25, height=0.25, **common_properties)
+150 # Rigid Object
+151 obj_cfg = RigidObjectCfg(
+152 prim_path=f"/World/Objects/Obj_{i:02d}",
+153 spawn=shape_cfg,
+154 init_state=RigidObjectCfg.InitialStateCfg(pos=position),
+155 )
+156 scene_entities[f"rigid_object{i}"] = RigidObject(cfg=obj_cfg)
+157
+158 # Sensors
+159 camera = define_sensor()
+160
+161 # return the scene information
+162 scene_entities["camera"] = camera
+163 return scene_entities
+164
+165
+166def run_simulator(sim: sim_utils.SimulationContext, scene_entities: dict):
+167 """Run the simulator."""
+168 # extract entities for simplified notation
+169 camera: Camera = scene_entities["camera"]
+170
+171 # Create replicator writer
+172 output_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), "output", "camera")
+173 rep_writer = rep.BasicWriter(
+174 output_dir=output_dir,
+175 frame_padding=0,
+176 colorize_instance_id_segmentation=camera.cfg.colorize_instance_id_segmentation,
+177 colorize_instance_segmentation=camera.cfg.colorize_instance_segmentation,
+178 colorize_semantic_segmentation=camera.cfg.colorize_semantic_segmentation,
+179 )
+180
+181 # Camera positions, targets, orientations
+182 camera_positions = torch.tensor([[2.5, 2.5, 2.5], [-2.5, -2.5, 2.5]], device=sim.device)
+183 camera_targets = torch.tensor([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]], device=sim.device)
+184 # These orientations are in ROS-convention, and will position the cameras to view the origin
+185 camera_orientations = torch.tensor( # noqa: F841
+186 [[-0.1759, 0.3399, 0.8205, -0.4247], [-0.4247, 0.8205, -0.3399, 0.1759]], device=sim.device
+187 )
+188
+189 # Set pose: There are two ways to set the pose of the camera.
+190 # -- Option-1: Set pose using view
+191 camera.set_world_poses_from_view(camera_positions, camera_targets)
+192 # -- Option-2: Set pose using ROS
+193 # camera.set_world_poses(camera_positions, camera_orientations, convention="ros")
+194
+195 # Index of the camera to use for visualization and saving
+196 camera_index = args_cli.camera_id
+197
+198 # Create the markers for the --draw option outside of is_running() loop
+199 if sim.has_gui() and args_cli.draw:
+200 cfg = RAY_CASTER_MARKER_CFG.replace(prim_path="/Visuals/CameraPointCloud")
+201 cfg.markers["hit"].radius = 0.002
+202 pc_markers = VisualizationMarkers(cfg)
+203
+204 # Simulate physics
+205 while simulation_app.is_running():
+206 # Step simulation
+207 sim.step()
+208 # Update camera data
+209 camera.update(dt=sim.get_physics_dt())
+210
+211 # Print camera info
+212 print(camera)
+213 if "rgb" in camera.data.output.keys():
+214 print("Received shape of rgb image : ", camera.data.output["rgb"].shape)
+215 if "distance_to_image_plane" in camera.data.output.keys():
+216 print("Received shape of depth image : ", camera.data.output["distance_to_image_plane"].shape)
+217 if "normals" in camera.data.output.keys():
+218 print("Received shape of normals : ", camera.data.output["normals"].shape)
+219 if "semantic_segmentation" in camera.data.output.keys():
+220 print("Received shape of semantic segm. : ", camera.data.output["semantic_segmentation"].shape)
+221 if "instance_segmentation_fast" in camera.data.output.keys():
+222 print("Received shape of instance segm. : ", camera.data.output["instance_segmentation_fast"].shape)
+223 if "instance_id_segmentation_fast" in camera.data.output.keys():
+224 print("Received shape of instance id segm.: ", camera.data.output["instance_id_segmentation_fast"].shape)
+225 print("-------------------------------")
+226
+227 # Extract camera data
+228 if args_cli.save:
+229 # Save images from camera at camera_index
+230 # note: BasicWriter only supports saving data in numpy format, so we need to convert the data to numpy.
+231 single_cam_data = convert_dict_to_backend(
+232 {k: v[camera_index] for k, v in camera.data.output.items()}, backend="numpy"
+233 )
+234
+235 # Extract the other information
+236 single_cam_info = camera.data.info[camera_index]
+237
+238 # Pack data back into replicator format to save them using its writer
+239 rep_output = {"annotators": {}}
+240 for key, data, info in zip(single_cam_data.keys(), single_cam_data.values(), single_cam_info.values()):
+241 if info is not None:
+242 rep_output["annotators"][key] = {"render_product": {"data": data, **info}}
+243 else:
+244 rep_output["annotators"][key] = {"render_product": {"data": data}}
+245 # Save images
+246 # Note: We need to provide On-time data for Replicator to save the images.
+247 rep_output["trigger_outputs"] = {"on_time": camera.frame[camera_index]}
+248 rep_writer.write(rep_output)
+249
+250 # Draw pointcloud if there is a GUI and --draw has been passed
+251 if sim.has_gui() and args_cli.draw and "distance_to_image_plane" in camera.data.output.keys():
+252 # Derive pointcloud from camera at camera_index
+253 pointcloud = create_pointcloud_from_depth(
+254 intrinsic_matrix=camera.data.intrinsic_matrices[camera_index],
+255 depth=camera.data.output["distance_to_image_plane"][camera_index],
+256 position=camera.data.pos_w[camera_index],
+257 orientation=camera.data.quat_w_ros[camera_index],
+258 device=sim.device,
+259 )
+260
+261 # In the first few steps, things are still being instanced and Camera.data
+262 # can be empty. If we attempt to visualize an empty pointcloud it will crash
+263 # the sim, so we check that the pointcloud is not empty.
+264 if pointcloud.size()[0] > 0:
+265 pc_markers.visualize(translations=pointcloud)
+266
+267
+268def main():
+269 """Main function."""
+270 # Load simulation context
+271 sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)
+272 sim = sim_utils.SimulationContext(sim_cfg)
+273 # Set main camera
+274 sim.set_camera_view([2.5, 2.5, 2.5], [0.0, 0.0, 0.0])
+275 # Design scene
+276 scene_entities = design_scene()
+277 # Play simulator
+278 sim.reset()
+279 # Now we are ready!
+280 print("[INFO]: Setup complete...")
+281 # Run simulator
+282 run_simulator(sim, scene_entities)
+283
+284
+285if __name__ == "__main__":
+286 # run the main function
+287 main()
+288 # close sim app
+289 simulation_app.close()
+```
+- [2] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.775885283946991)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Camera sensor #
+A camera is defined using the sensors.CameraCfg . It is based on the USD Camera sensor and
+the different data types are captured using Omniverse Replicator API. Since it has a corresponding prim
+in the scene, the prims are created in the scene at the specified prim path.
+The configuration of the camera sensor includes the following parameters:
+spawn : The type of USD camera to create. This can be either PinholeCameraCfg or FisheyeCameraCfg .
+offset : The offset of the camera sensor from the parent prim.
+data_types : The data types to capture. This can be rgb , distance_to_image_plane , normals , or other types supported by the USD Camera sensor.
+To attach an RGB-D camera sensor to the head of the robot, we specify an offset relative to the base
+frame of the robot. The offset is specified as a translation and rotation relative to the base frame,
+and the convention in which the offset is specified.
+In the following, we show the configuration of the camera sensor used in this tutorial. We set the
+update period to 0.1s, which means that the camera sensor is updated at 10Hz. The prim path expression is
+set to {ENV_REGEX_NS}/Robot/base/front_cam where the {ENV_REGEX_NS} is the environment namespace, "Robot" is the name of the robot, "base" is the name of the prim to which the camera is attached,
+and "front_cam" is the name of the prim associated with the camera sensor.
+```
+    camera = CameraCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+        update_period=0.1,
+        height=480,
+        width=640,
+        data_types=["rgb", "distance_to_image_plane"],
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+        ),
+        offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+    )
+```
+- [3] [merged] isaaclab.sensors [rag_isaaclab_e5] (type=api, rel=0.7611299753189087)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sensors.html
+  Content:
+USD Camera #
+class isaaclab.sensors. Camera
+Bases: SensorBase
+The camera sensor for acquiring visual data.
+This class wraps over the UsdGeom Camera for providing a consistent API for acquiring visual data.
+It ensures that the camera follows the ROS convention for the coordinate system.
+Summarizing from the replicator extension , the following sensor types are supported:
+"rgb" : A 3-channel rendered color image.
+"rgba" : A 4-channel rendered color image with alpha channel.
+"distance_to_camera" : An image containing the distance to camera optical center.
+"distance_to_image_plane" : An image containing distances of 3D points from camera plane along cameraâs z-axis.
+"depth" : The same as "distance_to_image_plane" .
+"normals" : An image containing the local surface normal vectors at each pixel.
+"motion_vectors" : An image containing the motion vector data at each pixel.
+"semantic_segmentation" : The semantic segmentation data.
+"instance_segmentation_fast" : The instance segmentation data.
+"instance_id_segmentation_fast" : The instance id segmentation data.
+Attributes:
+cfg
+The configuration parameters.
+UNSUPPORTED_TYPES
+The set of sensor types that are not supported by the camera class.
+num_instances
+Number of instances of the sensor.
+data
+Data from the sensor.
+frame
+Frame number when the measurement took place.
+render_product_paths
+The path of the render products for the cameras.
+image_shape
+A tuple containing (height, width) of the camera sensor.
+device
+Memory device for computation.
+has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+is_initialized
+Whether the sensor is initialized.
+Methods:
+__init__ (cfg)
+Initializes the camera sensor.
+set_intrinsic_matrices (matrices[,Â ...])
+Set parameters of the USD camera from its intrinsic matrix.
+set_world_poses ([positions,Â orientations,Â ...])
+Set the pose of the camera w.r.t.
+set_world_poses_from_view (eyes,Â targets[,Â ...])
+Set the poses of the camera from the eye position and look-at target position.
+reset ([env_ids])
+Resets the sensor internals.
+set_debug_vis (debug_vis)
+Sets whether to visualize the sensor data.
+:CameraCfg cfg
+The configuration parameters.
+:set[str] UNSUPPORTED_TYPES
+The set of sensor types that are not supported by the camera class.
+__init__
+Initializes the camera sensor.
+cfg â The configuration parameters.
+RuntimeError â If no camera prim is found at the given path.
+ValueError â If the provided data types are not supported by the camera.
+property num_instances
+Number of instances of the sensor.
+This is equal to the number of sensors per environment multiplied by the number of environments.
+property data
+Data from the sensor.
+This property is only updated when the user tries to access the data. This is done to avoid
+unnecessary computation when the sensor data is not used.
+For updating the sensor when this property is accessed, you can use the following
+code snippet in your sensor implementation:
+```
+# update sensors if needed
+self._update_outdated_buffers()
+# return the data (where `_data` is the data for the sensor)
+return self._data
+```
+property frame
+Frame number when the measurement took place.
+property render_product_paths
+The path of the render products for the cameras.
+This can be used via replicator interfaces to attach to writes or external annotator registry.
+property image_shape
+A tuple containing (height, width) of the camera sensor.
+set_intrinsic_matrices
+Set parameters of the USD camera from its intrinsic matrix.
+The intrinsic matrix is used to set the following parameters to the USD camera:
+focal_length : The focal length of the camera.
+horizontal_aperture : The horizontal aperture of the camera.
+vertical_aperture : The vertical aperture of the camera.
+horizontal_aperture_offset : The horizontal offset of the camera.
+vertical_aperture_offset : The vertical offset of the camera.
+matrices â The intrinsic matrices for the camera. Shape is (N, 3, 3).
+focal_length â Perspective focal length (in cm) used to calculate pixel size. Defaults to None. If None,
+focal_length will be calculated 1 / width.
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+set_world_poses
+Set the pose of the camera w.r.t. the world frame using specified convention.
+Since different fields use different conventions for camera orientations, the method allows users to
+set the camera poses in the specified convention. Possible conventions are:
+"opengl" - forward axis: -Z - up axis +Y - Offset is applied in the OpenGL (Usd.Camera) convention
+"ros" - forward axis: +Z - up axis -Y - Offset is applied in the ROS convention
+"world" - forward axis: +X - up axis +Z - Offset is applied in the World Frame convention
+See isaaclab.sensors.camera.utils.convert_camera_frame_orientation_convention() for more details
+on the conventions.
+positions â The cartesian coordinates (in meters). Shape is (N, 3).
+Defaults to None, in which case the camera position in not changed.
+orientations â The quaternion orientation in (w, x, y, z). Shape is (N, 4).
+Defaults to None, in which case the camera orientation in not changed.
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+convention â The convention in which the poses are fed. Defaults to ârosâ.
+RuntimeError â If the camera prim is not set. Need to call initialize() method first.
+set_world_poses_from_view
+Set the poses of the camera from the eye position and look-at target position.
+eyes â The positions of the cameraâs eye. Shape is (N, 3).
+targets â The target locations to look at. Shape is (N, 3).
+env_ids â A sensor ids to manipulate. Defaults to None, which means all sensor indices.
+RuntimeError â If the camera prim is not set. Need to call initialize() method first.
+NotImplementedError â If the stage up-axis is not âYâ or âZâ.
+reset
+Resets the sensor internals.
+env_ids â The sensor ids to reset. Defaults to None.
+property device
+Memory device for computation.
+property has_debug_vis_implementation
+Whether the sensor has a debug visualization implemented.
+property is_initialized
+Whether the sensor is initialized.
+Returns True if the sensor is initialized, False otherwise.
+set_debug_vis
+Sets whether to visualize the sensor data.
+debug_vis â Whether to visualize the sensor data.
+Whether the debug visualization was successfully set. False if the sensor
+does not support debug visualization.
+class isaaclab.sensors. CameraData
+Data container for the camera sensor.
+Attributes:
+pos_w
+Position of the sensor origin in world frame, following ROS convention.
+quat_w_world
+Quaternion orientation (w, x, y, z) of the sensor origin in world frame, following the world coordinate frame
+image_shape
+A tuple containing (height, width) of the camera sensor.
+intrinsic_matrices
+The intrinsic matrices for the camera.
+output
+The retrieved sensor data with sensor types as key.
+info
+The retrieved sensor info with sensor types as key.
+quat_w_ros
+Quaternion orientation (w, x, y, z) of the sensor origin in the world frame, following ROS convention.
+quat_w_opengl
+Quaternion orientation (w, x, y, z) of the sensor origin in the world frame, following Opengl / USD Camera convention.
+:torch.Tensor pos_w
+Position of the sensor origin in world frame, following ROS convention.
+Shape is (N, 3) where N is the number of sensors.
+:torch.Tensor quat_w_world
+Quaternion orientation (w, x, y, z) of the sensor origin in world frame, following the world coordinate frame
+Shape is (N, 4) where N is the number of sensors.
+:tuple[int,int] image_shape
+A tuple containing (height, width) of the camera sensor.
+:torch.Tensor intrinsic_matrices
+The intrinsic matrices for the camera.
+Shape is (N, 3, 3) where N is the number of sensors.
+:dict[str,torch.Tensor] output
+The retrieved sensor data with sensor types as key.
+The format of the data is available in the Replicator Documentation . For semantic-based data,
+this corresponds to the "data" key in the output of the sensor.
+:list[dict[str,Any]] info
+The retrieved sensor info with sensor types as key.
+This contains extra information provided by the sensor such as semantic segmentation label mapping, prim paths.
+For semantic-based data, this corresponds to the "info" key in the output of the sensor. For other sensor
+types, the info is empty.
+property quat_w_ros
+Quaternion orientation (w, x, y, z) of the sensor origin in the world frame, following ROS convention.
+Shape is (N, 4) where N is the number of sensors.
+property quat_w_opengl
+Quaternion orientation (w, x, y, z) of the sensor origin in the world frame, following
+Opengl / USD Camera convention.
+Shape is (N, 4) where N is the number of sensors.
+class isaaclab.sensors. CameraCfg
+Bases: SensorBaseCfg
+Configuration for a camera sensor.
+Attributes:
+offset
+The offset pose of the sensor's frame from the sensor's parent frame.
+spawn
+Spawn configuration for the asset.
+depth_clipping_behavior
+Clipping behavior for the camera for values exceed the maximum value.
+data_types
+List of sensor names/types to enable for the camera.
+prim_path
+Prim path (or expression) to the sensor.
+update_period
+Update period of the sensor buffers (in seconds).
+history_length
+Number of past frames to store in the sensor buffers.
+debug_vis
+Whether to visualize the sensor.
+width
+Width of the image in pixels.
+height
+Height of the image in pixels.
+update_latest_camera_pose
+Whether to update the latest camera pose when fetching the camera's data.
+semantic_filter
+A string or a list specifying a semantic filter predicate.
+colorize_semantic_segmentation
+Whether to colorize the semantic segmentation images.
+colorize_instance_id_segmentation
+Whether to colorize the instance ID segmentation images.
+colorize_instance_segmentation
+Whether to colorize the instance ID segmentation images.
+semantic_segmentation_mapping
+Dictionary mapping semantics to specific colours
+:OffsetCfg offset
+The offset pose of the sensorâs frame from the sensorâs parent frame. Defaults to identity.
+:PinholeCameraCfg|FisheyeCameraCfg|None spawn
+Spawn configuration for the asset.
+If None, then the prim is not spawned by the asset. Instead, it is assumed that the
+asset is already present in the scene.
+:Literal['max','zero','none'] depth_clipping_behavior
+Clipping behavior for the camera for values exceed the maximum value. Defaults to ânoneâ.
+"max" : Values are clipped to the maximum value.
+"zero" : Values are clipped to zero.
+"none : No clipping is applied. Values will be returned as inf .
+:list[str] data_types
+List of sensor names/types to enable for the camera. Defaults to [ârgbâ].
+Please refer to the Camera class for a list of available data types.
+:str prim_path
+Prim path (or expression) to the sensor.
+:float update_period
+Update period of the sensor buffers (in seconds). Defaults to 0.0 (update every step).
+:int history_length
+Number of past frames to store in the sensor buffers. Defaults to 0, which means that only
+the current data is stored (no history).
+:bool debug_vis
+Whether to visualize the sensor. Defaults to False.
+:int width
+Width of the image in pixels.
+:int height
+Height of the image in pixels.
+:bool update_latest_camera_pose
+Whether to update the latest camera pose when fetching the cameraâs data. Defaults to False.
+If True, the latest camera pose is updated in the cameraâs data which will slow down performance
+due to the use of XformPrimView .
+If False, the pose of the camera during initialization is returned.
+:str|list[str] semantic_filter
+A string or a list specifying a semantic filter predicate. Defaults to "*:*" .
+If a string, it should be a disjunctive normal form of (semantic type, labels). For examples:
+"typeA : labelA & !labelB | labelC , typeB: labelA ; typeC: labelE" :
+All prims with semantic type âtypeAâ and label âlabelAâ but not âlabelBâ or with label âlabelCâ.
+Also, all prims with semantic type âtypeBâ and label âlabelAâ, or with semantic type âtypeCâ and label âlabelEâ.
+"typeA : * ; * : labelA" : All prims with semantic type âtypeAâ or with label âlabelAâ
+If a list of strings, each string should be a semantic type. The segmentation for prims with
+semantics of the specified types will be retrieved. For example, if the list is [âclassâ], only
+the segmentation for prims with semantics of type âclassâ will be retrieved.
+:bool colorize_semantic_segmentation
+Whether to colorize the semantic segmentation images. Defaults to True.
+If True, semantic segmentation is converted to an image where semantic IDs are mapped to colors
+and returned as a uint8 4-channel array. If False, the output is returned as a int32 array.
+:bool colorize_instance_id_segmentation
+Whether to colorize the instance ID segmentation images. Defaults to True.
+If True, instance id segmentation is converted to an image where instance IDs are mapped to colors.
+and returned as a uint8 4-channel array. If False, the output is returned as a int32 array.
+:bool colorize_instance_segmentation
+Whether to colorize the instance ID segmentation images. Defaults to True.
+If True, instance segmentation is converted to an image where instance IDs are mapped to colors.
+and returned as a uint8 4-channel array. If False, the output is returned as a int32 array.
+:dict semantic_segmentation_mapping
+Dictionary mapping semantics to specific colours
+Eg.
+```
+{
+ "class:cube_1": (255, 36, 66, 255),
+ "class:cube_2": (255, 184, 48, 255),
+ "class:cube_3": (55, 255, 139, 255),
+ "class:table": (255, 237, 218, 255),
+ "class:ground": (100, 100, 100, 255),
+ "class:robot": (61, 178, 255, 255),
+}
+```
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.759221076965332)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Added isaaclab.sensors.TiledCamera to support tiled rendering with RGB and depth.
+- [5] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7732393741607666)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.sensors.camera
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.sensors.camera" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.sensors.camera .
+Then, toggle the enable control button if it is not already active.
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.769117534160614)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera.ui/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.sensors.camera.ui
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.sensors.camera.ui" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.sensors.camera.ui .
+Then, toggle the enable control button if it is not already active.
+- [7] [merged] Ognros2Camerahelper [rag_isaacsim_api_e5] (type=reference, rel=0.7688766121864319)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2CameraHelper.html
+  Content:
+ROS2 Camera Helper #
+This node handles automation of the camera sensor pipeline
+- [8] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7683610320091248)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.camera #
+camera.py
+camera_add_depth_sensor.py
+camera_annotator_device.py
+camera_opencv_fisheye.py
+camera_opencv_pinhole.py
+camera_pre_isp_pipeline.py
+camera_ros.py
+camera_stereoscopic_depth.py
+camera_view.py
+- [9] [merged] Isaacsim Sensors Camera [rag_isaacsim_e5] (type=reference, rel=0.8000383377075195)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_camera.html
+  Content:
+Standalone Python #
+There are multiple ways to retrieve data from a render product attached to a camera prim in Isaac Sim. One method is the Camera class
+under the isaacsim.sensors.camera extension. You can run an example using the Camera class using ./python.sh standalone_examples/api/isaacsim.sensors.camera/camera.py .
+The code in that example is provided below, for reference.
+```
+ 1from isaacsim import SimulationApp
+ 2
+ 3simulation_app = SimulationApp({"headless": False})
+ 4
+ 5from isaacsim.core.api.objects import DynamicCuboid
+ 6from isaacsim.sensors.camera import Camera
+ 7from isaacsim.core.api import World
+ 8import isaacsim.core.utils.numpy.rotations as rot_utils
+ 9import numpy as np
+10import matplotlib.pyplot as plt
+11
+12
+13my_world = World(stage_units_in_meters=1.0)
+14
+15cube_2 = my_world.scene.add(
+16    DynamicCuboid(
+17        prim_path="/new_cube_2",
+18        name="cube_1",
+19        position=np.array([5.0, 3, 1.0]),
+20        scale=np.array([0.6, 0.5, 0.2]),
+21        size=1.0,
+22        color=np.array([255, 0, 0]),
+23    )
+24)
+25
+26cube_3 = my_world.scene.add(
+27    DynamicCuboid(
+28        prim_path="/new_cube_3",
+29        name="cube_2",
+30        position=np.array([-5, 1, 3.0]),
+31        scale=np.array([0.1, 0.1, 0.1]),
+32        size=1.0,
+33        color=np.array([0, 0, 255]),
+34        linear_velocity=np.array([0, 0, 0.4]),
+35    )
+36)
+37
+38camera = Camera(
+39    prim_path="/World/camera",
+40    position=np.array([0.0, 0.0, 25.0]),
+41    frequency=20,
+42    resolution=(256, 256),
+43    orientation=rot_utils.euler_angles_to_quats(np.array([0, 90, 0]), degrees=True),
+44)
+45
+46my_world.scene.add_default_ground_plane()
+47my_world.reset()
+48camera.initialize()
+49
+50i = 0
+51camera.add_motion_vectors_to_frame()
+52
+53while simulation_app.is_running():
+54    my_world.step(render=True)
+55    print(camera.get_current_frame())
+56    if i == 100:
+57        points_2d = camera.get_image_coords_from_world_points(
+58            np.array([cube_3.get_world_pose()[0], cube_2.get_world_pose()[0]])
+59        )
+60        points_3d = camera.get_world_points_from_image_coords(points_2d, np.array([24.94, 24.9]))
+61        print(points_2d)
+62        print(points_3d)
+63        imgplot = plt.imshow(camera.get_rgba()[:, :, :3])
+64        plt.show()
+65        print(camera.get_current_frame()["motion_vectors"])
+66    if my_world.is_playing():
+67        if my_world.current_time_step_index == 0:
+68            my_world.reset()
+69    i += 1
+70
+71
+72simulation_app.close()
+```
+- [10] [merged] Tutorial Ros2 Camera Publishing [rag_isaacsim_e5] (type=tutorial, rel=0.7764589786529541)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_publishing.html
+  Content:
+Setup a Camera in a Scene #
+To begin this tutorial, set up an environment with a isaacsim.sensors.camera Camera object. Running the following code results in a basic warehouse environment loaded with a camera in the scene.
+```
+ 1import carb
+ 2from isaacsim import SimulationApp
+ 3import sys
+ 4
+ 5BACKGROUND_STAGE_PATH = "/background"
+ 6BACKGROUND_USD_PATH = "/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd"
+ 7
+ 8CONFIG = {"renderer": "RayTracedLighting", "headless": False}
+ 9
+10# Example ROS 2 bridge sample demonstrating the manual loading of stages and manual publishing of images
+11simulation_app = SimulationApp(CONFIG)
+12import omni
+13import numpy as np
+14from isaacsim.core.api import SimulationContext
+15from isaacsim.core.utils import stage, extensions, nucleus
+16import omni.graph.core as og
+17import omni.replicator.core as rep
+18import omni.syntheticdata._syntheticdata as sd
+19
+20from isaacsim.core.utils.prims import set_targets
+21from isaacsim.sensors.camera import Camera
+22import isaacsim.core.utils.numpy.rotations as rot_utils
+23from isaacsim.core.utils.prims import is_prim_path_valid
+24from isaacsim.core.nodes.scripts.utils import set_target_prims
+25
+26# Enable ROS 2 bridge extension
+27extensions.enable_extension("isaacsim.ros2.bridge")
+28
+29simulation_app.update()
+30
+31simulation_context = SimulationContext(stage_units_in_meters=1.0)
+32
+33# Locate Isaac Sim assets folder to load environment and robot stages
+34assets_root_path = nucleus.get_assets_root_path()
+35if assets_root_path is None:
+36    carb.log_error("Could not find Isaac Sim assets folder")
+37    simulation_app.close()
+38    sys.exit()
+39
+40# Loading the environment
+41stage.add_reference_to_stage(assets_root_path + BACKGROUND_USD_PATH, BACKGROUND_STAGE_PATH)
+42
+43
+44###### Camera helper functions for setting up publishers. ########
+45
+46# Paste functions from the tutorial here
+47# def publish_camera_tf(camera: Camera): ...
+48# def publish_camera_info(camera: Camera, freq): ...
+49# def publish_pointcloud_from_depth(camera: Camera, freq): ...
+50# def publish_depth(camera: Camera, freq): ...
+51# def publish_rgb(camera: Camera, freq): ...
+52
+53###################################################################
+54
+55# Create a Camera prim. The Camera class takes the position and orientation in the world axes convention.
+56camera = Camera(
+57    prim_path="/World/floating_camera",
+58    position=np.array([-3.11, -1.87, 1.0]),
+59    frequency=20,
+60    resolution=(256, 256),
+61    orientation=rot_utils.euler_angles_to_quats(np.array([0, 0, 0]), degrees=True),
+62)
+63camera.initialize()
+64
+65simulation_app.update()
+66camera.initialize()
+67
+68############### Calling Camera publishing functions ###############
+69
+70# Call the publishers.
+71# Make sure you pasted in the helper functions above, and uncomment out the following lines before running.
+72
+73approx_freq = 30
+74#publish_camera_tf(camera)
+75#publish_camera_info(camera, approx_freq)
+76#publish_rgb(camera, approx_freq)
+77#publish_depth(camera, approx_freq)
+78#publish_pointcloud_from_depth(camera, approx_freq)
+79
+80####################################################################
+81
+82# Initialize physics
+83simulation_context.initialize_physics()
+84simulation_context.play()
+85
+86while simulation_app.is_running():
+87    simulation_context.step(render=True)
+88
+89simulation_context.stop()
+90simulation_app.close()
+```
+- [11] [merged] Tutorial Ros2 Camera [rag_isaacsim_e5] (type=tutorial, rel=0.7734707593917847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera.html
+  Content:
+Next Steps #
+Review Publishing Cameraâs Data to learn how to publish cameraâs data through Python scripting.
+- [12] [merged] Isaacsim Sensors Camera [rag_isaacsim_e5] (type=reference, rel=0.7696489095687866)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_camera.html
+  Content:
+Creating Camera Sensor Rigs #
+The camera sensor rig is a collection of camera sensors that are attached to a single prim. It can be assembled from the individual sensors, that are either created manually or derived from the calibration parameters.
+This will be a short discussion on how we created a digital twin of the IntelÂ® RealSenseâ¢ Depth Camera D455.  The USD for the camera can be found in the content folder as: `/Isaac/Sensors/Intel/RealSense/rsd455.usd .
+There are three visual sensors, and one IMU sensor on the RealSense.  Their placement relative to the camera origin was taken from the layout diagram in
+the TechSpec document from Intelâs web site .
+Most camera parameters were also found in the TechSpec, for example, the USD parameter fStop is the denominator of the F Number from the TechSpec; the focalLength is the Focal Length, and the ftheatMaxFov is the Diagonal Field of View.  However, some parameters, like the focusDistance were estimated by comparing real output and informed guesses.
+The horizontalAperture and verticalAperture in that example are derived from the technical specification. From the TechSpec, the left, right, and color sensors are listed as a OmniVision Technologies OV9782, and
+the Tech Spec for that sensor lists the image area as 3896 x 2453 Âµm.  We used that as the aperture sizes.
+The resolution for the depth and color cameras are 1280 x 800, but itâs up to you to attach a render product of that size to the outputs.
+The Pseudo Depth camera is a stand in for the depth image created by the cameraâs firmware.  We donât attempt to copy the algorithms that create the image from stereo, but the Camera_Pseudo_Depth component
+is a convenience camera that can return the scene depth as seen from that camera position between the left and right stereo cameras.  It would be more accurate to create a depth image from stereo, and if
+the same algorithm that is used in the RealSense was used then the same results (including artifacts) would be produced.

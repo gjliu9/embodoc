@@ -1,0 +1,244 @@
+ID: q59
+Question: How to log and record episode statistics and metrics?
+
+Answer:
+To log and record episode statistics and metrics in the IsaacLab robotics learning framework, you can utilize the `DataLogger` class and related utilities provided by the framework. Here's a detailed guide based on the available documentation:
+
+### Using DataLogger
+
+The `DataLogger` class is designed to help you collect data during simulations, save it, and optionally replay it. Here’s how you can use it effectively:
+
+#### 1. **Initializing the DataLogger**
+
+You first need to create an instance of `DataLogger` to start collecting data. 
+
+```python
+from some_module import DataLogger  # Replace 'some_module' with the actual module name
+
+# Initialize the DataLogger
+logger = DataLogger()
+```
+
+#### 2. **Starting Data Collection**
+
+To start collecting data during your simulation, you need to call the `start` method.
+
+```python
+logger.start()
+```
+
+#### 3. **Logging Data**
+
+You can log data at each time step by using the `add_data` method. This method requires a dictionary of data, the current time step, and the current time.
+
+```python
+data = {
+    "joint_positions": [0.0756, -1.2319, 0.1134, -2.4259],
+    "applied_joint_positions": [0.0729, -1.2202, 0.1191, -2.3922],
+    "target_position": [0.0, 10.0, 70.0]
+}
+
+# Example of logging data
+logger.add_data(data, current_time_step=89, current_time=1.483333)
+```
+
+#### 4. **Pausing and Resuming Data Collection**
+
+You can pause the data collection if needed:
+
+```python
+logger.pause()
+```
+
+And resume it later:
+
+```python
+logger.start()
+```
+
+#### 5. **Saving the Collected Data**
+
+Once you have collected the desired data, you can save it to a file for later analysis or replay.
+
+```python
+logger.save(log_path="path/to/your/logfile.json")
+```
+
+#### 6. **Loading and Replaying Data**
+
+To load data from a file, you can use the `load` method:
+
+```python
+logger.load(log_path="path/to/your/logfile.json")
+```
+
+This allows you to analyze or replay the data collected in previous sessions.
+
+### Additional Features
+
+- **Episode Metadata**: You can optionally store episode metadata in HDF5 data attributes for more structured data analysis.
+- **RecorderManager**: Utilize the `RecorderManager` and its utility classes to manage and record data from simulations more effectively.
+- **HDF5 Dataset Handling**: Use `HDF5DatasetFileHandler` to export and load episodes from HDF5 files for efficient storage and retrieval.
+
+### Conclusion
+
+By utilizing the `DataLogger` class and related functionality, you can effectively log and record episode statistics and metrics in the IsaacLab framework. This enables you to analyze the performance of your models and refine your simulation parameters for better outcomes.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Function  Maths 8H 1Accd5432Fb9C7De598666C7F0808C98Da (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6767591238021851)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added optional episode metadata (ep_meta) to be stored in the HDF5 data attributes.
+Added option to record data pre-physics step.
+Added joint_target data to episode data. Joint target data can be optionally recorded by the user and replayed to improve
+determinism of replay.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6735163331031799)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added RecorderManager and its utility classes to record data from the simulation.
+Added EpisodeData to store data for an episode.
+Added DatasetFileHandlerBase as a base class for handling dataset files.
+Added HDF5DatasetFileHandler as a dataset file handler implementation to
+export and load episodes from HDF5 files.
+Added record_demos.py script to record human-teleoperated demos for a specified task and export to an HDF5 file.
+Added replay_demos.py script to replay demos loaded from an HDF5 file.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6651743054389954)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixes a high memory usage and perf slowdown issue in episode data by removing the use of torch.cat when appending to the episode data
+at each timestep. The use of torch.cat was causing the episode data to be copied at each timestep, which causes high memory usage and
+significant performance slowdown when recording longer episode data.
+Patches the configclass to allow validate dict with key is not a string.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6525105834007263)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed logging of extra information for RL-Games wrapper. It expected the extra information to be under the
+key "episode" , but Isaac Lab used the key "log" . The wrapper now remaps the key to "episode" .
+- [5] [merged] Function  Maths 8H 1Accd5432Fb9C7De598666C7F0808C98Da [rag_isaacsim_api3] (type=api, rel=0.6154918670654297)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1accd5432fb9c7de598666c7f0808c98da.html
+  Content:
+Log #
+Log
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.5832707285881042)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [7] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.5741929411888123)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+Loggers #
+class DataLogger
+Bases: object
+This class takes care of collecting data as well as reading already saved data in order to replay it for instance.
+add_data
+Adds data to the log
+data ( dict ) â Dictionary representing the data to be logged at this time index.
+current_time_step ( float ) â time step corresponding to the data collected.
+current_time ( float ) â time in seconds corresponding to the data collected.
+add_data_frame_logging_func
+func ( Callable [ [ list [ BaseTask ] , Scene ] , None ] ) â function to be called at every step when the logger is started.
+should follow: def dummy_data_collection_fn(tasks, scene): return {âdata 1â: [data]}
+function to be called at every step when the logger is started.
+should follow:
+return {âdata 1â: [data]}
+get_data_frame
+data_frame_index ( int ) â index of the data frame to retrieve.
+Data Frame collected/ retrieved at the specified data frame index.
+DataFrame
+get_num_of_data_frames
+the number of data frames collected/ retrieved in the data logger.
+int
+is_started
+True if data collection is started/ resumed. False otherwise.
+bool
+load
+Loads data from a json file to read back a previous saved data or to resume recording data from another time step.
+log_path ( str ) â path of the json file to be used to load the data.
+pause
+Pauses data collection.
+reset
+Clears the data in the logger.
+save
+Saves the current data in the logger to a json file
+log_path ( str ) â path of the json file to be used to save the data.
+start
+Resumes/ starts data collection.
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.5741929411888123)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+Loggers #
+class DataLogger
+Bases: object
+This class takes care of collecting data as well as reading already saved data in order to replay it for instance.
+add_data
+Adds data to the log
+data ( dict ) â Dictionary representing the data to be logged at this time index.
+current_time_step ( float ) â time step corresponding to the data collected.
+current_time ( float ) â time in seconds corresponding to the data collected.
+add_data_frame_logging_func
+func ( Callable [ [ list [ BaseTask ] , Scene ] , None ] ) â function to be called at every step when the logger is started.
+should follow: def dummy_data_collection_fn(tasks, scene): return {âdata 1â: [data]}
+function to be called at every step when the logger is started.
+should follow:
+return {âdata 1â: [data]}
+get_data_frame
+data_frame_index ( int ) â index of the data frame to retrieve.
+Data Frame collected/ retrieved at the specified data frame index.
+DataFrame
+get_num_of_data_frames
+the number of data frames collected/ retrieved in the data logger.
+int
+is_started
+True if data collection is started/ resumed. False otherwise.
+bool
+load
+Loads data from a json file to read back a previous saved data or to resume recording data from another time step.
+log_path ( str ) â path of the json file to be used to load the data.
+pause
+Pauses data collection.
+reset
+Clears the data in the logger.
+save
+Saves the current data in the logger to a json file
+log_path ( str ) â path of the json file to be used to save the data.
+start
+Resumes/ starts data collection.
+- [9] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6381286382675171)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/index.html
+  Content:
+Basics and Getting Started #
+Overview
+Synthetic Data Recorder
+Getting Started Scripts
+- [10] [merged] Tutorial Advanced Data Logging [rag_isaacsim3] (type=tutorial, rel=0.6334150433540344)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html
+  Content:
+Summary #
+This tutorial covered the following topics:
+Using the DataLogger to save data.
+Using the DataLogger to replay data.
+- [11] [merged] Tutorial Advanced Data Logging [rag_isaacsim3] (type=tutorial, rel=0.6177996397018433)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/core_api_tutorials/tutorial_advanced_data_logging.html
+  Content:
+Inspect the Data #
+As shown below, the DataLogger takes care of logging the time in seconds and time step corresponding to each data frame.
+```
+1{"Isaac Sim Data": [{"current_time": 1.4833334106951952, "current_time_step": 89, "data": {"joint_positions": [0.07561380416154861, -1.2318825721740723, 0.11344202607870102, -2.4259397983551025, 0.0970514565706253, 1.6226640939712524, 0.8470714688301086, 4.0, 3.997776985168457], "applied_joint_positions": [0.07291083037853241, -1.2202218770980835, 0.1190749853849411, -2.39223575592041, 0.11230156570672989, 1.3975754976272583, 0.9029524326324463, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}}, {"current_time": 1.5000000782310963, "current_time_step": 90, "data": {"joint_positions": [0.07484950870275497, -1.2287049293518066, 0.11509127914905548, -2.416816234588623, 0.09880664199590683, 1.603981614112854, 0.8490884304046631, 4.0, 3.997793197631836], "applied_joint_positions": [0.07221028953790665, -1.2172484397888184, 0.1205318346619606, -2.3833296298980713, 0.11395926028490067, 1.3804354667663574, 0.9063650369644165, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}}, {"current_time": 1.5166667457669973, "current_time_step": 91, "data": {"joint_positions": [0.07410304993391037, -1.2255841493606567, 0.11668683588504791, -2.4077510833740234, 0.10055229812860489, 1.58543062210083, 0.8511277437210083, 4.0, 3.997816562652588], "applied_joint_positions": [0.07153353840112686, -1.2144113779067993, 0.1219213530421257, -2.3745198249816895, 0.11559101194143295, 1.363703727722168, 0.9096996784210205, 4.0, 4.0], "target_position": [0.0, 10.0, 70.0]}] }
+```
+- [12] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6175245642662048)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/utilities/debugging/index.html
+  Content:
+Profiling #
+Profiling Performance Using Tracy

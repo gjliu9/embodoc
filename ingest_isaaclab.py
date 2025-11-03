@@ -13,9 +13,27 @@ IsaacLab Docs Ingestion (localhost:8090)
 快速使用：
     python ingest_isaaclab.py \
         --base-url http://localhost:8090 \
+        --out-dir ./rag_isaaclab2 \
+        --embed-config embed_config.json \
+
+    python ingest_isaaclab.py \
+        --base-url http://localhost:8090 \
         --out-dir ./rag_isaaclab \
-        --embed-model BAAI/bge-m3 \
+        --embed-config embed_config.json \
         --chunk-size 1100 --chunk-overlap 150
+
+    python ingest_isaaclab.py \
+        --base-url http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ \
+        --out-dir ./rag_isaacsim \
+        --embed-config embed_config.json \
+        --chunk-size 1100 --chunk-overlap 150
+
+    python ingest_isaaclab.py \
+        --base-url http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/ \
+        --out-dir ./rag_isaacsim_api \
+        --embed-config embed_config.json \
+        --chunk-size 1100 \
+        --chunk-overlap 150
 
 多GPU并行使用：
     # 使用多进程池在多个GPU上并行计算（推荐）
@@ -75,6 +93,7 @@ import json
 import os
 import re
 import sys
+import torch
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 from urllib.parse import urljoin
@@ -83,6 +102,9 @@ import numpy as np
 import requests
 from bs4 import BeautifulSoup, NavigableString, Tag
 from tqdm import tqdm
+from dataclasses import dataclass
+
+from transformers import AutoModel, AutoTokenizer
 
 # 可选依赖：若不可用则降级
 try:
@@ -105,7 +127,10 @@ try:
 except Exception:
     SentenceTransformer = None  # type: ignore
 
-
+# import os
+# os.environ["HUGGINGFACE_HUB_CACHE"] = "/root/.cache/huggingface/hub"
+# os.environ["TRANSFORMERS_CACHE"] = "/root/.cache/huggingface/hub"
+# os.environ["HF_HUB_OFFLINE"] = "1"
 # ----------------------------- 工具与数据结构 ----------------------------- #
 
 @dataclasses.dataclass
@@ -230,7 +255,16 @@ def parse_searchindex(js_text: str) -> dict:
 
 
 def load_pages_from_searchindex(base_url: str) -> List[PageMeta]:
-    si_url = urljoin(base_url.rstrip("/") + "/", "searchindex.js")
+    if base_url.endswith('.html'):
+        # Remove the file part
+        root_url = base_url.rsplit('/', 1)[0]
+    else:
+        # Already a directory
+        root_url = base_url.rstrip('/')
+    print(f"Root URL: {root_url}")
+    
+    si_url = urljoin(root_url + "/", "searchindex.js")
+    print(f"Searching for searchindex.js at: {si_url}")
     resp = http_get(si_url)
     data = parse_searchindex(resp.text)
 
@@ -267,7 +301,7 @@ def load_pages_from_searchindex(base_url: str) -> List[PageMeta]:
                 else:
                     filename = filename + '.html'
             
-            url = urljoin(base_url.rstrip("/") + "/", filename)
+            url = urljoin(root_url + "/", filename)
             # 从文件名推断标题
             title = filename.split('/')[-1].replace('.html', '').replace('_', ' ').title()
             pages.append(PageMeta(url=url, title=title, filename=filename))
@@ -285,12 +319,12 @@ def load_pages_from_searchindex(base_url: str) -> List[PageMeta]:
                     html_fn = fn[:-4] + '.html'
                 else:
                     html_fn = fn
-                url = urljoin(base_url.rstrip("/") + "/", html_fn)
+                url = urljoin(root_url + "/", html_fn)
                 pages.append(PageMeta(url=url, title=title, filename=fn))
         else:
             # 回退用 docnames + .html
             for dn, title in zip(docnames, titles):
-                url = urljoin(base_url.rstrip("/") + "/", f"{dn}.html")
+                url = urljoin(root_url + "/", f"{dn}.html")
                 pages.append(PageMeta(url=url, title=title, docname=dn))
 
     # 去重
@@ -347,93 +381,149 @@ def pick_main_container(soup: BeautifulSoup) -> Tag:
 HEADINGS = ["h1", "h2", "h3", "h4"]
 
 
-@dataclasses.dataclass
+@dataclass
 class Section:
     title: str
     anchor: Optional[str]
-    level: int  # 1..4
+    level: int
     text: str
     code_blocks: List[str]
-    path: str  # 例如 "Page H1 > H2 > H3"
+    path: str  # 层级路径，用于上下文
 
 
 def extract_sections(html: str, page_title: str) -> List[Section]:
+    """提取Sphinx文档正文，并按标题切分为结构化Section，避免列表/段落重复。"""
     soup = BeautifulSoup(html, "html.parser")
-    main = pick_main_container(soup)
 
-    # 以标题为边界滚动收集
+    # 1️⃣ 锁定主内容区域（排除侧边栏）
+    main = soup.select_one(".bd-article") or soup.find("main") or soup.find("div", {"role": "main"}) or soup
+
+    # 移除干扰节点（导航栏、目录、页脚等）
+    for sel in ["nav", "aside", "header", "footer", ".sphinxsidebar", ".bd-toc", ".related", ".admonition"]:
+        for tag in main.select(sel):
+            tag.decompose()
+
+    # 2️⃣ 初始化
     sections: List[Section] = []
-    stack: List[Tuple[int, str, Optional[str]]] = []  # (level, title, anchor)
-
-    def current_path() -> str:
-        return " > ".join([t for (_, t, _) in stack]) or page_title
-
-    cur_text: List[str] = []
-    cur_code: List[str] = []
-    cur_level: int = 0
-    cur_anchor: Optional[str] = None
-    cur_title: str = page_title
+    current_title: Optional[str] = None
+    current_anchor: Optional[str] = None
+    current_level: int = 0
+    buffer: List[str] = []
+    code_blocks: List[str] = []
+    title_stack: List[str] = []
+    prev_text: Optional[str] = None  # 防止重复
 
     def flush():
-        nonlocal cur_text, cur_code, cur_level, cur_anchor, cur_title
-        text = cleanup_text("\n".join(cur_text))
-        if text.strip():
-            sections.append(
-                Section(
-                    title=cur_title,
-                    anchor=cur_anchor,
-                    level=max(1, cur_level or 1),
-                    text=text,
-                    code_blocks=cur_code[:],
-                    path=current_path(),
-                )
+        """把当前缓存写入Section"""
+        nonlocal buffer, code_blocks, current_title, current_anchor, current_level
+        if not current_title:
+            return
+        text = "\n".join(buffer).strip()
+        if not text:
+            return
+        sections.append(
+            Section(
+                title=current_title,
+                anchor=current_anchor,
+                level=current_level,
+                text=f"{current_title}\n{text}",
+                code_blocks=code_blocks[:],
+                path=" > ".join(title_stack),
             )
-        cur_text = []
-        cur_code = []
+        )
+        buffer.clear()
+        code_blocks.clear()
 
-    # 遍历 main 的直接子孙，遇到标题则分段
-    for el in main.descendants:
-        if isinstance(el, Tag) and el.name in HEADINGS:
-            level = int(el.name[1])
-            anchor = (el.get("id") or (el.find("a", attrs={"class": "headerlink"}) or {}).get("href"))
-            # headerlink 的 href 形如 "#section-name"
-            if anchor and anchor.startswith("#"):
-                anchor = anchor[1:]
-            title = el.get_text(strip=True)
+    # 3️⃣ 遍历节点
+    for el in main.find_all(["h1","h2","h3","h4","h5","h6","pre","p","li","dt","dd"], recursive=True):
+        if not isinstance(el, Tag):
+            continue
 
-            # 新标题 → 刷新之前的内容
+        if el.name == "dt":
+            parts = []
+
+            # 1. class / property / function 等类型
+            type_em = el.find("em", class_="property")
+            if type_em:
+                # 保留冒号 + 类型
+                parts.append("".join(type_em.stripped_strings))
+
+            # 2. 类名前缀
+            prefix_span = el.find("span", class_="sig-prename")
+            if prefix_span:
+                parts.append("".join(prefix_span.stripped_strings))
+
+            # 3. 类名
+            name_span = el.find("span", class_="sig-name")
+            if name_span:
+                parts.append("".join(name_span.stripped_strings))
+
+            # 拼接成完整标题
+            dt_text = " ".join(parts).strip()
+            if dt_text:
+                buffer.append(dt_text)  # 直接加入当前 chunk
+                prev_text = dt_text
+            continue
+
+        # if el.name == "dd":
+        #     parts = []
+        #     for sub in el.descendants:
+        #         if isinstance(sub, NavigableString):
+        #             parts.append(str(sub).strip())
+        #         elif isinstance(sub, Tag):
+        #             # 如果是 <code class="pre"> 或者 py-literal 之类，保留原样
+        #             if "pre" in (sub.get("class") or []) or sub.name == "code":
+        #                 code_text = sub.get_text("", strip=True)  # 不加空格
+        #                 parts.append(code_text)
+        #     text = " ".join(parts).strip()
+        #     if text and text != prev_text and text not in ("[source]", "#"):
+        #         buffer.append(text)
+        #         prev_text = text
+        #     continue
+
+
+        # --- 标题处理 ---
+        if re.fullmatch(r"h[1-6]", el.name or ""):
             flush()
+            level = int(el.name[1])
+            current_title = el.get_text(" ", strip=True)
+            current_anchor = el.get("id")
+            current_level = level
 
-            # 维护栈：比当前小/等 level 的弹出
-            while stack and stack[-1][0] >= level:
-                stack.pop()
-            stack.append((level, title, anchor))
+            # 维护层级路径
+            while title_stack and len(title_stack) >= level:
+                title_stack.pop()
+            title_stack.append(current_title)
+            prev_text = None  # 新标题下允许重复内容
+            continue
 
-            cur_level = level
-            cur_anchor = anchor
-            cur_title = title
-        elif isinstance(el, Tag) and el.name == "pre":
-            # 完整代码块
-            code_text = el.get_text("\n", strip=False)
-            cur_code.append(code_text)
-            cur_text.append("\n\n```\n" + code_text + "\n```\n")
-        elif isinstance(el, Tag) and el.name in {"p", "li"}:
-            cur_text.append(el.get_text(" ", strip=True))
-        elif isinstance(el, NavigableString):
-            # 避免把导航/脚注里的游离文本混入，做个简单长度阈值
-            s = str(el).strip()
-            if len(s) > 0 and len(s) < 2000:
-                # 仅在段内补充，不单独收集
-                pass
-        else:
-            # 其他标签（表格、警告等），尽量提取纯文本
-            if isinstance(el, Tag) and el.name in {"div", "section", "article", "blockquote"}:
-                txt = el.get_text(" ", strip=True)
-                if txt and len(txt) > 0:
-                    cur_text.append(txt)
+        # --- 代码块 ---
+        if el.name == "pre":
+            code_text = el.get_text()  # 保留原本换行
+            code_text = code_text.rstrip()  # 去掉末尾多余空行
+            if code_text and code_text != prev_text:
+                code_blocks.append(code_text)
+                buffer.append(f"```\n{code_text}\n```")
+                prev_text = code_text
 
-    # 末尾刷新
-    flush()
+        # --- 列表项 ---
+        if el.name == "li":
+            text = el.get_text(" ", strip=True)
+            if text and text != prev_text:
+                buffer.append(text)
+                prev_text = text
+            continue
+
+        # --- 普通段落 ---
+        if el.name == "p":
+            if el.find_parent("li"):
+                continue  # 排除 li 内的段落
+            text = el.get_text(" ", strip=True)
+            if text and text != prev_text:
+                buffer.append(text)
+                prev_text = text
+
+    flush()  # 最后一个 section
     return sections
 
 
@@ -444,97 +534,190 @@ def cleanup_text(s: str) -> str:
     return s.strip()
 
 
+def normalize_code_like_spacing(text: str) -> str:
+    """修正常见的代码样式空格问题，不影响普通文本。
+    仅在典型代码模式周围收紧空格，例如点号、括号、索引和逗号。
+    """
+    if not text:
+        return text
+    t = text
+    # self . method -> self.method
+    t = re.sub(r"(\w)\s*\.(\s*\w)", lambda m: m.group(1) + "." + m.group(2).replace(" ", ""), t)
+    # name ( -> name(
+    t = re.sub(r"(\w)\s*\(", r"\1(", t)
+    # ) { -> ){
+    t = re.sub(r"\)\s*\{", r")(", t)
+    # ] = -> ]=
+    t = re.sub(r"\]\s*=", r"]=", t)
+    # : , -> : 
+    t = re.sub(r":\s*,\s+", r": ", t)
+    # a , b -> a, b
+    t = re.sub(r"(\w)\s*,\s*(\w)", r"\1, \2", t)
+    # 修复 ; 后面加换行用于可读性（仅在明显是代码块时更合适，但作为保守处理保持原样）
+    return t
+
+
 def chunk_sections(
     sections: List[Section],
     *,
     chunk_size_tokens: int = 1100,
-    chunk_overlap_tokens: int = 150,
 ) -> List[Section]:
-    """把较长的 section 再切成固定 token 大小的片段，保持标题/锚点关联。"""
+    """
+    根据长度切分较长的 section，保持段落完整性与标题关联。
+    不使用重叠，不重复、不丢失、不乱序。
+    """
     out: List[Section] = []
-    
-    # 使用进度条显示处理进度
-    with tqdm(total=len(sections), desc="分块处理", unit="section", 
+
+    with tqdm(total=len(sections), desc="分块处理", unit="section",
               bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}] {postfix}') as pbar:
-        
-        for sec_idx, sec in enumerate(sections):
+
+        for sec in sections:
             tokens = approx_token_count(sec.text)
-            
-            # 更新进度条描述
             pbar.set_postfix({
                 '当前': sec.title[:30] + '...' if len(sec.title) > 30 else sec.title,
                 'tokens': tokens
             })
-            
+
+            # 如果长度在限度内，直接保留
             if tokens <= chunk_size_tokens:
                 out.append(sec)
                 pbar.update(1)
                 continue
-                
-            # 按段落拆分再合并
+
+            # 按双换行拆段
             paras = [p.strip() for p in re.split(r"\n\n+", sec.text) if p.strip()]
-            
+
             cur: List[str] = []
-            cur_codes: List[str] = []
             cur_tok = 0
-            i = 0
-            chunk_count = 0
-            
-            while i < len(paras):
-                p = paras[i]
+
+            for p in paras:
                 t = approx_token_count(p)
-                
-                # 如果单个段落就超过chunk_size，需要特殊处理
+
+                # 段落太大：直接单独作为 chunk
                 if t > chunk_size_tokens:
-                    # 先保存当前chunk（如果有的话）
                     if cur:
-                        out.append(
-                            Section(
-                                title=sec.title,
-                                anchor=sec.anchor,
-                                level=sec.level,
-                                text=cleanup_text("\n\n".join(cur)),
-                                code_blocks=sec.code_blocks[:],
-                                path=sec.path,
-                            )
-                        )
-                        chunk_count += 1
-                        cur = []
-                        cur_tok = 0
-                    
-                    # 对于超大段落，直接作为一个独立的chunk
-                    out.append(
-                        Section(
-                            title=sec.title,
-                            anchor=sec.anchor,
-                            level=sec.level,
-                            text=cleanup_text(p),
-                            code_blocks=sec.code_blocks[:],
-                            path=sec.path,
-                        )
-                    )
-                    chunk_count += 1
-                    i += 1  # 重要：必须递增i
-                    continue
-                    
-                if cur_tok + t <= chunk_size_tokens or not cur:
-                    cur.append(p)
-                    cur_tok += t
-                    i += 1
-                else:
-                    out.append(
-                        Section(
+                        out.append(Section(
                             title=sec.title,
                             anchor=sec.anchor,
                             level=sec.level,
                             text=cleanup_text("\n\n".join(cur)),
                             code_blocks=sec.code_blocks[:],
                             path=sec.path,
+                        ))
+                        cur, cur_tok = [], 0
+                    out.append(Section(
+                        title=sec.title,
+                        anchor=sec.anchor,
+                        level=sec.level,
+                        text=cleanup_text(p),
+                        code_blocks=sec.code_blocks[:],
+                        path=sec.path,
+                    ))
+                    continue
+
+                # 若当前 chunk 容量足够，追加
+                if cur_tok + t <= chunk_size_tokens:
+                    cur.append(p)
+                    cur_tok += t
+                else:
+                    # 否则输出当前 chunk
+                    out.append(Section(
+                        title=sec.title,
+                        anchor=sec.anchor,
+                        level=sec.level,
+                        text=cleanup_text("\n\n".join(cur)),
+                        code_blocks=sec.code_blocks[:],
+                        path=sec.path,
+                    ))
+                    # 开启新 chunk
+                    cur = [p]
+                    cur_tok = t
+
+            # 输出最后剩余部分
+            if cur:
+                out.append(Section(
+                    title=sec.title,
+                    anchor=sec.anchor,
+                    level=sec.level,
+                    text=cleanup_text("\n\n".join(cur)),
+                    code_blocks=sec.code_blocks[:],
+                    path=sec.path,
+                ))
+
+            pbar.update(1)
+
+    return out
+
+
+def semantic_chunk_sections(
+    sections: List[Section],
+    *,
+    semantic_model: "SentenceTransformer",
+    chunk_size_tokens: int = 1100,
+    chunk_overlap_tokens: int = 150,
+    sim_threshold: float = 0.65,
+) -> List[Section]:
+    """按语义相似度进行连续段落聚类，再受 token 限制切分。
+    - 连续段落两两相似度 < 阈值时强制断开。
+    - 每个组内再根据 token 上限切分，并应用与规则型分块相同的重叠。
+    """
+    out: List[Section] = []
+
+    def split_paragraphs(text: str) -> List[str]:
+        paras = [p.strip() for p in re.split(r"\n\n+", text) if p.strip()]
+        return paras if paras else [text.strip()]
+
+    for sec in sections:
+        paras = split_paragraphs(sec.text)
+        if len(paras) == 1:
+            out.append(sec)
+            continue
+
+        # 编码段落并标准化
+        embs = semantic_model.encode(paras, normalize_embeddings=True)
+
+        # 1) 语义分组：按相邻相似度阈值切分
+        groups: List[List[int]] = []
+        current: List[int] = [0]
+        for i in range(1, len(paras)):
+            # 余弦相似度（已归一化，点积即可）
+            sim = float(np.dot(embs[i - 1], embs[i]))
+            if sim < sim_threshold:
+                groups.append(current)
+                current = [i]
+            else:
+                current.append(i)
+        groups.append(current)
+
+        # 2) 组内再按 token 上限切分 + 重叠
+        for idxs in groups:
+            group_paras = [paras[i] for i in idxs]
+            # 线性扫描切分
+            cur: List[str] = []
+            cur_tok = 0
+            i = 0
+            while i < len(group_paras):
+                p = group_paras[i]
+                t = approx_token_count(p)
+                if cur_tok + t <= chunk_size_tokens or not cur:
+                    cur.append(p)
+                    cur_tok += t
+                    i += 1
+                else:
+                    # 输出当前块
+                    text = cleanup_text("\n\n".join(cur))
+                    text = normalize_code_like_spacing(text)
+                    out.append(
+                        Section(
+                            title=sec.title,
+                            anchor=sec.anchor,
+                            level=sec.level,
+                            text=text,
+                            code_blocks=sec.code_blocks[:],
+                            path=sec.path,
                         )
                     )
-                    chunk_count += 1
-                    
-                    # 重叠：从末尾回退若干 token
+                    # 生成重叠
                     back = []
                     btok = 0
                     j = len(cur) - 1
@@ -545,24 +728,20 @@ def chunk_sections(
                         j -= 1
                     cur = list(reversed(back))
                     cur_tok = sum(approx_token_count(x) for x in cur)
-                    # 重要：处理完重叠后，必须递增i移动到下一个段落
                     i += 1
-                    
             if cur:
+                text = cleanup_text("\n\n".join(cur))
+                text = normalize_code_like_spacing(text)
                 out.append(
                     Section(
                         title=sec.title,
                         anchor=sec.anchor,
                         level=sec.level,
-                        text=cleanup_text("\n\n".join(cur)),
+                        text=text,
                         code_blocks=sec.code_blocks[:],
                         path=sec.path,
                     )
                 )
-                
-            # 更新进度条
-            pbar.update(1)
-    
     return out
 
 
@@ -597,10 +776,10 @@ def get_available_gpus() -> List[str]:
     return []
 
 
-def build_embeddings(
+def build_embeddings_BAAI(
     texts: List[str],
     model_name: str = "BAAI/bge-m3",
-    batch_size: int = 64,
+    batch_size: int = 4,
     normalize: bool = True,
     devices: Optional[List[str]] = None,
     use_multi_process: bool = False,
@@ -625,22 +804,34 @@ def build_embeddings(
     
     # 首先尝试使用当前目录下的本地模型
     current_dir = Path(__file__).parent
-    local_model_path = current_dir / "bge-m3"
-    
-    if local_model_path.exists():
-        print(f"使用本地模型: {local_model_path}")
-        try:
-            model = SentenceTransformer(str(local_model_path))
-            print(f"成功加载本地模型")
-        except Exception as e:
-            print(f"本地模型加载失败: {e}")
-            print("尝试从网络下载模型...")
-            # 如果本地模型加载失败，回退到网络下载
+    local_model_path = current_dir / model_name.split("/")[-1]
+    print(f"本地模型路径: {local_model_path}")
+    if 'e5' in model_name:
+        model = SentenceTransformer('/root/.cache/huggingface/hub/models--intfloat--e5-mistral-7b-instruct/snapshots/07163b72af1488142a360786df853f237b1a3ca1/')
+        # model = _load_model_from_network(model_name)
+        # print('model_name:',model_name)
+        # os.environ['HUGGINGFACE_HUB_CACHE'] = os.path.expanduser('~/.cache/huggingface/hub')
+        # model = SentenceTransformer(
+        #     model_name,
+        #     trust_remote_code=True,
+        #     cache_folder=os.path.expanduser('~/.cache/huggingface/hub')
+        # )
+        # model = SentenceTransformer(model_name)
+    elif 'BAAI' in model_name:
+        if local_model_path.exists():
+            print(f"使用本地模型: {local_model_path}")
+            try:
+                model = SentenceTransformer(str(local_model_path))
+                print(f"成功加载本地模型")
+            except Exception as e:
+                print(f"本地模型加载失败: {e}")
+                print("尝试从网络下载模型...")
+                # 如果本地模型加载失败，回退到网络下载
+                model = _load_model_from_network(model_name)
+        else:
+            print(f"本地模型不存在: {local_model_path}")
+            print("从网络下载模型...")
             model = _load_model_from_network(model_name)
-    else:
-        print(f"本地模型不存在: {local_model_path}")
-        print("从网络下载模型...")
-        model = _load_model_from_network(model_name)
     
     print(f"模型加载完成，开始计算嵌入向量...")
     
@@ -695,6 +886,46 @@ def build_embeddings(
     embs = np.asarray(embs, dtype=np.float32)
     return embs
 
+def build_embeddings_E5(
+    texts: List[str],
+    model_name: str = "E5-Mistral-7B-instruct",
+    batch_size: int = 64,
+    normalize: bool = True,
+    devices: Optional[List[str]] = None,
+    use_multi_process: bool = False,
+) -> np.ndarray:
+    def get_available_gpus():
+        return [f"cuda:{i}" for i in range(torch.cuda.device_count())]
+
+    available_gpus = get_available_gpus()
+    print(f"检测到可用GPU: {available_gpus}")
+
+    if devices is None:
+        devices = available_gpus if available_gpus else ["cpu"]
+    print(f"使用设备: {devices}")
+
+    # 判断模型类型
+    if "E5-Mistral-7B-instruct".lower() in model_name.lower():
+        # --- 使用 transformers ---
+        device = devices[0] if devices else "cpu"
+        tokenizer = AutoTokenizer.from_pretrained(model_name)
+        model = AutoModel.from_pretrained(model_name, device_map="auto" if "cuda" in device else None)
+        model.eval()
+        embs_list = []
+
+        with torch.no_grad():
+            for i in range(0, len(texts), batch_size):
+                batch_texts = texts[i:i+batch_size]
+                inputs = tokenizer(batch_texts, padding=True, truncation=True, return_tensors="pt").to(device)
+                output = model(**inputs)
+                # 取 last_hidden_state 的 [CLS] token 或 mean pooling
+                last_hidden = output.last_hidden_state
+                batch_embs = last_hidden.mean(dim=1)
+                if normalize:
+                    batch_embs = batch_embs / batch_embs.norm(dim=1, keepdim=True)
+                embs_list.append(batch_embs.cpu().numpy())
+        embs = np.vstack(embs_list)
+        return embs
 
 def _load_model_from_network(model_name: str):
     """从网络加载模型的辅助函数"""
@@ -828,6 +1059,22 @@ def ingest(
         checkpoint = load_checkpoint(out_dir, "chunks") if resume else None
         processed_urls = set(checkpoint.get("processed_urls", [])) if checkpoint else set()
         
+        # 准备语义分块模型（如启用）
+        semantic_model = None
+        if 'args' in globals() and args.semantic_chunk:
+            # 语义分块默认使用嵌入模型名；若未提供则回退到 bge-m3
+            sem_model_name = embed_model or "BAAI/bge-m3"
+            try:
+                current_dir = Path(__file__).parent
+                local_model_path = current_dir / sem_model_name.split("/")[-1]
+                if local_model_path.exists():
+                    semantic_model = SentenceTransformer(str(local_model_path))
+                else:
+                    semantic_model = _load_model_from_network(sem_model_name)
+            except Exception as e:
+                print(f"⚠️ 语义分块模型加载失败，将回退到规则分块: {e}")
+                semantic_model = None
+
         for p in tqdm(pages, desc="fetch+chunk", bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}, {rate_fmt}] {postfix}'):
             if p.url in processed_urls:
                 tqdm.write(f"跳过已处理: {p.url}")
@@ -842,7 +1089,16 @@ def ingest(
                 continue
             secs = extract_sections(html, p.title)
             original_sections = len(secs)
-            secs = chunk_sections(secs, chunk_size_tokens=chunk_size, chunk_overlap_tokens=chunk_overlap)
+            if semantic_model is not None and args.semantic_chunk:
+                secs = semantic_chunk_sections(
+                    secs,
+                    semantic_model=semantic_model,
+                    chunk_size_tokens=chunk_size,
+                    chunk_overlap_tokens=chunk_overlap,
+                    sim_threshold=args.semantic_sim_threshold,
+                )
+            else:
+                secs = chunk_sections(secs, chunk_size_tokens=chunk_size) # , chunk_overlap_tokens=chunk_overlap
             final_chunks = len(secs)
             if final_chunks > original_sections:
                 tqdm.write(f"  {p.title[:50]}...: {original_sections} sections -> {final_chunks} chunks")
@@ -894,13 +1150,22 @@ def ingest(
         print("  - 发现已存在的嵌入文件，跳过计算")
         embs = np.load(out_dir / "embeddings.npy")
     else:
-        embs = build_embeddings(
-            texts, 
-            model_name=embed_model,
-            devices=devices,
-            use_multi_process=use_multi_process
-        )
-        np.save(out_dir / "embeddings.npy", embs)
+        if 'BAAI' in embed_model or 'e5' in embed_model:
+            embs = build_embeddings_BAAI(
+                texts, 
+                model_name=embed_model,
+                devices=devices,
+                use_multi_process=use_multi_process
+            )
+            np.save(out_dir / "embeddings.npy", embs)
+        elif 'E5' in embed_model:
+            embs = build_embeddings_E5(
+                texts, 
+                model_name=embed_model,
+                devices=devices,
+                use_multi_process=use_multi_process
+            )
+            np.save(out_dir / "embeddings.npy", embs)
 
     # 步骤5: 构建 FAISS 索引
     print("[5/5] 构建 FAISS 索引…")
@@ -909,6 +1174,8 @@ def ingest(
     else:
         build_faiss_index(embs, out_dir / "faiss.index")
 
+    # 推断嵌入维度
+    inferred_dim = int(embs.shape[1]) if 'embs' in locals() and isinstance(embs, np.ndarray) else None
     manifest = {
         "base_url": base_url,
         "source": "isaaclab",
@@ -916,6 +1183,7 @@ def ingest(
         "num_pages": len(pages),
         "num_chunks": len(chunks),
         "embed_model": embed_model,
+        "embed_dim": inferred_dim,
         "chunk_size": chunk_size,
         "chunk_overlap": chunk_overlap,
     }
@@ -930,28 +1198,43 @@ def ingest(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Ingest IsaacLab docs (Sphinx) into JSONL + FAISS")
     parser.add_argument("--base-url", type=str, default="http://localhost:8090", help="IsaacLab 文档根 URL")
-    parser.add_argument("--out-dir", type=Path, default=Path("./rag_isaaclab"))
-    parser.add_argument("--chunk-size", type=int, default=1100)
+    parser.add_argument("--out-dir", type=Path, default=Path("./rag_isaaclab_e5"))
+    parser.add_argument("--chunk-size", type=int, default=2000)
     parser.add_argument("--chunk-overlap", type=int, default=150)
-    parser.add_argument("--embed-model", type=str, default="BAAI/bge-m3")
+    parser.add_argument("--embed-config", type=Path, default=Path("embed_config_e5.json"), help='JSON file specifying embedding model and dimension, e.g. {"model": "BAAI/bge-m3", "dimension": 1024}')
+    parser.add_argument("--semantic-chunk", action="store_true", help="启用语义分块（相似段落合并，不相似断开）")
+    parser.add_argument("--semantic-sim-threshold", type=float, default=0.65, help="相邻段落相似度阈值，低于该值则断开")
     parser.add_argument("--limit-pages", type=int, default=0, help="调试用：仅处理前 N 个页面（0 为全部）")
     parser.add_argument("--devices", type=str, nargs="+", default=None, 
                        help="指定GPU设备，如 --devices cuda:0 cuda:1 或 --devices cpu")
     parser.add_argument("--use-multi-process", action="store_true", 
                        help="使用多进程池进行多GPU并行计算（推荐用于多GPU环境）")
-    parser.add_argument("--no-resume", action="store_true", 
-                       help="禁用断点续传，强制重新开始所有步骤")
+    parser.add_argument("--resume", action="store_true", 
+                       help="启用断点续传，跳过已完成的步骤")
 
     args = parser.parse_args()
+
+    # Load embed config if provided
+    embed_model: Optional[str] = None
+    embed_dim: Optional[int] = None
+    if args.embed_config and Path(args.embed_config).exists():
+        try:
+            with Path(args.embed_config).open("r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            embed_model = cfg.get("embed_model")
+            embed_dim = cfg.get("embed_dim")
+            print(f"使用嵌入配置: model={embed_model}, dim={embed_dim}")
+        except Exception as e:
+            print(f"读取嵌入配置失败，使用默认模型: {e}")
 
     ingest(
         base_url=args.base_url,
         out_dir=args.out_dir,
         chunk_size=args.chunk_size,
         chunk_overlap=args.chunk_overlap,
-        embed_model=args.embed_model,
+        embed_model=embed_model,
         limit_pages=args.limit_pages,
         devices=args.devices,
         use_multi_process=args.use_multi_process,
-        resume=not args.no_resume,
+        resume=args.resume,
     )

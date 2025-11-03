@@ -1,0 +1,400 @@
+ID: q38
+Question: How to read proprioceptive sensor data from robot joints?
+
+Answer:
+To read proprioceptive sensor data from robot joints in the IsaacLab framework, you can use the dynamic control interface provided by the `omni.isaac.dynamic_control` module. This allows you to access the state of each degree of freedom (DOF) in the robot's articulation, which includes joint positions, velocities, and other states.
+
+Here's a step-by-step guide on how to read joint states:
+
+### Step-by-Step Guide
+
+1. **Acquire the Dynamic Control Interface**:
+   You need to first acquire the dynamic control interface which allows you to interact with the articulation (robot) and retrieve its joint states.
+
+   ```python
+   from omni.isaac.dynamic_control import _dynamic_control
+   dc = _dynamic_control.acquire_dynamic_control_interface()
+   ```
+
+2. **Get the Articulation**:
+   Obtain the reference to your robot's articulation using its path. Replace `"/Franka"` with the path to your robot in the simulation.
+
+   ```python
+   art = dc.get_articulation("/Franka")
+   ```
+
+3. **Retrieve Joint States**:
+   You can retrieve the states of all the DOFs in the articulation. The `STATE_ALL` flag gets all available state information.
+
+   ```python
+   dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+   print(dof_states)
+   ```
+
+4. **Access Specific DOF State**:
+   If you want to get the state for a specific joint, you can find the DOF pointer using the joint name and then get its state.
+
+   ```python
+   # Find the DOF pointer for a specific joint
+   dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+
+   # Get the state of the specific DOF
+   dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+
+   # Print the position for the degree of freedom
+   print(dof_state.pos)
+   ```
+
+### Summary
+
+- Use the dynamic control interface to interact with the robot's articulation.
+- Retrieve the full set of joint states using `get_articulation_dof_states`.
+- Access specific joint information using `find_articulation_dof` and `get_dof_state`.
+
+This approach provides a detailed readout of the robot's joint states, which is crucial for proprioceptive sensing in robotics applications.
+
+Sources:
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - Inertial Measurement Unit (IMU) (reference) [rag_isaaclab_e5]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - Using a task-space controller (tutorial) [rag_isaaclab_e5]
+  - Ognisaacreadimu (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.7566652894020081)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Contact sensor #
+Contact sensors wrap around the PhysX contact reporting API to obtain the contact information of the robot
+with the environment. Since it relies of PhysX, the contact sensor expects the contact reporting API
+to be enabled on the rigid bodies of the robot. This can be done by setting the activate_contact_sensors to true in the asset configuration.
+Through the sensors.ContactSensorCfg , it is possible to specify the prims for which we want to
+obtain the contact information. Additional flags can be set to obtain more information about
+the contact, such as the contact air time, contact forces between filtered prims, etc.
+In this tutorial, we attach the contact sensor to the feet of the robot. The feet of the robot are
+named "LF_FOOT" , "RF_FOOT" , "LH_FOOT" , and "RH_FOOT" . We pass a Regex expression ".*_FOOT" to simplify the prim path specification. This Regex expression matches all prims that
+end with "_FOOT" .
+We set the update period to 0 to update the sensor at the same frequency as the simulation. Additionally,
+for contact sensors, we can specify the history length of the contact information to store. For this
+tutorial, we set the history length to 6, which means that the contact information for the last 6
+simulation steps is stored.
+The entire configuration of the contact sensor is as follows:
+```
+    contact_forces = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*_FOOT", update_period=0.0, history_length=6, debug_vis=True
+    )
+```
+- [2] [merged] Inertial Measurement Unit (IMU) [rag_isaaclab_e5] (type=reference, rel=0.7523178458213806)
+  URL: http://localhost:8090/source/overview/core-concepts/sensors/imu.html
+  Content:
+Received linear velocity: tensor([[0.0244, 0.0077, 0.0431]], device='cuda:0')
+Received angular velocity: tensor([[ 0.0122, -0.1360, -0.0042]], device='cuda:0')
+Received linear acceleration: tensor([[-0.0018, 0.0010, -0.0032]], device='cuda:0')
+Received angular acceleration: tensor([[-0.0373, -0.0050, -0.0053]], device='cuda:0')
+-------------------------------
+```
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""Launch Isaac Sim Simulator first."""
+ 7
+ 8import argparse
+ 9
+ 10from isaaclab.app import AppLauncher
+ 11
+ 12# add argparse arguments
+ 13parser = argparse.ArgumentParser(description="Example on using the IMU sensor.")
+ 14parser.add_argument("--num_envs", type=int, default=1, help="Number of environments to spawn.")
+ 15# append AppLauncher cli args
+ 16AppLauncher.add_app_launcher_args(parser)
+ 17# parse the arguments
+ 18args_cli = parser.parse_args()
+ 19
+ 20# launch omniverse app
+ 21app_launcher = AppLauncher(args_cli)
+ 22simulation_app = app_launcher.app
+ 23
+ 24"""Rest everything follows."""
+ 25
+ 26import torch
+ 27
+ 28import isaaclab.sim as sim_utils
+ 29from isaaclab.assets import AssetBaseCfg
+ 30from isaaclab.scene import InteractiveScene, InteractiveSceneCfg
+ 31from isaaclab.sensors import ImuCfg
+ 32from isaaclab.utils import configclass
+ 33
+ 34##
+ 35# Pre-defined configs
+ 36##
+ 37from isaaclab_assets.robots.anymal import ANYMAL_C_CFG # isort: skip
+ 38
+ 39
+ 40@configclass
+ 41class ImuSensorSceneCfg(InteractiveSceneCfg):
+ 42 """Design the scene with sensors on the robot."""
+ 43
+ 44 # ground plane
+ 45 ground = AssetBaseCfg(prim_path="/World/defaultGroundPlane", spawn=sim_utils.GroundPlaneCfg())
+ 46
+ 47 # lights
+ 48 dome_light = AssetBaseCfg(
+ 49 prim_path="/World/Light", spawn=sim_utils.DomeLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+ 50 )
+ 51
+ 52 # robot
+ 53 robot = ANYMAL_C_CFG.replace(prim_path="{ENV_REGEX_NS}/Robot")
+ 54
+ 55 imu_RF = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/LF_FOOT", debug_vis=True)
+ 56
+ 57 imu_LF = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/RF_FOOT", gravity_bias=(0, 0, 0), debug_vis=True)
+ 58
+ 59
+ 60def run_simulator(sim: sim_utils.SimulationContext, scene: InteractiveScene):
+ 61 """Run the simulator."""
+ 62 # Define simulation stepping
+ 63 sim_dt = sim.get_physics_dt()
+ 64 sim_time = 0.0
+ 65 count = 0
+ 66
+ 67 # Simulate physics
+ 68 while simulation_app.is_running():
+ 69
+ 70 if count % 500 == 0:
+ 71 # reset counter
+ 72 count = 0
+ 73 # reset the scene entities
+ 74 # root state
+ 75 # we offset the root state by the origin since the states are written in simulation world frame
+ 76 # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+ 77 root_state = scene["robot"].data.default_root_state.clone()
+ 78 root_state[:, :3] += scene.env_origins
+ 79 scene["robot"].write_root_link_pose_to_sim(root_state[:, :7])
+ 80 scene["robot"].write_root_com_velocity_to_sim(root_state[:, 7:])
+ 81 # set joint positions with some noise
+ 82 joint_pos, joint_vel = (
+ 83 scene["robot"].data.default_joint_pos.clone(),
+ 84 scene["robot"].data.default_joint_vel.clone(),
+ 85 )
+ 86 joint_pos += torch.rand_like(joint_pos) * 0.1
+ 87 scene["robot"].write_joint_state_to_sim(joint_pos, joint_vel)
+ 88 # clear internal buffers
+ 89 scene.reset()
+ 90 print("[INFO]: Resetting robot state...")
+ 91 # Apply default actions to the robot
+ 92 # -- generate actions/commands
+ 93 targets = scene["robot"].data.default_joint_pos
+ 94 # -- apply action to the robot
+ 95 scene["robot"].set_joint_position_target(targets)
+ 96 # -- write data to sim
+ 97 scene.write_data_to_sim()
+ 98 # perform step
+ 99 sim.step()
+100 # update sim-time
+101 sim_time += sim_dt
+102 count += 1
+103 # update buffers
+104 scene.update(sim_dt)
+105
+106 # print information from the sensors
+107 print("-------------------------------")
+108 print(scene["imu_LF"])
+109 print("Received linear velocity: ", scene["imu_LF"].data.lin_vel_b)
+110 print("Received angular velocity: ", scene["imu_LF"].data.ang_vel_b)
+111 print("Received linear acceleration: ", scene["imu_LF"].data.lin_acc_b)
+112 print("Received angular acceleration: ", scene["imu_LF"].data.ang_acc_b)
+113 print("-------------------------------")
+114 print(scene["imu_RF"])
+115 print("Received linear velocity: ", scene["imu_RF"].data.lin_vel_b)
+116 print("Received angular velocity: ", scene["imu_RF"].data.ang_vel_b)
+117 print("Received linear acceleration: ", scene["imu_RF"].data.lin_acc_b)
+118 print("Received angular acceleration: ", scene["imu_RF"].data.ang_acc_b)
+119
+120
+121def main():
+122 """Main function."""
+123
+124 # Initialize the simulation context
+125 sim_cfg = sim_utils.SimulationCfg(dt=0.005, device=args_cli.device)
+126 sim = sim_utils.SimulationContext(sim_cfg)
+127 # Set main camera
+128 sim.set_camera_view(eye=[3.5, 3.5, 3.5], target=[0.0, 0.0, 0.0])
+129 # design scene
+130 scene_cfg = ImuSensorSceneCfg(num_envs=args_cli.num_envs, env_spacing=2.0)
+131 scene = InteractiveScene(scene_cfg)
+132 # Play the simulator
+133 sim.reset()
+134 # Now we are ready!
+135 print("[INFO]: Setup complete...")
+136 # Run the simulator
+137 run_simulator(sim, scene)
+138
+139
+140if __name__ == "__main__":
+141 # run the main function
+142 main()
+143 # close sim app
+144 simulation_app.close()
+```
+- [3] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.752037525177002)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Adding sensors on a robot #
+While the asset classes allow us to create and simulate the physical embodiment of the robot,
+sensors help in obtaining information about the environment. They typically update at a lower
+frequency than the simulation and are useful for obtaining different proprioceptive and
+exteroceptive information. For example, a camera sensor can be used to obtain the visual
+information of the environment, and a contact sensor can be used to obtain the contact
+information of the robot with the environment.
+In this tutorial, we will see how to add different sensors to a robot. We will use the
+ANYmal-C robot for this tutorial. The ANYmal-C robot is a quadrupedal robot with 12 degrees
+of freedom. It has 4 legs, each with 3 degrees of freedom. The robot has the following
+sensors:
+A camera sensor on the head of the robot which provides RGB-D images
+A height scanner sensor that provides terrain height information
+Contact sensors on the feet of the robot that provide contact information
+We continue this tutorial from the previous tutorial on Using the Interactive Scene ,
+where we learned about the scene.InteractiveScene class.
+- [4] [merged] Using a task-space controller [rag_isaaclab_e5] (type=tutorial, rel=0.7449071407318115)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+Obtaining the robotâs joint and body indices #
+The IK controller implementation is a computation-only class. Thus, it expects the
+user to provide the necessary information about the robot. This includes the robotâs
+joint positions, current end-effector pose, and the Jacobian matrix.
+While the attribute assets.ArticulationData.joint_pos provides the joint positions,
+we only want the joint positions of the robotâs arm, and not the gripper. Similarly, while
+the attribute assets.ArticulationData.body_state_w provides the state of all the
+robotâs bodies, we only want the state of the robotâs end-effector. Thus, we need to
+index into these arrays to obtain the desired quantities.
+For this, the articulation class provides the methods find_joints() and find_bodies() . These methods take in the names of the joints
+and bodies and return their corresponding indices.
+While you may directly use these methods to obtain the indices, we recommend using the SceneEntityCfg class to resolve the indices. This class is used in various
+places in the APIs to extract certain information from a scene entity. Internally, it
+calls the above methods to obtain the indices. However, it also performs some additional
+checks to ensure that the provided names are valid. Thus, it is a safer option to use
+this class.
+```
+    # Specify robot-specific parameters
+    if args_cli.robot == "franka_panda":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=["panda_joint.*"], body_names=["panda_hand"])
+    elif args_cli.robot == "ur10":
+        robot_entity_cfg = SceneEntityCfg("robot", joint_names=[".*"], body_names=["ee_link"])
+    else:
+        raise ValueError(f"Robot {args_cli.robot} is not supported. Valid: franka_panda, ur10")
+    # Resolving the scene entities
+    robot_entity_cfg.resolve(scene)
+    # Obtain the frame index of the end-effector
+    # For a fixed base robot, the frame index is one less than the body index. This is because
+    # the root body is not included in the returned Jacobians.
+    if robot.is_fixed_base:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0] - 1
+    else:
+        ee_jacobi_idx = robot_entity_cfg.body_ids[0]
+```
+- [5] [merged] Ognisaacreadimu [rag_isaacsim_api_e5] (type=reference, rel=0.7779698967933655)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [6] [merged] Ognros2Subscribejointstate [rag_isaacsim_api_e5] (type=reference, rel=0.7757870554924011)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2SubscribeJointState.html
+  Content:
+ROS2 Subscribe Joint State #
+This node subscribes to a joint state command of a robot in a ROS2 JointState message
+- [7] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7635838389396667)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.physics #
+contact_sensor.py
+effort_sensor.py
+imu_sensor.py
+- [8] [merged] Ognisaacreadcontactsensor [rag_isaacsim_api_e5] (type=reference, rel=0.7622805237770081)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadContactSensor.html
+  Content:
+Isaac Read Contact Sensor Node #
+Node that reads out contact sensor data
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7690513134002686)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_set_articulation_prop #
+This function parses the articulation root property and set these properties to the robot.
+- [10] [merged] Isaacsim Sensors Physics Articulation Force [rag_isaacsim_e5] (type=reference, rel=0.7668920755386353)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physics_articulation_force.html
+  Content:
+Script Editor #
+This section describes how to add and customize the articulation sensor through the Script Editor, opened from Window > Script Editor .
+```
+ 1from isaacsim.core.prims import SingleArticulation
+ 2import asyncio
+ 3from isaacsim.core.api import World
+ 4from isaacsim.core.utils.stage import (
+ 5    add_reference_to_stage,
+ 6    create_new_stage_async,
+ 7    get_current_stage,
+ 8)
+ 9from isaacsim.storage.native import get_assets_root_path
+10from pxr import UsdPhysics
+11
+12async def joint_force():
+13    World.clear_instance()
+14    await create_new_stage_async()
+15    my_world = World(stage_units_in_meters=1.0, backend="torch", device="cpu")
+16    await my_world.initialize_simulation_context_async()
+17    await omni.kit.app.get_app().next_update_async()
+18    assets_root_path = get_assets_root_path()
+19    asset_path = assets_root_path + "/Isaac/Robots/IsaacSim/Ant/ant.usd"
+20    add_reference_to_stage(usd_path=asset_path, prim_path="/World/Ant")
+21    await omni.kit.app.get_app().next_update_async()
+22    my_world.scene.add_default_ground_plane()
+23    arti_view = SingleArticulation("/World/Ant/torso")
+24    my_world.scene.add(arti_view)
+25    await my_world.reset_async(soft=False)
+26    stage = get_current_stage()
+27
+28    sensor_joint_forces = arti_view.get_measured_joint_forces()
+29    sensor_actuation_efforts = arti_view.get_measured_joint_efforts()
+30    # Iterates through the joint names in the articulation, retrieves information about the joints and their associated links,
+31    # and creates a mapping between joint names and their corresponding link indices.
+32    joint_link_id = dict()
+33    for joint_name in arti_view._articulation_view.joint_names:
+34        joint_path = "/World/Ant/joints/" + joint_name
+35        joint = UsdPhysics.Joint.Get(stage, joint_path)
+36        body_1_path = joint.GetBody1Rel().GetTargets()[0]
+37        body_1_name = stage.GetPrimAtPath(body_1_path).GetName()
+38        child_link_index = arti_view._articulation_view.get_link_index(body_1_name)
+39        joint_link_id[joint_name] = child_link_index
+40
+41    print("joint link IDs", joint_link_id)
+42    print(sensor_joint_forces[joint_link_id["front_left_leg"]])
+43    print(sensor_actuation_efforts[joint_link_id["front_left_leg"]])
+44
+45asyncio.ensure_future(joint_force())
+```
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7660260200500488)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Joint Level Control #
+Articulation Controller
+- [12] [merged] Robots Simulation [rag_isaacsim_e5] (type=reference, rel=0.7660123705863953)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/robots_simulation.html
+  Content:
+Read Joint State #
+```
+ 1from omni.isaac.dynamic_control import _dynamic_control
+ 2dc = _dynamic_control.acquire_dynamic_control_interface()
+ 3
+ 4# Print the state of each degree of freedom in the articulation
+ 5art = dc.get_articulation("/Franka")
+ 6dof_states = dc.get_articulation_dof_states(art, _dynamic_control.STATE_ALL)
+ 7print(dof_states)
+ 8
+ 9# Get state for a specific degree of freedom
+10dof_ptr = dc.find_articulation_dof(art, "panda_joint2")
+11dof_state = dc.get_dof_state(dof_ptr, _dynamic_control.STATE_ALL)
+12# print position for the degree of freedom
+13print(dof_state.pos)
+```

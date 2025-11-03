@@ -1,0 +1,526 @@
+ID: q46
+Question: How to create orientation error reward using quaternion distance?
+
+Answer:
+The documentation provided does not directly describe how to create an orientation error reward using quaternion distance specifically. However, I can guide you on how you might typically approach this problem using general principles involving quaternions.
+
+### Steps to Create an Orientation Error Reward Using Quaternion Distance
+
+1. **Understanding Quaternions**:
+   - Quaternions are a mathematical representation used to describe orientations and rotations in 3D space. They are composed of four components: \([w, x, y, z]\).
+
+2. **Quaternion Distance**:
+   - The distance between two quaternions can be computed using the dot product, which provides a measure of the angle between the orientations they represent. Specifically, the angle can be derived from the arc cosine of the dot product of the two normalized quaternions.
+
+3. **Reward Calculation**:
+   - The orientation error reward can be defined as a function of the quaternion distance. A smaller distance indicates a smaller error, which can be translated into a higher reward.
+
+### Example Code
+
+Here is an example code snippet in Python to compute the orientation error reward using quaternions:
+
+```python
+import numpy as np
+
+def quaternion_distance(q1, q2):
+    """Compute the quaternion distance as the angle between two quaternions."""
+    # Ensure quaternions are normalized
+    q1 = q1 / np.linalg.norm(q1)
+    q2 = q2 / np.linalg.norm(q2)
+
+    # Compute the dot product
+    dot_product = np.dot(q1, q2)
+
+    # Compute the angle (radians)
+    angle = 2 * np.arccos(np.clip(dot_product, -1.0, 1.0))
+
+    return angle
+
+def compute_orientation_reward(q_desired, q_current):
+    """Compute the orientation error reward based on quaternion distance."""
+    distance = quaternion_distance(q_desired, q_current)
+
+    # Define a reward function, which could be inversely proportional to the distance
+    # For example, a simple exponential reward
+    reward = np.exp(-distance)
+
+    return reward
+
+# Example usage
+q_desired = np.array([1, 0, 0, 0])  # Example desired quaternion
+q_current = np.array([0.707, 0.707, 0, 0])  # Example current quaternion
+
+reward = compute_orientation_reward(q_desired, q_current)
+print("Orientation Reward:", reward)
+```
+
+### Explanation
+
+- **Normalization**: Ensure both quaternions are normalized before computing the distance, as quaternions should be unit quaternions.
+- **Dot Product**: Calculate the dot product between the two quaternions.
+- **Angle Calculation**: Use the arc cosine to get the angle from the dot product. Multiply by 2 because the quaternion space is double-covered.
+- **Reward Function**: The reward is a function of the angle. In this example, an exponential function is used to assign a higher reward to smaller angles.
+
+This approach provides a basic framework for implementing an orientation error reward based on quaternion distances. Adjust the reward function to better suit your specific application needs.
+
+Sources:
+  - Motion Generators (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Function  Maths 8H 1A79D26Fe92Ff4Cdd3Bf0E1F69Ed4A1E32 (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Motion Generators [rag_isaaclab3] (type=reference, rel=0.704849123954773)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Differential inverse kinematics (IK) #
+Action dimensions: "3" (relative/absolute position), "6" (relative pose), or "7" (absolute pose)
+Inverse kinematics converts the task-space tracking error to joint-space error. In its most typical implementation,
+the pose error in the task-sace, \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\) , is computed as the cartesian
+distance between the desired and current task-space positions, and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations.
+Using the geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) , that relates task-space velocity to joint-space velocities,
+we design the control law to obtain the desired joint positions as:
+where \(\eta\) is a scaling parameter and \(J_{eO}^{-}\) is the pseudo-inverse of the Jacobian.
+It is possible to compute the pseudo-inverse of the Jacobian using different formulations:
+Moore-Penrose pseduo-inverse: \(A^{-} = A^T(AA^T)^{-1}\) .
+Levenberg-Marquardt pseduo-inverse (damped least-squares): \(A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}\) .
+Tanspose pseudo-inverse: \(A^{-} = A^T\) .
+Adaptive singular-vale decomposition (SVD) pseduo-inverse from Buss [ Bus04 ] .
+These implementations are available through the DifferentialInverseKinematics class.
+- [2] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.7008717060089111)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Fixed the isaaclab.utils.math.quat_apply_yaw() to compute the yaw quaternion correctly.
+- [3] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.685306191444397)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Fixed #
+Corrects the functions isaaclab.utils.math.axis_angle_from_quat() and isaaclab.utils.math.quat_error_magnitude() to accept tensors of the form (â¦, 4) instead of (N, 4). This brings us in line with our documentation and also upgrades one of our functions
+to handle higher dimensions.
+- [4] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6730884909629822)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Modified:meth: quat_rotate and quat_rotate_inverse() operations to use torch.einsum() for faster processing of high dimensional input tensors.
+- [5] [merged] Function  Maths 8H 1A79D26Fe92Ff4Cdd3Bf0E1F69Ed4A1E32 [rag_isaacsim_api3] (type=api, rel=0.7000961303710938)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a79d26fe92ff4cdd3bf0e1f69ed4a1e32.html
+  Content:
+quaternionFromVectors #
+quaternionFromVectors
+- [6] [merged] Function  Maths 8H 1A0E9Fcce948836337C6A5Ba6E6Efbfc1D [rag_isaacsim_api3] (type=api, rel=0.6806471347808838)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1a0e9fcce948836337c6a5ba6e6efbfc1d.html
+  Content:
+GetRotationQuat #
+GetRotationQuat
+- [7] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.6717875599861145)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.utils/docs/api.html
+  Content:
+Distance Metrics Utils #
+rotational_distance_angle
+Computes the weighted distance between two rotations using inner product.
+r1 ( Union [ np.ndarray , Gf.Matrix3d , Gf.Matrix4d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix3d , Gf.Matrix4d ] ) â rotation matrices or 4x4 transformation matrices
+the magnitude of the angle of rotation from r1 to r2
+np.ndarray
+rotational_distance_identity_matrix_deviation
+Computes the distance between two rotations using deviation from identity matrix.
+r1 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+the Frobenius norm |I-r1*r2^T|, where I is the identity matrix
+np.ndarray
+rotational_distance_single_axis
+Computes the distance between two rotations w.r.t. input axis.
+If the robot were holding a cup aligned with its z-axis,
+it would be important to align the z-axis of the robot with
+the z-axis of the world frame.  This could be accomplished by
+letting
+r1 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+axis ( np.ndarray ) â a 3d vector that will be rotated by r1 and r2
+the angle between (r1 @ axis) and (r2 @ axis)
+np.ndarray
+weighted_translational_distance
+Computes the weighted distance between two translation vectors.
+The distance calculation has the form sqrt(x.T W x), where
+Given the identity weight matrix, this is equivalent to the |t1-t2|.
+This formulation can be used to weight an arbitrary axis of the translation difference.
+Letting x = t1-t2 = a1*b1 + a2*b2 + a3*b3 (where b1,b2,b3 are column basis vectors, and a1,a2,a3 are constants),
+When W = I: x.T W x = sqrt(a1^2 + a2^2 + a3^2).
+To weight the b1 axis by 2, let W take the form (R.T @ ([4,1,1]@I) @ R) where:
+This is effectively equivalent to |[2*e1,e2,e3] @ [b1,b2,b3].T @ x| = sqrt(4*a1^2 + a2^2 + a3^2).
+t1 ( Union [ np.ndarray , Gf.Matrix4d ] ) â 3d translation vectors or 4x4 transformation matrices
+t2 ( Union [ np.ndarray , Gf.Matrix4d ] ) â 3d translation vectors or 4x4 transformation matrices
+weight_matrix ( np.ndarray , optional ) â a 3x3 positive semidefinite matrix of weights. Defaults to np.eye(3).
+the weighted norm of the difference (t1-t2)
+np.ndarray
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6717875599861145)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.utils/docs/index.html
+  Content:
+Distance Metrics Utils #
+rotational_distance_angle
+Computes the weighted distance between two rotations using inner product.
+r1 ( Union [ np.ndarray , Gf.Matrix3d , Gf.Matrix4d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix3d , Gf.Matrix4d ] ) â rotation matrices or 4x4 transformation matrices
+the magnitude of the angle of rotation from r1 to r2
+np.ndarray
+rotational_distance_identity_matrix_deviation
+Computes the distance between two rotations using deviation from identity matrix.
+r1 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+the Frobenius norm |I-r1*r2^T|, where I is the identity matrix
+np.ndarray
+rotational_distance_single_axis
+Computes the distance between two rotations w.r.t. input axis.
+If the robot were holding a cup aligned with its z-axis,
+it would be important to align the z-axis of the robot with
+the z-axis of the world frame.  This could be accomplished by
+letting
+r1 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+r2 ( Union [ np.ndarray , Gf.Matrix4d , Gf.Matrix3d ] ) â rotation matrices or 4x4 transformation matrices
+axis ( np.ndarray ) â a 3d vector that will be rotated by r1 and r2
+the angle between (r1 @ axis) and (r2 @ axis)
+np.ndarray
+weighted_translational_distance
+Computes the weighted distance between two translation vectors.
+The distance calculation has the form sqrt(x.T W x), where
+Given the identity weight matrix, this is equivalent to the |t1-t2|.
+This formulation can be used to weight an arbitrary axis of the translation difference.
+Letting x = t1-t2 = a1*b1 + a2*b2 + a3*b3 (where b1,b2,b3 are column basis vectors, and a1,a2,a3 are constants),
+When W = I: x.T W x = sqrt(a1^2 + a2^2 + a3^2).
+To weight the b1 axis by 2, let W take the form (R.T @ ([4,1,1]@I) @ R) where:
+This is effectively equivalent to |[2*e1,e2,e3] @ [b1,b2,b3].T @ x| = sqrt(4*a1^2 + a2^2 + a3^2).
+t1 ( Union [ np.ndarray , Gf.Matrix4d ] ) â 3d translation vectors or 4x4 transformation matrices
+t2 ( Union [ np.ndarray , Gf.Matrix4d ] ) â 3d translation vectors or 4x4 transformation matrices
+weight_matrix ( np.ndarray , optional ) â a 3x3 positive semidefinite matrix of weights. Defaults to np.eye(3).
+the weighted norm of the difference (t1-t2)
+np.ndarray
+- [9] [merged] Manipulators Lula Trajectory Generator [rag_isaacsim3] (type=reference, rel=0.6357786655426025)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/manipulators_lula_trajectory_generator.html
+  Content:
+Simple Case: Linearly Connecting Waypoints #
+Generating a task-space trajectory is similar to generating a c-space trajectory.
+In the simplest use-case, you can pass in a set of task-space position and quaternion orientation targets,
+which will be linearly interpolated in task-space to produce the resulting trajectory.
+An example is provided in the code snippet below:
+```
+  1class UR10TrajectoryGenerationExample():
+  2    def __init__(self):
+  3        self._c_space_trajectory_generator = None
+  4        self._taskspace_trajectory_generator = None
+  5        self._kinematics_solver = None
+  6
+  7        self._action_sequence = []
+  8        self._action_sequence_index = 0
+  9
+ 10        self._articulation = None
+ 11
+ 12    def load_example_assets(self):
+ 13        # Add the Franka and target to the stage
+ 14        # The position in which things are loaded is also the position in which they
+ 15
+ 16        robot_prim_path = "/ur10"
+ 17        path_to_robot_usd = get_assets_root_path() + "/Isaac/Robots/UniversalRobots/ur10/ur10.usd"
+ 18
+ 19        add_reference_to_stage(path_to_robot_usd, robot_prim_path)
+ 20        self._articulation = Articulation(robot_prim_path)
+ 21
+ 22        # Return assets that were added to the stage so that they can be registered with the core.World
+ 23        return [self._articulation]
+ 24
+ 25    def setup(self):
+ 26        # Config files for supported robots are stored in the motion_generation extension under "/motion_policy_configs"
+ 27        mg_extension_path = get_extension_path_from_name("isaacsim.robot_motion.motion_generation")
+ 28        rmp_config_dir = os.path.join(mg_extension_path, "motion_policy_configs")
+ 29
+ 30        #Initialize a LulaCSpaceTrajectoryGenerator object
+ 31        self._c_space_trajectory_generator = LulaCSpaceTrajectoryGenerator(
+ 32            robot_description_path = rmp_config_dir + "/universal_robots/ur10/rmpflow/ur10_robot_description.yaml",
+ 33            urdf_path = rmp_config_dir + "/universal_robots/ur10/ur10_robot.urdf"
+ 34        )
+ 35
+ 36        self._taskspace_trajectory_generator = LulaTaskSpaceTrajectoryGenerator(
+ 37            robot_description_path = rmp_config_dir + "/universal_robots/ur10/rmpflow/ur10_robot_description.yaml",
+ 38            urdf_path = rmp_config_dir + "/universal_robots/ur10/ur10_robot.urdf"
+ 39        )
+ 40
+ 41        self._kinematics_solver = LulaKinematicsSolver(
+ 42            robot_description_path = rmp_config_dir + "/universal_robots/ur10/rmpflow/ur10_robot_description.yaml",
+ 43            urdf_path = rmp_config_dir + "/universal_robots/ur10/ur10_robot.urdf"
+ 44        )
+ 45
+ 46        self._end_effector_name = "ee_link"
+ 47
+ 48    def setup_taskspace_trajectory(self):
+ 49        task_space_position_targets = np.array([
+ 50            [0.3, -0.3, 0.1],
+ 51            [0.3, 0.3, 0.1],
+ 52            [0.3, 0.3, 0.5],
+ 53            [0.3, -0.3, 0.5],
+ 54            [0.3, -0.3, 0.1]
+ 55        ])
+ 56
+ 57        task_space_orientation_targets = np.tile(np.array([0,1,0,0]),(5,1))
+ 58
+ 59        trajectory = self._taskspace_trajectory_generator.compute_task_space_trajectory_from_points(
+ 60            task_space_position_targets, task_space_orientation_targets, self._end_effector_name
+ 61        )
+ 62
+ 63        # Visualize task-space targets in task space
+ 64        for i,(position,orientation) in enumerate(zip(task_space_position_targets,task_space_orientation_targets)):
+ 65            add_reference_to_stage(get_assets_root_path() + "/Isaac/Props/UIElements/frame_prim.usd", f"/visualized_frames/target_{i}")
+ 66            frame = XFormPrim(f"/visualized_frames/target_{i}",scale=[.04,.04,.04])
+ 67            frame.set_world_pose(position,orientation)
+ 68
+ 69        if trajectory is None:
+ 70            carb.log_warn("No trajectory could be computed")
+ 71            self._action_sequence = []
+ 72        else:
+ 73            physics_dt = 1/60
+ 74            articulation_trajectory = ArticulationTrajectory(self._articulation, trajectory, physics_dt)
+ 75
+ 76            # Get a sequence of ArticulationActions that are intended to be passed to the robot at 1/60 second intervals
+ 77            self._action_sequence = articulation_trajectory.get_action_sequence()
+ 78
+ 79    def update(self, step: float):
+ 80        if len(self._action_sequence) == 0:
+ 81            return
+ 82
+ 83        if self._action_sequence_index >= len(self._action_sequence):
+ 84            self._action_sequence_index += 1
+ 85            self._action_sequence_index %= len(self._action_sequence) + 10 # Wait 10 frames before repeating trajectories
+ 86            return
+ 87
+ 88        if self._action_sequence_index == 0:
+ 89            self._teleport_robot_to_position(self._action_sequence[0])
+ 90
+ 91        self._articulation.apply_action(self._action_sequence[self._action_sequence_index])
+ 92
+ 93        self._action_sequence_index += 1
+ 94        self._action_sequence_index %= len(self._action_sequence) + 10 # Wait 10 frames before repeating trajectories
+ 95
+ 96    def reset(self):
+ 97        # Delete any visualized frames
+ 98        if get_prim_at_path("/visualized_frames"):
+ 99            delete_prim("/visualized_frames")
+100
+101        self._action_sequence = []
+102        self._action_sequence_index = 0
+103
+104    def _teleport_robot_to_position(self, articulation_action):
+105        initial_positions = np.zeros(self._articulation.num_dof)
+106        initial_positions[articulation_action.joint_indices] = articulation_action.joint_positions
+107
+108        self._articulation.set_joint_positions(initial_positions)
+109        self._articulation.set_joint_velocities(np.zeros_like(initial_positions))
+```
+In moving to the task-space trajectory generator, there are few code changes required.  The initialization is nearly the same on line 36 as for the
+c-space trajectory generator.  The main changes are on lines 59-61 where a task-space trajectory is specified.  When using the function LulaTaskSpaceTrajectoryGenerator.compute_task_space_trajectory_from_points , a position and orientation target must be specified for each task-space waypoint.
+Additionally, a frame from the robot URDF must be specified as the end effector frame.
+If the waypoints cannot be connected to form a trajectory, the compute_task_space_trajectory_from_points function will return None .
+This case is checked on line 69.
+- [10] [merged] Tutorial Replicator Object Based Sdg [rag_isaacsim3] (type=tutorial, rel=0.6334865689277649)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_object_based_sdg.html
+  Content:
+# Generate a random pose on a sphere looking at the origin
+# https://docs.omniverse.nvidia.com/isaacsim/latest/reference_conventions.html
+def get_random_pose_on_sphere(origin, radius, camera_forward_axis=(0, 0, -1)):
+ origin = Gf.Vec3f(origin)
+ camera_forward_axis = Gf.Vec3f(camera_forward_axis)
+
+# Generate random angles for spherical coordinates
+ theta = np.random.uniform(0, 2 * np.pi)
+ phi = np.arcsin(np.random.uniform(-1, 1))
+
+# Spherical to Cartesian conversion
+ x = radius * np.cos(theta) * np.cos(phi)
+ y = radius * np.sin(phi)
+ z = radius * np.sin(theta) * np.cos(phi)
+
+location = origin + Gf.Vec3f(x, y, z)
+
+# Calculate direction vector from camera to look_at point
+ direction = origin - location
+ direction_normalized = direction.GetNormalized()
+
+# Calculate rotation from forward direction (rotateFrom) to direction vector (rotateTo)
+ rotation = Gf.Rotation(Gf.Vec3d(camera_forward_axis), Gf.Vec3d(direction_normalized))
+ orientation = Gf.Quatf(rotation.GetQuat())
+
+return location, orientation
+
+# Enable or disable the render products and viewport rendering
+def set_render_products_updates(render_products, enabled, include_viewport=False):
+ for rp in render_products:
+ rp.hydra_texture.set_updates_enabled(enabled)
+ if include_viewport:
+ get_active_viewport().updates_enabled = enabled
+
+async def run_example_async(config):
+ # Isaac nucleus assets root path
+ assets_root_path = get_assets_root_path()
+ stage = None
+
+# ENVIRONMENT
+ # Create an empty or load a custom stage (clearing any previous semantics)
+ env_url = config.get("env_url", "")
+ if env_url:
+ env_path = env_url if env_url.startswith("omniverse://") else assets_root_path + env_url
+ omni.usd.get_context().open_stage(env_path)
+ stage = omni.usd.get_context().get_stage()
+ # Remove any previous semantics in the loaded stage
+ for prim in stage.Traverse():
+ # Make sure old semantics api are upgraded to the new labels api
+ upgrade_prim_semantics_to_labels(prim, include_descendants=True)
+ remove_labels(prim, include_descendants=True)
+ else:
+ omni.usd.get_context().new_stage()
+ stage = omni.usd.get_context().get_stage()
+ # Add a distant light to the empty stage
+ distant_light = stage.DefinePrim("/World/Lights/DistantLight", "DistantLight")
+ distant_light.CreateAttribute("inputs:intensity", Sdf.ValueTypeNames.Float).Set(400.0)
+ if not distant_light.HasAttribute("xformOp:rotateXYZ"):
+ UsdGeom.Xformable(distant_light).AddRotateXYZOp()
+ distant_light.GetAttribute("xformOp:rotateXYZ").Set((0, 60, 0))
+
+# Get the working area size and bounds (width=x, depth=y, height=z)
+ working_area_size = config.get("working_area_size", (3, 3, 3))
+ working_area_min = (working_area_size[0] / -2, working_area_size[1] / -2, working_area_size[2] / -2)
+ working_area_max = (working_area_size[0] / 2, working_area_size[1] / 2, working_area_size[2] / 2)
+
+# Create a collision box area around the assets to prevent them from drifting away
+ create_collision_box_walls(
+ stage, "/World/CollisionWalls", working_area_size[0], working_area_size[1], working_area_size[2]
+ )
+
+# Create a physics scene to add or modify custom physics settings
+ usdrt_stage = usdrt.Usd.Stage.Attach(omni.usd.get_context().get_stage_id())
+ physics_scenes = usdrt_stage.GetPrimsWithAppliedAPIName("PhysxSceneAPI")
+ if physics_scenes:
+ physics_scene = physics_scenes[0]
+ else:
+ physics_scene = UsdPhysics.Scene.Define(stage, "/PhysicsScene")
+ physx_scene = PhysxSchema.PhysxSceneAPI.Apply(stage.GetPrimAtPath("/PhysicsScene"))
+ physx_scene.GetTimeStepsPerSecondAttr().Set(60)
+
+# TRAINING ASSETS
+ # Add the objects to be trained in the environment with their labels and properties
+ labeled_assets_and_properties = config.get("labeled_assets_and_properties", [])
+ floating_labeled_prims = []
+ falling_labeled_prims = []
+ labeled_prims = []
+ for obj in labeled_assets_and_properties:
+ obj_url = obj.get("url", "")
+ label = obj.get("label", "unknown")
+ count = obj.get("count", 1)
+ floating = obj.get("floating", False)
+ scale_min_max = obj.get("randomize_scale", (1, 1))
+ for i in range(count):
+ # Create a prim and add the asset reference
+ rand_loc, rand_rot, rand_scale = get_random_transform_values(
+ loc_min=working_area_min, loc_max=working_area_max, scale_min_max=scale_min_max
+ )
+ prim_path = omni.usd.get_stage_next_free_path(stage, f"/World/Labeled/{label}", False)
+ prim = stage.DefinePrim(prim_path, "Xform")
+ asset_path = obj_url if obj_url.startswith("omniverse://") else assets_root_path + obj_url
+ prim.GetReferences().AddReference(asset_path)
+ set_transform_attributes(prim, location=rand_loc, rotation=rand_rot, scale=rand_scale)
+ add_colliders(prim)
+ add_rigid_body_dynamics(prim, disable_gravity=floating)
+ # Label the asset (any previous 'class' label will be overwritten)
+ add_labels(prim, labels=[label], instance_name="class")
+ if floating:
+ floating_labeled_prims.append(prim)
+ else:
+ falling_labeled_prims.append(prim)
+ labeled_prims = floating_labeled_prims + falling_labeled_prims
+
+# DISTRACTORS
+ # Add shape distractors to the environment as floating or falling objects
+ shape_distractors_types = config.get("shape_distractors_types", ["capsule", "cone", "cylinder", "sphere", "cube"])
+ shape_distractors_scale_min_max = config.get("shape_distractors_scale_min_max", (0.02, 0.2))
+ shape_distractors_num = config.get("shape_distractors_num", 350)
+ shape_distractors = []
+ floating_shape_distractors = []
+ falling_shape_distractors = []
+ for i in range(shape_distractors_num):
+ rand_loc, rand_rot, rand_scale = get_random_transform_values(
+ loc_min=working_area_min, loc_max=working_area_max, scale_min_max=shape_distractors_scale_min_max
+ )
+ rand_shape = random.choice(shape_distractors_types)
+ prim_path = omni.usd.get_stage_next_free_path(stage, f"/World/Distractors/{rand_shape}", False)
+ prim = stage.DefinePrim(prim_path, rand_shape.capitalize())
+ set_transform_attributes(prim, location=rand_loc, rotation=rand_rot, scale=rand_scale)
+ add_colliders(prim)
+ disable_gravity = random.choice([True, False])
+ add_rigid_body_dynamics(prim, disable_gravity)
+ if disable_gravity:
+ floating_shape_distractors.append(prim)
+ else:
+ falling_shape_distractors.append(prim)
+ shape_distractors.append(prim)
+- [11] [merged] Lula Rrt [rag_isaacsim3] (type=reference, rel=0.6246511340141296)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/manipulators/concepts/lula_rrt.html
+  Content:
+Lula RRT #
+We provide a Lula implementation of the classic Randomly-Exploring Random Tree (RRT) algorithm to fulfill the PathPlanner interface.  Specifically, the c-space RRT is using RRT-Connect based on [ 2 ] , and the task-space RRT is using Jacobian transpose RRT based on [ 3 ] .  The RRT implementation does not  support orientation targets.
+- [12] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.618472158908844)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Rotation Randomizer #
+The rotation_randomizer.py script applies random rotations to prims during runtime, enhancing orientation diversity in synthetic datasets.
+Purpose: Applies random rotations to prims within specified Euler angle bounds.
+Key Features:
+Rotation range randomization within minimum and maximum angle bounds
+Child prim inclusion for hierarchical rotation randomization
+Configurable update intervals for performance optimization
+Exposed Variables:
+range:minRotation ( Vector3d ): Minimum rotation angles in degrees (X, Y, Z)
+range:maxRotation ( Vector3d ): Maximum rotation angles in degrees (X, Y, Z)
+includeChildren ( Bool ): Include child prims in rotation randomization
+interval ( UInt ): Update frequency (0 = every frame)
+Child Prim Selection:
+```
+def _setup(self):
+    include_children = self._get_exposed_variable("includeChildren")
+    if include_children:
+        self._valid_prims = [
+            prim for prim in Usd.PrimRange(self.prim) if prim.IsA(UsdGeom.Xformable)
+        ]
+    elif self.prim.IsA(UsdGeom.Xformable):
+        self._valid_prims = [self.prim]
+    else:
+        self._valid_prims = []
+        carb.log_warn(f"[{self.prim_path}] No valid prims found.")
+```
+When includeChildren is True : All transformable descendant prims are included
+When includeChildren is False : Only the assigned prim is considered if transformable
+Warning logged if no valid prims found
+Rotation Randomization:
+```
+def _randomize_rotation(self, prim):
+    rotation = (
+        Gf.Rotation(Gf.Vec3d.XAxis(), random.uniform(self._min_rotation[0], self._max_rotation[0]))
+        * Gf.Rotation(Gf.Vec3d.YAxis(), random.uniform(self._min_rotation[1], self._max_rotation[1]))
+        * Gf.Rotation(Gf.Vec3d.ZAxis(), random.uniform(self._min_rotation[2], self._max_rotation[2]))
+    )
+    set_rotation_with_ops(prim, rotation)
+```
+Generates random Euler angles within specified bounds for each axis
+Creates composite rotation by multiplying X, Y, and Z axis rotations
+Applies rotation using set_rotation_with_ops for proper transformation handling
+Basic Setup:
+Attach Script : Add rotation_randomizer.py to your target prim
+Set Rotation Bounds : Configure range:minRotation and range:maxRotation
+Enable Children : Set includeChildren to True for hierarchical rotation
+Set Interval : Use interval to control update frequency
+Example Configuration:
+range:minRotation : (-180.0, -90.0, 0.0) degrees
+range:maxRotation : (180.0, 90.0, 360.0) degrees
+includeChildren : True
+interval : 10 (updates every 10 frames)
+Use Cases:
+Object Variety : Randomize prop orientations for diverse scenes
+Tumbling Effects : Simulate falling or floating objects
+Presentation Angles : Vary object viewing angles for training data

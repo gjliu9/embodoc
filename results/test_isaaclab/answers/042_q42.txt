@@ -1,0 +1,278 @@
+ID: q42
+Question: How to create a shaped reward that encourages reaching intermediate goals?
+
+Answer:
+To create a shaped reward that encourages reaching intermediate goals, you can use the `managers.RewardManager` and configure it with the `managers.RewardTermCfg` class. This allows you to define multiple reward terms, each encouraging different behaviors or sub-tasks that contribute to reaching the intermediate goals. Here's a breakdown of how you can achieve this:
+
+### 1. Define Reward Terms
+
+1. **Identify Intermediate Goals**: Determine the intermediate goals your agent should achieve. These could be specific positions, orientations, or states the agent should reach during the task.
+
+2. **Specify Reward Functions**: For each intermediate goal, define a reward function that provides positive rewards when the agent is closer to reaching that goal and negative rewards otherwise. This can be done using custom functions or pre-defined functions that measure distance to the goal, alignment, etc.
+
+3. **Configure Reward Terms**:
+   - Use the `managers.RewardTermCfg` class to create reward terms for each intermediate goal.
+   - Specify the function or callable class for computing the reward, the weighting for each term, and any parameters needed by the function.
+
+### 2. Example Configuration
+
+```python
+@configclass
+class IntermediateGoalsRewardsCfg:
+    """Reward terms for intermediate goals."""
+
+    # Example intermediate goal: Encourage reaching a specific position
+    goal_position = RewTerm(
+        func=mdp.position_target_l2,
+        weight=-1.0,
+        params={"target_position": [x_goal, y_goal, z_goal], "current_position": "robot_position"},
+    )
+
+    # Example intermediate goal: Encourage alignment
+    goal_alignment = RewTerm(
+        func=mdp.alignment_target,
+        weight=1.0,
+        params={"target_alignment": desired_alignment, "current_alignment": "robot_alignment"},
+    )
+
+    # Additional terms can be added for more intermediate goals
+```
+
+### 3. Implement the Reward Function
+
+Integrate these reward terms into the environment's reward function, ensuring that they are computed and summed to provide the total reward for the agent.
+
+```python
+def _get_rewards(self) -> torch.Tensor:
+    # Compute rewards for intermediate goals
+    position_reward = compute_position_reward(...)
+    alignment_reward = compute_alignment_reward(...)
+    
+    # Combine rewards
+    total_reward = position_reward + alignment_reward
+    return total_reward
+```
+
+### 4. Tuning and Testing
+
+- **Tune Weights**: Adjust the weights of each reward term to balance their contributions towards the overall reward. This helps in prioritizing certain intermediate goals over others.
+- **Test and Iterate**: Run simulations and observe the agent's behavior. Make adjustments to the reward functions and weights as necessary to better guide the agent toward the intermediate goals.
+
+By carefully defining and configuring these reward terms, you can effectively shape the agent's behavior to reach intermediate goals, thereby improving its performance in the overall task.
+
+Sources:
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab3]
+  - Training with an RL Agent (tutorial) [rag_isaaclab3]
+  - Exploring the RL problem (reference) [rag_isaaclab3]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab3]
+  - Ogncheckgoal2D (reference) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Creating a Manager-Based RL Environment [rag_isaaclab3] (type=tutorial, rel=0.6397517323493958)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html
+  Content:
+Defining rewards #
+The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called.
+For the cartpole task, we will use the following reward terms:
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Terminating Reward : Similarly penalize the agent for terminating.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+```
+@configclass
+class RewardsCfg:
+    """Reward terms for the MDP."""
+
+    # (1) Constant running reward
+    alive = RewTerm(func=mdp.is_alive, weight=1.0)
+    # (2) Failure penalty
+    terminating = RewTerm(func=mdp.is_terminated, weight=-2.0)
+    # (3) Primary task: keep pole upright
+    pole_pos = RewTerm(
+        func=mdp.joint_pos_target_l2,
+        weight=-1.0,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"]), "target": 0.0},
+    )
+    # (4) Shaping tasks: lower cart velocity
+    cart_vel = RewTerm(
+        func=mdp.joint_vel_l1,
+        weight=-0.01,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["slider_to_cart"])},
+    )
+    # (5) Shaping tasks: lower pole angular velocity
+    pole_vel = RewTerm(
+        func=mdp.joint_vel_l1,
+        weight=-0.005,
+        params={"asset_cfg": SceneEntityCfg("robot", joint_names=["cart_to_pole"])},
+    )
+```
+- [2] [merged] Training with an RL Agent [rag_isaaclab3] (type=tutorial, rel=0.6214849948883057)
+  URL: http://localhost:8090/source/tutorials/03_envs/run_rl_training.html
+  Content:
+The Code Execution #
+We train a PPO agent from Stable-Baselines3 to solve the cartpole balancing task.
+- [3] [merged] Exploring the RL problem [rag_isaaclab3] (type=reference, rel=0.618832528591156)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Exploring the RL problem #
+The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly.  There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total.
+Next, we just need to do that appending when we get the observations.  We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following:
+```
+def _get_observations(self) -> dict:
+    self.velocity = self.robot.data.root_com_vel_w
+    self.forwards = math_utils.quat_apply(self.robot.data.root_link_quat_w, self.robot.data.FORWARD_VEC_B)
+    obs = torch.hstack((self.velocity, self.commands))
+    observations = {"policy": obs}
+    return observations
+```
+So now what should the reward be?
+When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right?
+Letâs give it a try! Replace the _get_rewards method with the following:
+```
+def _get_rewards(self) -> torch.Tensor:
+    forward_reward = self.robot.data.root_com_lin_vel_b[:,0].reshape(-1,1)
+    alignment_reward = torch.sum(self.forwards * self.commands, dim=-1, keepdim=True)
+    total_reward = forward_reward + alignment_reward
+    return total_reward
+```
+The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame.  The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1.  We add them together to get the combined reward and
+we can finally run training!  Letâs see what happens!
+```
+python scripts/skrl/train.py --task=Template-Isaac-Lab-Tutorial-Direct-v0
+```
+Surely we can do better!
+- [4] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab3] (type=tutorial, rel=0.6169066429138184)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [5] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.6160931587219238)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Check Goal 2D #
+Check if wheeled robot has reached goal
+- [6] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.5759221315383911)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+ur10e/tasks #
+ur10e/tasks/follow_target.py
+ur10e/tasks/pick_place.py
+- [7] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.5649594068527222)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+cobotta_900/tasks #
+cobotta_900/tasks/follow_target.py
+cobotta_900/tasks/pick_place.py
+- [8] [merged] Standalone Examples List [rag_isaacsim_api3] (type=reference, rel=0.552616536617279)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+rmpflow_supported_robots #
+rmpflow_supported_robots/supported_robot_follow_target_example.py
+- [9] [merged] Joint Tuning [rag_isaacsim3] (type=reference, rel=0.6230355501174927)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html
+  Content:
+Tips #
+A reasonable goal is to find a set of gains that is able to ramp to position but keep overshoot within 1% of the target.
+Disable Gravity if your robot has built-in gravity compensation or you have a separate gravity compensation controller.
+Group the joints that are expected to move together, and tune the gains for each group individually first, then combine them for the final test. For example, for a humanoid robot, you may want to separate the legs and arms because they are not expected to be moving at the same time with high tracking accuracy.
+Reduce the maximum speed of a joint that you are tuning if it is not expected to be commanded to move that fast in practice. Most of the default maximum velocities written inside the USD are likely impractically high.
+- [10] [merged] Intro To Usd [rag_isaacsim3] (type=reference, rel=0.604213535785675)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/intro_to_usd.html
+  Content:
+Learning Objectives #
+This tutorial covers how to:
+save USD stages
+load and reference existing USD stages
+Organize stage tree hierarchy
+- [11] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.597208559513092)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Learning Objectives #
+After completing this tutorial, you will understand how to:
+Use pre-built behavior scripts for common synthetic data generation tasks, including: Location Randomizer - randomizes prim positions within specified bounds for object placement variety Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets Look At Behavior - makes prims continuously face target locations or other prims for camera tracking Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions Texture Randomizer - applies random textures to materials for increased visual variety Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Location Randomizer - randomizes prim positions within specified bounds for object placement variety
+Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets
+Look At Behavior - makes prims continuously face target locations or other prims for camera tracking
+Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions
+Texture Randomizer - applies random textures to materials for increased visual variety
+Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Understand behavior script architecture - how modular Python scripts attach to prims and can be customized through exposed USD attributes, with configurable parameters like update intervals and randomization ranges
+Control behavior execution - configure behaviors to run on timeline events (start, update, stop) or trigger them independently using custom events for advanced workflows
+Create custom behavior scripts - develop your own behaviors using the provided templates and base classes for specific synthetic data generation needs
+Build complex SDG pipelines - combine multiple behaviors, simulations, and events to create sophisticated data generation workflows, such as physics-based object stacking followed by automated data capture
+- [12] [merged] Tutorial Ros2 Navigation [rag_isaacsim3] (type=tutorial, rel=0.5895367860794067)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_navigation.html
+  Content:
+Sending Goals Programmatically #
+The isaac_ros_navigation_goal ROS2 package can be used to set goal poses for the robot using a Python node. It is able to randomly generate and send goal poses to Nav2. It is also able to send user-defined goal poses if needed.
+Make any changes to the parameters defined in the launch file found under isaac_ros_navigation_goal/launch as required. Make sure to re-build and source the package and workspace after modifying its contents. The parameters are described below: goal_generator_type : Type of the goal generator. Use RandomGoalGenerator to randomly generate goals or use GoalReader for sending user-defined goals in a specific order. map_yaml_path : The path to the occupancy map parameters YAML file. An example file is present at isaac_ros_navigation_goal/assets/carter_warehouse_navigation.yaml . The map image is being used to identify the obstacles in the vicinity of a generated pose. Required if the goal generator type is set as RandomGoalGenerator . iteration_count : Number of times goal is to be set. action_server_name : Name of the action server. obstacle_search_distance_in_meters : Distance in meters in which a generated pose is free from obstacles of any kind. goal_text_file_path : The path to the text file which contains user-defined static goals. Each line in the file has a single goal pose in the following format: pose.x pose.y orientation.x orientation.y orientation.z orientation.w . A sample file is present at: isaac_ros_navigation_goal/assets/goals.txt . Required if goal generator type is set as GoalReader . initial_pose : If initial_pose is set, it will be published to the /initialpose topic and goal poses will be sent to action server after that. Format is [pose.x, pose.y, pose.z, orientation.x, orientation.y, orientation.z, orientation.w] .
+goal_generator_type : Type of the goal generator. Use RandomGoalGenerator to randomly generate goals or use GoalReader for sending user-defined goals in a specific order.
+map_yaml_path : The path to the occupancy map parameters YAML file. An example file is present at isaac_ros_navigation_goal/assets/carter_warehouse_navigation.yaml . The map image is being used to identify the obstacles in the vicinity of a generated pose. Required if the goal generator type is set as RandomGoalGenerator .
+iteration_count : Number of times goal is to be set.
+action_server_name : Name of the action server.
+obstacle_search_distance_in_meters : Distance in meters in which a generated pose is free from obstacles of any kind.
+goal_text_file_path : The path to the text file which contains user-defined static goals. Each line in the file has a single goal pose in the following format: pose.x pose.y orientation.x orientation.y orientation.z orientation.w . A sample file is present at: isaac_ros_navigation_goal/assets/goals.txt . Required if goal generator type is set as GoalReader .
+initial_pose : If initial_pose is set, it will be published to the /initialpose topic and goal poses will be sent to action server after that. Format is [pose.x, pose.y, pose.z, orientation.x, orientation.y, orientation.z, orientation.w] .
+Go to Window > Examples > Robotics Examples , and then click on the Robotics Examples tab and expand the sections on the left hand side and open the example: ROS2 > Navigation > Nova Carter to load the warehouse scenario.
+Click on Play to begin simulation.
+In a new terminal, run the ROS2 launch file to begin Nav2. ros2 launch carter_navigation carter_navigation.launch.py RViz2 opens and begins loading the occupancy map. If a map does not appear, repeat the previous step.
+```
+ros2 launch carter_navigation carter_navigation.launch.py
+```
+Run the isaac_ros_navigation_goal launch file, to start sending goals automatically: ros2 launch isaac_ros_navigation_goal isaac_ros_navigation_goal.launch.py
+```
+ros2 launch isaac_ros_navigation_goal isaac_ros_navigation_goal.launch.py
+```
+To automatically launch Isaac Sim and Nav2, while programmatically sending navigation goals from a single launch process, refer to Launch Isaac Sim with Nav2 .
+To learn more about programmatically sending navigation goals to multiple robots simultaneously refer to Sending Goals Programmatically for Multiple Robots .

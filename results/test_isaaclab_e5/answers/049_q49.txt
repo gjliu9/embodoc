@@ -1,0 +1,472 @@
+ID: q49
+Question: How to implement curriculum learning by adjusting reward weights?
+
+Answer:
+To implement curriculum learning by adjusting reward weights in the IsaacLab framework, you can use the `modify_reward_weight` function. This function allows you to update the weight of a reward term based on a step-wise schedule, which is particularly useful for curriculum learning scenarios. Below is a detailed explanation and example of how to use this function:
+
+### Step-by-Step Implementation
+
+1. **Define the Curriculum Term Configuration:**
+   You need to create a `CurriculumTermCfg` object that specifies the parameters for the reward weight modification. This includes the name of the reward term, the new weight to be set, and the number of simulation steps after which the change should occur.
+
+2. **Use the `modify_reward_weight` Function:**
+   Pass the `modify_reward_weight` function as the `func` parameter in the `CurriculumTermCfg`. The function will handle the adjustment of the reward weight at the specified simulation step.
+
+3. **Integrate with the Environment:**
+   The curriculum term configuration should be integrated with your RL environment to ensure that the reward weights are modified during the training process.
+
+### Example Code
+
+Here is a code example that demonstrates how to adjust the reward weights as part of curriculum learning:
+
+```python
+from isaaclab.managers import CurriculumTermCfg
+import isaaclab.managers.mdp as mdp
+
+# Define a curriculum configuration to change reward weight
+sparse_reward_schedule = CurriculumTermCfg(
+    func=mdp.modify_reward_weight,
+    params={
+        "term_name": "sparse_reward",   # The name of the reward term to modify
+        "weight": 0.5,                  # The new weight to set for the reward term
+        "num_steps": 100_000,           # The number of steps after which to apply the change
+    }
+)
+
+# The above configuration should be added to the curriculum management of your RL environment
+```
+
+### Explanation
+
+- **`term_name`:** This is the name of the reward term whose weight you want to modify. It should match the name used in your environment's reward manager.
+- **`weight`:** The new weight for the reward term that will be applied after the specified number of steps.
+- **`num_steps`:** The number of simulation steps after which the weight modification should occur. This allows for gradually increasing the complexity of the task by changing the importance of certain rewards over time.
+
+By following these steps and utilizing the provided code example, you can effectively implement curriculum learning by adjusting reward weights in the IsaacLab framework.
+
+Sources:
+  - Curriculum Utilities (reference) [rag_isaaclab_e5]
+  - Curriculum Utilities (reference) [rag_isaaclab_e5]
+  - isaaclab.envs.mdp (api) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Curriculum Utilities [rag_isaaclab_e5] (type=reference, rel=0.7944670915603638)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Modifying Reward Weights #
+The function modify_reward_weight() updates the weight of a reward term after a specified number of simulation
+steps. This can be passed directly as the func in a CurriculumTermCfg .
+```
+class modify_reward_weight(ManagerTermBase):
+    """Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+    def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+        super().__init__(cfg, env)
+
+        # obtain term configuration
+        term_name = cfg.params["term_name"]
+        self._term_cfg = env.reward_manager.get_term_cfg(term_name)
+
+    def __call__(
+        self,
+        env: ManagerBasedRLEnv,
+        env_ids: Sequence[int],
+        term_name: str,
+        weight: float,
+        num_steps: int,
+    ) -> float:
+        # update term settings
+        if env.common_step_counter > num_steps:
+            self._term_cfg.weight = weight
+            env.reward_manager.set_term_cfg(term_name, self._term_cfg)
+
+        return self._term_cfg.weight
+```
+Usage example :
+```
+from isaaclab.managers import CurriculumTermCfg
+import isaaclab.managers.mdp as mdp
+
+# After 100k steps, set the "sparse_reward" term weight to 0.5
+sparse_reward_schedule = CurriculumTermCfg(
+    func=mdp.modify_reward_weight,
+    params={
+        "term_name": "sparse_reward",
+        "weight": 0.5,
+        "num_steps": 100_000,
+    }
+)
+```
+- [2] [merged] Curriculum Utilities [rag_isaaclab_e5] (type=reference, rel=0.7598997354507446)
+  URL: http://localhost:8090/source/how-to/curriculums.html
+  Content:
+Curriculum Utilities #
+This guide walks through the common curriculum helper functions and terms that can be used to create flexible curricula
+for RL environments in Isaac Lab. These utilities can be passed to a CurriculumTermCfg object to enable dynamic modification of reward weights and environment parameters during training.
+```
+# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+
+"""Common functions that can be used to create curriculum for the learning environment.
+
+The functions can be passed to the :class:`isaaclab.managers.CurriculumTermCfg` object to enable
+the curriculum introduced by the function.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, ClassVar
+
+from isaaclab.managers import CurriculumTermCfg, ManagerTermBase
+
+if TYPE_CHECKING:
+ from isaaclab.envs import ManagerBasedRLEnv
+
+class modify_reward_weight(ManagerTermBase):
+ """Curriculum that modifies the reward weight based on a step-wise schedule."""
+
+def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+ super().__init__(cfg, env)
+
+# obtain term configuration
+ term_name = cfg.params["term_name"]
+ self._term_cfg = env.reward_manager.get_term_cfg(term_name)
+
+def __call__(
+ self,
+ env: ManagerBasedRLEnv,
+ env_ids: Sequence[int],
+ term_name: str,
+ weight: float,
+ num_steps: int,
+ ) -> float:
+ # update term settings
+ if env.common_step_counter > num_steps:
+ self._term_cfg.weight = weight
+ env.reward_manager.set_term_cfg(term_name, self._term_cfg)
+
+return self._term_cfg.weight
+
+class modify_env_param(ManagerTermBase):
+ """Curriculum term for modifying an environment parameter at runtime.
+
+This term helps modify an environment parameter (or attribute) at runtime.
+ This parameter can be any attribute of the environment, such as the physics material properties,
+ observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+
+The term uses the ``address`` parameter to specify the target attribute as a dotted path string.
+ For instance, "event_manager.cfg.object_physics_material.func.material_buckets" would
+ refer to the attribute ``material_buckets`` in the event manager's event term "object_physics_material",
+ which is a tensor of sampled physics material properties.
+
+The term uses the ``modify_fn`` parameter to specify the function that modifies the value of the target attribute.
+ The function should have the signature:
+
+.. code-block:: python
+
+def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE:
+ ...
+
+where ``env`` is the learning environment, ``env_ids`` are the sub-environment indices,
+ ``old_value`` is the current value of the target attribute, and ``modify_params``
+ are additional parameters that can be passed to the function. The function should return
+ the new value to be set for the target attribute, or the special token ``modify_env_param.NO_CHANGE``
+ to indicate that the value should not be changed.
+
+At the first call to the term after initialization, it compiles getter and setter functions
+ for the target attribute specified by the ``address`` parameter. The getter retrieves the
+ current value, and the setter writes a new value back to the attribute.
+
+This term processes getter/setter accessors for a target attribute in an(specified by
+ as an "address" in the term configuration`cfg.params["address"]`) the first time it is called, then on each invocation
+ reads the current value, applies a user-provided `modify_fn`, and writes back
+ the result. Since None in this case can sometime be desirable value to write, we
+ use token, NO_CHANGE, as non-modification signal to this class, see usage below.
+
+Usage:
+ .. code-block:: python
+
+def resample_bucket_range(
+ env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps
+ ):
+ if env.common_step_counter > num_steps:
+ range_list = [static_friction_range, dynamic_friction_range, restitution_range]
+ ranges = torch.tensor(range_list, device="cpu")
+ new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu")
+ return new_buckets
+
+# if the step counter is not reached, return NO_CHANGE to indicate no modification.
+ # we do this instead of returning None, since None is a valid value to set.
+ # additionally, returning the input data would not change the value but still lead
+ # to the setter being called, which may add overhead.
+ return mdp.modify_env_param.NO_CHANGE
+
+object_physics_material_curriculum = CurrTerm(
+ func=mdp.modify_env_param,
+ params={
+ "address": "event_manager.cfg.object_physics_material.func.material_buckets",
+ "modify_fn": resample_bucket_range,
+ "modify_params": {
+ "static_friction_range": [0.5, 1.0],
+ "dynamic_friction_range": [0.3, 1.0],
+ "restitution_range": [0.0, 0.5],
+ "num_step": 120000
+ }
+ }
+ )
+ """
+
+NO_CHANGE: ClassVar = object()
+ """Special token to indicate no change in the value to be set.
+
+This token is used to signal that the `modify_fn` did not produce a new value. It can
+ be returned by the `modify_fn` to indicate that the current value should remain unchanged.
+ """
+
+def __init__(self, cfg: CurriculumTermCfg, env: ManagerBasedRLEnv):
+ super().__init__(cfg, env)
+ # resolve term configuration
+ if "address" not in cfg.params:
+ raise ValueError("The 'address' parameter must be specified in the curriculum term configuration.")
+
+# store current address
+ self._address: str = cfg.params["address"]
+ # store accessor functions
+ self._get_fn: callable = None
+ self._set_fn: callable = None
+
+def __del__(self):
+ """Destructor to clean up the compiled functions."""
+ # clear the getter and setter functions
+ self._get_fn = None
+ self._set_fn = None
+ self._container = None
+ self._last_path = None
+
+"""
+ Operations.
+ """
+
+def __call__(
+ self,
+ env: ManagerBasedRLEnv,
+ env_ids: Sequence[int],
+ address: str,
+ modify_fn: callable,
+ modify_params: dict | None = None,
+ ):
+ # fetch the getter and setter functions if not already compiled
+ if not self._get_fn:
+ self._get_fn, self._set_fn = self._process_accessors(self._env, self._address)
+
+# resolve none type
+ modify_params = {} if modify_params is None else modify_params
+
+# get the current value of the target attribute
+ data = self._get_fn()
+ # modify the value using the provided function
+ new_val = modify_fn(self._env, env_ids, data, **modify_params)
+ # set the modified value back to the target attribute
+ # note: if the modify_fn return NO_CHANGE signal, we do not invoke self.set_fn
+ if new_val is not self.NO_CHANGE:
+ self._set_fn(new_val)
+
+"""
+ Helper functions.
+ """
+
+def _process_accessors(self, root: ManagerBasedRLEnv, path: str) -> tuple[callable, callable]:
+ """Process and return the (getter, setter) functions for a dotted attribute path.
+
+This function resolves a dotted path string to an attribute in the given root object.
+ The dotted path can include nested attributes, dictionary keys, and sequence indexing.
+
+For instance, the path "foo.bar[2].baz" would resolve to `root.foo.bar[2].baz`. This
+ allows accessing attributes in a nested structure, such as a dictionary or a list.
+- [3] [merged] isaaclab.envs.mdp [rag_isaaclab_e5] (type=api, rel=0.7474413514137268)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html
+  Content:
+Curriculum #
+Common functions that can be used to create curriculum for the learning environment.
+The functions can be passed to the isaaclab.managers.CurriculumTermCfg object to enable
+the curriculum introduced by the function.
+Classes:
+modify_reward_weight
+Curriculum that modifies the reward weight based on a step-wise schedule.
+modify_env_param
+Curriculum term for modifying an environment parameter at runtime.
+modify_term_cfg
+Curriculum for modifying a manager term configuration at runtime.
+class isaaclab.envs.mdp.curriculums. modify_reward_weight
+Curriculum that modifies the reward weight based on a step-wise schedule.
+Methods:
+__init__ (cfg,Â env)
+Initialize the manager term.
+__init__
+Initialize the manager term.
+cfg â The configuration object.
+env â The environment instance.
+class isaaclab.envs.mdp.curriculums. modify_env_param
+Curriculum term for modifying an environment parameter at runtime.
+This term helps modify an environment parameter (or attribute) at runtime.
+This parameter can be any attribute of the environment, such as the physics material properties,
+observation ranges, or any other configurable parameter that can be accessed via a dotted path.
+The term uses the address parameter to specify the target attribute as a dotted path string.
+For instance, âevent_manager.cfg.object_physics_material.func.material_bucketsâ would
+refer to the attribute material_buckets in the event managerâs event term âobject_physics_materialâ,
+which is a tensor of sampled physics material properties.
+The term uses the modify_fn parameter to specify the function that modifies the value of the target attribute.
+The function should have the signature:
+```
+def modify_fn(env, env_ids, old_value, **modify_params) -> new_value | modify_env_param.NO_CHANGE:
+    ...
+```
+where env is the learning environment, env_ids are the sub-environment indices, old_value is the current value of the target attribute, and modify_params are additional parameters that can be passed to the function. The function should return
+the new value to be set for the target attribute, or the special token modify_env_param.NO_CHANGE to indicate that the value should not be changed.
+At the first call to the term after initialization, it compiles getter and setter functions
+for the target attribute specified by the address parameter. The getter retrieves the
+current value, and the setter writes a new value back to the attribute.
+This term processes getter/setter accessors for a target attribute in an(specified by
+as an âaddressâ in the term configuration`cfg.params[âaddressâ]`) the first time it is called, then on each invocation
+reads the current value, applies a user-provided modify_fn , and writes back
+the result. Since None in this case can sometime be desirable value to write, we
+use token, NO_CHANGE, as non-modification signal to this class, see usage below.
+```
+def resample_bucket_range(
+    env, env_id, data, static_friction_range, dynamic_friction_range, restitution_range, num_steps
+):
+    if env.common_step_counter > num_steps:
+        range_list = [static_friction_range, dynamic_friction_range, restitution_range]
+        ranges = torch.tensor(range_list, device="cpu")
+        new_buckets = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(data), 3), device="cpu")
+        return new_buckets
+
+    # if the step counter is not reached, return NO_CHANGE to indicate no modification.
+    # we do this instead of returning None, since None is a valid value to set.
+    # additionally, returning the input data would not change the value but still lead
+    # to the setter being called, which may add overhead.
+    return mdp.modify_env_param.NO_CHANGE
+
+object_physics_material_curriculum = CurrTerm(
+    func=mdp.modify_env_param,
+    params={
+        "address": "event_manager.cfg.object_physics_material.func.material_buckets",
+        "modify_fn": resample_bucket_range,
+        "modify_params": {
+            "static_friction_range": [0.5, 1.0],
+            "dynamic_friction_range": [0.3, 1.0],
+            "restitution_range": [0.0, 0.5],
+            "num_step": 120000
+        }
+    }
+)
+```
+Attributes:
+NO_CHANGE
+Special token to indicate no change in the value to be set.
+Methods:
+__init__ (cfg,Â env)
+Initialize the manager term.
+:ClassVar NO_CHANGE
+Special token to indicate no change in the value to be set.
+This token is used to signal that the modify_fn did not produce a new value. It can
+be returned by the modify_fn to indicate that the current value should remain unchanged.
+__init__
+Initialize the manager term.
+cfg â The configuration object.
+env â The environment instance.
+class isaaclab.envs.mdp.curriculums. modify_term_cfg
+Curriculum for modifying a manager term configuration at runtime.
+This class inherits from modify_env_param and is specifically designed to modify
+the configuration of a manager term in the environment. It mainly adds the convenience of
+using a simplified address style that uses âs.â as a prefix to refer to the managerâs configuration.
+For instance, instead of writing âevent_manager.cfg.object_physics_material.func.material_bucketsâ,
+you can write âevents.object_physics_material.func.material_bucketsâ to refer to the same term configuration.
+The same applies to other managers, such as âobservationsâ, âcommandsâ, ârewardsâ, and âterminationsâ.
+Internally, it replaces the first occurrence of âs.â in the address with â_manager.cfg.â,
+thus transforming the simplified address into a full manager path.
+```
+def override_value(env, env_ids, data, value, num_steps):
+    if env.common_step_counter > num_steps:
+        return value
+    return mdp.modify_term_cfg.NO_CHANGE
+
+command_object_pose_xrange_adr = CurrTerm(
+    func=mdp.modify_term_cfg,
+    params={
+        "address": "commands.object_pose.ranges.pos_x",   # note: `_manager.cfg` is omitted
+        "modify_fn": override_value,
+        "modify_params": {"value": (-.75, -.25), "num_steps": 12000}
+    }
+)
+```
+Methods:
+__init__ (cfg,Â env)
+Initialize the manager term.
+__init__
+Initialize the manager term.
+cfg â The configuration object.
+env â The environment instance.
+- [4] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7381916642189026)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added setters and getters for term configurations in the RandomizationManager , RewardManager and TerminationManager classes. This allows the user to modify the term configurations after the
+manager has been created.
+Added the method compute_group() to the isaaclab.managers.ObservationManager class to
+compute the observations for only a given group.
+Added the curriculum term for modifying reward weights after certain environment steps.
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.6997506618499756)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.replicator.domain_randomization #
+randomization_demo.py
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.6963779926300049)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [7] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.6867556571960449)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_setup.gain_tuner/docs/index.html
+  Content:
+Actions in isaacsim.robot_setup.gain_tuner #
+ID
+Display Name
+Description
+CreateUIExtension:Gain Tuner
+Add Gain Tuner Extension to UI toolbar
+- [8] [merged] Function  Quat 8H 1A927133Eb1A7F2911459Ea07C3C57239B [rag_isaacsim_api_e5] (type=api, rel=0.6859166622161865)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__quat_8h_1a927133eb1a7f2911459ea07c3c57239b.html
+  Content:
+DifferentiateQuat #
+DifferentiateQuat
+- [9] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7288945317268372)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [10] [merged] Tutorial Ros2 Moveit [rag_isaacsim_e5] (type=tutorial, rel=0.7187449336051941)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_moveit.html
+  Content:
+Learning Objectives #
+Run a manipulation scene in Isaac Sim with MoveIt 2.
+- [11] [merged] Tutorial Cloner [rag_isaacsim_e5] (type=tutorial, rel=0.7078369855880737)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_cloner.html
+  Content:
+Next Steps #
+Continue on to the next tutorial in our Reinforcement Learning Tutorials series, Instanceable Assets , to learn about instanceable assets for improving memory efficiency.
+- [12] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7026248574256897)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/index.html
+  Content:
+Advanced Level - Asset Tuning and Optimization #
+Master advanced techniques for complex robot configurations:
+Tutorial 10: Rig Closed-Loop Structures
+Tutorial 11: Tuning Joint Drive Gains
+Tutorial 12: Asset Optimization
+Tutorial 13: Rigging a Legged Robot for Locomotion Policy

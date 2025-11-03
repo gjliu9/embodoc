@@ -1,0 +1,375 @@
+ID: q17
+Question: How to reset robot to initial pose using robot.reset()?
+
+Answer:
+To reset a robot to its initial pose using `robot.reset()`, you need to ensure that the robot's initial state is properly defined and that the reset function is configured to restore the robot to this state. Here is a step-by-step guide on how to achieve this:
+
+### Steps to Reset Robot to Initial Pose
+
+1. **Define the Initial Pose**:
+   - The initial pose of the robot usually includes its root position, orientation, and joint positions. Ensure these values are defined in your environment or configuration file.
+
+2. **Use `robot.reset()` Method**:
+   - The `robot.reset()` method is typically used to reset the robot's internal state, including its pose.
+
+3. **Set Initial State Before Reset**:
+   - Ensure the robot's initial state is correctly set before calling the reset. This might involve using methods like `write_root_pose_to_sim()` and `write_joint_state_to_sim()` to configure the robot's initial pose and joint states.
+
+### Example Code
+
+Here is a conceptual example of how you might reset the robot to its initial pose:
+
+```python
+# Define the initial state
+initial_root_pose = robot.data.default_root_state.clone()  # Clone the default root state
+initial_joint_pos = robot.data.default_joint_pos.clone()   # Clone the default joint positions
+initial_joint_vel = robot.data.default_joint_vel.clone()   # Clone the default joint velocities
+
+# Write the initial state to the simulation
+robot.write_root_pose_to_sim(initial_root_pose[:, :7])
+robot.write_root_velocity_to_sim(initial_root_pose[:, 7:])
+robot.write_joint_state_to_sim(initial_joint_pos, initial_joint_vel)
+
+# Reset the internal buffers and caches
+robot.reset()
+```
+
+### Explanation
+
+- **Cloning Initial State**: Use `clone()` to create a copy of the default states. This ensures you have a reference to the initial configuration.
+- **Writing Initial Pose**: Use `write_root_pose_to_sim()` and `write_joint_state_to_sim()` to set the initial pose and joint states in the simulation.
+- **Reset Method**: The `robot.reset()` method clears any internal buffers and caches, ensuring the robot starts from the defined initial state.
+
+### Additional Considerations
+
+- **Simulation World Frame**: Ensure that the initial pose and joint states are defined in the correct frame (usually the simulation world frame).
+- **Testing**: Test the reset functionality in a controlled simulation environment to verify that the robot returns to the expected initial pose.
+
+### Conclusion
+
+By following these steps, you can effectively reset your robot to its initial pose using the `robot.reset()` method. This functionality is essential for tasks that require repeated trials or initialization in a known state.
+
+Sources:
+  - Tutorial Rig Legged Robot (tutorial) [rag_isaacsim]
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+  - Interacting with a rigid object (tutorial) [rag_isaaclab]
+  - Interacting with an articulation (tutorial) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.6882249712944031)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#learning-objectives
+  Content:
+In this tutorial, you will walk through the process of rigging a H1 humanoid robot to match the configuration specified by the H1 flat terrain locomotion policy.
+Setting initial robot position
+Setting initial robot position
+Setting joint configuration
+Setting joint configuration
+Verifying joint configuration
+Verifying joint configuration
+Note The H1 flat terrain policy environment definition file is available here .
+Note
+The H1 flat terrain policy environment definition file is available here .
+Setting Initial Robot Position # The initial joint position of the robot is specified under robot:init_state:joint_pos section of the environment definition file. The joint names are specified using the .* wildcard. 1 robot : 2 init_state : 3 joint_pos : 4 .*_hip_yaw : 0.0 5 .*_hip_roll : 0.0 6 .*_hip_pitch : -0.28 7 .*_knee : 0.79 8 .*_ankle : -0.52 9 torso : 0.0 10 .*_shoulder_pitch : 0.28 11 .*_shoulder_roll : 0.0 12 .*_shoulder_yaw : 0.0 13 .*_elbow : 0.52 14 joint_vel : 15 .* : 0.0 Note The joint positions are specified in radians, where as in USD, the joint positions are specified in degrees. To store the initial state of the robot: Open the h1.usd file from the content browser present at Isaac Sim/Robots/Unitree/H1 . Create a joint state api for reporting the robot joint position and velocity. On the top right corner of the stage, select the funnel icon and click Physics Joints to filter the joint list. Left click on the first joint ( left_hip_yaw ), shift left click on the last joint ( right_elbow ) to select all the joints. Right click on any selected joint, and click Add > Physics > Joint State Angular to create a joint state API attribute to the joints Right click on any selected joint, and click Add > Physics > Angular drive to create a joint drive API attribute to the joints Note The Joint State Angular API is used to report the joint position and velocity, and the Angular drive API is used to drive the joint. If the joint already has a Joint State Angular API or Angular drive API, you can skip the above steps. Go to each joint and set the Target Position attribute in the joint drive API to the value specified in the environment definition file above on the joint_pos attribute. Similarly, set the Target Velocity attribute in the joint drive API to the value specified in the environment definition file above on the joint_vel attribute. Make sure you convert the joint positions and velocities from radians to degrees. Left click on the joint you are changing. In the property panel below, scroll down to the Target Position attribute. Set the Target Position attribute to the value specified in the environment definition file above on the joint_pos attribute Repeat the same for the Target Velocity attribute Press play. Verify that you see the robot moving to the initial position specified in the environment definition file. To make the robot start in the initial position when the simulation starts, store the data in the joint state API. To prevent the robot from falling infinitely, you can add a Fixed Joint between the robot and the world by right clicking on the /h1/torso_link and click Create > Physics > Joint > Fixed Joint . To prevent the joint state API values from resetting, you need to change the simulation setting to not reset the robot state on stop. On the top left corner of the stage, click on the Edit and click Preferences . Select the Preferences window at the bottom, on the left side, click on the Physics tab. Uncheck Reset Simulation on Stop . Now you can play the simulation, and when you stop the simulation, the robot will remain in the last state. When you play the simulation again, the robot will start from the last state. Delete the Fixed Joint between the robot and the world. Press Ctrl+S to save the USD file. Check Reset Simulation on Stop again.
+- [2] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6814641356468201)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#resetting-the-simulation-state
+  Content:
+To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it.
+We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer.
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+# reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+
+```
+ 
+# reset root state
+
+ 
+root_state
+ 
+=
+ 
+cone_object
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+# sample a random position on a cylinder around the origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+math_utils
+.
+sample_cylinder
+(
+
+ 
+radius
+=
+0.1
+,
+ 
+h_range
+=
+(
+0.25
+,
+ 
+0.5
+),
+ 
+size
+=
+cone_object
+.
+num_instances
+,
+ 
+device
+=
+cone_object
+.
+device
+
+ 
+)
+
+ 
+# write root state to simulation
+
+ 
+cone_object
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+cone_object
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# reset buffers
+
+ 
+cone_object
+.
+reset
+()
+
+```
+
+Stepping the simulation # Before stepping the simulation, we perform the assets.RigidObject.write_data_to_sim() method. This method
+writes other data, such as external forces, into the simulation buffer. In this tutorial, we do not apply any
+external forces to the rigid object, so this method is not necessary. However, it is included for completeness. # apply sim data cone_object . write_data_to_sim ()
+- [3] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6678137183189392)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#running-the-simulation-loop
+  Content:
+Continuing from the previous tutorial, we reset the simulation at regular intervals, set commands to the articulation,
+step the simulation, and update the articulationâs internal buffers.
+Resetting the simulation # Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities. To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches. # reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+- [4] [merged] Interacting with a rigid object [rag_isaaclab] (type=tutorial, rel=0.6525298953056335)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_rigid_object.html#running-the-simulation-loop
+  Content:
+We modify the simulation loop to interact with the rigid object to include three steps â resetting the
+simulation state at fixed intervals, stepping the simulation, and updating the internal buffers of the
+rigid object. For the convenience of this tutorial, we extract the rigid objectâs entity from the scene
+dictionary and store it in a variable.
+Resetting the simulation state # To reset the simulation state of the spawned rigid object prims, we need to set their pose and velocity.
+Together they define the root state of the spawned rigid objects. It is important to note that this state
+is defined in the simulation world frame , and not of their parent Xform prim. This is because the physics
+engine only understands the world frame and not the parent Xform primâs frame. Thus, we need to transform
+desired state of the rigid object prim into the world frame before setting it. We use the assets.RigidObject.data.default_root_state attribute to get the default root state of the
+spawned rigid object prims. This default state can be configured from the assets.RigidObjectCfg.init_state attribute, which we left as identity in this tutorial. We then randomize the translation of the root state and
+set the desired state of the rigid object prim using the assets.RigidObject.write_root_pose_to_sim() and assets.RigidObject.write_root_velocity_to_sim() methods.
+As the name suggests, this method writes the root state of the rigid object prim into the simulation buffer. # reset root state root_state = cone_object . data . default_root_state . clone () # sample a random position on a cylinder around the origins root_state [:, : 3 ] += origins root_state [:, : 3 ] += math_utils . sample_cylinder ( radius = 0.1 , h_range = ( 0.25 , 0.5 ), size = cone_object . num_instances , device = cone_object . device ) # write root state to simulation cone_object . write_root_pose_to_sim ( root_state [:, : 7 ]) cone_object . write_root_velocity_to_sim ( root_state [:, 7 :]) # reset buffers cone_object . reset ()
+- [5] [merged] Interacting with an articulation [rag_isaaclab] (type=tutorial, rel=0.6506118774414062)
+  URL: http://localhost:8090/source/tutorials/01_assets/run_articulation.html#resetting-the-simulation
+  Content:
+Similar to a rigid object, an articulation also has a root state. This state corresponds to the root body in the
+articulation tree. On top of the root state, an articulation also has joint states. These states correspond to the
+joint positions and velocities.
+To reset the articulation, we first set the root state by calling the Articulation.write_root_pose_to_sim() and Articulation.write_root_velocity_to_sim() methods. Similarly, we set the joint states by calling the Articulation.write_joint_state_to_sim() method.
+Finally, we call the Articulation.reset() method to reset any internal buffers and caches.
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+# reset the scene entities # root state # we offset the root state by the origin since the states are written in simulation world frame # if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world root_state = robot . data . default_root_state . clone () root_state [:, : 3 ] += origins robot . write_root_pose_to_sim ( root_state [:, : 7 ]) robot . write_root_velocity_to_sim ( root_state [:, 7 :]) # set joint positions with some noise joint_pos , joint_vel = robot . data . default_joint_pos . clone (), robot . data . default_joint_vel . clone () joint_pos += torch . rand_like ( joint_pos ) * 0.1 robot . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers robot . reset ()
+
+```
+ 
+# reset the scene entities
+
+ 
+# root state
+
+ 
+# we offset the root state by the origin since the states are written in simulation world frame
+
+ 
+# if this is not done, then the robots will be spawned at the (0, 0, 0) of the simulation world
+
+ 
+root_state
+ 
+=
+ 
+robot
+.
+data
+.
+default_root_state
+.
+clone
+()
+
+ 
+root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+origins
+
+ 
+robot
+.
+write_root_pose_to_sim
+(
+root_state
+[:,
+ 
+:
+7
+])
+
+ 
+robot
+.
+write_root_velocity_to_sim
+(
+root_state
+[:,
+ 
+7
+:])
+
+ 
+# set joint positions with some noise
+
+ 
+joint_pos
+,
+ 
+joint_vel
+ 
+=
+ 
+robot
+.
+data
+.
+default_joint_pos
+.
+clone
+(),
+ 
+robot
+.
+data
+.
+default_joint_vel
+.
+clone
+()
+
+ 
+joint_pos
+ 
++=
+ 
+torch
+.
+rand_like
+(
+joint_pos
+)
+ 
+*
+ 
+0.1
+
+ 
+robot
+.
+write_joint_state_to_sim
+(
+joint_pos
+,
+ 
+joint_vel
+)
+
+ 
+# clear internal buffers
+
+ 
+robot
+.
+reset
+()
+
+```
+
+Stepping the simulation # Applying commands to the articulation involves two steps: Setting the joint targets : This sets the desired joint position, velocity, or effort targets for the articulation. Writing the data to the simulation : Based on the articulationâs configuration, this step handles any actuation conversions and writes the converted values to the PhysX buffer. In this tutorial, we control the articulation using joint effort commands. For this to work, we need to set the
+articulationâs stiffness and damping parameters to zero. This is done a-priori inside the cart-poleâs pre-defined
+configuration object. At every step, we randomly sample joint efforts and set them to the articulation by calling the Articulation.set_joint_effort_target() method. After setting the targets, we call the Articulation.write_data_to_sim() method to write the data to the PhysX buffer. Finally, we step
+the simulation. # Apply random action # -- generate random joint efforts efforts = torch . randn_like ( robot . data . joint_pos ) * 5.0 # -- apply action to the robot robot . set_joint_effort_target ( efforts ) # -- write data to sim robot . write_data_to_sim ()

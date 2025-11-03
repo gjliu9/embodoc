@@ -1,0 +1,624 @@
+ID: q55
+Question: How to access action space and observation space properties?
+
+Answer:
+To access the action space and observation space properties in the IsaacLab framework, you should use the `action_space` and `observation_space` attributes. The documentation indicates that these attributes have replaced the deprecated `num_actions` and `num_observations`. Here are the steps and relevant information:
+
+### Single-Agent Tasks
+For single-agent tasks, you can access the spaces using the following attributes:
+- **Action Space**: `action_space`
+- **Observation Space**: `observation_space`
+
+### Multi-Agent Tasks
+For environments with multiple agents, the attributes are slightly different:
+- **Action Spaces**: `action_spaces` (note the plural form, indicating a separate action space for each agent)
+- **Observation Spaces**: `observation_spaces` (similarly, separate observation space for each agent)
+
+### Gymnasium Spaces
+The documentation also mentions support for different Gymnasium spaces such as `Box`, `Discrete`, `MultiDiscrete`, `Tuple`, and `Dict`. These can be used to define the action, observation, and state spaces in your environment.
+
+### Example Usage
+While the documentation doesn't provide a specific code example for accessing these properties, typically in Python you would access these attributes directly from your environment object. Here is a hypothetical example:
+
+```python
+# Assuming `env` is your environment instance
+
+# Accessing action space for a single-agent environment
+action_space = env.action_space
+print(action_space)
+
+# Accessing observation space for a single-agent environment
+observation_space = env.observation_space
+print(observation_space)
+
+# For multi-agent environments, you would access them using:
+action_spaces = env.action_spaces
+observation_spaces = env.observation_spaces
+
+# Example: Print action and observation space for each agent
+for agent_id in range(len(action_spaces)):
+    print(f"Agent {agent_id} Action Space: {action_spaces[agent_id]}")
+    print(f"Agent {agent_id} Observation Space: {observation_spaces[agent_id]}")
+```
+
+### Summary
+- Use `action_space` and `observation_space` for single-agent tasks.
+- Use `action_spaces` and `observation_spaces` for multi-agent tasks.
+- These spaces can be defined using different Gymnasium space types (`Box`, `Discrete`, etc.).
+
+If you need further details or specific implementations, please refer to the relevant sections of the IsaacLab documentation or examples that utilize these properties.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - From IsaacGymEnvs (reference) [rag_isaaclab_e5]
+  - Standalone Examples List (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.818511426448822)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Replace deprecated num_observations , num_actions and num_states in single-agent direct tasks
+by observation_space , action_space and state_space respectively.
+Replace deprecated num_observations , num_actions and num_states in multi-agent direct tasks
+by observation_spaces , action_spaces and state_space respectively.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.8080075979232788)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added support for different Gymnasium spaces ( Box , Discrete , MultiDiscrete , Tuple and Dict )
+to define observation, action and state spaces in the direct workflow.
+Added sample_space() to environment utils to sample supported spaces where data containers are torch tensors.
+- [3] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.8023426532745361)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Mark the num_observations , num_actions and num_states in DirectRLEnvCfg as deprecated
+in favor of observation_space , action_space and state_space respectively.
+Mark the num_observations , num_actions and num_states in DirectMARLEnvCfg as deprecated
+in favor of observation_spaces , action_spaces and state_space respectively.
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab_e5] (type=reference, rel=0.7922291159629822)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+Observations #
+In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer.
+IsaacGymEnvs
+Isaac Lab
+```
+def compute_observations(self, env_ids=None):
+    if env_ids is None:
+        env_ids = np.arange(self.num_envs)
+
+    self.gym.refresh_dof_state_tensor(self.sim)
+
+    self.obs_buf[env_ids, 0] = self.dof_pos[env_ids, 0]
+    self.obs_buf[env_ids, 1] = self.dof_vel[env_ids, 0]
+    self.obs_buf[env_ids, 2] = self.dof_pos[env_ids, 1]
+    self.obs_buf[env_ids, 3] = self.dof_vel[env_ids, 1]
+
+    return self.obs_buf
+```
+```
+def _get_observations(self) -> dict:
+    obs = torch.cat(
+        (
+            self.joint_pos[:, self._pole_dof_idx[0]],
+            self.joint_vel[:, self._pole_dof_idx[0]],
+            self.joint_pos[:, self._cart_dof_idx[0]],
+            self.joint_vel[:, self._cart_dof_idx[0]],
+        ),
+        dim=-1,
+    )
+    observations = {"policy": obs}
+    return observations
+```
+- [5] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7529950737953186)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+mobility_gen #
+replay_directory.py
+- [6] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7432382702827454)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_motion.lula/docs/index.html
+  Content:
+Path Specification #
+class CSpacePathSpec
+Bases: pybind11_object
+Procedurally specify a CSpacePathSpec from a series of configuration space waypoints
+add_c_space_waypoint
+Add a path to connect the previous configuration to the waypoint .
+num_c_space_coords
+Return the number of configuration space coordinates for the path specification.
+create_c_space_path_spec
+Create a âCSpacePathSpecâ with the specified âinitial_c_space_positionâ.
+class TaskSpacePathSpec
+Bases: pybind11_object
+Procedurally compose a TaskSpacePathSpec from a series of continuous task space segments
+add_linear_path
+Add a path to linearly connect the previous pose to the âtarget_poseâ.
+add_rotation
+Add a rotation-only path connecting the previous pose to the target_rotation .
+add_tangent_arc
+Add a path to connect the previous pose to the âtarget_positionâ along a circular arc that is tangent to the previous segment.
+add_tangent_arc_with_orientation_target
+Add a path to connect the previous pose to the âtarget_poseâ along a circular arc that is tangent to the previous segment.
+add_three_point_arc
+Add a path to connect the previous pose to the âtarget_positionâ along a circular arc that passes through âintermediate_positionâ.
+add_three_point_arc_with_orientation_target
+Add a path to connect the previous pose to the âtarget_poseâ along a circular arc that passes through âintermediate_positionâ.
+add_translation
+Add a translation-only path to linearly connect the previous pose to the âtarget_positionâ
+generate_path
+Generate a continuous path between all of the procedurally added task space path segments.
+create_task_space_path_spec
+Create a âTaskSpacePathSpecâ with the specified âinitial_poseâ.
+class CompositePathSpec
+Bases: pybind11_object
+Procedurally compose âCSpacePathSpecâ and âTaskSpacePathSpecâ segments into a single path specification.
+class PathSpecType
+Bases: pybind11_object
+Members:
+TASK_SPACE
+CSPACE
+=<PathSpecType.CSPACE:1> CSPACE
+=<PathSpecType.TASK_SPACE:0> TASK_SPACE
+property name
+property value
+class TransitionMode
+Bases: pybind11_object
+Members:
+SKIP
+FREE
+LINEAR_TASK_SPACE
+=<TransitionMode.FREE:1> FREE
+=<TransitionMode.LINEAR_TASK_SPACE:2> LINEAR_TASK_SPACE
+=<TransitionMode.SKIP:0> SKIP
+property name
+property value
+add_c_space_path_spec
+Add a c-space âpath_specâ to the âCompositePathSpecâ with the specified âtransition_modeâ.
+add_task_space_path_spec
+Add a task space âpath_specâ to the âCompositePathSpecâ with the specified âtransition_modeâ.
+c_space_path_spec
+Return the âCSpacePathSpecâ at the given âpath_spec_indexâ.
+num_c_space_coords
+Return the number of configuration space coordinates for the path specification.
+num_path_specs
+Return the number of path specifications contained in the âCompositePathSpecâ.
+path_spec_type
+Given a âpath_spec_indexâ in range [0, ânum_path_specs()â), return the type of the corresponding path specification.
+task_space_path_spec
+Return the âTaskSpacePathSpecâ at the given âpath_spec_indexâ.
+create_composite_path_spec
+Create a âCompositePathSpecâ with the specified âinitial_c_space_positionâ.
+load_c_space_path_spec_from_file
+Load a âCSpacePathSpecâ from file with absolute path âc_space_path_spec_fileâ.
+load_c_space_path_spec_from_memory
+Load a âCSpacePathSpecâ from the contents of a YAML file (âc_space_path_spec_yamlâ).
+export_c_space_path_spec_to_memory
+Export âc_space_path_specâ as a string.
+load_task_space_path_spec_from_file
+Load a âTaskSpacePathSpecâ from file with absolute path âtask_space_path_spec_fileâ.
+load_task_space_path_spec_from_memory
+Load a âTaskSpacePathSpecâ from the contents of a YAML file (âtask_space_path_spec_yamlâ).
+export_task_space_path_spec_to_memory
+Export âtask_space_path_specâ as a string.
+load_composite_path_spec_from_file
+Load a âCompositePathSpecâ from file with absolute path âcomposite_path_spec_fileâ.
+load_composite_path_spec_from_memory
+Load a âCompositePathSpecâ from the contents of a YAML file (âcomposite_path_spec_yamlâ).
+export_composite_path_spec_to_memory
+Export âcomposite_path_specâ as a string.
+- [7] [merged] Api [rag_isaacsim_api_e5] (type=reference, rel=0.7432382702827454)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot_motion.lula/docs/api.html
+  Content:
+Path Specification #
+class CSpacePathSpec
+Bases: pybind11_object
+Procedurally specify a CSpacePathSpec from a series of configuration space waypoints
+add_c_space_waypoint
+Add a path to connect the previous configuration to the waypoint .
+num_c_space_coords
+Return the number of configuration space coordinates for the path specification.
+create_c_space_path_spec
+Create a âCSpacePathSpecâ with the specified âinitial_c_space_positionâ.
+class TaskSpacePathSpec
+Bases: pybind11_object
+Procedurally compose a TaskSpacePathSpec from a series of continuous task space segments
+add_linear_path
+Add a path to linearly connect the previous pose to the âtarget_poseâ.
+add_rotation
+Add a rotation-only path connecting the previous pose to the target_rotation .
+add_tangent_arc
+Add a path to connect the previous pose to the âtarget_positionâ along a circular arc that is tangent to the previous segment.
+add_tangent_arc_with_orientation_target
+Add a path to connect the previous pose to the âtarget_poseâ along a circular arc that is tangent to the previous segment.
+add_three_point_arc
+Add a path to connect the previous pose to the âtarget_positionâ along a circular arc that passes through âintermediate_positionâ.
+add_three_point_arc_with_orientation_target
+Add a path to connect the previous pose to the âtarget_poseâ along a circular arc that passes through âintermediate_positionâ.
+add_translation
+Add a translation-only path to linearly connect the previous pose to the âtarget_positionâ
+generate_path
+Generate a continuous path between all of the procedurally added task space path segments.
+create_task_space_path_spec
+Create a âTaskSpacePathSpecâ with the specified âinitial_poseâ.
+class CompositePathSpec
+Bases: pybind11_object
+Procedurally compose âCSpacePathSpecâ and âTaskSpacePathSpecâ segments into a single path specification.
+class PathSpecType
+Bases: pybind11_object
+Members:
+TASK_SPACE
+CSPACE
+=<PathSpecType.CSPACE:1> CSPACE
+=<PathSpecType.TASK_SPACE:0> TASK_SPACE
+property name
+property value
+class TransitionMode
+Bases: pybind11_object
+Members:
+SKIP
+FREE
+LINEAR_TASK_SPACE
+=<TransitionMode.FREE:1> FREE
+=<TransitionMode.LINEAR_TASK_SPACE:2> LINEAR_TASK_SPACE
+=<TransitionMode.SKIP:0> SKIP
+property name
+property value
+add_c_space_path_spec
+Add a c-space âpath_specâ to the âCompositePathSpecâ with the specified âtransition_modeâ.
+add_task_space_path_spec
+Add a task space âpath_specâ to the âCompositePathSpecâ with the specified âtransition_modeâ.
+c_space_path_spec
+Return the âCSpacePathSpecâ at the given âpath_spec_indexâ.
+num_c_space_coords
+Return the number of configuration space coordinates for the path specification.
+num_path_specs
+Return the number of path specifications contained in the âCompositePathSpecâ.
+path_spec_type
+Given a âpath_spec_indexâ in range [0, ânum_path_specs()â), return the type of the corresponding path specification.
+task_space_path_spec
+Return the âTaskSpacePathSpecâ at the given âpath_spec_indexâ.
+create_composite_path_spec
+Create a âCompositePathSpecâ with the specified âinitial_c_space_positionâ.
+load_c_space_path_spec_from_file
+Load a âCSpacePathSpecâ from file with absolute path âc_space_path_spec_fileâ.
+load_c_space_path_spec_from_memory
+Load a âCSpacePathSpecâ from the contents of a YAML file (âc_space_path_spec_yamlâ).
+export_c_space_path_spec_to_memory
+Export âc_space_path_specâ as a string.
+load_task_space_path_spec_from_file
+Load a âTaskSpacePathSpecâ from file with absolute path âtask_space_path_spec_fileâ.
+load_task_space_path_spec_from_memory
+Load a âTaskSpacePathSpecâ from the contents of a YAML file (âtask_space_path_spec_yamlâ).
+export_task_space_path_spec_to_memory
+Export âtask_space_path_specâ as a string.
+load_composite_path_spec_from_file
+Load a âCompositePathSpecâ from file with absolute path âcomposite_path_spec_fileâ.
+load_composite_path_spec_from_memory
+Load a âCompositePathSpecâ from the contents of a YAML file (âcomposite_path_spec_yamlâ).
+export_composite_path_spec_to_memory
+Export âcomposite_path_specâ as a string.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7424280643463135)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+Tasks #
+class BaseTask
+Bases: object
+This class provides a way to set up a task in a scene and modularize adding objects to stage,
+getting observations needed for the behavioral layer, calculating metrics needed about the task,
+calling certain things pre-stepping, creating multiple tasks at the same time and much more.
+Checkout the required tutorials at https://docs.isaacsim.omniverse.nvidia.com/latest/index.html
+name ( str ) â needs to be unique if added to the World.
+offset ( Optional [ np.ndarray ] , optional ) â offset applied to all assets of the task.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+Returns current observations from the objects needed for the behavioral layer.
+NotImplementedError â [description]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+Returns True of the task is done.
+NotImplementedError â [description]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+called before stepping the physics simulation.
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+set_up_scene
+to the task_objects happens here.
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class FollowTarget
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+add_obstacle
+[summary]
+position ( np.ndarray , optional ) â [description]. Defaults to np.array([0.1, 0.1, 1.0]).
+calculate_metrics
+[summary]
+cleanup
+[summary]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_obstacle_to_delete
+[summary]
+[description]
+[type]
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+obstacles_exist
+[summary]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+remove_obstacle
+[summary]
+name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+set_params
+[summary]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+target_reached
+[summary]
+[description]
+bool
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class PickPlace
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_initial_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+abstract set_robot
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class Stacking
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_positions ( np.ndarray ) â [description]
+cube_initial_orientations ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+[description]
+dict
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_cube_names
+[summary]
+[description]
+List[str]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+NotImplementedError â [description]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+[summary]
+cube_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_orientation ( Optional [ str ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+- [9] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7983786463737488)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_observation #
+This function must be overload by the inherited class and it is called by advance() during every physics step. The purpose of this function is to create an observation tensor in the format expected by the policy.
+For example, the code snippet below creates the observation tensor for the H1 flat terrain policy.
+```
+obs = np.zeros(69)
+# Base lin vel
+obs[:3] = self._base_vel_lin_scale * lin_vel_b
+# Base ang vel
+obs[3:6] = self._base_vel_ang_scale * ang_vel_b
+# Gravity
+obs[6:9] = gravity_b
+# Command
+obs[9] = self._base_vel_lin_scale * command[0]
+obs[10] = self._base_vel_lin_scale * command[1]
+obs[11] = self._base_vel_ang_scale * command[2]
+# Joint states
+current_joint_pos = self.get_joint_positions()
+current_joint_vel = self.get_joint_velocities()
+obs[12:31] = current_joint_pos - self._default_joint_pos
+obs[31:50] = current_joint_vel
+# Previous Action
+obs[50:69] = self._previous_action
+```
+- [10] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7771716117858887)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+_compute_action #
+This function will compute the action from the observation.
+- [11] [merged] Index [rag_isaacsim_e5] (type=reference, rel=0.7605391144752502)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_simulation/index.html
+  Content:
+Policy Controlled Robots #
+Reinforcement Learning Policies Examples in Isaac Sim
+- [12] [merged] Tutorial Policy Deployment [rag_isaacsim_e5] (type=tutorial, rel=0.7568551301956177)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html
+  Content:
+Forward #
+This function must be overload by the inherited class and is called every physics step to generate control action for the robot.
+For example, the code snippet below creates the controls for the H1 flat terrain policy.
+```
+if self._policy_counter % self._decimation == 0:
+    obs = self._compute_observation(command)
+    self.action = self._compute_action(obs)
+    self._previous_action = self.action.copy()
+
+action = ArticulationAction(joint_positions=self.default_pos + (self.action * self._action_scale))
+self.robot.apply_action(action)
+
+self._policy_counter += 1
+```

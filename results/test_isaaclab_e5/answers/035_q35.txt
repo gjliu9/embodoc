@@ -1,0 +1,494 @@
+ID: q35
+Question: How to configure sensor update frequency and resolutions?
+
+Answer:
+To configure sensor update frequency and resolutions in the IsaacLab framework, you can follow these steps:
+
+### Configuring Sensor Update Frequency
+
+The update frequency of a sensor is controlled by a parameter called `update_period`. This parameter specifies the time interval in seconds between sensor updates. For example, setting `update_period` to `0.1` would mean the sensor updates every 0.1 seconds, or at 10 Hz.
+
+#### Example for a Camera Sensor
+
+Here's how you can set the update frequency for a camera sensor:
+
+```python
+from isaaclab.sensors import CameraCfg, sim_utils
+
+camera = CameraCfg(
+    prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+    update_period=0.1,  # Update frequency set to 10 Hz
+    height=480,
+    width=640,
+    data_types=["rgb", "distance_to_image_plane"],
+    spawn=sim_utils.PinholeCameraCfg(
+        focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+    ),
+    offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+)
+```
+
+### Configuring Sensor Resolution
+
+The resolution of a sensor, such as a camera, is set using the `height` and `width` parameters. These parameters define the pixel dimensions of the captured images.
+
+#### Example for Setting Resolution
+
+In the same camera sensor configuration, the resolution is set as follows:
+
+```python
+camera = CameraCfg(
+    prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+    update_period=0.1,
+    height=480,  # Image height
+    width=640,   # Image width
+    data_types=["rgb", "distance_to_image_plane"],
+    spawn=sim_utils.PinholeCameraCfg(
+        focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+    ),
+    offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+)
+```
+
+### Additional Notes
+
+- **Contact Sensors**: For contact sensors, the update frequency can be set by the `update_period` parameter. Setting it to `0` will update the sensor at the same frequency as the simulation.
+  
+  Example:
+  ```python
+  contact_forces = ContactSensorCfg(
+      prim_path="{ENV_REGEX_NS}/Robot/.*_FOOT", update_period=0.0, history_length=6, debug_vis=True
+  )
+  ```
+
+- **Other Sensors**: The method for setting update frequency and resolution will be similar for other types of sensors, with specific parameters relevant to those sensor types.
+
+By adjusting these parameters, you can effectively control the update frequency and resolution of your sensors in the simulation environment.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Extensions Changelog (reference) [rag_isaaclab_e5]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - Namespace Isaacsim  Sensors  Rtx (api) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7934821248054504)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Renamed the parameter sensor_tick to update_freq to make it more intuitive.
+Moved the old sensors in isaaclab.sensors to isaaclab.compat.sensors .
+Modified the standalone scripts to use the isaaclab.compat.sensors module.
+- [2] [merged] Extensions Changelog [rag_isaaclab_e5] (type=reference, rel=0.7740130424499512)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Added #
+Added environment config flag rerender_on_reset to allow updating sensor data after a reset.
+- [3] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.7604150772094727)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Camera sensor #
+A camera is defined using the sensors.CameraCfg . It is based on the USD Camera sensor and
+the different data types are captured using Omniverse Replicator API. Since it has a corresponding prim
+in the scene, the prims are created in the scene at the specified prim path.
+The configuration of the camera sensor includes the following parameters:
+spawn : The type of USD camera to create. This can be either PinholeCameraCfg or FisheyeCameraCfg .
+offset : The offset of the camera sensor from the parent prim.
+data_types : The data types to capture. This can be rgb , distance_to_image_plane , normals , or other types supported by the USD Camera sensor.
+To attach an RGB-D camera sensor to the head of the robot, we specify an offset relative to the base
+frame of the robot. The offset is specified as a translation and rotation relative to the base frame,
+and the convention in which the offset is specified.
+In the following, we show the configuration of the camera sensor used in this tutorial. We set the
+update period to 0.1s, which means that the camera sensor is updated at 10Hz. The prim path expression is
+set to {ENV_REGEX_NS}/Robot/base/front_cam where the {ENV_REGEX_NS} is the environment namespace, "Robot" is the name of the robot, "base" is the name of the prim to which the camera is attached,
+and "front_cam" is the name of the prim associated with the camera sensor.
+```
+    camera = CameraCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+        update_period=0.1,
+        height=480,
+        width=640,
+        data_types=["rgb", "distance_to_image_plane"],
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+        ),
+        offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+    )
+```
+- [4] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.7570026516914368)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Contact sensor #
+Contact sensors wrap around the PhysX contact reporting API to obtain the contact information of the robot
+with the environment. Since it relies of PhysX, the contact sensor expects the contact reporting API
+to be enabled on the rigid bodies of the robot. This can be done by setting the activate_contact_sensors to true in the asset configuration.
+Through the sensors.ContactSensorCfg , it is possible to specify the prims for which we want to
+obtain the contact information. Additional flags can be set to obtain more information about
+the contact, such as the contact air time, contact forces between filtered prims, etc.
+In this tutorial, we attach the contact sensor to the feet of the robot. The feet of the robot are
+named "LF_FOOT" , "RF_FOOT" , "LH_FOOT" , and "RH_FOOT" . We pass a Regex expression ".*_FOOT" to simplify the prim path specification. This Regex expression matches all prims that
+end with "_FOOT" .
+We set the update period to 0 to update the sensor at the same frequency as the simulation. Additionally,
+for contact sensors, we can specify the history length of the contact information to store. For this
+tutorial, we set the history length to 6, which means that the contact information for the last 6
+simulation steps is stored.
+The entire configuration of the contact sensor is as follows:
+```
+    contact_forces = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*_FOOT", update_period=0.0, history_length=6, debug_vis=True
+    )
+```
+- [5] [merged] Namespace Isaacsim  Sensors  Rtx [rag_isaacsim_api_e5] (type=api, rel=0.7743056416511536)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__sensors__rtx.html
+  Content:
+Classes #
+Helper class for managing LiDAR sensor configuration.
+- [6] [merged] Namespace Sensors [rag_isaacsim_api_e5] (type=api, rel=0.7660329341888428)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_sensors.html
+  Content:
+sensors #
+sensors
+Namespace containing sensor-related functionality.
+- [7] [merged] Namespace Isaacsim  Sensors [rag_isaacsim_api_e5] (type=api, rel=0.7469726204872131)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/namespace_isaacsim__sensors.html
+  Content:
+sensors #
+Fully qualified name: isaacsim::sensors
+sensors
+- [8] [merged] Ognisaacreadimu [rag_isaacsim_api_e5] (type=reference, rel=0.7438704967498779)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.physics/docs/ogn/OgnIsaacReadIMU.html
+  Content:
+Isaac Read IMU Node #
+Node that reads out IMU linear acceleration, angular velocity and orientation data
+- [9] [merged] Isaacsim Sensors Physx Generic [rag_isaacsim_e5] (type=reference, rel=0.7656862735748291)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/sensors/isaacsim_sensors_physx_generic.html
+  Content:
+Script Editor #
+The following sections describe how to customize the PhysX SDK generic sensor through the Script Editor , opened from Window > Script Editor .
+Customizing Scanning Pattern
+To customize scanning patterns, these are the parameters that need to be filled or modified:
+streaming: Set to True if streaming data continuously, False if sending a batch of data once in the beginning and repeating it.
+sampling_rate: Number of scans per second.
+batch_size: The number of scans each batch of data contains. The size needs be large enough to run a few rendering frames without running out. For example, if you want to scan at a sampling rate of 2400 scans per second, and your frame rendering rate is at 120 fps, then each frame will render 20 scans. If you send a batch size 12000, you must be able to render 600 frames or five seconds at 120 fps before you run out of data. If batch_size is less than what is needed to satisfy the desired sampling rate (that is, batch_size less than sampling_rate/fps ), then the sensor will scan at a rate that equals the batch_size per frame, which likely means you will be scanning slower than desired.
+sensor_pattern: a Nx2 size NumPy array. N is batch_size , and the columns are [azimuth, zenith] angles of each scanning ray. Azimuth is the rayâs horizontal angle measured from the x-axis, and zenith angle is the vertical angle measured from the z-axis.
+origin_offsets: (Optional) an Nx3 size NumPy array, N is the batch size, and each row is the individual rayâs offset from origin in [x,y,z] coordinates.
+Example Scanning Patterns
+Letâs take a closer look at our example code to see how to produce the zigzag scanning pattern.
+The pattern in the example is generated programmatically inside the same script that runs the example. Click on the Open Source Code icon in the upper right-hand corner of the example window and open the Python source code for this example.
+There are two test patterns in the script, one for testing continuous streaming data mode, the other one for testing a repeating pattern mode.
+Streaming Generated Pattern
+The pattern is sweeping horizontally 10 times for each round of up and down, resulting in the zigzag.
+```
+ 1def _test_streaming_data(self):
+ 2    # custom pattern generation
+ 3    # send data in a batch that are at least large enough to run a few rendering frames without running out of data.
+ 4    # if batch_size > (sampling rate/rendering rate), the sensor will process all of the batches and ask for the next batch right before it runs out.
+ 5    # if batch_size < (sampling rate/rendering_rate), the sensor will scan only the provided rays in a given frame, which means it will be scanning slower than intended
+ 6    batch_size = int(1e6)  # size of each batch of data being processed
+ 7    half_batch = int(batch_size / 2)
+ 8    # example scanning pattern is a zigzag
+ 9    # each ray specified by an azimuth (horizontal angle measured from x-axis) and a zenith angle (vertical angle measured from z-axis)
+10    frequency = 10
+11    N_pts = int(batch_size / frequency / 2)
+12    # azimuth angle zigzag between the limits (frequency) times every batch
+13    azimuth = np.tile(
+14        np.append(np.linspace(-np.pi / 4, np.pi / 4, N_pts), np.linspace(np.pi / 4, -np.pi / 4, N_pts)), frequency
+15    )
+16    # zenith angle goes up and down once every batch
+17    zenith = np.append(
+18        np.linspace(-np.pi / 4, np.pi / 4, half_batch), np.linspace(np.pi / 4, -np.pi / 4, half_batch)
+19    )
+20    # custom pattern must be sent as an array of [azimuth, zenith] angles.
+21    self.sensor_pattern = np.stack((azimuth, zenith))
+```
+Origin offset is optional. For the example, a small random offset was added, as seen below. For no offsets, you can either use an array of zeros or skip setting the origin_offsets parameter.
+```
+1    # individual rays can have an offset at the origin
+2    # adding random offsets to the origin for the example pattern
+3    self.origin_offsets = 5 * np.random.random((batch_size, 3))
+4    # self.origin_offsets = np.zeros((batch_size,3))                  # no offsets
+```
+Streaming Pattern Through File
+If you do not have a programmatic way to generate the scanning pattern from scratch, or if you do not want to disclose the generation method of the scanning pattern, you can also import data from the file. The example below shows importing data from a .csv file and converting it to match the format of the sensor_pattern parameter.
+```
+1## import data from file
+2sensor_pattern = np.loadtxt("filename.csv", delimiter=",")
+3batch_size = np.shape(sensor_pattern)[0]
+4sensor_pattern = np.deg2rad(sensor_pattern).T.copy()        ##  MUST USE .copy()
+```
+Repeating Pattern
+To better visualize the repetitiveness of the pattern, you use a zigzag motion, but this time instead a smooth movement going up and down, it is split into two modes, one set scanning high and the other set scanning low. If correctly executed, verify that it repeats itself without any additional data being pulled in.
+To change the example to run in non-streaming mode, set variable self._streaming = False and save the change. Verify that it then automatically use the following code the generate the pattern. Wait for the example to restart and reload before trying to run it.
+```
+ 1def _test_repeating_data(self):
+ 2
+ 3    batch_size = int(1e6)  # size of each batch of data being processed
+ 4    half_batch = int(batch_size / 2)
+ 5    frequency = 10
+ 6    N_pts = int(batch_size / frequency / 2)
+ 7    azimuth = np.tile(
+ 8        np.append(np.linspace(-np.pi / 4, np.pi / 4, N_pts), np.linspace(np.pi / 4, -np.pi / 4, N_pts)), frequency
+ 9    )
+10    zenith = np.append(-0.5 * np.ones(half_batch), 0.5 * np.ones(half_batch))
+11    sensor_pattern = np.stack((azimuth, zenith))
+12
+13    origin_offsets = 0.05 * np.random.random((batch_size, 3))
+```
+Setting Scanning Pattern
+When the sensor processes each batch of [azimuth, zenith] pairs, just before it is about to run out of data, it will set the variable send_next_batch() to True , at which point, you can send the next batch through set_next_batch_rays(prim_path, sensor_pattern) , plus set_next_batch_offsets(prim_path, sensor_pattern) if there are any origin offsets. Like shown below.
+```
+ 1def _on_editor_step(self, step):
+ 2    if not self._timeline.is_playing():
+ 3        return
+ 4
+ 5    if self._timeline.is_playing():
+ 6        if self._generic:
+ 7            if self._pattern_set:
+ 8                if self._sensor.send_next_batch(
+ 9                    self._genericPath
+10                ):  # send_next_batch will turn True if the sensor is running out data and needs more
+11                    self._sensor.set_next_batch_rays(
+12                        self._genericPath, self.sensor_pattern
+13                    )  # set the next batch data using set_next_batch_rays()
+14                    self._sensor.set_next_batch_offsets(
+15                        self._genericPath, self.origin_offsets
+16                    )  # (Optional) add individual ray offsets if there are any
+```
+- [10] [merged] Troubleshooting [rag_isaacsim_e5] (type=reference, rel=0.7513834834098816)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/overview/troubleshooting.html
+  Content:
+Robot Setup #
+Robot Setup Troubleshooting
+- [11] [merged] Tutorial Ros2 Rtx Lidar [rag_isaacsim_e5] (type=tutorial, rel=0.7481324076652527)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_rtx_lidar.html
+  Content:
+Further Learning #
+Explore the inner workings of RTX Lidar sensors by learning Overview and how to get RTX Sensor Annotators .
+- [12] [merged] Tutorial Replicator Isaac Snippets [rag_isaacsim_e5] (type=tutorial, rel=0.7480627298355103)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_isaac_snippets.html
+  Content:
+Accessing Writer and Annotator Data at Custom FPS #
+Example of how to trigger a writer and access annotator data at a custom FPS, with product rendering disabled when the data is not needed. The standalone example can also be run directly (on Windows use python.bat instead of python.sh ):
+```
+./python.sh standalone_examples/api/isaacsim.replicator.examples/custom_fps_writer_annotator.py
+```
+```
+ 1import asyncio
+ 2import os
+ 3
+ 4import carb.settings
+ 5import omni.kit.app
+ 6import omni.replicator.core as rep
+ 7import omni.timeline
+ 8import omni.usd
+ 9
+ 10# Configuration
+ 11NUM_CAPTURES = 6
+ 12VERBOSE = True
+ 13
+ 14# NOTE: To avoid FPS delta misses make sure the sensor framerate is divisible by the timeline framerate
+ 15STAGE_FPS = 100.0
+ 16SENSOR_FPS = 10.0
+ 17SENSOR_DT = 1.0 / SENSOR_FPS
+ 18
+ 19
+ 20async def run_custom_fps_example_async(duration_seconds):
+ 21 # Create a new stage
+ 22 await omni.usd.get_context().new_stage_async()
+ 23
+ 24 # Set DLSS to Quality mode (2) for best SDG results , options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)
+ 25 carb.settings.get_settings().set("rtx/post/dlss/execMode", 2)
+ 26
+ 27 # Disable capture on play (data will only be accessed at custom times)
+ 28 carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
+ 29
+ 30 # Make sure fixed time stepping is set (the timeline will be advanced with the same delta time)
+ 31 carb.settings.get_settings().set("/app/player/useFixedTimeStepping", True)
+ 32
+ 33 # Set the timeline parameters
+ 34 timeline = omni.timeline.get_timeline_interface()
+ 35 timeline.set_looping(False)
+ 36 timeline.set_current_time(0.0)
+ 37 timeline.set_end_time(10)
+ 38 timeline.set_time_codes_per_second(STAGE_FPS)
+ 39 timeline.play()
+ 40 timeline.commit()
+ 41
+ 42 # Create scene with a semantically annotated cube with physics
+ 43 rep.functional.create.dome_light(intensity=250)
+ 44 cube = rep.functional.create.cube(position=(0, 0, 3), semantics={"class": "cube"})
+ 45 rep.functional.physics.apply_collider(cube)
+ 46 rep.functional.physics.apply_rigid_body(cube)
+ 47
+ 48 # Create render product (disabled until data capture is needed)
+ 49 rp = rep.create.render_product("/OmniverseKit_Persp", (512, 512), name="rp")
+ 50 rp.hydra_texture.set_updates_enabled(False)
+ 51
+ 52 # Create a writer and an annotator as examples of different ways of accessing data
+ 53 out_dir_rgb = os.path.join(os.getcwd(), "_out_writer_fps_rgb")
+ 54 print(f"Writer data will be written to: {out_dir_rgb}")
+ 55 writer_rgb = rep.WriterRegistry.get("BasicWriter")
+ 56 writer_rgb.initialize(output_dir=out_dir_rgb, rgb=True)
+ 57 writer_rgb.attach(rp)
+ 58 annot_depth = rep.AnnotatorRegistry.get_annotator("distance_to_camera")
+ 59 annot_depth.attach(rp)
+ 60
+ 61 # Run the simulation for the given number of frames and access the data at the desired framerates
+ 62 print(
+ 63 f"Starting simulation: {duration_seconds:.2f}s duration, {SENSOR_FPS:.0f} FPS sensor, {STAGE_FPS:.0f} FPS timeline"
+ 64 )
+ 65
+ 66 frame_count = 0
+ 67 previous_time = timeline.get_current_time()
+ 68 elapsed_time = 0.0
+ 69 iteration = 0
+ 70
+ 71 while timeline.get_current_time() < duration_seconds:
+ 72 current_time = timeline.get_current_time()
+ 73 delta_time = current_time - previous_time
+ 74 elapsed_time += delta_time
+ 75
+ 76 # Simulation progress
+ 77 if VERBOSE:
+ 78 print(f"Step {iteration}: timeline time={current_time:.3f}s, elapsed time={elapsed_time:.3f}s")
+ 79
+ 80 # Trigger sensor at desired framerate (use small epsilon for floating point comparison)
+ 81 if elapsed_time >= SENSOR_DT - 1e-9:
+ 82 elapsed_time -= SENSOR_DT # Reset with remainder to maintain accuracy
+ 83
+ 84 rp.hydra_texture.set_updates_enabled(True)
+ 85 await rep.orchestrator.step_async(delta_time=0.0, pause_timeline=False, rt_subframes=16)
+ 86 annot_data = annot_depth.get_data()
+ 87
+ 88 print(f"\n >> Capturing frame {frame_count} at time={current_time:.3f}s | shape={annot_data.shape}\n")
+ 89 frame_count += 1
+ 90
+ 91 rp.hydra_texture.set_updates_enabled(False)
+ 92
+ 93 previous_time = current_time
+ 94 # Advance the app (timeline) by one frame
+ 95 await omni.kit.app.get_app().next_update_async()
+ 96 iteration += 1
+ 97
+ 98 # Wait for writer to finish
+ 99 await rep.orchestrator.wait_until_complete_async()
+100
+101
+102# Run example with duration for all captures plus a buffer of 5 frames
+103duration = (NUM_CAPTURES * SENSOR_DT) + (5.0 / STAGE_FPS)
+104asyncio.ensure_future(run_custom_fps_example_async(duration_seconds=duration))
+```
+```
+ 1from isaacsim import SimulationApp
+ 2
+ 3from isaacsim import SimulationApp
+ 4
+ 5simulation_app = SimulationApp({"headless": False})
+ 6
+ 7import os
+ 8
+ 9import carb.settings
+ 10import omni.kit.app
+ 11import omni.replicator.core as rep
+ 12import omni.timeline
+ 13import omni.usd
+ 14
+ 15# Configuration
+ 16NUM_CAPTURES = 6
+ 17VERBOSE = True
+ 18
+ 19# NOTE: To avoid FPS delta misses make sure the sensor framerate is divisible by the timeline framerate
+ 20STAGE_FPS = 100.0
+ 21SENSOR_FPS = 10.0
+ 22SENSOR_DT = 1.0 / SENSOR_FPS
+ 23
+ 24
+ 25def run_custom_fps_example(duration_seconds):
+ 26 # Create a new stage
+ 27 omni.usd.get_context().new_stage()
+ 28
+ 29 # Set DLSS to Quality mode (2) for best SDG results , options: 0 (Performance), 1 (Balanced), 2 (Quality), 3 (Auto)
+ 30 carb.settings.get_settings().set("rtx/post/dlss/execMode", 2)
+ 31
+ 32 # Disable capture on play (data will only be accessed at custom times)
+ 33 carb.settings.get_settings().set("/omni/replicator/captureOnPlay", False)
+ 34
+ 35 # Make sure fixed time stepping is set (the timeline will be advanced with the same delta time)
+ 36 carb.settings.get_settings().set("/app/player/useFixedTimeStepping", True)
+ 37
+ 38 # Set the timeline parameters
+ 39 timeline = omni.timeline.get_timeline_interface()
+ 40 timeline.set_looping(False)
+ 41 timeline.set_current_time(0.0)
+ 42 timeline.set_end_time(10)
+ 43 timeline.set_time_codes_per_second(STAGE_FPS)
+ 44 timeline.play()
+ 45 timeline.commit()
+ 46
+ 47 # Create scene with a semantically annotated cube with physics
+ 48 rep.functional.create.dome_light(intensity=250)
+ 49 cube = rep.functional.create.cube(position=(0, 0, 3), semantics={"class": "cube"})
+ 50 rep.functional.physics.apply_collider(cube)
+ 51 rep.functional.physics.apply_rigid_body(cube)
+ 52
+ 53 # Create render product (disabled until data capture is needed)
+ 54 rp = rep.create.render_product("/OmniverseKit_Persp", (512, 512), name="rp")
+ 55 rp.hydra_texture.set_updates_enabled(False)
+ 56
+ 57 # Create a writer and an annotator as examples of different ways of accessing data
+ 58 out_dir_rgb = os.path.join(os.getcwd(), "_out_writer_fps_rgb")
+ 59 print(f"Writer data will be written to: {out_dir_rgb}")
+ 60 writer_rgb = rep.WriterRegistry.get("BasicWriter")
+ 61 writer_rgb.initialize(output_dir=out_dir_rgb, rgb=True)
+ 62 writer_rgb.attach(rp)
+ 63 annot_depth = rep.AnnotatorRegistry.get_annotator("distance_to_camera")
+ 64 annot_depth.attach(rp)
+ 65
+ 66 # Run the simulation for the given number of frames and access the data at the desired framerates
+ 67 print(
+ 68 f"Starting simulation: {duration_seconds:.2f}s duration, {SENSOR_FPS:.0f} FPS sensor, {STAGE_FPS:.0f} FPS timeline"
+ 69 )
+ 70
+ 71 frame_count = 0
+ 72 previous_time = timeline.get_current_time()
+ 73 elapsed_time = 0.0
+ 74 iteration = 0
+ 75
+ 76 while timeline.get_current_time() < duration_seconds:
+ 77 current_time = timeline.get_current_time()
+ 78 delta_time = current_time - previous_time
+ 79 elapsed_time += delta_time
+ 80
+ 81 # Simulation progress
+ 82 if VERBOSE:
+ 83 print(f"Step {iteration}: timeline time={current_time:.3f}s, elapsed time={elapsed_time:.3f}s")
+ 84
+ 85 # Trigger sensor at desired framerate (use small epsilon for floating point comparison)
+ 86 if elapsed_time >= SENSOR_DT - 1e-9:
+ 87 elapsed_time -= SENSOR_DT # Reset with remainder to maintain accuracy
+ 88
+ 89 rp.hydra_texture.set_updates_enabled(True)
+ 90 rep.orchestrator.step(delta_time=0.0, pause_timeline=False, rt_subframes=16)
+ 91 annot_data = annot_depth.get_data()
+ 92
+ 93 print(f"\n >> Capturing frame {frame_count} at time={current_time:.3f}s | shape={annot_data.shape}\n")
+ 94 frame_count += 1
+ 95
+ 96 rp.hydra_texture.set_updates_enabled(False)
+ 97
+ 98 previous_time = current_time
+ 99 # Advance the app (timeline) by one frame
+100 simulation_app.update()
+101 iteration += 1
+102
+103 # Wait for writer to finish
+104 rep.orchestrator.wait_until_complete()
+105
+106
+107# Run example with duration for all captures plus a buffer of 5 frames
+108duration = (NUM_CAPTURES * SENSOR_DT) + (5.0 / STAGE_FPS)
+109run_custom_fps_example(duration_seconds=duration)
+110
+111simulation_app.close()
+```

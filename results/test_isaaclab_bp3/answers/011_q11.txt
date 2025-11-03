@@ -1,0 +1,97 @@
+ID: q11
+Question: How to set joint position targets using robot.set_joint_position_targets()?
+
+Answer:
+Based on the provided documentation, you can set joint position targets using the `robot.set_joint_position_target()` function. Here's how you can do it:
+
+### Method Overview
+
+The `robot.set_joint_position_target()` function allows you to specify desired joint positions for the robot. This can be useful for controlling the robot to achieve certain postures or positions.
+
+### Function Signature
+
+- **Function:** `robot.set_joint_position_target(joint_pos_des, joint_ids=robot_entity_cfg.joint_ids)`
+
+### Parameters
+
+1. **joint_pos_des**: This parameter represents the desired joint positions that you want the robot to achieve.
+
+2. **joint_ids** (optional): This parameter allows you to specify which joints you want to control. If not specified, it defaults to `robot_entity_cfg.joint_ids`, which presumably contains a list of joint IDs for the robot.
+
+### Example Usage
+
+Here's a hypothetical example of how you might use `robot.set_joint_position_target()`:
+
+```python
+# Define desired joint positions
+desired_joint_positions = [0.5, 1.0, -0.5]
+
+# Optionally, specify joint IDs (if not using default)
+joint_ids_to_control = [0, 1, 2]
+
+# Set the joint position targets
+robot.set_joint_position_target(desired_joint_positions, joint_ids=joint_ids_to_control)
+```
+
+In this example, `desired_joint_positions` is a list containing the target positions for each joint specified in `joint_ids_to_control`.
+
+### Notes
+
+- Ensure that the length of `joint_pos_des` matches the number of joint IDs specified, as each position corresponds to a joint.
+- This function is typically used within a control loop or script where the robot's state is updated regularly.
+
+If you have any other questions or need further explanation, feel free to ask!
+
+Sources:
+  - Using a task-space controller (tutorial) [rag_isaaclab2]
+  - Spawning Multiple Assets (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Using a task-space controller [rag_isaaclab2] (type=tutorial, rel=0.9123829007148743)
+  URL: http://localhost:8090/source/tutorials/05_controllers/run_diff_ik.html
+  Content:
+robot.
+set_joint_position_target(
+joint_pos_des, joint_ids
+=
+robot_entity_cfg.
+joint_ids
+)
+- [2] [merged] Spawning Multiple Assets [rag_isaaclab2] (type=reference, rel=0.887538492679596)
+  URL: http://localhost:8090/source/how-to/multi_asset_spawning.html
+  Content:
+264
+ 
+robot.
+set_joint_position_target(
+robot.
+data.
+default_joint_pos
+)
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.866970419883728)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+>>> 
+prims.
+set_joint_position_targets(
+positions
+)
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.8669702410697937)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.prims/docs/index.html
+  Content:
+>>> 
+prims.
+set_joint_position_targets(
+positions
+)
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.8669702410697937)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+>>> 
+prims.
+set_joint_position_targets(
+positions
+)

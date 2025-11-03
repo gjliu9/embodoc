@@ -1,0 +1,709 @@
+ID: q40
+Question: How to implement visual servoing based on camera feedback?
+
+Answer:
+The provided documentation does not offer a direct guide on implementing visual servoing based on camera feedback. However, I can outline a general approach using the available information on camera setup and usage within the Isaac Lab framework. Visual servoing typically involves using camera feedback to control the motion of a robot. Here's a basic outline of the steps you might take to implement visual servoing in a simulation environment using the Isaac Lab framework:
+
+### Steps to Implement Visual Servoing
+
+1. **Set Up the Simulation Environment:**
+   - Initialize your simulation environment using the `SimulationApp` class. This involves configuring the environment and loading any necessary assets.
+
+   ```python
+   from isaacsim import SimulationApp
+
+   CONFIG = {"renderer": "RayTracedLighting", "headless": False}
+   simulation_app = SimulationApp(CONFIG)
+   ```
+
+2. **Add and Configure a Camera:**
+   - Attach a camera to your robot or place it in the environment to capture the necessary scene. The camera can capture different types of data, such as RGB images, depth maps, etc.
+
+   ```python
+   from isaacsim.sensors.camera import Camera
+   import numpy as np
+
+   camera = Camera(
+       prim_path="/World/floating_camera",
+       position=np.array([-3.11, -1.87, 1.0]),
+       frequency=20,
+       resolution=(256, 256),
+       orientation=np.array([0, 0, 0])
+   )
+   camera.initialize()
+   ```
+
+3. **Capture and Process Camera Data:**
+   - Use the camera to capture images and other data types. You can use tools like the Omniverse Replicator API to handle these data streams and convert them into actionable information for your robot's control system.
+
+   ```python
+   # Assuming the camera is already updated in each simulation step
+   rgb_image = camera.data.output["rgb"]
+   depth_map = camera.data.output["distance_to_image_plane"]
+   ```
+
+4. **Develop a Control Strategy:**
+   - Create a control loop where the robot's actions are adjusted based on the feedback from the camera. This could involve image processing techniques to extract features or targets from the images and then compute the control commands necessary to achieve the desired movement.
+
+   ```python
+   # Pseudo-code for a simple control loop
+   while simulation_app.is_running():
+       simulation_context.step()
+       camera.update()
+       # Process the camera image to extract features
+       features = process_image(camera.data.output["rgb"])
+       # Compute control commands based on features
+       commands = compute_control_commands(features)
+       # Apply commands to the robot
+       robot.apply_commands(commands)
+   ```
+
+5. **Simulate and Adjust:**
+   - Run the simulation and adjust the parameters and control algorithms as necessary to achieve the desired behavior. Debugging and iterative tuning are often required to refine the visual servoing system.
+
+### Additional Considerations
+
+- **Feature Detection and Tracking:** Depending on your application, you might need to implement algorithms for detecting and tracking objects or features in the camera images.
+- **Control Algorithms:** The choice of control algorithms (e.g., PID, MPC) will depend on the dynamics of your robot and the complexity of the task.
+- **Simulation and Real-World Transfer:** If you plan to transfer the learned behavior from simulation to a real-world robot, ensure that your models are robust to differences between the simulated and real environments.
+
+This guide provides a high-level overview, and implementing a complete visual servoing system would require detailed design and integration of these components. If you need more specific guidance, such as code examples or particular algorithms, you might need to consult additional resources or documentation specific to visual servoing techniques.
+
+Sources:
+  - Teleoperation and Imitation Learning with Isaac Lab Mimic (reference) [rag_isaaclab_e5]
+  - Saving rendered images and 3D re-projection (reference) [rag_isaaclab_e5]
+  - Adding sensors on a robot (tutorial) [rag_isaaclab_e5]
+  - Training the Jetbot: Ground Truth (reference) [rag_isaaclab_e5]
+  - Ognros2Camerahelper (reference) [rag_isaacsim_api_e5]
+
+RAG Results:
+- [1] [merged] Teleoperation and Imitation Learning with Isaac Lab Mimic [rag_isaaclab_e5] (type=reference, rel=0.7220169901847839)
+  URL: http://localhost:8090/source/overview/imitation-learning/teleop_imitation.html
+  Content:
+Visualizing results #
+By inferencing using the generated model, we can visualize the results of the policy:
+```
+./isaaclab.sh -p scripts/imitation_learning/robomimic/play.py \
+--device cpu --task Isaac-Stack-Cube-Franka-IK-Rel-v0 --num_rollouts 50 \
+--checkpoint /PATH/TO/desired_model_checkpoint.pth
+```
+```
+./isaaclab.sh -p scripts/imitation_learning/robomimic/play.py \
+--device cpu --enable_cameras --task Isaac-Stack-Cube-Franka-IK-Rel-Visuomotor-v0 --num_rollouts 50 \
+--checkpoint /PATH/TO/desired_model_checkpoint.pth
+```
+- [2] [merged] Saving rendered images and 3D re-projection [rag_isaaclab_e5] (type=reference, rel=0.7202206254005432)
+  URL: http://localhost:8090/source/how-to/save_camera_output.html
+  Content:
+Saving rendered images and 3D re-projection #
+This guide accompanied with the run_usd_camera.py script in the IsaacLab/scripts/tutorials/04_sensors directory.
+```
+ 1# Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md).
+ 2# All rights reserved.
+ 3#
+ 4# SPDX-License-Identifier: BSD-3-Clause
+ 5
+ 6"""
+ 7This script shows how to use the camera sensor from the Isaac Lab framework.
+ 8
+ 9The camera sensor is created and interfaced through the Omniverse Replicator API. However, instead of using
+ 10the simulator or OpenGL convention for the camera, we use the robotics or ROS convention.
+ 11
+ 12.. code-block:: bash
+ 13
+ 14 # Usage with GUI
+ 15 ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --enable_cameras
+ 16
+ 17 # Usage with headless
+ 18 ./isaaclab.sh -p scripts/tutorials/04_sensors/run_usd_camera.py --headless --enable_cameras
+ 19
+ 20"""
+ 21
+ 22"""Launch Isaac Sim Simulator first."""
+ 23
+ 24import argparse
+ 25
+ 26from isaaclab.app import AppLauncher
+ 27
+ 28# add argparse arguments
+ 29parser = argparse.ArgumentParser(description="This script demonstrates how to use the camera sensor.")
+ 30parser.add_argument(
+ 31 "--draw",
+ 32 action="store_true",
+ 33 default=False,
+ 34 help="Draw the pointcloud from camera at index specified by ``--camera_id``.",
+ 35)
+ 36parser.add_argument(
+ 37 "--save",
+ 38 action="store_true",
+ 39 default=False,
+ 40 help="Save the data from camera at index specified by ``--camera_id``.",
+ 41)
+ 42parser.add_argument(
+ 43 "--camera_id",
+ 44 type=int,
+ 45 choices={0, 1},
+ 46 default=0,
+ 47 help=(
+ 48 "The camera ID to use for displaying points or saving the camera data. Default is 0."
+ 49 " The viewport will always initialize with the perspective of camera 0."
+ 50 ),
+ 51)
+ 52# append AppLauncher cli args
+ 53AppLauncher.add_app_launcher_args(parser)
+ 54# parse the arguments
+ 55args_cli = parser.parse_args()
+ 56
+ 57# launch omniverse app
+ 58app_launcher = AppLauncher(args_cli)
+ 59simulation_app = app_launcher.app
+ 60
+ 61"""Rest everything follows."""
+ 62
+ 63import numpy as np
+ 64import os
+ 65import random
+ 66import torch
+ 67
+ 68import isaacsim.core.utils.prims as prim_utils
+ 69import omni.replicator.core as rep
+ 70
+ 71import isaaclab.sim as sim_utils
+ 72from isaaclab.assets import RigidObject, RigidObjectCfg
+ 73from isaaclab.markers import VisualizationMarkers
+ 74from isaaclab.markers.config import RAY_CASTER_MARKER_CFG
+ 75from isaaclab.sensors.camera import Camera, CameraCfg
+ 76from isaaclab.sensors.camera.utils import create_pointcloud_from_depth
+ 77from isaaclab.utils import convert_dict_to_backend
+ 78
+ 79
+ 80def define_sensor() -> Camera:
+ 81 """Defines the camera sensor to add to the scene."""
+ 82 # Setup camera sensor
+ 83 # In contrast to the ray-cast camera, we spawn the prim at these locations.
+ 84 # This means the camera sensor will be attached to these prims.
+ 85 prim_utils.create_prim("/World/Origin_00", "Xform")
+ 86 prim_utils.create_prim("/World/Origin_01", "Xform")
+ 87 camera_cfg = CameraCfg(
+ 88 prim_path="/World/Origin_.*/CameraSensor",
+ 89 update_period=0,
+ 90 height=480,
+ 91 width=640,
+ 92 data_types=[
+ 93 "rgb",
+ 94 "distance_to_image_plane",
+ 95 "normals",
+ 96 "semantic_segmentation",
+ 97 "instance_segmentation_fast",
+ 98 "instance_id_segmentation_fast",
+ 99 ],
+100 colorize_semantic_segmentation=True,
+101 colorize_instance_id_segmentation=True,
+102 colorize_instance_segmentation=True,
+103 spawn=sim_utils.PinholeCameraCfg(
+104 focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+105 ),
+106 )
+107 # Create camera
+108 camera = Camera(cfg=camera_cfg)
+109
+110 return camera
+111
+112
+113def design_scene() -> dict:
+114 """Design the scene."""
+115 # Populate scene
+116 # -- Ground-plane
+117 cfg = sim_utils.GroundPlaneCfg()
+118 cfg.func("/World/defaultGroundPlane", cfg)
+119 # -- Lights
+120 cfg = sim_utils.DistantLightCfg(intensity=3000.0, color=(0.75, 0.75, 0.75))
+121 cfg.func("/World/Light", cfg)
+122
+123 # Create a dictionary for the scene entities
+124 scene_entities = {}
+125
+126 # Xform to hold objects
+127 prim_utils.create_prim("/World/Objects", "Xform")
+128 # Random objects
+129 for i in range(8):
+130 # sample random position
+131 position = np.random.rand(3) - np.asarray([0.05, 0.05, -1.0])
+132 position *= np.asarray([1.5, 1.5, 0.5])
+133 # sample random color
+134 color = (random.random(), random.random(), random.random())
+135 # choose random prim type
+136 prim_type = random.choice(["Cube", "Cone", "Cylinder"])
+137 common_properties = {
+138 "rigid_props": sim_utils.RigidBodyPropertiesCfg(),
+139 "mass_props": sim_utils.MassPropertiesCfg(mass=5.0),
+140 "collision_props": sim_utils.CollisionPropertiesCfg(),
+141 "visual_material": sim_utils.PreviewSurfaceCfg(diffuse_color=color, metallic=0.5),
+142 "semantic_tags": [("class", prim_type)],
+143 }
+144 if prim_type == "Cube":
+145 shape_cfg = sim_utils.CuboidCfg(size=(0.25, 0.25, 0.25), **common_properties)
+146 elif prim_type == "Cone":
+147 shape_cfg = sim_utils.ConeCfg(radius=0.1, height=0.25, **common_properties)
+148 elif prim_type == "Cylinder":
+149 shape_cfg = sim_utils.CylinderCfg(radius=0.25, height=0.25, **common_properties)
+150 # Rigid Object
+151 obj_cfg = RigidObjectCfg(
+152 prim_path=f"/World/Objects/Obj_{i:02d}",
+153 spawn=shape_cfg,
+154 init_state=RigidObjectCfg.InitialStateCfg(pos=position),
+155 )
+156 scene_entities[f"rigid_object{i}"] = RigidObject(cfg=obj_cfg)
+157
+158 # Sensors
+159 camera = define_sensor()
+160
+161 # return the scene information
+162 scene_entities["camera"] = camera
+163 return scene_entities
+164
+165
+166def run_simulator(sim: sim_utils.SimulationContext, scene_entities: dict):
+167 """Run the simulator."""
+168 # extract entities for simplified notation
+169 camera: Camera = scene_entities["camera"]
+170
+171 # Create replicator writer
+172 output_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), "output", "camera")
+173 rep_writer = rep.BasicWriter(
+174 output_dir=output_dir,
+175 frame_padding=0,
+176 colorize_instance_id_segmentation=camera.cfg.colorize_instance_id_segmentation,
+177 colorize_instance_segmentation=camera.cfg.colorize_instance_segmentation,
+178 colorize_semantic_segmentation=camera.cfg.colorize_semantic_segmentation,
+179 )
+180
+181 # Camera positions, targets, orientations
+182 camera_positions = torch.tensor([[2.5, 2.5, 2.5], [-2.5, -2.5, 2.5]], device=sim.device)
+183 camera_targets = torch.tensor([[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]], device=sim.device)
+184 # These orientations are in ROS-convention, and will position the cameras to view the origin
+185 camera_orientations = torch.tensor( # noqa: F841
+186 [[-0.1759, 0.3399, 0.8205, -0.4247], [-0.4247, 0.8205, -0.3399, 0.1759]], device=sim.device
+187 )
+188
+189 # Set pose: There are two ways to set the pose of the camera.
+190 # -- Option-1: Set pose using view
+191 camera.set_world_poses_from_view(camera_positions, camera_targets)
+192 # -- Option-2: Set pose using ROS
+193 # camera.set_world_poses(camera_positions, camera_orientations, convention="ros")
+194
+195 # Index of the camera to use for visualization and saving
+196 camera_index = args_cli.camera_id
+197
+198 # Create the markers for the --draw option outside of is_running() loop
+199 if sim.has_gui() and args_cli.draw:
+200 cfg = RAY_CASTER_MARKER_CFG.replace(prim_path="/Visuals/CameraPointCloud")
+201 cfg.markers["hit"].radius = 0.002
+202 pc_markers = VisualizationMarkers(cfg)
+203
+204 # Simulate physics
+205 while simulation_app.is_running():
+206 # Step simulation
+207 sim.step()
+208 # Update camera data
+209 camera.update(dt=sim.get_physics_dt())
+210
+211 # Print camera info
+212 print(camera)
+213 if "rgb" in camera.data.output.keys():
+214 print("Received shape of rgb image : ", camera.data.output["rgb"].shape)
+215 if "distance_to_image_plane" in camera.data.output.keys():
+216 print("Received shape of depth image : ", camera.data.output["distance_to_image_plane"].shape)
+217 if "normals" in camera.data.output.keys():
+218 print("Received shape of normals : ", camera.data.output["normals"].shape)
+219 if "semantic_segmentation" in camera.data.output.keys():
+220 print("Received shape of semantic segm. : ", camera.data.output["semantic_segmentation"].shape)
+221 if "instance_segmentation_fast" in camera.data.output.keys():
+222 print("Received shape of instance segm. : ", camera.data.output["instance_segmentation_fast"].shape)
+223 if "instance_id_segmentation_fast" in camera.data.output.keys():
+224 print("Received shape of instance id segm.: ", camera.data.output["instance_id_segmentation_fast"].shape)
+225 print("-------------------------------")
+226
+227 # Extract camera data
+228 if args_cli.save:
+229 # Save images from camera at camera_index
+230 # note: BasicWriter only supports saving data in numpy format, so we need to convert the data to numpy.
+231 single_cam_data = convert_dict_to_backend(
+232 {k: v[camera_index] for k, v in camera.data.output.items()}, backend="numpy"
+233 )
+234
+235 # Extract the other information
+236 single_cam_info = camera.data.info[camera_index]
+237
+238 # Pack data back into replicator format to save them using its writer
+239 rep_output = {"annotators": {}}
+240 for key, data, info in zip(single_cam_data.keys(), single_cam_data.values(), single_cam_info.values()):
+241 if info is not None:
+242 rep_output["annotators"][key] = {"render_product": {"data": data, **info}}
+243 else:
+244 rep_output["annotators"][key] = {"render_product": {"data": data}}
+245 # Save images
+246 # Note: We need to provide On-time data for Replicator to save the images.
+247 rep_output["trigger_outputs"] = {"on_time": camera.frame[camera_index]}
+248 rep_writer.write(rep_output)
+249
+250 # Draw pointcloud if there is a GUI and --draw has been passed
+251 if sim.has_gui() and args_cli.draw and "distance_to_image_plane" in camera.data.output.keys():
+252 # Derive pointcloud from camera at camera_index
+253 pointcloud = create_pointcloud_from_depth(
+254 intrinsic_matrix=camera.data.intrinsic_matrices[camera_index],
+255 depth=camera.data.output["distance_to_image_plane"][camera_index],
+256 position=camera.data.pos_w[camera_index],
+257 orientation=camera.data.quat_w_ros[camera_index],
+258 device=sim.device,
+259 )
+260
+261 # In the first few steps, things are still being instanced and Camera.data
+262 # can be empty. If we attempt to visualize an empty pointcloud it will crash
+263 # the sim, so we check that the pointcloud is not empty.
+264 if pointcloud.size()[0] > 0:
+265 pc_markers.visualize(translations=pointcloud)
+266
+267
+268def main():
+269 """Main function."""
+270 # Load simulation context
+271 sim_cfg = sim_utils.SimulationCfg(device=args_cli.device)
+272 sim = sim_utils.SimulationContext(sim_cfg)
+273 # Set main camera
+274 sim.set_camera_view([2.5, 2.5, 2.5], [0.0, 0.0, 0.0])
+275 # Design scene
+276 scene_entities = design_scene()
+277 # Play simulator
+278 sim.reset()
+279 # Now we are ready!
+280 print("[INFO]: Setup complete...")
+281 # Run simulator
+282 run_simulator(sim, scene_entities)
+283
+284
+285if __name__ == "__main__":
+286 # run the main function
+287 main()
+288 # close sim app
+289 simulation_app.close()
+```
+- [3] [merged] Adding sensors on a robot [rag_isaaclab_e5] (type=tutorial, rel=0.7149699926376343)
+  URL: http://localhost:8090/source/tutorials/04_sensors/add_sensors_on_robot.html
+  Content:
+Camera sensor #
+A camera is defined using the sensors.CameraCfg . It is based on the USD Camera sensor and
+the different data types are captured using Omniverse Replicator API. Since it has a corresponding prim
+in the scene, the prims are created in the scene at the specified prim path.
+The configuration of the camera sensor includes the following parameters:
+spawn : The type of USD camera to create. This can be either PinholeCameraCfg or FisheyeCameraCfg .
+offset : The offset of the camera sensor from the parent prim.
+data_types : The data types to capture. This can be rgb , distance_to_image_plane , normals , or other types supported by the USD Camera sensor.
+To attach an RGB-D camera sensor to the head of the robot, we specify an offset relative to the base
+frame of the robot. The offset is specified as a translation and rotation relative to the base frame,
+and the convention in which the offset is specified.
+In the following, we show the configuration of the camera sensor used in this tutorial. We set the
+update period to 0.1s, which means that the camera sensor is updated at 10Hz. The prim path expression is
+set to {ENV_REGEX_NS}/Robot/base/front_cam where the {ENV_REGEX_NS} is the environment namespace, "Robot" is the name of the robot, "base" is the name of the prim to which the camera is attached,
+and "front_cam" is the name of the prim associated with the camera sensor.
+```
+    camera = CameraCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/base/front_cam",
+        update_period=0.1,
+        height=480,
+        width=640,
+        data_types=["rgb", "distance_to_image_plane"],
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=24.0, focus_distance=400.0, horizontal_aperture=20.955, clipping_range=(0.1, 1.0e5)
+        ),
+        offset=CameraCfg.OffsetCfg(pos=(0.510, 0.0, 0.015), rot=(0.5, -0.5, 0.5, -0.5), convention="ros"),
+    )
+```
+- [4] [merged] Training the Jetbot: Ground Truth [rag_isaaclab_e5] (type=reference, rel=0.7138292789459229)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_gt.html
+  Content:
+self.visualization_markers = define_markers()
+
+# setting aside useful variables for later
+ self.up_dir = torch.tensor([0.0, 0.0, 1.0]).cuda()
+ self.yaws = torch.zeros((self.cfg.scene.num_envs, 1)).cuda()
+ self.commands = torch.randn((self.cfg.scene.num_envs, 3)).cuda()
+ self.commands[:,-1] = 0.0
+ self.commands = self.commands/torch.linalg.norm(self.commands, dim=1, keepdim=True)
+
+# offsets to account for atan range and keep things on [-pi, pi]
+ ratio = self.commands[:,1]/(self.commands[:,0]+1E-8)
+ gzero = torch.where(self.commands > 0, True, False)
+ lzero = torch.where(self.commands < 0, True, False)
+ plus = lzero[:,0]*gzero[:,1]
+ minus = lzero[:,0]*lzero[:,1]
+ offsets = torch.pi*plus - torch.pi*minus
+ self.yaws = torch.atan(ratio).reshape(-1,1) + offsets.reshape(-1,1)
+
+self.marker_locations = torch.zeros((self.cfg.scene.num_envs, 3)).cuda()
+ self.marker_offset = torch.zeros((self.cfg.scene.num_envs, 3)).cuda()
+ self.marker_offset[:,-1] = 0.5
+ self.forward_marker_orientations = torch.zeros((self.cfg.scene.num_envs, 4)).cuda()
+ self.command_marker_orientations = torch.zeros((self.cfg.scene.num_envs, 4)).cuda()
+```
+Most of this is setting up the book keeping for the commands and markers, but the command initialization and the yaw calculations are worth diving into. The commands
+are sampled from a multivariate normal distribution via torch.randn with the z component fixed to zero and then normalized to unit length. In order to point our
+command markers along these vectors, we need to rotate the base arrow mesh appropriately. This means we need to define a quaternion that will rotate the arrow
+prim about the z axis by some angle defined by the command. By convention, rotations about the z axis are called a âyawâ rotation (akin to roll and pitch).
+Luckily for us, Isaac Lab provides a utility to generate a quaternion from an axis of rotation and an angle: isaaclab.utils.math.quat_from_axis_angle() , so the only
+tricky part now is determining that angle.
+The yaw is defined about the z axis, with a yaw of 0 aligning with the x axis and positive angles opening counterclockwise. The x and y components of the command vector
+define the tangent of this angle, and so we need the arctangent of that ratio to get the yaw.
+Now, consider two commands: Command A is in quadrant 2 at (-x, y), while command B is in quadrant 4 at (x, -y). The ratio of the
+y component to the x component is identical for both A and B. If we do not account for this, then some of our command arrows will be
+pointing in the opposite direction of the command! Essentially, our commands are defined on [-pi, pi] but arctangent is
+only defined on [-pi/2, pi/2] .
+To remedy this, we add or subtract pi from the yaw depending on the quadrant of the command.
+```
+ratio = self.commands[:,1]/(self.commands[:,0]+1E-8) #in case the x component is zero
+gzero = torch.where(self.commands > 0, True, False)
+lzero = torch.where(self.commands < 0, True, False)
+plus = lzero[:,0]*gzero[:,1]
+minus = lzero[:,0]*lzero[:,1]
+offsets = torch.pi*plus - torch.pi*minus
+self.yaws = torch.atan(ratio).reshape(-1,1) + offsets.reshape(-1,1)
+```
+Boolean expressions involving tensors can have ambiguous definitions and pytorch will throw errors regarding this. Pytorch provides
+various methods to make the definitions explicit. The method torch.where produces a tensor with the same shape as the input
+with each element of the output is determined by the evaluation of that expression on only that element. A reliable way to handle
+boolean operations with tensors is to simply produce boolean indexing tensors and then represent the operation algebraically, with AND as multiplication and OR as addition, which is what we do above. This is equivalent to the pseudocode:
+```
+yaws = torch.atan(ratio)
+yaws[commands[:,0] < 0 and commands[:,1] > 0] += torch.pi
+yaws[commands[:,0] < 0 and commands[:,1] < 0] -= torch.pi
+```
+Next we have the method for actually visualizing the markers. Remember, these markers arenât scene entities! We need to âdrawâ them whenever we
+want to see them.
+```
+def _visualize_markers(self):
+ # get marker locations and orientations
+ self.marker_locations = self.robot.data.root_pos_w
+ self.forward_marker_orientations = self.robot.data.root_quat_w
+ self.command_marker_orientations = math_utils.quat_from_angle_axis(self.yaws, self.up_dir).squeeze()
+
+# offset markers so they are above the jetbot
+ loc = self.marker_locations + self.marker_offset
+ loc = torch.vstack((loc, loc))
+ rots = torch.vstack((self.forward_marker_orientations, self.command_marker_orientations))
+
+# render the markers
+ all_envs = torch.arange(self.cfg.scene.num_envs)
+ indices = torch.hstack((torch.zeros_like(all_envs), torch.ones_like(all_envs)))
+ self.visualization_markers.visualize(loc, rots, marker_indices=indices)
+```
+The visualize method of VisualizationMarkers is like this âdrawâ function. It accepts tensors for the spatial
+transformations of the markers, and a marker_indices tensor to specify which marker prototype to use for each marker. So
+long as the first dimension of all of these tensors match, this function will draw those markers with the specified transformations.
+This is why we stack the locations, rotations, and indices.
+Now we just need to call _visualize_markers on the pre physics step to make the arrows visible. Replace _pre_physics_step with the following
+```
+def _pre_physics_step(self, actions: torch.Tensor) -> None:
+ self.actions = actions.clone()
+ self._visualize_markers()
+```
+The last major modification before we dig into the RL training is to update the _reset_idx method to account for the commands and markers. Whenever we reset an environment,
+we need to generate a new command and reset the markers. The logic for this is already covered above. Replace the contents of _reset_idx with the following:
+```
+def _reset_idx(self, env_ids: Sequence[int] | None):
+ if env_ids is None:
+ env_ids = self.robot._ALL_INDICES
+ super()._reset_idx(env_ids)
+
+# pick new commands for reset envs
+ self.commands[env_ids] = torch.randn((len(env_ids), 3)).cuda()
+ self.commands[env_ids,-1] = 0.0
+ self.commands[env_ids] = self.commands[env_ids]/torch.linalg.norm(self.commands[env_ids], dim=1, keepdim=True)
+
+# recalculate the orientations for the command markers with the new commands
+ ratio = self.commands[env_ids][:,1]/(self.commands[env_ids][:,0]+1E-8)
+ gzero = torch.where(self.commands[env_ids] > 0, True, False)
+ lzero = torch.where(self.commands[env_ids]< 0, True, False)
+ plus = lzero[:,0]*gzero[:,1]
+ minus = lzero[:,0]*lzero[:,1]
+ offsets = torch.pi*plus - torch.pi*minus
+ self.yaws[env_ids] = torch.atan(ratio).reshape(-1,1) + offsets.reshape(-1,1)
+
+# set the root state for the reset envs
+ default_root_state = self.robot.data.default_root_state[env_ids]
+ default_root_state[:, :3] += self.scene.env_origins[env_ids]
+
+self.robot.write_root_state_to_sim(default_root_state, env_ids)
+ self._visualize_markers()
+```
+And thatâs it! We now generate commands and can visualize it the heading of the Jetbot. We are ready to start tinkering with the observations and rewards.
+- [5] [merged] Ognros2Camerahelper [rag_isaacsim_api_e5] (type=reference, rel=0.7306571006774902)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.ros2.bridge/docs/ogn/OgnROS2CameraHelper.html
+  Content:
+ROS2 Camera Helper #
+This node handles automation of the camera sensor pipeline
+- [6] [merged] Standalone Examples List [rag_isaacsim_api_e5] (type=reference, rel=0.7063345909118652)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/docs/source/standalone_examples_list.html
+  Content:
+isaacsim.sensors.camera #
+camera.py
+camera_add_depth_sensor.py
+camera_annotator_device.py
+camera_opencv_fisheye.py
+camera_opencv_pinhole.py
+camera_pre_isp_pipeline.py
+camera_ros.py
+camera_stereoscopic_depth.py
+camera_view.py
+- [7] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7053415179252625)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera.ui/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.sensors.camera.ui
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.sensors.camera.ui" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.sensors.camera.ui .
+Then, toggle the enable control button if it is not already active.
+- [8] [merged] Index [rag_isaacsim_api_e5] (type=reference, rel=0.7050896286964417)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.sensors.camera/docs/index.html
+  Content:
+Enable Extension #
+The extension can be enabled (if not already) in one of the following ways:
+Define the next entry as an application argument from a terminal.
+```
+APP_SCRIPT.(sh|bat) --enable isaacsim.sensors.camera
+```
+Define the next entry under [dependencies] in an experience ( .kit ) file or an extension configuration ( extension.toml ) file.
+```
+[dependencies]
+"isaacsim.sensors.camera" = {}
+```
+Open the Window > Extensions menu in a running application instance and search for isaacsim.sensors.camera .
+Then, toggle the enable control button if it is not already active.
+- [9] [merged] Tutorial Gui Camera Sensors [rag_isaacsim_e5] (type=tutorial, rel=0.7353355288505554)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_gui_camera_sensors.html
+  Content:
+Attach a Camera to Robot #
+Rename the newly added camera to car_camera .
+It is easier to place the camera if you can see the desired camera input stream and where it is relative to the robot from an outside camera.
+Open up a second viewport window by going to the Menu Bar and click Window > Viewports > Viewport 2 . A new viewport appears. Dock it wherever youâd like.
+Keep one of the viewports in Perspective camera view, and change the other one to car_camera view. Find the Cameras menu on the top edge of the viewport, and switch to Camera > car_camera .
+Validate that you have a view of the onboard camera and an overview of the scene.
+Attach the camera to the robotâs body by dragging the prim under body . The camera moves together with the body. You may need to switch the camera view for the viewport again.
+Point the camera slightly down and make it face forward so you can see the car and the ground. Set the camera transform translation to x=-6,y=0,z=2.2 , orientation to x=0,y=-80,z=-90 , and scale to x=1,y=1,z=1 .
+Verify that you see the viewport showing the onboard camera view splitting the window between the robotâs body and the ground and the relative position and orientation of the camera to the robot in the Perspective camera viewport.
+Press Play . The camera onboard the robot moves with the robot.
+A similar strategy is used to apply other onboard sensors.
+- [10] [merged] Tutorial Ros2 Moveit [rag_isaacsim_e5] (type=tutorial, rel=0.7348082065582275)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_moveit.html
+  Content:
+Learning Objectives #
+Run a manipulation scene in Isaac Sim with MoveIt 2.
+- [11] [merged] Usd Assets Camera Depth Sensors [rag_isaacsim_e5] (type=reference, rel=0.7311603426933289)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/assets/usd_assets_camera_depth_sensors.html
+  Content:
+Cameras #
+For more information about camera modeling in Isaac Sim, see here .
+- [12] [merged] Tutorial Ros2 Camera Publishing [rag_isaacsim_e5] (type=tutorial, rel=0.7283594608306885)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/ros2_tutorials/tutorial_ros2_camera_publishing.html
+  Content:
+Setup a Camera in a Scene #
+To begin this tutorial, set up an environment with a isaacsim.sensors.camera Camera object. Running the following code results in a basic warehouse environment loaded with a camera in the scene.
+```
+ 1import carb
+ 2from isaacsim import SimulationApp
+ 3import sys
+ 4
+ 5BACKGROUND_STAGE_PATH = "/background"
+ 6BACKGROUND_USD_PATH = "/Isaac/Environments/Simple_Warehouse/warehouse_with_forklifts.usd"
+ 7
+ 8CONFIG = {"renderer": "RayTracedLighting", "headless": False}
+ 9
+10# Example ROS 2 bridge sample demonstrating the manual loading of stages and manual publishing of images
+11simulation_app = SimulationApp(CONFIG)
+12import omni
+13import numpy as np
+14from isaacsim.core.api import SimulationContext
+15from isaacsim.core.utils import stage, extensions, nucleus
+16import omni.graph.core as og
+17import omni.replicator.core as rep
+18import omni.syntheticdata._syntheticdata as sd
+19
+20from isaacsim.core.utils.prims import set_targets
+21from isaacsim.sensors.camera import Camera
+22import isaacsim.core.utils.numpy.rotations as rot_utils
+23from isaacsim.core.utils.prims import is_prim_path_valid
+24from isaacsim.core.nodes.scripts.utils import set_target_prims
+25
+26# Enable ROS 2 bridge extension
+27extensions.enable_extension("isaacsim.ros2.bridge")
+28
+29simulation_app.update()
+30
+31simulation_context = SimulationContext(stage_units_in_meters=1.0)
+32
+33# Locate Isaac Sim assets folder to load environment and robot stages
+34assets_root_path = nucleus.get_assets_root_path()
+35if assets_root_path is None:
+36    carb.log_error("Could not find Isaac Sim assets folder")
+37    simulation_app.close()
+38    sys.exit()
+39
+40# Loading the environment
+41stage.add_reference_to_stage(assets_root_path + BACKGROUND_USD_PATH, BACKGROUND_STAGE_PATH)
+42
+43
+44###### Camera helper functions for setting up publishers. ########
+45
+46# Paste functions from the tutorial here
+47# def publish_camera_tf(camera: Camera): ...
+48# def publish_camera_info(camera: Camera, freq): ...
+49# def publish_pointcloud_from_depth(camera: Camera, freq): ...
+50# def publish_depth(camera: Camera, freq): ...
+51# def publish_rgb(camera: Camera, freq): ...
+52
+53###################################################################
+54
+55# Create a Camera prim. The Camera class takes the position and orientation in the world axes convention.
+56camera = Camera(
+57    prim_path="/World/floating_camera",
+58    position=np.array([-3.11, -1.87, 1.0]),
+59    frequency=20,
+60    resolution=(256, 256),
+61    orientation=rot_utils.euler_angles_to_quats(np.array([0, 0, 0]), degrees=True),
+62)
+63camera.initialize()
+64
+65simulation_app.update()
+66camera.initialize()
+67
+68############### Calling Camera publishing functions ###############
+69
+70# Call the publishers.
+71# Make sure you pasted in the helper functions above, and uncomment out the following lines before running.
+72
+73approx_freq = 30
+74#publish_camera_tf(camera)
+75#publish_camera_info(camera, approx_freq)
+76#publish_rgb(camera, approx_freq)
+77#publish_depth(camera, approx_freq)
+78#publish_pointcloud_from_depth(camera, approx_freq)
+79
+80####################################################################
+81
+82# Initialize physics
+83simulation_context.initialize_physics()
+84simulation_context.play()
+85
+86while simulation_app.is_running():
+87    simulation_context.step(render=True)
+88
+89simulation_context.stop()
+90simulation_app.close()
+```

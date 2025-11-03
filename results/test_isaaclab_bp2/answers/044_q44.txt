@@ -1,0 +1,717 @@
+ID: q44
+Question: How to add energy penalty based on joint torques and velocities?
+
+Answer:
+Adding an energy penalty to a reward function based on joint torques and velocities is a common practice in robotic reinforcement learning to encourage efficient behavior. This penalty discourages excessive use of energy, promoting strategies that achieve goals with minimal effort.
+
+Here's how you can implement an energy penalty based on joint torques and velocities:
+
+### Steps to Implement Energy Penalty
+
+1. **Retrieve Joint Torques and Velocities**: Access the joint torques and velocities from the simulation.
+
+2. **Compute Energy Cost**: Calculate the energy cost using the joint torques and velocities. This usually involves computing the work done or power consumed.
+
+3. **Integrate Energy Penalty into Reward Function**: Subtract the computed energy cost from the reward to penalize high energy usage.
+
+### Detailed Implementation
+
+#### Step 1: Retrieve Joint Torques and Velocities
+
+Extract the joint torques and velocities from the simulation environment. These are typically available in the simulation state.
+
+```python
+# Example placeholders for joint torques and velocities
+joint_torques = torch.tensor([0.5, 0.3, 0.7])  # Example torque values for each joint
+joint_velocities = torch.tensor([1.0, 0.5, 0.2])  # Example velocity values for each joint
+```
+
+#### Step 2: Compute Energy Cost
+
+Calculate the energy cost based on the joint torques and velocities. A simple model might compute the power as the dot product of torque and velocity, optionally scaled by a weighting factor.
+
+```python
+def compute_energy_cost(joint_torques, joint_velocities, torque_weight=0.1, velocity_weight=0.1):
+    # Compute power as the dot product of torques and velocities
+    power = torch.sum(joint_torques * joint_velocities)
+    
+    # Compute energy cost with optional weights
+    energy_cost = torque_weight * torch.sum(torch.abs(joint_torques)) + velocity_weight * torch.sum(torch.abs(joint_velocities))
+    
+    return energy_cost
+
+# Calculate the energy cost
+energy_cost = compute_energy_cost(joint_torques, joint_velocities)
+```
+
+#### Step 3: Integrate Energy Penalty into Reward Function
+
+Subtract the energy cost from the reward to incorporate the penalty.
+
+```python
+def compute_reward_with_energy_penalty(base_reward, joint_torques, joint_velocities):
+    # Compute the energy cost
+    energy_cost = compute_energy_cost(joint_torques, joint_velocities)
+    
+    # Penalize the reward by subtracting the energy cost
+    total_reward = base_reward - energy_cost
+    
+    return total_reward
+
+# Example base reward
+base_reward = 10.0
+
+# Calculate the total reward with energy penalty
+total_reward = compute_reward_with_energy_penalty(base_reward, joint_torques, joint_velocities)
+```
+
+### Important Considerations
+
+- **Scaling Factors**: Adjust the scaling factors (`torque_weight` and `velocity_weight`) to balance the influence of the energy penalty relative to other reward components. These factors determine how much the energy usage affects the total reward.
+- **Normalization**: Consider normalizing the torque and velocity values to ensure consistent penalty scaling across different tasks or robots.
+- **Physical Realism**: Ensure that the energy model reflects realistic physical constraints and costs, possibly incorporating robot-specific parameters.
+
+By following these steps, you can effectively integrate an energy penalty into your reward function, encouraging efficient and economical use of energy by penalizing excessive joint torques and velocities.
+
+Sources:
+  - isaaclab.envs.mdp (api) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - From IsaacGymEnvs (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] isaaclab.envs.mdp [rag_isaaclab] (type=api, rel=0.604270875453949)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.mdp.html#module-isaaclab.envs.mdp.rewards
+  Content:
+Common functions that can be used to enable reward functions.
+The functions can be passed to the isaaclab.managers.RewardTermCfg object to include
+the reward introduced by the function.
+Functions:
+is_alive (env) Reward for being alive. is_terminated (env) Penalize terminated episodes that don't correspond to episodic timeouts. lin_vel_z_l2 (env[,Â asset_cfg]) Penalize z-axis base linear velocity using L2 squared kernel. ang_vel_xy_l2 (env[,Â asset_cfg]) Penalize xy-axis base angular velocity using L2 squared kernel. flat_orientation_l2 (env[,Â asset_cfg]) Penalize non-flat base orientation using L2 squared kernel. base_height_l2 (env,Â target_height[,Â ...]) Penalize asset height from its target using L2 squared kernel. body_lin_acc_l2 (env[,Â asset_cfg]) Penalize the linear acceleration of bodies using L2-kernel. joint_torques_l2 (env[,Â asset_cfg]) Penalize joint torques applied on the articulation using L2 squared kernel. joint_vel_l1 (env,Â asset_cfg) Penalize joint velocities on the articulation using an L1-kernel. joint_vel_l2 (env[,Â asset_cfg]) Penalize joint velocities on the articulation using L2 squared kernel. joint_acc_l2 (env[,Â asset_cfg]) Penalize joint accelerations on the articulation using L2 squared kernel. joint_deviation_l1 (env[,Â asset_cfg]) Penalize joint positions that deviate from the default one. joint_pos_limits (env[,Â asset_cfg]) Penalize joint positions if they cross the soft limits. joint_vel_limits (env,Â soft_ratio[,Â asset_cfg]) Penalize joint velocities if they cross the soft limits. applied_torque_limits (env[,Â asset_cfg]) Penalize applied torques if they cross the limits. action_rate_l2 (env) Penalize the rate of change of the actions using L2 squared kernel. action_l2 (env) Penalize the actions using L2 squared kernel. undesired_contacts (env,Â threshold,Â sensor_cfg) Penalize undesired contacts as the number of violations that are above a threshold. desired_contacts (env,Â sensor_cfg[,Â threshold]) Penalize if none of the desired contacts are present. contact_forces (env,Â threshold,Â sensor_cfg) Penalize contact forces as the amount of violations of the net contact force. track_lin_vel_xy_exp (env,Â std,Â command_name) Reward tracking of linear velocity commands (xy axes) using exponential kernel. track_ang_vel_z_exp (env,Â std,Â command_name) Reward tracking of angular velocity commands (yaw) using exponential kernel.
+is_alive (env)
+Reward for being alive.
+is_terminated (env)
+Penalize terminated episodes that don't correspond to episodic timeouts.
+lin_vel_z_l2 (env[,Â asset_cfg])
+Penalize z-axis base linear velocity using L2 squared kernel.
+ang_vel_xy_l2 (env[,Â asset_cfg])
+Penalize xy-axis base angular velocity using L2 squared kernel.
+flat_orientation_l2 (env[,Â asset_cfg])
+Penalize non-flat base orientation using L2 squared kernel.
+base_height_l2 (env,Â target_height[,Â ...])
+Penalize asset height from its target using L2 squared kernel.
+body_lin_acc_l2 (env[,Â asset_cfg])
+Penalize the linear acceleration of bodies using L2-kernel.
+joint_torques_l2 (env[,Â asset_cfg])
+Penalize joint torques applied on the articulation using L2 squared kernel.
+joint_vel_l1 (env,Â asset_cfg)
+Penalize joint velocities on the articulation using an L1-kernel.
+joint_vel_l2 (env[,Â asset_cfg])
+Penalize joint velocities on the articulation using L2 squared kernel.
+joint_acc_l2 (env[,Â asset_cfg])
+Penalize joint accelerations on the articulation using L2 squared kernel.
+joint_deviation_l1 (env[,Â asset_cfg])
+Penalize joint positions that deviate from the default one.
+joint_pos_limits (env[,Â asset_cfg])
+Penalize joint positions if they cross the soft limits.
+joint_vel_limits (env,Â soft_ratio[,Â asset_cfg])
+Penalize joint velocities if they cross the soft limits.
+applied_torque_limits (env[,Â asset_cfg])
+Penalize applied torques if they cross the limits.
+action_rate_l2 (env)
+Penalize the rate of change of the actions using L2 squared kernel.
+action_l2 (env)
+Penalize the actions using L2 squared kernel.
+undesired_contacts (env,Â threshold,Â sensor_cfg)
+Penalize undesired contacts as the number of violations that are above a threshold.
+desired_contacts (env,Â sensor_cfg[,Â threshold])
+Penalize if none of the desired contacts are present.
+contact_forces (env,Â threshold,Â sensor_cfg)
+Penalize contact forces as the amount of violations of the net contact force.
+track_lin_vel_xy_exp (env,Â std,Â command_name)
+Reward tracking of linear velocity commands (xy axes) using exponential kernel.
+track_ang_vel_z_exp (env,Â std,Â command_name)
+Reward tracking of angular velocity commands (yaw) using exponential kernel.
+Classes:
+is_terminated_term Penalize termination for specific terms that don't correspond to episodic timeouts.
+is_terminated_term
+Penalize termination for specific terms that don't correspond to episodic timeouts.
+Reward for being alive.
+Penalize terminated episodes that donât correspond to episodic timeouts.
+Penalize termination for specific terms that donât correspond to episodic timeouts.
+The parameters are as follows:
+attr: term_keys : The termination terms to penalize. This can be a string, a list of strings
+or regular expressions. Default is â.*â which penalizes all terminations.
+attr: term_keys : The termination terms to penalize. This can be a string, a list of strings
+or regular expressions. Default is â.*â which penalizes all terminations.
+The reward is computed as the sum of the termination terms that are not episodic timeouts.
+This means that the reward is 0 if the episode is terminated due to an episodic timeout. Otherwise,
+if two termination terms are active, the reward is 2.
+Methods:
+__init__ (cfg,Â env) Initialize the manager term.
+__init__ (cfg,Â env)
+Initialize the manager term.
+Initialize the manager term.
+cfg â The configuration object.
+cfg â The configuration object.
+env â The environment instance.
+env â The environment instance.
+Penalize z-axis base linear velocity using L2 squared kernel.
+Penalize xy-axis base angular velocity using L2 squared kernel.
+Penalize non-flat base orientation using L2 squared kernel.
+This is computed by penalizing the xy-components of the projected gravity vector.
+Penalize asset height from its target using L2 squared kernel.
+Note For flat terrain, target height is in the world frame. For rough terrain,
+sensor readings can adjust the target height to account for the terrain.
+Note
+For flat terrain, target height is in the world frame. For rough terrain,
+sensor readings can adjust the target height to account for the terrain.
+Penalize the linear acceleration of bodies using L2-kernel.
+Penalize joint torques applied on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint torques contribute to the term.
+Penalize joint velocities on the articulation using an L1-kernel.
+Penalize joint velocities on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint velocities contribute to the term.
+Penalize joint accelerations on the articulation using L2 squared kernel.
+NOTE: Only the joints configured in asset_cfg.joint_ids will have their joint accelerations contribute to the term.
+Penalize joint positions that deviate from the default one.
+Penalize joint positions if they cross the soft limits.
+This is computed as a sum of the absolute value of the difference between the joint position and the soft limits.
+Penalize joint velocities if they cross the soft limits.
+This is computed as a sum of the absolute value of the difference between the joint velocity and the soft limits.
+soft_ratio â The ratio of the soft limits to be used.
+Penalize applied torques if they cross the limits.
+This is computed as a sum of the absolute value of the difference between the applied torques and the limits.
+Caution Currently, this only works for explicit actuators since we manually compute the applied torques.
+For implicit actuators, we currently cannot retrieve the applied torques from the physics engine.
+Caution
+Currently, this only works for explicit actuators since we manually compute the applied torques.
+For implicit actuators, we currently cannot retrieve the applied torques from the physics engine.
+Penalize the rate of change of the actions using L2 squared kernel.
+Penalize the actions using L2 squared kernel.
+Penalize undesired contacts as the number of violations that are above a threshold.
+Penalize if none of the desired contacts are present.
+Penalize contact forces as the amount of violations of the net contact force.
+Reward tracking of linear velocity commands (xy axes) using exponential kernel.
+Reward tracking of angular velocity commands (yaw) using exponential kernel.
+Terminations # Common functions that can be used to activate certain terminations. The functions can be passed to the isaaclab.managers.TerminationTermCfg object to enable
+the termination introduced by the function. Functions: time_out (env) Terminate the episode when the episode length exceeds the maximum episode length. command_resample (env,Â command_name[,Â ...]) Terminate the episode based on the total number of times commands have been re-sampled. bad_orientation (env,Â limit_angle[,Â asset_cfg]) Terminate when the asset's orientation is too far from the desired orientation limits. root_height_below_minimum (env,Â minimum_height) Terminate when the asset's root height is below the minimum height. joint_pos_out_of_limit (env[,Â asset_cfg]) Terminate when the asset's joint positions are outside of the soft joint limits. joint_pos_out_of_manual_limit (env,Â bounds[,Â ...]) Terminate when the asset's joint positions are outside of the configured bounds. joint_vel_out_of_limit (env[,Â asset_cfg]) Terminate when the asset's joint velocities are outside of the soft joint limits. joint_vel_out_of_manual_limit (env,Â max_velocity) Terminate when the asset's joint velocities are outside the provided limits. joint_effort_out_of_limit (env[,Â asset_cfg]) Terminate when effort applied on the asset's joints are outside of the soft joint limits. illegal_contact (env,Â threshold,Â sensor_cfg) Terminate when the contact force on the sensor exceeds the force threshold. isaaclab.envs.mdp.terminations. time_out ( env : ManagerBasedRLEnv ) → torch.Tensor [source] # Terminate the episode when the episode length exceeds the maximum episode length. isaaclab.envs.mdp.terminations. command_resample ( env : ManagerBasedRLEnv , command_name : str , num_resamples : int = 1 ) → torch.Tensor [source] # Terminate the episode based on the total number of times commands have been re-sampled. This makes the maximum episode length fluid in nature as it depends on how the commands are
+sampled. It is useful in situations where delayed rewards are used [ RHBH22 ] . isaaclab.envs.mdp.terminations. bad_orientation ( env : ManagerBasedRLEnv , limit_angle : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs orientation is too far from the desired orientation limits. This is computed by checking the angle between the projected gravity vector and the z-axis. isaaclab.envs.mdp.terminations. root_height_below_minimum ( env : ManagerBasedRLEnv , minimum_height : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs root height is below the minimum height. Note This is currently only supported for flat terrains, i.e. the minimum height is in the world frame. isaaclab.envs.mdp.terminations. joint_pos_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint positions are outside of the soft joint limits. isaaclab.envs.mdp.terminations. joint_pos_out_of_manual_limit ( env : ManagerBasedRLEnv , bounds : tuple [ float , float ] , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint positions are outside of the configured bounds. Note This function is similar to joint_pos_out_of_limit() but allows the user to specify the bounds manually. isaaclab.envs.mdp.terminations. joint_vel_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint velocities are outside of the soft joint limits. isaaclab.envs.mdp.terminations. joint_vel_out_of_manual_limit ( env : ManagerBasedRLEnv , max_velocity : float , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when the assetâs joint velocities are outside the provided limits. isaaclab.envs.mdp.terminations. joint_effort_out_of_limit ( env : ManagerBasedRLEnv , asset_cfg : SceneEntityCfg = SceneEntityCfg(name='robot', joint_names=None, joint_ids=slice(None, None, None), fixed_tendon_names=None, fixed_tendon_ids=slice(None, None, None), body_names=None, body_ids=slice(None, None, None), object_collection_names=None, object_collection_ids=slice(None, None, None), preserve_order=False) ) → torch.Tensor [source] # Terminate when effort applied on the assetâs joints are outside of the soft joint limits. In the actuators, the applied torque are the efforts applied on the joints. These are computed by clipping
+the computed torques to the joint limits. Hence, we check if the computed torques are equal to the applied
+torques. If they are not, it means that clipping has occurred. isaaclab.envs.mdp.terminations. illegal_contact ( env : ManagerBasedRLEnv , threshold : float , sensor_cfg : SceneEntityCfg ) → torch.Tensor [source] # Terminate when the contact force on the sensor exceeds the force threshold.
+- [2] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5958053469657898)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html
+  Content:
+post_physics_step
+ |-- _get_dones()
+ |-- _get_rewards()
+ |-- _reset_idx()
+ |-- _get_observations() In Isaac Lab, we also separate the pre_physics_step API for processing actions from the policy with
+the apply_action API, which sets the actions into the simulation. This provides more flexibility in controlling
+when actions should be written to simulation when decimation is used. pre_physics_step will be called once per step before stepping simulation. apply_actions will be called decimation number of times for each RL step, once before each simulation step call. With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets. We have also performed some renamings of APIs: create_sim(self) â> _setup_scene(self) pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self) reset_idx(self, env_ids) â> _reset_idx(self, env_ids) compute_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs} compute_reward(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer post_physics_step(self) â> moved to the base class In addition, Isaac Lab requires the implementation of _is_done(self) , which should return two buffers: the reset buffer and the time_out buffer. Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the IsaacGymEnvs implementation and the Isaac Lab implementation. Task Config # IsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 asset : assetRoot : "../../assets" assetFileName : "urdf/cartpole.urdf" enableCameraSensors : False sim : dt : 0.0166 # 1/60 s substeps : 2 up_axis : "z" use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] physx : num_threads : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${contains:"cuda",${....sim_device}} num_position_iterations : 4 num_velocity_iterations : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 max_depenetration_velocity : 100.0 default_buffer_size_multiplier : 2.0 max_gpu_contact_pairs : 1048576 # 1024*1024 num_subscenes : ${....num_subscenes} contact_collection : 0 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 Task Setup # Isaac Lab no longer requires pre-initialization of buffers through the acquire_* APIs that were used in IsaacGymEnvs.
+It is also no longer necessary to wrap and unwrap tensors. IsaacGymEnvs Isaac Lab class Cartpole ( VecTask ): def __init__ ( self , cfg , rl_device , sim_device , graphics_device_id , headless , virtual_screen_capture , force_render ): self . cfg = cfg self . reset_dist = self . cfg [ "env" ][ "resetDist" ] self . max_push_effort = self . cfg [ "env" ][ "maxEffort" ] self . max_episode_length = 500 self . cfg [ "env" ][ "numObservations" ] = 4 self . cfg [ "env" ][ "numActions" ] = 1 super () . __init__ ( config = self . cfg , rl_device = rl_device , sim_device = sim_device , graphics_device_id = graphics_device_id , headless = headless , virtual_screen_capture = virtual_screen_capture , force_render = force_render ) dof_state_tensor = self . gym . acquire_dof_state_tensor ( self . sim ) self . dof_state = gymtorch . wrap_tensor ( dof_state_tensor ) self . dof_pos = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 0 ] self . dof_vel = self . dof_state . view ( self . num_envs , self . num_dof , 2 )[ ... , 1 ] class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # Scene setup is now done through the Cloner API and by specifying actor attributes in config objects.
+This eliminates the need to loop through the number of environments to set up the environments and avoids
+the need to set simulation parameters for actors in the task implementation. IsaacGymEnvs Isaac Lab def create_sim ( self ): # set the up axis to be z-up given that assets are y-up by default self . up_axis = self . cfg [ "sim" ][ "up_axis" ] self . sim = super () . create_sim ( self . device_id , self . graphics_device_id , self . physics_engine , self . sim_params ) self . _create_ground_plane () self . _create_envs ( self . num_envs , self . cfg [ "env" ][ 'envSpacing' ], int ( np . sqrt ( self . num_envs ))) def _create_ground_plane ( self ): plane_params = gymapi . PlaneParams () # set the normal force to be z dimension plane_params . normal = ( gymapi . Vec3 ( 0.0 , 0.0 , 1.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.0 , 1.0 , 0.0 )) self . gym . add_ground ( self . sim , plane_params ) def _create_envs ( self , num_envs , spacing , num_per_row ): # define plane on which environments are initialized lower = ( gymapi . Vec3 ( 0.5 * - spacing , - spacing , 0.0 ) if self . up_axis == 'z' else gymapi . Vec3 ( 0.5 * - spacing , 0.0 , - spacing )) upper = gymapi . Vec3 ( 0.5 * spacing , spacing , spacing ) asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), "../../assets" ) asset_file = "urdf/cartpole.urdf" if "asset" in self . cfg [ "env" ]: asset_root = os . path . join ( os . path . dirname ( os . path . abspath ( __file__ )), self . cfg [ "env" ][ "asset" ] . get ( "assetRoot" , asset_root )) asset_file = self . cfg [ "env" ][ "asset" ] . get ( "assetFileName" , asset_file ) asset_path = os . path . join ( asset_root , asset_file ) asset_root = os . path . dirname ( asset_path ) asset_file = os . path . basename ( asset_path ) asset_options = gymapi . AssetOptions () asset_options . fix_base_link = True cartpole_asset = self . gym . load_asset ( self . sim , asset_root , asset_file , asset_options ) self . num_dof = self . gym . get_asset_dof_count ( cartpole_asset ) pose = gymapi . Transform () if self . up_axis == 'z' : pose . p . z = 2.0 pose . r = gymapi . Quat ( 0.0 , 0.0 , 0.0 , 1.0 ) else : pose . p . y = 2.0 pose . r = gymapi . Quat ( - np . sqrt ( 2 ) / 2 , 0.0 , 0.0 , np . sqrt ( 2 ) / 2 ) self . cartpole_handles = [] self . envs = [] for i in range ( self . num_envs ): # create env instance env_ptr = self . gym . create_env ( self . sim , lower , upper , num_per_row ) cartpole_handle = self . gym . create_actor ( env_ptr , cartpole_asset , pose , "cartpole" , i , 1 , 0 ) dof_props = self . gym . get_actor_dof_properties ( env_ptr , cartpole_handle ) dof_props [ 'driveMode' ][ 0 ] = gymapi . DOF_MODE_EFFORT dof_props [ 'driveMode' ][ 1 ] = gymapi . DOF_MODE_NONE dof_props [ 'stiffness' ][:] = 0.0 dof_props [ 'damping' ][:] = 0.0 self . gym . set_actor_dof_properties ( env_ptr , c artpole_handle , dof_props ) self . envs . append ( env_ptr ) self . cartpole_handles . append ( cartpole_handle ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit_sim = 400.0 , velocity_limit_sim = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Pre and Post Physics Step # In IsaacGymEnvs, due to limitations of the GPU APIs, observations had stale data when environments had to perform resets.
+This restriction has been eliminated in Isaac Lab, and thus, tasks follow the correct workflow of applying actions, stepping simulation,
+collecting states, computing dones, calculating rewards, performing resets, and finally computing observations.
+This workflow is done automatically by the framework such that a post_physics_step API is not required in the task.
+However, individual tasks can override the step() API to control the workflow. IsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ): actions_tensor = torch . zeros ( self . num_envs * self . num_dof , device = self . device , dtype = torch . float ) actions_tensor [:: self . num_dof ] = actions . to ( self . device ) . squeeze () * self . max_push_effort forces = gymtorch . unwrap_tensor ( actions_tensor ) self . gym . set_dof_actuation_force_tensor ( self . sim , forces ) def post_physics_step ( self ): self . progress_buf += 1 env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( env_ids ) > 0 : self . reset_idx ( env_ids ) self . compute_observations () self . compute_reward () def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, dones are computed in the _get_dones() method and should return two variables: resets and time_out .
+Tracking of the progress_buf has been moved to the base class and is now automatically incremented and reset by the framework.
+The progress_buf variable has also been renamed to episode_length_buf . IsaacGymEnvs Isaac Lab def reset_idx ( self , env_ids ): positions = 0.2 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) velocities = 0.5 * ( torch . rand (( len ( env_ids ), self . num_dof ), device = self . device ) - 0.5 ) self . dof_pos [ env_ids , :] = positions [:] self . dof_vel [ env_ids , :] = velocities [:] env_ids_int32 = env_ids . to ( dtype = torch . int32 ) self . gym . set_dof_state_tensor_indexed ( self . sim , gymtorch . unwrap_tensor ( self . dof_state ), gymtorch . unwrap_tensor ( env_ids_int32 ), len ( env_ids_int32 )) self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Observations # In Isaac Lab, the _get_observations() API should now return a dictionary containing the policy key with the observation
+buffer as the value.
+For asymmetric policies, the dictionary should also include a critic key that holds the state buffer. IsaacGymEnvs Isaac Lab def compute_observations ( self , env_ids = None ): if env_ids is None : env_ids = np . arange ( self . num_envs ) self . gym . refresh_dof_state_tensor ( self . sim ) self . obs_buf [ env_ids , 0 ] = self . dof_pos [ env_ids , 0 ] self . obs_buf [ env_ids , 1 ] = self . dof_vel [ env_ids , 0 ] self . obs_buf [ env_ids , 2 ] = self . dof_pos [ env_ids , 1 ] self . obs_buf [ env_ids , 3 ] = self . dof_vel [ env_ids , 1 ] return self . obs_buf def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations Rewards # In Isaac Lab, the reward method _get_rewards should return the reward buffer as a return value.
+Similar to IsaacGymEnvs, computations in the reward function can also be performed using pytorch jit
+by adding the @torch.jit.script annotation. IsaacGymEnvs Isaac Lab def compute_reward ( self ): # retrieve environment observations from buffer pole_angle = self . obs_buf [:, 2 ] pole_vel = self . obs_buf [:, 3 ] cart_vel = self . obs_buf [:, 1 ] cart_pos = self . obs_buf [:, 0 ] self . rew_buf [:], self . reset_buf [:] = compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , self . reset_dist , self . reset_buf , self . progress_buf , self . max_episode_length ) @torch . jit . script def compute_cartpole_reward ( pole_angle , pole_vel , cart_vel , cart_pos , reset_dist , reset_buf , progress_buf , max_episode_length ): reward = ( 1.0 - pole_angle * pole_angle - 0.01 * torch . abs ( cart_vel ) - 0.005 * torch . abs ( pole_vel )) # adjust reward for reset agents reward = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) reset = torch . where ( torch . abs ( cart_pos ) > reset_dist , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( torch . abs ( pole_angle ) > np . pi / 2 , torch . ones_like ( reset_buf ), reset_buf ) reset = torch . where ( progress_buf >= max_episode_length - 1 , torch . ones_like ( reset_buf ), reset ) def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Launching Training # To launch a training in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/train.py --task = Isaac-Cartpole-Direct-v0 --headless Launching Inferencing # To launch inferencing in Isaac Lab, use the command: python scripts/reinforcement_learning/rl_games/play.py --task = Isaac-Cartpole-Direct-v0 --num_envs = 25 --checkpoint = <path/to/checkpoint> previous IO Descriptors 101 next From OmniIsaacGymEnvs
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+From IsaacGymEnvs Contents Task Config Setup Simulation Config Scene Config Task Config RL Config Setup Environment Creation Ground Plane Actors Simulation Parameters for Actors Cloner Accessing States from Simulation Quaternion Convention Articulation Joint Order Creating a New Environment Task Logic Putting It All Together Task Config Task Setup Scene Setup Pre and Post Physics Step Dones and Resets Observations Rewards Launching Training Launching Inferencing
+- [3] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.589698314666748)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html#task-logic
+  Content:
+With this approach, resets are performed based on actions from the current step instead of the previous step.
+Observations will also be computed with the correct states after resets.
+We have also performed some renamings of APIs:
+set_up_scene(self, scene) â> _setup_scene(self)
+set_up_scene(self, scene) â> _setup_scene(self)
+post_reset(self) â> __init__(...)
+post_reset(self) â> __init__(...)
+pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self)
+pre_physics_step(self, actions) â> _pre_physics_step(self, actions) and _apply_action(self)
+reset_idx(self, env_ids) â> _reset_idx(self, env_ids)
+reset_idx(self, env_ids) â> _reset_idx(self, env_ids)
+get_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs}
+get_observations(self) â> _get_observations(self) - _get_observations() should now return a dictionary {"policy": obs}
+calculate_metrics(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer
+calculate_metrics(self) â> _get_rewards(self) - _get_rewards() should now return the reward buffer
+is_done(self) â> _get_dones(self) - _get_dones() should now return 2 buffers: reset and time_out buffers
+is_done(self) â> _get_dones(self) - _get_dones() should now return 2 buffers: reset and time_out buffers
+Putting It All Together # The Cartpole environment is shown here in completion to fully show the comparison between the OmniIsaacGymEnvs
+implementation and the Isaac Lab implementation. Task Config # Task config in Isaac Lab can be split into the main task configuration class and individual config objects for the actors. OmniIsaacGymEnvs Isaac Lab # used to create the object name : Cartpole physics_engine : ${..physics_engine} # if given, will override the device setting in gym. env : numEnvs : ${resolve_default:512,${...num_envs}} envSpacing : 4.0 resetDist : 3.0 maxEffort : 400.0 clipObservations : 5.0 clipActions : 1.0 controlFrequencyInv : 2 # 60 Hz sim : dt : 0.0083 # 1/120 s use_gpu_pipeline : ${eq:${...pipeline},"gpu"} gravity : [ 0.0 , 0.0 , -9.81 ] add_ground_plane : True add_distant_light : False use_fabric : True enable_scene_query_support : False disable_contact_processing : False enable_cameras : False default_physics_material : static_friction : 1.0 dynamic_friction : 1.0 restitution : 0.0 physx : worker_thread_count : ${....num_threads} solver_type : ${....solver_type} use_gpu : ${eq:${....sim_device},"gpu"} # set to False to... solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 contact_offset : 0.02 rest_offset : 0.001 bounce_threshold_velocity : 0.2 friction_offset_threshold : 0.04 friction_correlation_distance : 0.025 enable_sleeping : True enable_stabilization : True max_depenetration_velocity : 100.0 # GPU buffers gpu_max_rigid_contact_count : 524288 gpu_max_rigid_patch_count : 81920 gpu_found_lost_pairs_capacity : 1024 gpu_found_lost_aggregate_pairs_capacity : 262144 gpu_total_aggregate_pairs_capacity : 1024 gpu_max_soft_body_contacts : 1048576 gpu_max_particle_contacts : 1048576 gpu_heap_capacity : 67108864 gpu_temp_buffer_capacity : 16777216 gpu_max_num_partitions : 8 Cartpole : override_usd_defaults : False enable_self_collisions : False enable_gyroscopic_forces : True solver_position_iteration_count : 4 solver_velocity_iteration_count : 0 sleep_threshold : 0.005 stabilization_threshold : 0.001 density : -1 max_depenetration_velocity : 100.0 contact_offset : 0.02 rest_offset : 0.001 @configclass class CartpoleEnvCfg ( DirectRLEnvCfg ): # simulation sim : SimulationCfg = SimulationCfg ( dt = 1 / 120 ) # robot robot_cfg : ArticulationCfg = CARTPOLE_CFG . replace ( prim_path = "/World/envs/env_.*/Robot" ) cart_dof_name = "slider_to_cart" pole_dof_name = "cart_to_pole" # scene scene : InteractiveSceneCfg = InteractiveSceneCfg ( num_envs = 4096 , env_spacing = 4.0 , replicate_physics = True ) # env decimation = 2 episode_length_s = 5.0 action_scale = 100.0 # [N] action_space = 1 observation_space = 4 state_space = 0 # reset max_cart_pos = 3.0 initial_pole_angle_range = [ - 0.25 , 0.25 ] # reward scales rew_scale_alive = 1.0 rew_scale_terminated = - 2.0 rew_scale_pole_pos = - 1.0 rew_scale_cart_vel = - 0.01 rew_scale_pole_vel = - 0.005 CARTPOLE_CFG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAACLAB_NUCLEUS_DIR } /.../cartpole.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( rigid_body_enabled = True , max_linear_velocity = 1000.0 , max_angular_velocity = 1000.0 , max_depenetration_velocity = 100.0 , enable_gyroscopic_forces = True , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = False , solver_position_iteration_count = 4 , solver_velocity_iteration_count = 0 , sleep_threshold = 0.005 , stabilization_threshold = 0.001 , ), ), init_state = ArticulationCfg . InitialStateCfg ( pos = ( 0.0 , 0.0 , 2.0 ), joint_pos = { "slider_to_cart" : 0.0 , "cart_to_pole" : 0.0 } ), actuators = { "cart_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "slider_to_cart" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 10.0 , ), "pole_actuator" : ImplicitActuatorCfg ( joint_names_expr = [ "cart_to_pole" ], effort_limit = 400.0 , velocity_limit = 100.0 , stiffness = 0.0 , damping = 0.0 ), }, ) Task Setup # The post_reset API in OmniIsaacGymEnvs is no longer required in Isaac Lab.
+Everything that was previously done in post_reset can be done in the __init__ method after
+executing the base classâs __init__ . At this point, simulation has already started. OmniIsaacGymEnvs Isaac Lab class CartpoleTask ( RLTask ): def __init__ ( self , name , sim_config , env , offset = None ) -> None : self . update_config ( sim_config ) self . _max_episode_length = 500 self . _num_observations = 4 self . _num_actions = 1 RLTask . __init__ ( self , name , env ) def update_config ( self , sim_config ): self . _sim_config = sim_config self . _cfg = sim_config . config self . _task_cfg = sim_config . task_config self . _num_envs = self . _task_cfg [ "env" ][ "numEnvs" ] self . _env_spacing = self . _task_cfg [ "env" ][ "envSpacing" ] self . _cartpole_positions = torch . tensor ([ 0.0 , 0.0 , 2.0 ]) self . _reset_dist = self . _task_cfg [ "env" ][ "resetDist" ] self . _max_push_effort = self . _task_cfg [ "env" ][ "maxEffort" ] def post_reset ( self ): self . _cart_dof_idx = self . _cartpoles . get_dof_index ( "cartJoint" ) self . _pole_dof_idx = self . _cartpoles . get_dof_index ( "poleJoint" ) # randomize all envs indices = torch . arange ( self . _cartpoles . count , dtype = torch . int64 , device = self . _device ) self . reset_idx ( indices ) class CartpoleEnv ( DirectRLEnv ): cfg : CartpoleEnvCfg def __init__ ( self , cfg : CartpoleEnvCfg , render_mode : str | None = None , ** kwargs ): super () . __init__ ( cfg , render_mode , ** kwargs ) self . _cart_dof_idx , _ = self . cartpole . find_joints ( self . cfg . cart_dof_name ) self . _pole_dof_idx , _ = self . cartpole . find_joints ( self . cfg . pole_dof_name ) self . action_scale = self . cfg . action_scale self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel Scene Setup # The set_up_scene method in OmniIsaacGymEnvs has been replaced by the _setup_scene API in the task class in
+Isaac Lab. Additionally, scene cloning and collision filtering have been provided as APIs for the task class to
+call when necessary. Similarly, adding ground plane and lights should also be taken care of in the task class.
+Adding actors to the scene has been replaced by self.scene.articulations["cartpole"] = self.cartpole . OmniIsaacGymEnvs Isaac Lab def set_up_scene ( self , scene ) -> None : self . get_cartpole () super () . set_up_scene ( scene ) self . _cartpoles = ArticulationView ( prim_paths_expr = "/World/envs/.*/Cartpole" , name = "cartpole_view" , reset_xform_properties = False ) scene . add ( self . _cartpoles ) return def get_cartpole ( self ): cartpole = Cartpole ( prim_path = self . default_zero_env_path + "/Cartpole" , name = "Cartpole" , translation = self . _cartpole_positions ) # applies articulation settings from the # task configuration yaml file self . _sim_config . apply_articulation_settings ( "Cartpole" , get_prim_at_path ( cartpole . prim_path ), self . _sim_config . parse_actor_config ( "Cartpole" ) ) def _setup_scene ( self ): self . cartpole = Articulation ( self . cfg . robot_cfg ) # add ground plane spawn_ground_plane ( prim_path = "/World/ground" , cfg = GroundPlaneCfg ()) # clone, filter, and replicate self . scene . clone_environments ( copy_from_source = False ) self . scene . filter_collisions ( global_prim_paths = []) # add articulation to scene self . scene . articulations [ "cartpole" ] = self . cartpole # add lights light_cfg = sim_utils . DomeLightCfg ( intensity = 2000.0 , color = ( 0.75 , 0.75 , 0.75 )) light_cfg . func ( "/World/Light" , light_cfg ) Pre-Physics Step # Note that resets are no longer performed in the pre_physics_step API. In addition, the separation of the _pre_physics_step and _apply_action methods allow for more flexibility in processing the action buffer
+and setting actions into simulation. OmniIsaacGymEnvs IsaacLab def pre_physics_step ( self , actions ) -> None : if not self . world . is_playing (): return reset_env_ids = self . reset_buf . nonzero ( as_tuple = False ) . squeeze ( - 1 ) if len ( reset_env_ids ) > 0 : self . reset_idx ( reset_env_ids ) actions = actions . to ( self . _device ) forces = torch . zeros (( self . _cartpoles . count , self . _cartpoles . num_dof ), dtype = torch . float32 , device = self . _device ) forces [:, self . _cart_dof_idx ] = self . _max_push_effort * actions [:, 0 ] indices = torch . arange ( self . _cartpoles . count , dtype = torch . int32 , device = self . _device ) self . _cartpoles . set_joint_efforts ( forces , indices = indices ) def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = self . action_scale * actions def _apply_action ( self ) -> None : self . cartpole . set_joint_effort_target ( self . actions , joint_ids = self . _cart_dof_idx ) Dones and Resets # In Isaac Lab, the dones are computed in the _get_dones() method and should return two variables: resets and time_out . The _reset_idx() method is also called after stepping simulation instead of before, as it was done in
+OmniIsaacGymEnvs. The progress_buf tensor has been renamed to episode_length_buf in Isaac Lab and the
+bookkeeping is now done automatically by the framework. Task implementations no longer need to increment or
+reset the episode_length_buf buffer. OmniIsaacGymEnvs Isaac Lab def is_done ( self ) -> None : resets = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , 1 , 0 ) resets = torch . where ( torch . abs ( self . pole_pos ) > math . pi / 2 , 1 , resets ) resets = torch . where ( self . progress_buf >= self . _max_episode_length , 1 , resets ) self . reset_buf [:] = resets def reset_idx ( self , env_ids ): num_resets = len ( env_ids ) # randomize DOF positions dof_pos = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_pos [:, self . _cart_dof_idx ] = 1.0 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_pos [:, self . _pole_dof_idx ] = 0.125 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # randomize DOF velocities dof_vel = torch . zeros (( num_resets , self . _cartpoles . num_dof ), device = self . _device ) dof_vel [:, self . _cart_dof_idx ] = 0.5 * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) dof_vel [:, self . _pole_dof_idx ] = 0.25 * math . pi * ( 1.0 - 2.0 * torch . rand ( num_resets , device = self . _device )) # apply resets indices = env_ids . to ( dtype = torch . int32 ) self . _cartpoles . set_joint_positions ( dof_pos , indices = indices ) self . _cartpoles . set_joint_velocities ( dof_vel , indices = indices ) # bookkeeping self . reset_buf [ env_ids ] = 0 self . progress_buf [ env_ids ] = 0 def _get_dones ( self ) -> tuple [ torch . Tensor , torch . Tensor ]: self . joint_pos = self . cartpole . data . joint_pos self . joint_vel = self . cartpole . data . joint_vel time_out = self . episode_length_buf >= self . max_episode_length - 1 out_of_bounds = torch . any ( torch . abs ( self . joint_pos [:, self . _cart_dof_idx ]) > self . cfg . max_cart_pos , dim = 1 ) out_of_bounds = out_of_bounds | torch . any ( torch . abs ( self . joint_pos [:, self . _pole_dof_idx ]) > math . pi / 2 , dim = 1 ) return out_of_bounds , time_out def _reset_idx ( self , env_ids : Sequence [ int ] | None ): if env_ids is None : env_ids = self . cartpole . _ALL_INDICES super () . _reset_idx ( env_ids ) joint_pos = self . cartpole . data . default_joint_pos [ env_ids ] joint_pos [:, self . _pole_dof_idx ] += sample_uniform ( self . cfg . initial_pole_angle_range [ 0 ] * math . pi , self . cfg . initial_pole_angle_range [ 1 ] * math . pi , joint_pos [:, self . _pole_dof_idx ] . shape , joint_pos . device , ) joint_vel = self . cartpole . data . default_joint_vel [ env_ids ] default_root_state = self . cartpole . data . default_root_state [ env_ids ] default_root_state [:, : 3 ] += self . scene . env_origins [ env_ids ] self . joint_pos [ env_ids ] = joint_pos self . joint_vel [ env_ids ] = joint_vel self . cartpole . write_root_pose_to_sim ( default_root_state [:, : 7 ], env_ids ) self . cartpole . write_root_velocity_to_sim ( default_root_state [:, 7 :], env_ids ) self . cartpole . write_joint_state_to_sim ( joint_pos , joint_vel , None , env_ids ) Rewards # In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation. OmniIsaacGymEnvs Isaac Lab def calculate_metrics ( self ) -> None : reward = ( 1.0 - self . pole_pos * self . pole_pos - 0.01 * torch . abs ( self . cart_vel ) - 0.005 * torch . abs ( self . pole_vel )) reward = torch . where ( torch . abs ( self . cart_pos ) > self . _reset_dist , torch . ones_like ( reward ) * - 2.0 , reward ) reward = torch . where ( torch . abs ( self . pole_pos ) > np . pi / 2 , torch . ones_like ( reward ) * - 2.0 , reward ) self . rew_buf [:] = reward def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward Observations # In Isaac Lab, the _get_observations() API must return a dictionary with the key policy that has the observation buffer as the value.
+When working with asymmetric actor-critic states, the states for the critic should have the key critic and be returned
+with the observation buffer in the same dictionary. OmniIsaacGymEnvs Isaac Lab def get_observations ( self ) -> dict : dof_pos = self . _cartpoles . get_joint_positions ( clone = False ) dof_vel = self . _cartpoles . get_joint_velocities ( clone = False ) self . cart_pos = dof_pos [:, self . _cart_dof_idx ] self . cart_vel = dof_vel [:, self . _cart_dof_idx ] self . pole_pos = dof_pos [:, self . _pole_dof_idx ] self . pole_vel = dof_vel [:, self . _pole_dof_idx ] self . obs_buf [:, 0 ] = self . cart_pos self . obs_buf [:, 1 ] = self . cart_vel self . obs_buf [:, 2 ] = self . pole_pos self . obs_buf [:, 3 ] = self . pole_vel observations = { self . _cartpoles . name : { "obs_buf" : self . obs_buf }} return observations def _get_observations ( self ) -> dict : obs = torch . cat ( ( self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], ), dim =- 1 , ) observations = { "policy" : obs } return observations
+- [4] [merged] From IsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.5891565680503845)
+  URL: http://localhost:8090/source/migration/migrating_from_isaacgymenvs.html#rewards
+  Content:
+```
+def
+ 
+compute_reward
+(
+self
+):
+
+# retrieve environment observations from buffer
+
+pole_angle
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+2
+]
+
+pole_vel
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+3
+]
+
+cart_vel
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+1
+]
+
+cart_pos
+ 
+=
+ 
+self
+.
+obs_buf
+[:,
+ 
+0
+]
+
+self
+.
+rew_buf
+[:],
+ 
+self
+.
+reset_buf
+[:]
+ 
+=
+ 
+compute_cartpole_reward
+(
+
+pole_angle
+,
+ 
+pole_vel
+,
+ 
+cart_vel
+,
+ 
+cart_pos
+,
+
+self
+.
+reset_dist
+,
+ 
+self
+.
+reset_buf
+,
+
+self
+.
+progress_buf
+,
+ 
+self
+.
+max_episode_length
+
+)
+
+@torch
+.
+jit
+.
+script
+
+def
+ 
+compute_cartpole_reward
+(
+pole_angle
+,
+ 
+pole_vel
+,
+
+cart_vel
+,
+ 
+cart_pos
+,
+
+reset_dist
+,
+ 
+reset_buf
+,
+
+progress_buf
+,
+ 
+max_episode_length
+):
+
+reward
+ 
+=
+ 
+(
+1.0
+ 
+-
+ 
+pole_angle
+ 
+*
+ 
+pole_angle
+ 
+-
+
+0.01
+ 
+*
+ 
+torch
+.
+abs
+(
+cart_vel
+)
+ 
+-
+
+0.005
+ 
+*
+ 
+torch
+.
+abs
+(
+pole_vel
+))
+
+# adjust reward for reset agents
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+cart_pos
+)
+ 
+>
+ 
+reset_dist
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+reward
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+pole_angle
+)
+ 
+>
+ 
+np
+.
+pi
+ 
+/
+ 
+2
+,
+
+torch
+.
+ones_like
+(
+reward
+)
+ 
+*
+ 
+-
+2.0
+,
+ 
+reward
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+cart_pos
+)
+ 
+>
+ 
+reset_dist
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset_buf
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+torch
+.
+abs
+(
+pole_angle
+)
+ 
+>
+ 
+np
+.
+pi
+ 
+/
+ 
+2
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset_buf
+)
+
+reset
+ 
+=
+ 
+torch
+.
+where
+(
+progress_buf
+ 
+>=
+ 
+max_episode_length
+ 
+-
+ 
+1
+,
+
+torch
+.
+ones_like
+(
+reset_buf
+),
+ 
+reset
+)
+
+```
+
+def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+def _get_rewards ( self ) -> torch . Tensor : total_reward = compute_rewards ( self . cfg . rew_scale_alive , self . cfg . rew_scale_terminated , self . cfg . rew_scale_pole_pos , self . cfg . rew_scale_cart_vel , self . cfg . rew_scale_pole_vel , self . joint_pos [:, self . _pole_dof_idx [ 0 ]], self . joint_vel [:, self . _pole_dof_idx [ 0 ]], self . joint_pos [:, self . _cart_dof_idx [ 0 ]], self . joint_vel [:, self . _cart_dof_idx [ 0 ]], self . reset_terminated , ) return total_reward @torch . jit . script def compute_rewards ( rew_scale_alive : float , rew_scale_terminated : float , rew_scale_pole_pos : float , rew_scale_cart_vel : float , rew_scale_pole_vel : float , pole_pos : torch . Tensor , pole_vel : torch . Tensor , cart_pos : torch . Tensor , cart_vel : torch . Tensor , reset_terminated : torch . Tensor , ): rew_alive = rew_scale_alive * ( 1.0 - reset_terminated . float ()) rew_termination = rew_scale_terminated * reset_terminated . float () rew_pole_pos = rew_scale_pole_pos * torch . sum ( torch . square ( pole_pos ), dim =- 1 ) rew_cart_vel = rew_scale_cart_vel * torch . sum ( torch . abs ( cart_vel ), dim =- 1 ) rew_pole_vel = rew_scale_pole_vel * torch . sum ( torch . abs ( pole_vel ), dim =- 1 ) total_reward = ( rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel ) return total_reward
+
+```
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+compute_rewards
+(
+
+self
+.
+cfg
+.
+rew_scale_alive
+,
+
+self
+.
+cfg
+.
+rew_scale_terminated
+,
+
+self
+.
+cfg
+.
+rew_scale_pole_pos
+,
+
+self
+.
+cfg
+.
+rew_scale_cart_vel
+,
+
+self
+.
+cfg
+.
+rew_scale_pole_vel
+,
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],
+
+self
+.
+joint_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+[
+0
+]],

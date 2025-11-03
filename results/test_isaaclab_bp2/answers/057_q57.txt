@@ -1,0 +1,834 @@
+ID: q57
+Question: How to get debug information and visualization data from environment?
+
+Answer:
+To get debug information and visualization data from an environment, particularly when using frameworks like IsaacLab or similar simulation platforms, you typically utilize built-in debugging tools and APIs that allow you to visualize and monitor the state of the environment. These tools can provide insights into the simulation, help diagnose issues, and improve understanding of the agent's interactions.
+
+### Steps to Get Debug Information and Visualization Data
+
+1. **Enable Debugging Tools**: Use the environment's API or settings to enable debugging tools and visualization overlays.
+
+2. **Access Debug Information**: Retrieve debug information using specific methods or attributes provided by the environment.
+
+3. **Visualize Data**: Use visualization features to render debug information in the simulation viewport or a separate UI.
+
+### Detailed Implementation
+
+#### Step 1: Enable Debugging Tools
+
+Most simulation environments provide options to enable debugging tools or visualization overlays. This can often be done through environment settings or configuration files.
+
+```python
+# Example: Enabling debug visualization in the environment
+env.enable_debug_visualization(True)
+```
+
+#### Step 2: Access Debug Information
+
+Use the environment's API to access debug information. This information might include state variables, sensor readings, or performance metrics.
+
+```python
+# Example: Accessing debug information from the environment
+debug_info = env.get_debug_info()
+
+# Print or log the debug information
+print("Debug Information:", debug_info)
+```
+
+#### Step 3: Visualize Data
+
+To visualize data, you can use built-in visualization tools or integrate additional visualization libraries. For example, in IsaacSim, you might use the Debug Drawing Extension API.
+
+```python
+# Example: Using Debug Drawing in IsaacSim
+from isaacsim.util.debug_draw import _debug_draw
+
+# Acquire the debug draw interface
+draw = _debug_draw.acquire_debug_draw_interface()
+
+# Visualize points or lines for debugging
+draw.draw_points(point_list, color_list, size_list)
+```
+
+### Example Using IsaacLab Framework
+
+In the context of the IsaacLab framework, you can use specific UI or debugging extensions to visualize and debug your environment.
+
+```python
+# Import necessary modules
+from isaaclab.envs.ui import BaseEnvWindow
+
+# Create a window for visualizing the environment state
+env_window = BaseEnvWindow(env)
+
+# Enable various debug visualization tools
+env_window.toggle_debug_visualization(True)
+
+# Update and render the window to display current debug information
+env_window.update()
+```
+
+### Important Considerations
+
+- **Performance Impact**: Enabling detailed debug information and visualization can impact simulation performance. Use these features judiciously, especially when running multiple environments in parallel.
+
+- **Customization**: Many environments allow you to customize what debug information is displayed. Tailor the visualization to focus on the most relevant data for your task.
+
+- **Integration with Logging**: Consider integrating debug information with logging systems for more comprehensive analysis and record-keeping.
+
+By following these steps, you can effectively access and utilize debug information and visualization data from your environment, aiding in the development, troubleshooting, and optimization of your reinforcement learning tasks.
+
+Sources:
+  - Util Snippets (reference) [rag_isaacsim]
+  - Tutorial Replicator Object (tutorial) [rag_isaacsim]
+  - isaaclab.envs.ui (api) [rag_isaaclab]
+  - Util Snippets (reference) [rag_isaacsim]
+  - Debugging and Training Guide (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Util Snippets [rag_isaacsim] (type=reference, rel=0.6273056268692017)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/util_snippets.html#util_snippets.html#debugdraw
+  Content:
+The Debug Drawing Extension API API is useful for purely visualizing geometry in the Viewport. Geometry drawn with the debug_draw_interface cannot be rendered and does not interact with the physics scene. However, it is the most performance-efficient method of visualizing geometry.
+See the API documentation for complete usage information.
+See the API documentation for complete usage information.
+See the API documentation for complete usage information.
+Below are code snippets for how to create and update geometry visualed with DebugDraw :
+1 import random 2 from isaacsim.util.debug_draw import _debug_draw 3 4 class Example (): 5 def create ( self ): 6 self . draw = _debug_draw . acquire_debug_draw_interface () 7 N = 500 8 self . point_list = [( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) for _ in range ( N )] 9 self . color_list = [( random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), 1 ) for _ in range ( N )] 10 self . size_list = [ 10.0 for _ in range ( N )] 11 12 def update ( self ): 13 # modify the point list 14 for i in range ( len ( self . point_list )): 15 self . point_list [ i ] = ( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) 16 17 # draw the points 18 self . draw . clear_points () 19 self . draw . draw_points ( self . point_list , self . color_list , self . size_list ) 20 21 import asyncio 22 import omni 23 example = Example () 24 example . create () 25 26 async def update_points (): 27 # Update 10 times, waiting 10 frames between each update 28 for _ in range ( 10 ): 29 for _ in range ( 10 ): 30 await omni . kit . app . get_app () . next_update_async () 31 example . update () 32 33 asyncio . ensure_future ( update_points ())
+1 import random 2 from isaacsim.util.debug_draw import _debug_draw 3 4 class Example (): 5 def create ( self ): 6 self . draw = _debug_draw . acquire_debug_draw_interface () 7 N = 500 8 self . point_list = [( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) for _ in range ( N )] 9 self . color_list = [( random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), 1 ) for _ in range ( N )] 10 self . size_list = [ 10.0 for _ in range ( N )] 11 12 def update ( self ): 13 # modify the point list 14 for i in range ( len ( self . point_list )): 15 self . point_list [ i ] = ( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) 16 17 # draw the points 18 self . draw . clear_points () 19 self . draw . draw_points ( self . point_list , self . color_list , self . size_list ) 20 21 import asyncio 22 import omni 23 example = Example () 24 example . create () 25 26 async def update_points (): 27 # Update 10 times, waiting 10 frames between each update 28 for _ in range ( 10 ): 29 for _ in range ( 10 ): 30 await omni . kit . app . get_app () . next_update_async () 31 example . update () 32 33 asyncio . ensure_future ( update_points ())
+1 import random 2 from isaacsim.util.debug_draw import _debug_draw 3 4 class Example (): 5 def create ( self ): 6 self . draw = _debug_draw . acquire_debug_draw_interface () 7 N = 500 8 self . point_list = [( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) for _ in range ( N )] 9 self . color_list = [( random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), 1 ) for _ in range ( N )] 10 self . size_list = [ 10.0 for _ in range ( N )] 11 12 def update ( self ): 13 # modify the point list 14 for i in range ( len ( self . point_list )): 15 self . point_list [ i ] = ( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) 16 17 # draw the points 18 self . draw . clear_points () 19 self . draw . draw_points ( self . point_list , self . color_list , self . size_list ) 20 21 import asyncio 22 import omni 23 example = Example () 24 example . create () 25 26 async def update_points (): 27 # Update 10 times, waiting 10 frames between each update 28 for _ in range ( 10 ): 29 for _ in range ( 10 ): 30 await omni . kit . app . get_app () . next_update_async () 31 example . update () 32 33 asyncio . ensure_future ( update_points ())
+1 import random 2 from isaacsim.util.debug_draw import _debug_draw 3 4 class Example (): 5 def create ( self ): 6 self . draw = _debug_draw . acquire_debug_draw_interface () 7 N = 500 8 self . point_list = [( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) for _ in range ( N )] 9 self . color_list = [( random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), 1 ) for _ in range ( N )] 10 self . size_list = [ 10.0 for _ in range ( N )] 11 12 def update ( self ): 13 # modify the point list 14 for i in range ( len ( self . point_list )): 15 self . point_list [ i ] = ( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) 16 17 # draw the points 18 self . draw . clear_points () 19 self . draw . draw_points ( self . point_list , self . color_list , self . size_list ) 20 21 import asyncio 22 import omni 23 example = Example () 24 example . create () 25 26 async def update_points (): 27 # Update 10 times, waiting 10 frames between each update 28 for _ in range ( 10 ): 29 for _ in range ( 10 ): 30 await omni . kit . app . get_app () . next_update_async () 31 example . update () 32 33 asyncio . ensure_future ( update_points ())
+- [2] [merged] Tutorial Replicator Object [rag_isaacsim] (type=tutorial, rel=0.6136286854743958)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/action_and_event_data_generation/tutorial_replicator_object.html#tutorial_replicator_object.html#embedded-interface
+  Content:
+When writing graphics content to disk is not needed, the embedded interface is a quick way to prototype a description file.
+To use the embedded interface, select a description file, and then click on the Initialize Scene Randomization button in the Object Detection SDG panel to load the description file. Randomization symbols will be created and connected accordingly. From then on, the scene is randomized per click on the Randomize Scene button.
+To preview physically, click on the triangular Play button on the left column of widgets.
+Expected Output # After the simulation, the output is stored in output_path . The output content is determined by the output switches setting. For example, the image output of demo_bottle is: While the segmentation output is: The 2D bounding box is: bottle_0 0 -1.0 0 1028 333 1362 2159 0 0 0 0 0 0 0 bottle_1 0 -1.0 0 1895 112 2277 1694 0 0 0 0 0 0 0 bottle_2 0 -1.0 0 1281 462 1854 2159 0 0 0 0 0 0 0 in which the four positive numbers indicate x_min , x_max , y_min , y_max . The number -1 is where the occlusion rate should be, but because a bottle is transparent, it is -1 here. As another example, the image output of demo_kaleidoscope is: While the segmentation output is:
+- [3] [merged] isaaclab.envs.ui [rag_isaaclab] (type=api, rel=0.6105123162269592)
+  URL: http://localhost:8090/source/api/lab/isaaclab.envs.ui.html#module-isaaclab.envs.ui
+  Content:
+Sub-module providing UI window implementation for environments.
+The UI elements are used to control the environment and visualize the state of the environment.
+This includes functionalities such as tracking a robot in the simulation,
+toggling different debug visualization tools, and other user-defined functionalities.
+Classes
+BaseEnvWindow Window manager for the basic environment. ManagerBasedRLEnvWindow Window manager for the RL environment. ViewportCameraController This class handles controlling the camera associated with a viewport in the simulator.
+BaseEnvWindow
+Window manager for the basic environment.
+ManagerBasedRLEnvWindow
+Window manager for the RL environment.
+ViewportCameraController
+This class handles controlling the camera associated with a viewport in the simulator.
+Base Environment UI # class isaaclab.envs.ui. BaseEnvWindow [source] # Window manager for the basic environment. This class creates a window that is used to control the environment. The window
+contains controls for rendering, debug visualization, and other environment-specific
+UI elements. Users can add their own UI elements to the window by using the with context manager.
+This can be done either be inheriting the class or by using the env.window object
+directly from the standalone execution script. Example for adding a UI element from the standalone execution script: >>> with env . window . ui_window_elements [ "main_vstack" ]: >>> ui . Label ( "My UI element" ) Methods: __init__ (env[,Â window_name]) Initialize the window. __init__ ( env : ManagerBasedEnv , window_name : str = 'IsaacLab' ) [source] # Initialize the window. Parameters : env â The environment object. window_name â The name of the window. Defaults to âIsaacLabâ.
+- [4] [merged] Util Snippets [rag_isaacsim] (type=reference, rel=0.6073300838470459)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/python_scripting/util_snippets.html#util_snippets.html#usdgeom-pointinstancer
+  Content:
+```
+ 1
+import
+ 
+random
+
+2
+import
+ 
+omni.usd
+
+3
+from
+ 
+pxr
+ 
+import
+ 
+UsdGeom
+,
+ 
+Gf
+
+4
+import
+ 
+random
+
+5
+
+6
+class
+ 
+Example
+():
+
+7
+ 
+def
+ 
+create
+(
+self
+):
+
+8
+ 
+# Create Point List
+
+9
+ 
+N
+ 
+=
+ 
+500
+
+10
+ 
+scale
+ 
+=
+ 
+0.05
+
+11
+ 
+self
+.
+point_list
+ 
+=
+ 
+[(
+random
+.
+uniform
+(
+-
+2.0
+,
+ 
+2.0
+),
+ 
+random
+.
+uniform
+(
+-
+0.1
+,
+ 
+0.1
+),
+ 
+random
+.
+uniform
+(
+-
+1.0
+,
+ 
+1.0
+))
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+N
+)]
+
+12
+ 
+self
+.
+colors
+ 
+=
+ 
+[(
+1
+,
+ 
+1
+,
+ 
+1
+,
+ 
+1
+)
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+N
+)]
+
+13
+ 
+self
+.
+sizes
+ 
+=
+ 
+[(
+1.0
+,
+1.0
+,
+1.0
+)
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+N
+)]
+
+14
+
+15
+ 
+# Set up Geometry to be Instanced
+
+16
+ 
+cube_path
+ 
+=
+ 
+"/World/Cube"
+
+17
+ 
+stage
+ 
+=
+ 
+omni
+.
+usd
+.
+get_context
+()
+.
+get_stage
+()
+
+18
+ 
+cube
+ 
+=
+ 
+UsdGeom
+.
+Cube
+(
+stage
+.
+DefinePrim
+(
+cube_path
+,
+ 
+"Cube"
+))
+
+19
+ 
+cube
+.
+AddScaleOp
+()
+.
+Set
+(
+Gf
+.
+Vec3d
+(
+1
+,
+ 
+1
+,
+ 
+1
+)
+ 
+*
+ 
+scale
+)
+
+20
+ 
+cube
+.
+CreateDisplayColorPrimvar
+()
+.
+Set
+([(
+0
+,
+ 
+1
+,
+ 
+1
+)])
+
+21
+ 
+# Set up Point Instancer
+
+22
+
+23
+ 
+instance_path
+ 
+=
+ 
+"/World/PointInstancer"
+
+24
+ 
+self
+.
+point_instancer
+ 
+=
+ 
+UsdGeom
+.
+PointInstancer
+(
+stage
+.
+DefinePrim
+(
+instance_path
+,
+ 
+"PointInstancer"
+))
+
+25
+ 
+# Create & Set the Positions Attribute
+
+26
+ 
+self
+.
+positions_attr
+ 
+=
+ 
+self
+.
+point_instancer
+.
+CreatePositionsAttr
+()
+
+27
+ 
+self
+.
+positions_attr
+.
+Set
+(
+self
+.
+point_list
+)
+
+28
+ 
+self
+.
+scale_attr
+ 
+=
+ 
+self
+.
+point_instancer
+.
+CreateScalesAttr
+()
+
+29
+ 
+self
+.
+scale_attr
+.
+Set
+(
+self
+.
+sizes
+)
+
+30
+ 
+# Set the Instanced Geometry
+
+31
+ 
+self
+.
+point_instancer
+.
+CreatePrototypesRel
+()
+.
+SetTargets
+([
+cube
+.
+GetPath
+()])
+
+32
+
+33
+ 
+self
+.
+proto_indices_attr
+ 
+=
+ 
+self
+.
+point_instancer
+.
+CreateProtoIndicesAttr
+()
+
+34
+ 
+self
+.
+proto_indices_attr
+.
+Set
+([
+0
+]
+ 
+*
+ 
+len
+(
+self
+.
+point_list
+))
+
+35
+
+36
+ 
+def
+ 
+update
+(
+self
+):
+
+37
+ 
+# modify the point list
+
+38
+ 
+for
+ 
+i
+ 
+in
+ 
+range
+(
+len
+(
+self
+.
+point_list
+)):
+
+39
+ 
+self
+.
+point_list
+[
+i
+]
+ 
+=
+ 
+(
+random
+.
+uniform
+(
+-
+2.0
+,
+ 
+2.0
+),
+ 
+random
+.
+uniform
+(
+-
+0.1
+,
+ 
+0.1
+),
+ 
+random
+.
+uniform
+(
+-
+1.0
+,
+ 
+1.0
+))
+
+40
+ 
+# update the points
+
+41
+ 
+self
+.
+positions_attr
+.
+Set
+(
+self
+.
+point_list
+)
+
+42
+
+43
+import
+ 
+asyncio
+
+44
+import
+ 
+omni
+
+45
+example
+ 
+=
+ 
+Example
+()
+
+46
+example
+.
+create
+()
+
+47
+
+48
+async
+ 
+def
+ 
+update_points
+():
+
+49
+ 
+# Update 10 times, waiting 10 frames between each update
+
+50
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+10
+):
+
+51
+ 
+for
+ 
+_
+ 
+in
+ 
+range
+(
+10
+):
+
+52
+ 
+await
+ 
+omni
+.
+kit
+.
+app
+.
+get_app
+()
+.
+next_update_async
+()
+
+53
+ 
+example
+.
+update
+()
+
+54
+
+55
+asyncio
+.
+ensure_future
+(
+update_points
+())
+
+```
+
+DebugDraw # The Debug Drawing Extension API API is useful for purely visualizing geometry in the Viewport. Geometry drawn with the debug_draw_interface cannot be rendered and does not interact with the physics scene. However, it is the most performance-efficient method of visualizing geometry. See the API documentation for complete usage information. Below are code snippets for how to create and update geometry visualed with DebugDraw : 1 import random 2 from isaacsim.util.debug_draw import _debug_draw 3 4 class Example (): 5 def create ( self ): 6 self . draw = _debug_draw . acquire_debug_draw_interface () 7 N = 500 8 self . point_list = [( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) for _ in range ( N )] 9 self . color_list = [( random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), random . uniform ( 0 , 1 ), 1 ) for _ in range ( N )] 10 self . size_list = [ 10.0 for _ in range ( N )] 11 12 def update ( self ): 13 # modify the point list 14 for i in range ( len ( self . point_list )): 15 self . point_list [ i ] = ( random . uniform ( - 2.0 , 2.0 ), random . uniform ( - 0.1 , 0.1 ), random . uniform ( - 1.0 , 1.0 )) 16 17 # draw the points 18 self . draw . clear_points () 19 self . draw . draw_points ( self . point_list , self . color_list , self . size_list ) 20 21 import asyncio 22 import omni 23 example = Example () 24 example . create () 25 26 async def update_points (): 27 # Update 10 times, waiting 10 frames between each update 28 for _ in range ( 10 ): 29 for _ in range ( 10 ): 30 await omni . kit . app . get_app () . next_update_async () 31 example . update () 32 33 asyncio . ensure_future ( update_points ())
+- [5] [merged] Debugging and Training Guide [rag_isaaclab] (type=reference, rel=0.606141209602356)
+  URL: http://localhost:8090/source/overview/reinforcement-learning/training_guide.html
+  Content:
+Training with Parallel Environments
+Hyperparameter Tuning
+Debugging NaNs during Training
+Understanding Training Outputs RL-Games RSL RL SKRL Stable-Baselines3
+RL-Games
+RSL RL
+SKRL
+Stable-Baselines3
+Debugging and Training Guide # In this tutorial, weâll guide developers working with Isaac Lab to understand the
+impact of various parameters on training time, GPU utilization, and memory usage.
+This is especially helpful for addressing Out of Memory (OOM) errors that commonly
+occur during reinforcement learning (RL) training. We will touch on common errors seen
+during RL training in Isaac Lab and provide some guidance on troubleshooting steps. Training with Parallel Environments # The key RL paradigm of Isaac Lab is to train with many environments in parallel.
+Here, we define an environment as an instance of a robot or multiple robots interacting with other robots or objects in simulation.
+By creating multiple environments in parallel, we generate multiple copies of the environment such that the robots in each environment can explore the world independently of other environments.
+The number of environments thus becomes an important hyperparameter for training.
+In general, the more environments we have running in parallel,
+the more data we can collect during rollout, which in turn, provides more data
+for RL training and allows for faster training since the RL agent can learn from parallel experiences. However, the number of environments can also be bounded by other factors.
+Memory can often be a hard constraint on the number of environments we can run in parallel.
+When more environments are added to the world, the simulation also requires more memory to represent and simulate each object in the scene.
+The number of environments we can simulate in parallel thus often depend on the amount of memory resources available on the machine.
+In addition, different forms of simulation can also consume various amounts of memory.
+For example, objects with high fidelity visual and collision meshes will consume more memory than simple primitive shapes.
+Deformable simulation will also likely require more memory to simulate than rigid bodies. Training with rendering often consumes much higher memory than running with only physics simulation. This is especially true when rendering at relatively large resolutions. Additionally, when training RL policies with image observations, we often also require more memory to hold the rollout trajectories of image buffers and larger networks for the policies. Both of these components will also impact the amount of memory available for the simulation. To reduce memory consumption, one method is to simplify collision meshes of the assets where possible to keep only bare minimum collision shapes required for correct simulation of contacts.
+Additionally, we recommend only running with the viewport when debugging with a small number of environments.
+When training with larger number of environments in parallel, it is recommended to run in headless mode to avoid any rendering overhead.
+If the RL pipeline requires rendering in the loop, make sure to reduce the number of environments, taking into consideration for the dimensions of the image buffers and the size of the policy networks. When hitting out of memory errors, the simplest solution may be to reduce the number of environments. Hyperparameter Tuning # Although in many cases, simulating more environments in parallel can yield faster training and better results, there are also cases where diminishing returns are observed when the number of environments reaches certain thresholds.
+This threshold will vary depending on the complexity of the environment, task, policy setup, and RL algorithm.
+When more environments are simulated in parallel, each simulation step requires more time to simulate, which will impact the overall training time.
+When the number of environments is small, this increase in per-step simulation time is often insignificant compared to the increase in training performance from more experiences collected.
+However, when the number of environments reaches a point, the benefits from having even more experiences for the RL algorithm may start to saturate, and the amount of increased simulation time can outweigh the benefits in training performance. In contrast to diminishing returns on number of environments that are too large, training with low number of environments can also be challenging.
+This is often due to the RL policies not getting enough experiences to learn from.
+To address this issue, it may be helpful to increase the batch size or the horizon length to accommodate for the smaller amount of data collected from lower number of parallel environments.
+When the number of environments is constrained by available resources, running with parallel GPUs or training across multiple nodes can also help alleviate issues due to limited rollouts. Debugging NaNs during Training # One common error seen during RL training is the appearance of NaNs in the observation buffers, which often get propagated into the policy networks and cause crashes in the downstream training pipeline.
+In most cases, the appearance of NaNs occur when the simulation becomes unstable.
+This could be due to drastic actions being applied to the robots that exceed the limits of the simulation, or resets of the assets into invalid states.
+Some helpful tips to reduce the occurrence of NaNs include proper tuning of the physics parameters for the assets to ensure that joint, velocity, and force limits are within reasonable ranges and the gains are correctly tuned for the robot.
+It is also a good idea to check that actions applied to the robots are reasonable and will not impose large forces or impulses on the objects.
+Reducing the timestep of the physics simulation can also help improve accuracy and stability of the simulation, in addition to increasing the solver iterations. Understanding Training Outputs # Each RL library produces its own output data during training.
+Some libraries are more verbose and generate logs that contain more detailed information on the training process, while others are more compact.
+In this section, we will explain the common outputs from the RL libraries. RL-Games # For each iteration, RL-Games prints statistics of the data collection, inference, and training performance. fps step: 112918 fps step and policy inference: 104337 fps total: 78179 epoch: 1 /150 frames: 0 fps step refers to the environment step FPS, which includes the applying actions, computing observations, rewards, dones, and resets, as well as stepping simulation. step and policy inference measure everything in fps step along with the time it takes for the policy inference to compute the actions. fps total measure the above and the time it takes for the training iteration. At specified intervals, it will also log the current best reward and the path of the intermmediate checkpoints saved to file. = > saving checkpoint 'IsaacLab/logs/rl_games/cartpole_direct/2024-12-28_20-23-06/nn/last_cartpole_direct_ep_150_rew_294.18793.pth' saving next best rewards: [ 294 .18793 ] RSL RL # For each iteration, RSL RL provides the following output: Learning iteration 0 /150 Computation: 50355 steps/s ( collection: 1 .106s, learning 0 .195s ) Value function loss: 22 .0539 Surrogate loss: -0.0086 Mean action noise std: 1 .00 Mean reward: -5.49 Mean episode length: 15 .79
+-------------------------------------------------------------------------------- Total timesteps: 65536 Iteration time: 1 .30s Total time: 1 .30s ETA: 195 .2s This output encapsulates the total FPS for data collection, inference, and learning, along with the per-step breakdown for collection and learning time per step.
+In addition, statistics for the training losses are provided, along with the current average reward and episode length. In the bottom section, it logs the total number of steps completed so far, the total ieration time for the current ieration, the total overall training time, and the estimated training time to complete the full number of iterations. SKRL # SKRL provides a very simplistic output showing the training progress as a percentage of the total number of timesteps (divided by the number of environments). It also includes the total elapsed time so far and the estimated time to complete training. 0 % | | 2 /4800 [ 00 :00< 10 :02, 7 .96it/s ] Stable-Baselines3 # Stable-Baselines3 provides a detailed output, outlining the rollout statistics, timing, and policy data. ------------------------------------------ | rollout/ | | | ep_len_mean | 30 .8 | | ep_rew_mean | 2 .87 | | time/ | | | fps | 8824 | | iterations | 2 | | time_elapsed | 14 | | total_timesteps | 131072 | | train/ | | | approx_kl | 0 .0079056695 | | clip_fraction | 0 .0842 | | clip_range | 0 .2 | | entropy_loss | -1.42 | | explained_variance | 0 .0344 | | learning_rate | 0 .0003 | | loss | 10 .4 | | n_updates | 20 | | policy_gradient_loss | -0.0119 | | std | 1 | | value_loss | 17 | ------------------------------------------ Under the rollout/ section, average episode length and reward are logged for the iteration. Under time/ , data for the total FPS, number of iterations, total time elapsed, and the total number of timesteps are provided. Finally, under train/ , statistics of the training parameters are logged, such as KL, losses, learning rates, and more.
+Debugging and Training Guide # In this tutorial, weâll guide developers working with Isaac Lab to understand the
+impact of various parameters on training time, GPU utilization, and memory usage.
+This is especially helpful for addressing Out of Memory (OOM) errors that commonly
+occur during reinforcement learning (RL) training. We will touch on common errors seen
+during RL training in Isaac Lab and provide some guidance on troubleshooting steps. Training with Parallel Environments # The key RL paradigm of Isaac Lab is to train with many environments in parallel.
+Here, we define an environment as an instance of a robot or multiple robots interacting with other robots or objects in simulation.
+By creating multiple environments in parallel, we generate multiple copies of the environment such that the robots in each environment can explore the world independently of other environments.
+The number of environments thus becomes an important hyperparameter for training.
+In general, the more environments we have running in parallel,
+the more data we can collect during rollout, which in turn, provides more data
+for RL training and allows for faster training since the RL agent can learn from parallel experiences. However, the number of environments can also be bounded by other factors.
+Memory can often be a hard constraint on the number of environments we can run in parallel.
+When more environments are added to the world, the simulation also requires more memory to represent and simulate each object in the scene.
+The number of environments we can simulate in parallel thus often depend on the amount of memory resources available on the machine.
+In addition, different forms of simulation can also consume various amounts of memory.
+For example, objects with high fidelity visual and collision meshes will consume more memory than simple primitive shapes.
+Deformable simulation will also likely require more memory to simulate than rigid bodies. Training with rendering often consumes much higher memory than running with only physics simulation. This is especially true when rendering at relatively large resolutions. Additionally, when training RL policies with image observations, we often also require more memory to hold the rollout trajectories of image buffers and larger networks for the policies. Both of these components will also impact the amount of memory available for the simulation. To reduce memory consumption, one method is to simplify collision meshes of the assets where possible to keep only bare minimum collision shapes required for correct simulation of contacts.
+Additionally, we recommend only running with the viewport when debugging with a small number of environments.
+When training with larger number of environments in parallel, it is recommended to run in headless mode to avoid any rendering overhead.
+If the RL pipeline requires rendering in the loop, make sure to reduce the number of environments, taking into consideration for the dimensions of the image buffers and the size of the policy networks. When hitting out of memory errors, the simplest solution may be to reduce the number of environments. Hyperparameter Tuning # Although in many cases, simulating more environments in parallel can yield faster training and better results, there are also cases where diminishing returns are observed when the number of environments reaches certain thresholds.
+This threshold will vary depending on the complexity of the environment, task, policy setup, and RL algorithm.
+When more environments are simulated in parallel, each simulation step requires more time to simulate, which will impact the overall training time.
+When the number of environments is small, this increase in per-step simulation time is often insignificant compared to the increase in training performance from more experiences collected.
+However, when the number of environments reaches a point, the benefits from having even more experiences for the RL algorithm may start to saturate, and the amount of increased simulation time can outweigh the benefits in training performance. In contrast to diminishing returns on number of environments that are too large, training with low number of environments can also be challenging.
+This is often due to the RL policies not getting enough experiences to learn from.
+To address this issue, it may be helpful to increase the batch size or the horizon length to accommodate for the smaller amount of data collected from lower number of parallel environments.
+When the number of environments is constrained by available resources, running with parallel GPUs or training across multiple nodes can also help alleviate issues due to limited rollouts. Debugging NaNs during Training # One common error seen during RL training is the appearance of NaNs in the observation buffers, which often get propagated into the policy networks and cause crashes in the downstream training pipeline.
+In most cases, the appearance of NaNs occur when the simulation becomes unstable.
+This could be due to drastic actions being applied to the robots that exceed the limits of the simulation, or resets of the assets into invalid states.
+Some helpful tips to reduce the occurrence of NaNs include proper tuning of the physics parameters for the assets to ensure that joint, velocity, and force limits are within reasonable ranges and the gains are correctly tuned for the robot.
+It is also a good idea to check that actions applied to the robots are reasonable and will not impose large forces or impulses on the objects.
+Reducing the timestep of the physics simulation can also help improve accuracy and stability of the simulation, in addition to increasing the solver iterations. Understanding Training Outputs # Each RL library produces its own output data during training.
+Some libraries are more verbose and generate logs that contain more detailed information on the training process, while others are more compact.
+In this section, we will explain the common outputs from the RL libraries. RL-Games # For each iteration, RL-Games prints statistics of the data collection, inference, and training performance. fps step: 112918 fps step and policy inference: 104337 fps total: 78179 epoch: 1 /150 frames: 0 fps step refers to the environment step FPS, which includes the applying actions, computing observations, rewards, dones, and resets, as well as stepping simulation. step and policy inference measure everything in fps step along with the time it takes for the policy inference to compute the actions. fps total measure the above and the time it takes for the training iteration. At specified intervals, it will also log the current best reward and the path of the intermmediate checkpoints saved to file. = > saving checkpoint 'IsaacLab/logs/rl_games/cartpole_direct/2024-12-28_20-23-06/nn/last_cartpole_direct_ep_150_rew_294.18793.pth' saving next best rewards: [ 294 .18793 ] RSL RL # For each iteration, RSL RL provides the following output: Learning iteration 0 /150 Computation: 50355 steps/s ( collection: 1 .106s, learning 0 .195s ) Value function loss: 22 .0539 Surrogate loss: -0.0086 Mean action noise std: 1 .00 Mean reward: -5.49 Mean episode length: 15 .79
+-------------------------------------------------------------------------------- Total timesteps: 65536 Iteration time: 1 .30s Total time: 1 .30s ETA: 195 .2s This output encapsulates the total FPS for data collection, inference, and learning, along with the per-step breakdown for collection and learning time per step.
+In addition, statistics for the training losses are provided, along with the current average reward and episode length. In the bottom section, it logs the total number of steps completed so far, the total ieration time for the current ieration, the total overall training time, and the estimated training time to complete the full number of iterations. SKRL # SKRL provides a very simplistic output showing the training progress as a percentage of the total number of timesteps (divided by the number of environments). It also includes the total elapsed time so far and the estimated time to complete training. 0 % | | 2 /4800 [ 00 :00< 10 :02, 7 .96it/s ] Stable-Baselines3 # Stable-Baselines3 provides a detailed output, outlining the rollout statistics, timing, and policy data. ------------------------------------------ | rollout/ | | | ep_len_mean | 30 .8 | | ep_rew_mean | 2 .87 | | time/ | | | fps | 8824 | | iterations | 2 | | time_elapsed | 14 | | total_timesteps | 131072 | | train/ | | | approx_kl | 0 .0079056695 | | clip_fraction | 0 .0842 | | clip_range | 0 .2 | | entropy_loss | -1.42 | | explained_variance | 0 .0344 | | learning_rate | 0 .0003 | | loss | 10 .4 | | n_updates | 20 | | policy_gradient_loss | -0.0119 | | std | 1 | | value_loss | 17 | ------------------------------------------ Under the rollout/ section, average episode length and reward are logged for the iteration. Under time/ , data for the total FPS, number of iterations, total time elapsed, and the total number of timesteps are provided. Finally, under train/ , statistics of the training parameters are logged, such as KL, losses, learning rates, and more.

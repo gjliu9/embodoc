@@ -1,0 +1,80 @@
+ID: q48
+Question: How to normalize and scale different reward components?
+
+Answer:
+The provided documentation does not contain specific information on how to normalize and scale different reward components within the IsaacLab framework or the OmniIsaacGymEnvs environment. 
+
+To effectively normalize and scale reward components, you typically follow these general steps in reinforcement learning environments:
+
+### Normalization
+
+1. **Identify the Range:** Determine the minimum and maximum possible values for each reward component.
+
+2. **Apply Normalization Formula:** Use a formula to scale the reward values to a specific range, commonly [0, 1] or [-1, 1]. The formula for normalization to [0, 1] is:
+   \[
+   \text{normalized\_reward} = \frac{\text{reward} - \text{min\_value}}{\text{max\_value} - \text{min\_value}}
+   \]
+
+   For normalization to [-1, 1], use:
+   \[
+   \text{normalized\_reward} = 2 \times \frac{\text{reward} - \text{min\_value}}{\text{max\_value} - \text{min\_value}} - 1
+   \]
+
+### Scaling
+
+1. **Determine Scales:** Decide on scaling factors for each component based on their relative importance or contribution to the total reward.
+
+2. **Apply Scaling:** Multiply each normalized reward component by its respective scaling factor:
+   \[
+   \text{scaled\_reward} = \text{scaling\_factor} \times \text{normalized\_reward}
+   \]
+
+### Integration into Code
+
+Make sure to incorporate these steps into the reward calculation function of your environment, ensuring that each reward component is normalized and scaled before contributing to the total reward.
+
+If you have specific functions or classes in your environment's code that handle rewards, you would implement these normalization and scaling steps within those functions.
+
+Unfortunately, without further documentation, I cannot provide specific code examples from the IsaacLab framework. If you have more detailed documentation or code snippets, I would be happy to help integrate these steps into your environment.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Quickstart Guide (reference) [rag_isaaclab2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+  - Api (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7585888504981995)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+# reward scales
+- [2] [merged] Quickstart Guide [rag_isaaclab2] (type=reference, rel=0.7585888504981995)
+  URL: http://localhost:8090/source/setup/quickstart.html
+  Content:
+# reward scales
+- [3] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6565718650817871)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.replicator.domain_randomization/docs/index.html
+  Content:
+operation
+=
+"scaling"
+,
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.6546663045883179)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}
+- [5] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.6546663045883179)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}

@@ -1,0 +1,174 @@
+ID: q41
+Question: How to implement a distance-based reward using torch.norm()?
+
+Answer:
+To implement a distance-based reward using `torch.norm()`, you can follow the general structure of calculating the Euclidean distance between two points and using that as part of your reward function. The provided documentation gives an example of using `torch.linalg.norm` to calculate the norm of a tensor, which can be adapted for distance calculations.
+
+Here is a step-by-step guide on how to implement a distance-based reward:
+
+### 1. Define the Points
+Define the points between which you want to calculate the distance. Typically, one of these points is the agent's position, and the other is a target position.
+
+```python
+import torch
+
+# Example positions (you can replace these with your actual positions)
+agent_position = torch.tensor([1.0, 2.0, 3.0])  # Example agent position in 3D space
+target_position = torch.tensor([4.0, 5.0, 6.0]) # Example target position in 3D space
+```
+
+### 2. Calculate the Distance
+Use `torch.norm()` to calculate the Euclidean distance between these two points.
+
+```python
+# Calculate the difference vector
+difference = agent_position - target_position
+
+# Calculate the Euclidean distance
+distance = torch.norm(difference)
+```
+
+### 3. Implement the Reward Function
+You can now use this distance in your reward function. A common approach is to reward the agent for minimizing this distance.
+
+```python
+def calculate_reward(agent_position, target_position):
+    # Calculate the difference and distance
+    difference = agent_position - target_position
+    distance = torch.norm(difference)
+    
+    # A simple reward function could be the negative of the distance
+    reward = -distance
+    
+    return reward
+
+# Example usage
+reward = calculate_reward(agent_position, target_position)
+print("Reward:", reward)
+```
+
+### Explanation
+- **Difference Vector**: The difference between the agent's and target's positions is calculated.
+- **Euclidean Distance**: `torch.norm()` computes the Euclidean norm (L2 norm) of the difference vector, which gives the straight-line distance.
+- **Reward Calculation**: The reward is often the negative of this distance, which encourages the agent to minimize the distance to the target.
+
+This basic setup can be expanded with additional logic or scaling factors depending on the specific requirements of your task.
+
+Sources:
+  - Environment Design (reference) [rag_isaaclab2]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab2]
+  - Api (reference) [rag_isaacsim_api2]
+  - Index (reference) [rag_isaacsim_api2]
+
+RAG Results:
+- [1] [merged] Environment Design [rag_isaaclab2] (type=reference, rel=0.796633243560791)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html
+  Content:
+def
+ 
+_get_rewards(
+self
+)
+ 
+->
+ 
+torch.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+torch.
+linalg.
+norm(
+self.
+velocity, dim
+=-
+1, keepdim
+=
+True
+)
+
+return
+ 
+total_reward
+- [2] [merged] From OmniIsaacGymEnvs [rag_isaaclab2] (type=reference, rel=0.7944169044494629)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+reward
+ 
+=
+ 
+torch.
+where(
+
+torch.
+abs(
+self.
+cart_pos
+)
+ 
+>
+ 
+self.
+_reset_dist, torch.
+ones_like(
+reward
+)
+ 
+*
+ 
+-
+2.0, reward
+)
+
+reward
+ 
+=
+ 
+torch.
+where(
+
+torch.
+abs(
+self.
+pole_pos
+)
+ 
+>
+ 
+np.
+pi
+ 
+/
+ 
+2, torch.
+ones_like(
+reward
+)
+ 
+*
+ 
+-
+2.0, reward
+)
+- [3] [merged] Api [rag_isaacsim_api2] (type=reference, rel=0.683856725692749)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}
+- [4] [merged] Index [rag_isaacsim_api2] (type=reference, rel=0.683856725692749)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+```
+>>> 
+world.
+calculate_metrics(
+"custom_task"
+)('reward': 1}

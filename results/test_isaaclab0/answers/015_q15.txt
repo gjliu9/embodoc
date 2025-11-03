@@ -1,0 +1,417 @@
+ID: q15
+Question: How to configure joint stiffness and damping for impedance control?
+
+Answer:
+To configure joint stiffness and damping for impedance control in the IsaacLab robotics framework, you can follow these steps based on the provided documentation:
+
+### 1. Understanding Impedance Control
+Impedance control deals with the interaction between the robot and the environment by relating motion deviations to contact forces through a mass-spring-damper system. In this system:
+- **Stiffness (`k_p`)** determines how much the joint resists displacement.
+- **Damping (`k_d`)** determines how much the joint resists velocity changes.
+
+### 2. Fixed Impedance Mode
+If you are using a fixed impedance mode, the joint torque commands are computed as:
+\[ \tau = M \left( k_p (q_{des} - q) - k_d \dot{q} \right) + g \]
+where:
+- \( M \) is the joint-space inertia matrix.
+- \( g \) is the joint-space gravity vector.
+- \( k_d \) is computed using the damping ratio \( D \):
+  \[ k_d = 2 \sqrt{k_p} \times D \]
+
+#### Steps:
+- **Set the impedance mode** to "fixed" using the `JointImpedanceController` class.
+- **Parse the gains** \( k_p \) from the input configuration.
+- **Compute \( k_d \)** using the desired damping ratio \( D \) (e.g., critical damping is achieved when \( D = 1 \)).
+
+### 3. Variable Impedance Mode
+In this mode, both stiffness and damping can be part of the input commands, allowing you to dynamically adjust these parameters.
+
+#### Steps:
+- **Set the impedance mode** to "variable" using the `JointImpedanceController` class.
+- **Provide \( k_p \) and \( k_d \)** as part of the input commands to dynamically adjust the control parameters.
+
+### 4. Configuration Options
+You can configure additional options such as disabling inertial or gravity compensation by setting the flags `inertial_compensation` and `gravity_compensation` to `False` in the controller configuration.
+
+### 5. Tuning Strategy
+For tuning these parameters, follow this general guideline:
+- **Start with stiffness**: Tune the stiffness (`k_p`) until the joint can converge near the target position.
+- **Add damping**: Once stiffness is set, add damping (`k_d`) with a value that is one order of magnitude lower than stiffness as a baseline.
+- **Fine-tune both gains**: Adjust around this baseline to achieve desired stability and responsiveness.
+
+### Example Code Snippet
+```python
+from isaaclab.controllers import JointImpedanceController
+
+# Initialize the controller
+controller = JointImpedanceController()
+
+# Set impedance mode
+controller.set_impedance_mode('fixed')  # or 'variable' for variable impedance
+
+# Define gains
+kp = 100.0  # Example stiffness
+damping_ratio = 1.0  # Critical damping
+kd = 2 * (kp ** 0.5) * damping_ratio  # Compute damping
+
+# Set controller gains
+controller.set_gains(kp=kp, kd=kd)
+
+# Optionally disable compensations
+controller.set_compensation(inertial_compensation=False, gravity_compensation=False)
+```
+
+This setup will allow you to configure and run impedance control with the specified joint stiffness and damping parameters.
+
+Sources:
+  - Motion Generators (reference) [rag_isaaclab]
+  - Motion Generators (reference) [rag_isaaclab]
+  - Motion Generators (reference) [rag_isaaclab]
+  - isaaclab.sim.schemas (api) [rag_isaaclab]
+  - Joint Tuning (reference) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] Motion Generators [rag_isaaclab] (type=reference, rel=0.7013040781021118)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html#position-control-with-fixed-impedance
+  Content:
+Action dimensions: "n" (number of joints)
+In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as:
+\[\tau = k_p (q_{des} - q) - k_d \dot{q}\]
+where \(k_p\) and \(k_d\) are the gains parsed from configuration.
+In its simplest above form, the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" .
+However, a more complete formulation which considers the dynamics of the articulation would be:
+\[\tau = M \left( k_p (q_{des} - q) - k_d \dot{q} \right) + g\]
+where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e.,
+\[k_d = 2 \sqrt{k_p} \times D\]
+where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) .
+Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively.
+Position control with variable stiffness # Action dimensions: "2n" (number of joints) In stiffness control, the same formulation as above is employed, however, the gains \(k_p\) are part of
+the input commands. This implementation is available through the JointImpedanceController class by
+setting the impedance mode to "variable_kp" .
+- [2] [merged] Motion Generators [rag_isaaclab] (type=reference, rel=0.683201789855957)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html#velocity-control
+  Content:
+Action dimensions: "n" (number of joints)
+In velocity control mode, a proportional control law is required to reduce the error between the
+current and desired joint velocities. Based on input actions, the joint torques commands are computed as:
+\[\tau = k_d (\dot{q}_{des} - \dot{q})\]
+where \(k_d\) are the gains parsed from configuration.
+This control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "v_abs" or "v_rel" .
+Attention While performing velocity control, in many cases, gravity compensation is required to ensure better
+tracking of the command. In this case, we suggest disabling gravity for the links in the articulation
+in simulation.
+Attention
+While performing velocity control, in many cases, gravity compensation is required to ensure better
+tracking of the command. In this case, we suggest disabling gravity for the links in the articulation
+in simulation.
+Position control with fixed impedance # Action dimensions: "n" (number of joints) In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as: \[\tau = k_p (q_{des} - q) - k_d \dot{q}\] where \(k_p\) and \(k_d\) are the gains parsed from configuration. In its simplest above form, the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" . However, a more complete formulation which considers the dynamics of the articulation would be: \[\tau = M \left( k_p (q_{des} - q) - k_d \dot{q} \right) + g\] where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e., \[k_d = 2 \sqrt{k_p} \times D\] where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) . Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively.
+- [3] [merged] Motion Generators [rag_isaaclab] (type=reference, rel=0.682957649230957)
+  URL: http://localhost:8090/source/overview/core-concepts/motion_generators.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Motion Generators Contents Joint-space controllers Torque control Velocity control Position control with fixed impedance Position control with variable stiffness Position control with variable impedance Task-space controllers Differential inverse kinematics (IK) Impedance controller Operational-space controller Closed-loop proportional force controller Hybrid force-motion controller Reactive planners Motion Generators # Robotic tasks are typically defined in task-space in terms of desired
+end-effector trajectory, while control actions are executed in the
+joint-space. This naturally leads to joint-space and task-space (operational-space) control methods. However, successful execution of
+interaction tasks using motion control often requires an accurate model
+of both the robot manipulator as well as its environment. While a
+sufficiently precise manipulatorâs model might be known, detailed
+description of environment is hard to obtain [ SSVO09 ] .
+Planning errors caused by this mismatch can be overcome by introducing a compliant behavior during interaction. While compliance is achievable passively through robotâs structure (such
+as elastic actuators, soft robot arms), we are more interested in
+controller designs that focus on active interaction control. These are
+broadly categorized into: impedance control: indirect control method where motion deviations
+caused during interaction relates to contact force as a mass-spring-damper
+system with adjustable parameters (stiffness and damping). A specialized case
+of this is stiffness control where only the static relationship between
+position error and contact force is considered. hybrid force/motion control: active control method which controls motion
+and force along unconstrained and constrained task directions respectively.
+Among the various schemes for hybrid motion control, the provided implementation
+is based on inverse dynamics control in the operational space [ Kha87 ] . Note To provide an even broader set of motion generators, we welcome contributions from the
+community. If you are interested, please open an issue to start a discussion! Joint-space controllers # Torque control # Action dimensions: "n" (number of joints) In torque control mode, the input actions are directly set as feed-forward
+joint torque commands, i.e. at every time-step, \[\tau = \tau_{des}\] Thus, this control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "t_abs" . Velocity control # Action dimensions: "n" (number of joints) In velocity control mode, a proportional control law is required to reduce the error between the
+current and desired joint velocities. Based on input actions, the joint torques commands are computed as: \[\tau = k_d (\dot{q}_{des} - \dot{q})\] where \(k_d\) are the gains parsed from configuration. This control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "v_abs" or "v_rel" . Attention While performing velocity control, in many cases, gravity compensation is required to ensure better
+tracking of the command. In this case, we suggest disabling gravity for the links in the articulation
+in simulation. Position control with fixed impedance # Action dimensions: "n" (number of joints) In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as: \[\tau = k_p (q_{des} - q) - k_d \dot{q}\] where \(k_p\) and \(k_d\) are the gains parsed from configuration. In its simplest above form, the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" . However, a more complete formulation which considers the dynamics of the articulation would be: \[\tau = M \left( k_p (q_{des} - q) - k_d \dot{q} \right) + g\] where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e., \[k_d = 2 \sqrt{k_p} \times D\] where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) . Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively. Position control with variable stiffness # Action dimensions: "2n" (number of joints) In stiffness control, the same formulation as above is employed, however, the gains \(k_p\) are part of
+the input commands. This implementation is available through the JointImpedanceController class by
+setting the impedance mode to "variable_kp" . Position control with variable impedance # Action dimensions: "3n" (number of joints) In impedance control, the same formulation as above is employed, however, both \(k_p\) and \(k_d\) are part of the input commands. This implementation is available through the JointImpedanceController class by setting the impedance mode to "variable" . Task-space controllers # Differential inverse kinematics (IK) # Action dimensions: "3" (relative/absolute position), "6" (relative pose), or "7" (absolute pose) Inverse kinematics converts the task-space tracking error to joint-space error. In its most typical implementation,
+the pose error in the task-sace, \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\) , is computed as the cartesian
+distance between the desired and current task-space positions, and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations. Using the geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) , that relates task-space velocity to joint-space velocities,
+we design the control law to obtain the desired joint positions as: \[q_{des} = q + \eta J_{eO}^{-} \Delta \chi_e\] where \(\eta\) is a scaling parameter and \(J_{eO}^{-}\) is the pseudo-inverse of the Jacobian. It is possible to compute the pseudo-inverse of the Jacobian using different formulations: Moore-Penrose pseduo-inverse: \(A^{-} = A^T(AA^T)^{-1}\) . Levenberg-Marquardt pseduo-inverse (damped least-squares): \(A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}\) . Tanspose pseudo-inverse: \(A^{-} = A^T\) . Adaptive singular-vale decomposition (SVD) pseduo-inverse from Buss [ Bus04 ] . These implementations are available through the DifferentialInverseKinematics class. Impedance controller # It uses task-space pose error and Jacobian to compute join torques through mass-spring-damper system
+with a) fixed stiffness, b) variable stiffness (stiffness control),
+and c) variable stiffness and damping (impedance control). Operational-space controller # Similar to task-space impedance
+control but uses the Equation of Motion (EoM) for computing the
+task-space force Closed-loop proportional force controller # It uses a proportional term
+to track the desired wrench command with respect to current wrench at
+the end-effector. Hybrid force-motion controller # It combines closed-loop force control
+and operational-space motion control to compute the desired wrench at
+the end-effector. It uses selection matrices that define the
+unconstrainted and constrained task directions. Reactive planners # Typical task-space controllers do not account for motion constraints
+such as joint limits, self-collision and environment collision. Instead
+they rely on high-level planners (such as RRT) to handle these
+non-Euclidean constraints and give joint/task-space way-points to the
+controller. However, these methods are often conservative and have
+undesirable deceleration when close to an object. More recently,
+different approaches combine the constraints directly into an
+optimization problem, thereby providing a holistic solution for motion
+generation and control. We currently support the following planners: RMPFlow (lula): An acceleration-based policy that composes various Reimannian Motion Policies (RMPs) to
+solve a hierarchy of tasks [ CMI+21 ] . It is capable of performing dynamic collision
+avoidance while navigating the end-effector to a target. MPC (OCS2): A receding horizon control policy based on sequential linear-quadratic (SLQ) programming.
+It formulates various constraints into a single optimization problem via soft-penalties and uses automatic
+differentiation to compute derivatives of the system dynamics, constraints and costs. Currently, we support
+the MPC formulation for end-effector trajectory tracking in fixed-arm and mobile manipulators. The formulation
+considers a kinematic system model with joint limits and self-collision avoidance [ MHF+22 ] . Warning We wrap around the python bindings for these reactive planners to perform a batched computing of
+robot actions. However, their current implementations are CPU-based which may cause certain
+slowdown for learning. previous Ray Caster next Available Environments Contents Joint-space controllers Torque control Velocity control Position control with fixed impedance Position control with variable stiffness Position control with variable impedance Task-space controllers Differential inverse kinematics (IK) Impedance controller Operational-space controller Closed-loop proportional force controller Hybrid force-motion controller Reactive planners
+Repository Suggest edit Open issue .rst .pdf Motion Generators Contents Joint-space controllers Torque control Velocity control Position control with fixed impedance Position control with variable stiffness Position control with variable impedance Task-space controllers Differential inverse kinematics (IK) Impedance controller Operational-space controller Closed-loop proportional force controller Hybrid force-motion controller Reactive planners Motion Generators # Robotic tasks are typically defined in task-space in terms of desired
+end-effector trajectory, while control actions are executed in the
+joint-space. This naturally leads to joint-space and task-space (operational-space) control methods. However, successful execution of
+interaction tasks using motion control often requires an accurate model
+of both the robot manipulator as well as its environment. While a
+sufficiently precise manipulatorâs model might be known, detailed
+description of environment is hard to obtain [ SSVO09 ] .
+Planning errors caused by this mismatch can be overcome by introducing a compliant behavior during interaction. While compliance is achievable passively through robotâs structure (such
+as elastic actuators, soft robot arms), we are more interested in
+controller designs that focus on active interaction control. These are
+broadly categorized into: impedance control: indirect control method where motion deviations
+caused during interaction relates to contact force as a mass-spring-damper
+system with adjustable parameters (stiffness and damping). A specialized case
+of this is stiffness control where only the static relationship between
+position error and contact force is considered. hybrid force/motion control: active control method which controls motion
+and force along unconstrained and constrained task directions respectively.
+Among the various schemes for hybrid motion control, the provided implementation
+is based on inverse dynamics control in the operational space [ Kha87 ] . Note To provide an even broader set of motion generators, we welcome contributions from the
+community. If you are interested, please open an issue to start a discussion! Joint-space controllers # Torque control # Action dimensions: "n" (number of joints) In torque control mode, the input actions are directly set as feed-forward
+joint torque commands, i.e. at every time-step, \[\tau = \tau_{des}\] Thus, this control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "t_abs" . Velocity control # Action dimensions: "n" (number of joints) In velocity control mode, a proportional control law is required to reduce the error between the
+current and desired joint velocities. Based on input actions, the joint torques commands are computed as: \[\tau = k_d (\dot{q}_{des} - \dot{q})\] where \(k_d\) are the gains parsed from configuration. This control mode is achievable by setting the command type for the actuator group, via
+the ActuatorControlCfg class, to "v_abs" or "v_rel" . Attention While performing velocity control, in many cases, gravity compensation is required to ensure better
+tracking of the command. In this case, we suggest disabling gravity for the links in the articulation
+in simulation. Position control with fixed impedance # Action dimensions: "n" (number of joints) In position control mode, a proportional-damping (PD) control law is employed to track the desired joint
+positions and ensuring the articulation remains still at the desired location (i.e., desired joint velocities
+are zero). Based on the input actions, the joint torque commands are computed as: \[\tau = k_p (q_{des} - q) - k_d \dot{q}\] where \(k_p\) and \(k_d\) are the gains parsed from configuration. In its simplest above form, the control mode is achievable by setting the command type for the actuator group,
+via the ActuatorControlCfg class, to "p_abs" or "p_rel" . However, a more complete formulation which considers the dynamics of the articulation would be: \[\tau = M \left( k_p (q_{des} - q) - k_d \dot{q} \right) + g\] where \(M\) is the joint-space inertia matrix of size \(n \times n\) , and \(g\) is the joint-space
+gravity vector. This implementation is available through the JointImpedanceController class by setting the
+impedance mode to "fixed" . The gains \(k_p\) are parsed from the input configuration and \(k_d\) are computed while considering the system as a decoupled point-mass oscillator, i.e., \[k_d = 2 \sqrt{k_p} \times D\] where \(D\) is the damping ratio of the system. Critical damping is achieved for \(D = 1\) , overcritical
+damping for \(D > 1\) and undercritical damping for \(D < 1\) . Additionally, it is possible to disable the inertial or gravity compensation in the controller by setting the
+flags inertial_compensation and gravity_compensation in the configuration to False ,
+respectively. Position control with variable stiffness # Action dimensions: "2n" (number of joints) In stiffness control, the same formulation as above is employed, however, the gains \(k_p\) are part of
+the input commands. This implementation is available through the JointImpedanceController class by
+setting the impedance mode to "variable_kp" . Position control with variable impedance # Action dimensions: "3n" (number of joints) In impedance control, the same formulation as above is employed, however, both \(k_p\) and \(k_d\) are part of the input commands. This implementation is available through the JointImpedanceController class by setting the impedance mode to "variable" . Task-space controllers # Differential inverse kinematics (IK) # Action dimensions: "3" (relative/absolute position), "6" (relative pose), or "7" (absolute pose) Inverse kinematics converts the task-space tracking error to joint-space error. In its most typical implementation,
+the pose error in the task-sace, \(\Delta \chi_e = (\Delta p_e, \Delta \phi_e)\) , is computed as the cartesian
+distance between the desired and current task-space positions, and the shortest distance in \(\mathbb{SO}(3)\) between the desired and current task-space orientations. Using the geometric Jacobian \(J_{eO} \in \mathbb{R}^{6 \times n}\) , that relates task-space velocity to joint-space velocities,
+we design the control law to obtain the desired joint positions as: \[q_{des} = q + \eta J_{eO}^{-} \Delta \chi_e\] where \(\eta\) is a scaling parameter and \(J_{eO}^{-}\) is the pseudo-inverse of the Jacobian. It is possible to compute the pseudo-inverse of the Jacobian using different formulations: Moore-Penrose pseduo-inverse: \(A^{-} = A^T(AA^T)^{-1}\) . Levenberg-Marquardt pseduo-inverse (damped least-squares): \(A^{-} = A^T (AA^T + \lambda \mathbb{I})^{-1}\) . Tanspose pseudo-inverse: \(A^{-} = A^T\) . Adaptive singular-vale decomposition (SVD) pseduo-inverse from Buss [ Bus04 ] . These implementations are available through the DifferentialInverseKinematics class. Impedance controller # It uses task-space pose error and Jacobian to compute join torques through mass-spring-damper system
+with a) fixed stiffness, b) variable stiffness (stiffness control),
+and c) variable stiffness and damping (impedance control). Operational-space controller # Similar to task-space impedance
+control but uses the Equation of Motion (EoM) for computing the
+task-space force Closed-loop proportional force controller # It uses a proportional term
+to track the desired wrench command with respect to current wrench at
+the end-effector. Hybrid force-motion controller # It combines closed-loop force control
+and operational-space motion control to compute the desired wrench at
+the end-effector. It uses selection matrices that define the
+unconstrainted and constrained task directions. Reactive planners # Typical task-space controllers do not account for motion constraints
+such as joint limits, self-collision and environment collision. Instead
+they rely on high-level planners (such as RRT) to handle these
+non-Euclidean constraints and give joint/task-space way-points to the
+controller. However, these methods are often conservative and have
+undesirable deceleration when close to an object. More recently,
+different approaches combine the constraints directly into an
+optimization problem, thereby providing a holistic solution for motion
+generation and control. We currently support the following planners: RMPFlow (lula): An acceleration-based policy that composes various Reimannian Motion Policies (RMPs) to
+solve a hierarchy of tasks [ CMI+21 ] . It is capable of performing dynamic collision
+avoidance while navigating the end-effector to a target. MPC (OCS2): A receding horizon control policy based on sequential linear-quadratic (SLQ) programming.
+It formulates various constraints into a single optimization problem via soft-penalties and uses automatic
+differentiation to compute derivatives of the system dynamics, constraints and costs. Currently, we support
+the MPC formulation for end-effector trajectory tracking in fixed-arm and mobile manipulators. The formulation
+considers a kinematic system model with joint limits and self-collision avoidance [ MHF+22 ] . Warning We wrap around the python bindings for these reactive planners to perform a batched computing of
+robot actions. However, their current implementations are CPU-based which may cause certain
+slowdown for learning. previous Ray Caster next Available Environments
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Motion Generators Contents Joint-space controllers Torque control Velocity control Position control with fixed impedance Position control with variable stiffness Position control with variable impedance Task-space controllers Differential inverse kinematics (IK) Impedance controller Operational-space controller Closed-loop proportional force controller Hybrid force-motion controller Reactive planners
+- [4] [merged] isaaclab.sim.schemas [rag_isaaclab] (type=api, rel=0.6822453737258911)
+  URL: http://localhost:8090/source/api/lab/isaaclab.sim.schemas.html#joint-drive
+  Content:
+Properties to define the drive mechanism of a joint.
+See modify_joint_drive_properties() for more information.
+Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is.
+Note
+If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is.
+Attributes:
+drive_type Joint drive type to apply. max_effort Maximum effort that can be applied to the joint (in kg-m^2/s^2). max_velocity Maximum velocity of the joint. stiffness Stiffness of the joint drive. damping Damping of the joint drive.
+drive_type
+Joint drive type to apply.
+max_effort
+Maximum effort that can be applied to the joint (in kg-m^2/s^2).
+max_velocity
+Maximum velocity of the joint.
+stiffness
+Stiffness of the joint drive.
+damping
+Damping of the joint drive.
+Joint drive type to apply.
+If the drive type is âforceâ, then the joint is driven by a force. If the drive type is âaccelerationâ,
+then the joint is driven by an acceleration (usually used for kinematic joints).
+Maximum effort that can be applied to the joint (in kg-m^2/s^2).
+Maximum velocity of the joint.
+The unit depends on the joint model:
+For linear joints, the unit is m/s.
+For linear joints, the unit is m/s.
+For angular joints, the unit is rad/s.
+For angular joints, the unit is rad/s.
+Stiffness of the joint drive.
+The unit depends on the joint model:
+For linear joints, the unit is kg-m/s^2 (N/m).
+For linear joints, the unit is kg-m/s^2 (N/m).
+For angular joints, the unit is kg-m^2/s^2/rad (N-m/rad).
+For angular joints, the unit is kg-m^2/s^2/rad (N-m/rad).
+Damping of the joint drive.
+The unit depends on the joint model:
+For linear joints, the unit is kg-m/s (N-s/m).
+For linear joints, the unit is kg-m/s (N-s/m).
+For angular joints, the unit is kg-m^2/s/rad (N-m-s/rad).
+For angular joints, the unit is kg-m^2/s/rad (N-m-s/rad).
+Modify PhysX parameters for a joint prim.
+This function checks if the input prim is a prismatic or revolute joint and applies the joint drive schema
+on it. If the joint is a tendon (i.e., it has the PhysxTendonAxisAPI schema applied on it), then the joint
+drive schema is not applied.
+Based on the configuration, this method modifies the properties of the joint drive. These properties are
+based on the UsdPhysics.DriveAPI schema. For more information on the properties, please refer to the
+official documentation.
+Caution We highly recommend modifying joint properties of articulations through the functionalities in the isaaclab.actuators module. The methods here are for setting simulation low-level
+properties only.
+Caution
+We highly recommend modifying joint properties of articulations through the functionalities in the isaaclab.actuators module. The methods here are for setting simulation low-level
+properties only.
+prim_path â The prim path where to apply the joint drive schema.
+prim_path â The prim path where to apply the joint drive schema.
+cfg â The configuration for the joint drive.
+cfg â The configuration for the joint drive.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used.
+True if the properties were successfully set, False otherwise.
+ValueError â If the input prim path is not valid.
+Fixed Tendon # class isaaclab.sim.schemas. FixedTendonPropertiesCfg [source] # Properties to define fixed tendons of an articulation. See modify_fixed_tendon_properties() for more information. Note If the values are None, they are not modified. This is useful when you want to set only a subset of
+the properties and leave the rest as-is. Attributes: tendon_enabled Whether to enable or disable the tendon. stiffness Spring stiffness term acting on the tendon's length. damping The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness Limit stiffness term acting on the tendon's length limits. offset Length offset term for the tendon. rest_length Spring rest length of the tendon. tendon_enabled : bool | None # Whether to enable or disable the tendon. stiffness : float | None # Spring stiffness term acting on the tendonâs length. damping : float | None # The damping term acting on both the tendon length and the tendon-length limits. limit_stiffness : float | None # Limit stiffness term acting on the tendonâs length limits. offset : float | None # Length offset term for the tendon. It defines an amount to be added to the accumulated length computed for the tendon. This allows the application
+to actuate the tendon by shortening or lengthening it. rest_length : float | None # Spring rest length of the tendon. isaaclab.sim.schemas. modify_fixed_tendon_properties ( prim_path : str , cfg : schemas_cfg.FixedTendonPropertiesCfg , stage : Usd.Stage | None = None ) → bool [source] # Modify PhysX parameters for a fixed tendon attachment prim. A fixed tendon can be used to link multiple degrees of freedom of articulation joints
+through length and limit constraints. For instance, it can be used to set up an equality constraint
+between a driven and passive revolute joints. The schema comprises of attributes that belong to the PhysxTendonAxisRootAPI schema. Note This function is decorated with apply_nested() that sets the properties to all the prims
+(that have the schema applied on them) under the input prim path. Parameters : prim_path â The prim path to the tendon attachment. cfg â The configuration for the tendon attachment. stage â The stage where to find the prim. Defaults to None, in which case the
+current stage is used. Returns : True if the properties were successfully set, False otherwise. Raises : ValueError â If the input prim path is not valid.
+- [5] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7386913895606995)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#position-drive
+  Content:
+For each joint of the robot:
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term.
+Increase the stiffness until the joint is able to converge near the target position.
+Increase the stiffness until the joint is able to converge near the target position.
+Reduce the stiffness by one order of magnitude.
+Reduce the stiffness by one order of magnitude.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel.
+Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity.
+- [6] [merged] Ext Isaacsim Robot Setup Gain Tuner [rag_isaacsim] (type=reference, rel=0.7347108721733093)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup/ext_isaacsim_robot_setup_gain_tuner.html#ext_isaacsim_robot_setup_gain_tuner.html#drive-modes
+  Content:
+This dual-proportional controller provides two main ways to control the robot:
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be. Velocity target - usually done for wheels or other free-spinning objects.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be. Velocity target - usually done for wheels or other free-spinning objects.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be.
+Position target - used for controlled joints that are driven by defining a target distance/angle that the connected bodies should be.
+Velocity target - usually done for wheels or other free-spinning objects.
+Velocity target - usually done for wheels or other free-spinning objects.
+To have a position-controlled joint: set Stiffness to something greater than zero and Damping can be any value.
+To have a velocity-controlled joint: set Stiffness to zero and Damping to any value greater than zero.
+Tools # Tuning Gains # The Joint Gains are a pair of Stiffness and Damping values that are used to drive the joint. They are applied to the joint in the form of a drive that applies an effort (Force/Torque) to the joint, based on the error between the desired position and velocity or both. This Effort is computed as: \[Effort = K_p * (Position_{Desired} - Position_{Current}) + K_d * (Velocity_{Desired} - Velocity_{Current})\] Where \(K_p\) is the Stiffness and \(K_d\) is the Damping. From this formula, you can describe the different modes of the joint drive: Position Drive: When the joint drive is in position mode, the desired position is the target position. This requires the stiffness to be greater than 0 , and the damping to be any value. Velocity Drive: When the joint drive is in velocity mode, the desired position is the current position, and the desired velocity is the target velocity. This requires the stiffness to be 0 and the damping to be any value. None: When the joint drive is in none mode, the joint drive is not active. The joint can still be controlled by applying a direct effort. This requires the stiffness to be 0 and the damping to be 0 . Mimic: When the joint drive is in mimic mode, the joint drive is driven by the mimic joint. This means that the joint drive will not be active, but the mimic jointâs attributes of Natural Frequency and Damping Ratio can still be configured through the Tuner. This Dampener-Spring model can also be described in terms of the natural frequency and damping ratio: \[ \begin{align}\begin{aligned}\omega_n = \sqrt{\frac{K_p}{m}}\\\zeta = \frac{K_d}{2 m \omega_n}\end{aligned}\end{align} \] Where \(\omega_n\) is the natural frequency and \(\zeta\) is the damping ratio, and \(m\) is the computed joint inertia based on the mass of the robot at both sides of the joint. The damping ratio is such that \(\zeta = 1.0\) is a critically damped system, \(\zeta < 1.0\) is underdamped, and \(\zeta > 1.0\) is overdamped. From the above formula, observe that there are two ways to Tune Gains: Directly editing Stiffness and Damping values: On the joints table, you can directly edit the Stiffness and Damping values for each joint. Natural Frequency: The Gain tuner can also automatically compute the Stiffness and Damping values for each joint based on the desired natural frequency and damping ratio. Note Because the robot is a structure that is made of multiple links and moving joints, the natural frequency of each joint is dependent on the robotâs configuration. To establish a standard, the natural frequency of the robot at its home configuration is used. Tuning Options # In the Tuning Options, you can select the tuning mode between Stiffness and Natural Frequency. On the joints table, observe the following options: Mode : The mode of the joint drive (Position, Velocity, None, Mimic) Type : The type of the joint drive (Force, Acceleration). In Force, the effort is applied directly to the joint. In Acceleration, the effort is Normalized by the jointâs mass, and is thus invariant to the robotâs configuration, behaving as an ideal actuator. Stiffness (Stiffness Mode): The stiffness of the joint drive. Changing this will lead to a change in the natural frequency of the joint. Damping (Stiffness Mode): The damping of the joint drive. Changing this will lead to a change in the damping ratio of the joint. Natural Frequency (Natural Frequency Mode): The natural frequency of the joint drive. Damping Ratio (Natural Frequency Mode): The damping ratio of the joint drive. The configurable Degrees of Freedom (DOF) of the robot are displayed in accordance with what is defined in the Robotâs Joints list. Gains Tests # The Gains Tests are a set of tests that allow the user to test the robotâs behavior with a continuous sinusoidal or Step Function trajectory for each joint within the Robotâs Limits, maximum velocities, and accelerations. The test is divided by sequences and each sequence is a group of joints to be tested together. The sequence is defined per joint and is an index of the order in which the test will be run. For each sequence, the robot resets to the initial configuration, and then the test is run for the provided duration. In addition to that, each joint can be configured to have an individual test setting, which contains the following parameters: Common Test Settings # Test : Check to run the test. Period : The period of the waveform. Phase : The phase of the waveform. Sinusoidal # Amplitude : The amplitude of the waveform, from 0 to 100%. Offset : The offset of the waveform, from 0 to 100%. Step Function # Step Minimum : The minimum value of the waveform, in the joint value units of measurement. Step Maximum : The maximum value of the waveform, in the joint value units of measurement. The tests send only Position commands for Position drives, and velocity commands for velocity Drives. In position commands, the target velocities are always zero, such that the joint damping is properly evaluated. In a real control scenario, a proper trajectory command must be ideally sent, where the velocity command is equivalent to the integrated positions of the designated trajectory.
+- [7] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7190437912940979)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#gain-tuning
+  Content:
+Tuning the joint drive gains is a process of finding the optimal values that balances the trade-off between stability and responsiveness. For example, low damping and stiffness may not be able to overcome the robotâs inertia, and the measured value will be offset from the target value, and too high of a stiffness may cause the robot to overshoot and oscillate around the target. Here we provide some tips in tuning position and velocity driven robots.
+Note The specific tuning process may vary based on the characteristics of the robot and its control system.
+Note
+The specific tuning process may vary based on the characteristics of the robot and its control system.
+Position Drive # For each joint of the robot: Start by setting the damping to zero and only tuning the stiffness. This will help you establish a stable response without the influence of the derivative term. Increase the stiffness until the joint is able to converge near the target position. Reduce the stiffness by one order of magnitude. After setting the stiffness, add damping with one order of magnitude lower than stiffness. This will be your baseline for the parameters and in general should not overshoot. If you want a faster response, reduce damping further. Fine-tune both gains around this established baseline to achieve the desired performance, considering factors such as stability, response time, and overshoot. If you want to emulate a control that includes gravity compensation, select all rigid bodies of the robot and check Disable Gravity in the properties panel. Velocity Limit and Industrial Robots # Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity.
+- [8] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.7125536799430847)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#velocity-drive
+  Content:
+For each joint of the robot:
+Start by setting the Stiffness to zero and only tuning the damping.
+Start by setting the Stiffness to zero and only tuning the damping.
+Increase the damping until the joint is able to converge near the target velocity.
+Increase the damping until the joint is able to converge near the target velocity.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+Saving Gains to the Asset # Following the NVIDIA Isaac Sim Asset Structure , Joint gains would be a physics configuration, and should ideally be saved on the physics configuration layer. To facilitate this, The Save Gains to Physics Layer button on the UI searches for the Assetâs physics layer where the joint is defined, and applies the updated gains to that layer. If you donât want or donât have permission to save on that file, you can just save the currently open stage instead to author an override to the joint target values locally.
+- [9] [merged] Tutorial Rig Legged Robot [rag_isaacsim] (type=tutorial, rel=0.7050871849060059)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/tutorial_rig_legged_robot.html#tutorial_rig_legged_robot.html#setting-joint-configuration
+  Content:
+The joint_names_expr is a list of joint names to be controlled by the actuator. The class_type is the type of the actuator to be used.
+The effort_limit is the maximum effort that can be applied to the joint. The velocity_limit is the maximum velocity that can be applied to the joint.
+The stiffness is the stiffness of the joint. The damping is the damping of the joint. The armature is the armature of the joint. The friction is the friction of the joint.
+To set the joint configurations:
+Left click on a joint such as left_hip_yaw for example.
+Left click on a joint such as left_hip_yaw for example.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+In the property panel, scroll down to joint drive attribute, and set the stiffness , damping to the values specified in the environment definition file.
+Note Remember to convert stiffness and damping to degrees.
+Note
+Remember to convert stiffness and damping to degrees.
+The USD file stiffness is in \(\frac{Kg \cdot m^2}{Deg \cdot s^2}\) and the damping is in \(\frac{Kg \cdot m^2}{Deg \cdot s}\) .
+To convert them to radians, you can use the following formulas:
+\[S_{deg} = S_{rad} \times \frac{\pi}{180}\]
+\[D_{deg} = D_{rad} \times \frac{\pi}{180}\]
+The effort_limit is the maximum effort that can be applied to the joint, set that value to the Max Force attribute of the joint drive API.
+Scroll down to Raw USD Properties under the Advanced tab, set the Armature , Joint Friction attribute to the value specified in the environment definition file.
+For the Maximum Joint Velocity attribute, set it to the velocity_limit value specified in the environment definition file, remember to convert it to degrees.
+\[\omega_{deg} = \omega_{rad} \times \frac{180}{\pi}\]
+Note Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Note
+Remember to set the joint configurations for all active joints in the robot. For example, arms and legs.
+Verify Joint Configuration # To verify the joint configuration, you can play the simulation and run the following snippet in script editor to print the joint configuration. Play the simulation. Open the script editor by clicking on Window > Script Editor . Copy and paste the following snippet into the script editor. Run the snippet by clicking on the Run button. 1 from isaacsim.core.prims import SingleArticulation 2 3 prim_path = "/h1" 4 prim = SingleArticulation ( prim_path = prim_path , name = "h1" ) 5 print ( prim . dof_names ) 6 print ( prim . dof_properties ) Verify that you see the console output like the following: ['left_hip_yaw', 'right_hip_yaw', 'torso', 'left_hip_roll', 'right_hip_roll', 'left_shoulder_pitch', 'right_shoulder_pitch', 'left_hip_pitch', 'right_hip_pitch', 'left_shoulder_roll', 'right_shoulder_roll', 'left_knee', 'right_knee', 'left_shoulder_yaw', 'right_shoulder_yaw', 'left_ankle', 'right_ankle', 'left_elbow', 'right_elbow'] [(0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.34999967, 2.34999967, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -0.42999998, 0.42999998, 1, 100.00003815, 300., 149.54197693, 5.00000191) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -2.86999965, 2.86999965, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -3.13999987, 2.52999973, 1, 100.00003815, 300., 199.96228027, 4.99619198) (0, True, -0.33999997, 3.1099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -3.1099999 , 0.33999997, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -0.25999996, 2.04999971, 1, 100.00003815, 300., 200.00009155, 4.98473263) (0, True, -1.29999983, 4.44999933, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -4.44999933, 1.29999983, 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -0.86999995, 0.51999992, 1, 100.00003815, 100., 19.99622726, 4.00000191) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) (0, True, -1.24999988, 2.6099999 , 1, 100.00003815, 300., 40.00001526, 10.00000381) ] The values in the console output are already in radians. Each row is for a joint listed in the same order as the first list.
+Verify the last four values in each row, which are the maxVelocity , maxEffort , stiffness , damping respectively. Verify that the values match the values specified in the environment definition file. For example, for the left_hip_yaw , the max velocity is 100.0 , the max effort is 300.0 , the stiffness is 150.0 , and the damping is 5.0 . Note The rigged H1 robot is available in the content browser at Isaac/Samples/Rigging/H1/h1_rigged.usd .

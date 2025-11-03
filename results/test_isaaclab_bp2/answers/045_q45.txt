@@ -1,0 +1,723 @@
+ID: q45
+Question: How to implement velocity constraints and penalties in reward?
+
+Answer:
+Implementing velocity constraints and penalties in a reward function is a useful strategy to encourage an agent to operate within desired velocity limits. This can help prevent unsafe or inefficient behaviors, such as moving too fast or too slow, which might not be optimal for the task or could lead to damage in physical systems.
+
+### Steps to Implement Velocity Constraints and Penalties
+
+1. **Define Velocity Limits**: Set the minimum and maximum allowable velocities for the joints or the robot as a whole.
+
+2. **Monitor Current Velocities**: Continuously track the current velocities of the joints or the robot during the simulation.
+
+3. **Design Penalty Function**: Create a penalty function that increases the penalty as velocities exceed the defined limits.
+
+4. **Incorporate Penalty into Reward Function**: Subtract the velocity penalty from the reward to encourage staying within limits.
+
+### Detailed Implementation
+
+#### Step 1: Define Velocity Limits
+
+Specify the velocity constraints for the joints or the robot. These constraints may depend on the specific task or safety considerations.
+
+```python
+# Define velocity limits
+min_velocity = -1.0  # Minimum allowable velocity
+max_velocity = 1.0   # Maximum allowable velocity
+```
+
+#### Step 2: Monitor Current Velocities
+
+Retrieve the current velocities from the simulation environment.
+
+```python
+# Example placeholder for current joint velocities
+current_velocities = torch.tensor([1.2, 0.5, -0.8])  # Example velocities for each joint
+```
+
+#### Step 3: Design Penalty Function
+
+Implement a penalty function that calculates a penalty based on how much the current velocities exceed the defined limits.
+
+```python
+def compute_velocity_penalty(current_velocities, min_velocity, max_velocity, penalty_weight=1.0):
+    # Compute penalty for velocities above the max limit
+    penalty_above = torch.clamp(current_velocities - max_velocity, min=0.0)
+    
+    # Compute penalty for velocities below the min limit
+    penalty_below = torch.clamp(min_velocity - current_velocities, min=0.0)
+    
+    # Total penalty is the sum of both penalties, scaled by a weight
+    total_penalty = penalty_weight * (torch.sum(penalty_above) + torch.sum(penalty_below))
+    
+    return total_penalty
+
+# Calculate the velocity penalty
+velocity_penalty = compute_velocity_penalty(current_velocities, min_velocity, max_velocity)
+```
+
+#### Step 4: Incorporate Penalty into Reward Function
+
+Subtract the velocity penalty from the base reward to encourage adherence to the velocity constraints.
+
+```python
+def compute_reward_with_velocity_penalty(base_reward, current_velocities, min_velocity, max_velocity):
+    # Compute the velocity penalty
+    velocity_penalty = compute_velocity_penalty(current_velocities, min_velocity, max_velocity)
+    
+    # Penalize the reward by subtracting the velocity penalty
+    total_reward = base_reward - velocity_penalty
+    
+    return total_reward
+
+# Example base reward
+base_reward = 10.0
+
+# Calculate the total reward with velocity penalty
+total_reward = compute_reward_with_velocity_penalty(base_reward, current_velocities, min_velocity, max_velocity)
+```
+
+### Important Considerations
+
+- **Penalty Weight**: Adjust the `penalty_weight` to control the impact of velocity constraints on the overall reward. A higher weight will impose stricter adherence to velocity limits.
+- **Velocity Monitoring**: Ensure that the velocity monitoring is accurate and reflects the real-time state of the system, especially in physical implementations.
+- **Task-Specific Limits**: Velocity limits should be designed based on the specific requirements and safety standards of the task or environment.
+
+By following these steps, you can effectively implement velocity constraints and penalties in your reward function, promoting behavior that stays within desired velocity bounds and enhancing the safety and efficiency of the system.
+
+Sources:
+  - Task Design Workflows (reference) [rag_isaaclab]
+  - Environment Design (reference) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - Creating a Manager-Based RL Environment (tutorial) [rag_isaaclab]
+  - Exploring the RL problem (reference) [rag_isaaclab]
+
+RAG Results:
+- [1] [merged] Task Design Workflows [rag_isaaclab] (type=reference, rel=0.6485721468925476)
+  URL: http://localhost:8090/source/overview/core-concepts/task_workflows.html#manager-based-environments
+  Content:
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [2] [merged] Environment Design [rag_isaaclab] (type=reference, rel=0.6241938471794128)
+  URL: http://localhost:8090/source/setup/walkthrough/technical_env_design.html#attack-of-the-clones
+  Content:
+Notice that the _setup_scene method doesnât change and the _init__ method is simply grabbing the joint indices from the robot (remember, setup is called in super).
+The next thing our environment needs is the definitions for how to handle actions, observations, and rewards. First, replace the contents of _pre_physics_step and _apply_action with the following.
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+def _pre_physics_step ( self , actions : torch . Tensor ) -> None : self . actions = actions . clone () def _apply_action ( self ) -> None : self . robot . set_joint_velocity_target ( self . actions , joint_ids = self . dof_idx )
+
+```
+def
+ 
+_pre_physics_step
+(
+self
+,
+ 
+actions
+:
+ 
+torch
+.
+Tensor
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+actions
+ 
+=
+ 
+actions
+.
+clone
+()
+
+def
+ 
+_apply_action
+(
+self
+)
+ 
+->
+ 
+None
+:
+
+self
+.
+robot
+.
+set_joint_velocity_target
+(
+self
+.
+actions
+,
+ 
+joint_ids
+=
+self
+.
+dof_idx
+)
+
+```
+
+```
+def
+ 
+_get_observations
+(
+self
+)
+ 
+->
+ 
+dict
+:
+
+self
+.
+velocity
+ 
+=
+ 
+self
+.
+robot
+.
+data
+.
+root_com_lin_vel_b
+
+observations
+ 
+=
+ 
+{
+"policy"
+:
+ 
+self
+.
+velocity
+}
+
+return
+ 
+observations
+
+def
+ 
+_get_rewards
+(
+self
+)
+ 
+->
+ 
+torch
+.
+Tensor
+:
+
+total_reward
+ 
+=
+ 
+torch
+.
+linalg
+.
+norm
+(
+self
+.
+velocity
+,
+ 
+dim
+=-
+1
+,
+ 
+keepdim
+=
+True
+)
+
+return
+ 
+total_reward
+
+```
+- [3] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6216816902160645)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#defining-rewards
+  Content:
+The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called.
+For the cartpole task, we will use the following reward terms:
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Alive Reward : Encourage the agent to stay alive for as long as possible.
+Terminating Reward : Similarly penalize the agent for terminating.
+Terminating Reward : Similarly penalize the agent for terminating.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible.
+@configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+@configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+
+```
+@configclass
+
+class
+ 
+RewardsCfg
+:
+
+"""Reward terms for the MDP."""
+
+# (1) Constant running reward
+
+alive
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_alive
+,
+ 
+weight
+=
+1.0
+)
+
+# (2) Failure penalty
+
+terminating
+ 
+=
+ 
+RewTerm
+(
+func
+=
+mdp
+.
+is_terminated
+,
+ 
+weight
+=-
+2.0
+)
+
+# (3) Primary task: keep pole upright
+
+pole_pos
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_pos_target_l2
+,
+
+weight
+=-
+1.0
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+]),
+ 
+"target"
+:
+ 
+0.0
+},
+
+)
+
+# (4) Shaping tasks: lower cart velocity
+
+cart_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.01
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"slider_to_cart"
+])},
+
+)
+
+# (5) Shaping tasks: lower pole angular velocity
+
+pole_vel
+ 
+=
+ 
+RewTerm
+(
+
+func
+=
+mdp
+.
+joint_vel_l1
+,
+
+weight
+=-
+0.005
+,
+
+params
+=
+{
+"asset_cfg"
+:
+ 
+SceneEntityCfg
+(
+"robot"
+,
+ 
+joint_names
+=
+[
+"cart_to_pole"
+])},
+
+)
+
+```
+- [4] [merged] Creating a Manager-Based RL Environment [rag_isaaclab] (type=tutorial, rel=0.6204968094825745)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_manager_rl_env.html#the-code-explained
+  Content:
+We already went through parts of the above in the Creating a Manager-Based Base Environment tutorial to learn
+about how to specify the scene, observations, actions and events. Thus, in this tutorial, we
+will focus only on the RL components of the environment.
+In Isaac Lab, we provide various implementations of different terms in the envs.mdp module. We will use
+some of these terms in this tutorial, but users are free to define their own terms as well. These
+are usually placed in their task-specific sub-package
+(for instance, in isaaclab_tasks.manager_based.classic.cartpole.mdp ).
+Defining rewards # The managers.RewardManager is used to compute the reward terms for the agent. Similar to the other
+managers, its terms are configured using the managers.RewardTermCfg class. The managers.RewardTermCfg class specifies the function or callable class that computes the reward
+as well as the weighting associated with it. It also takes in dictionary of arguments, "params" that are passed to the reward function when it is called. For the cartpole task, we will use the following reward terms: Alive Reward : Encourage the agent to stay alive for as long as possible. Terminating Reward : Similarly penalize the agent for terminating. Pole Angle Reward : Encourage the agent to keep the pole at the desired upright position. Cart Velocity Reward : Encourage the agent to keep the cart velocity as small as possible. Pole Velocity Reward : Encourage the agent to keep the pole velocity as small as possible. @configclass class RewardsCfg : """Reward terms for the MDP.""" # (1) Constant running reward alive = RewTerm ( func = mdp . is_alive , weight = 1.0 ) # (2) Failure penalty terminating = RewTerm ( func = mdp . is_terminated , weight =- 2.0 ) # (3) Primary task: keep pole upright pole_pos = RewTerm ( func = mdp . joint_pos_target_l2 , weight =- 1.0 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ]), "target" : 0.0 }, ) # (4) Shaping tasks: lower cart velocity cart_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.01 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "slider_to_cart" ])}, ) # (5) Shaping tasks: lower pole angular velocity pole_vel = RewTerm ( func = mdp . joint_vel_l1 , weight =- 0.005 , params = { "asset_cfg" : SceneEntityCfg ( "robot" , joint_names = [ "cart_to_pole" ])}, )
+- [5] [merged] Exploring the RL problem [rag_isaaclab] (type=reference, rel=0.6116273403167725)
+  URL: http://localhost:8090/source/setup/walkthrough/training_jetbot_reward_exploration.html
+  Content:
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials Contents Reward and Observation Tuning
+Repository Suggest edit Open issue .rst .pdf Exploring the RL problem Contents Reward and Observation Tuning Exploring the RL problem # The command to the Jetbot is a unit vector in specifying the desired drive direction and we must make the agent aware of this somehow
+so it can adjust its actions accordingly. There are many possible ways to do this, with the âzeroth orderâ approach to simply change the observation space to include
+this command. To start, edit the ``IsaacLabTutorialEnvCfg`` to set the observation space to 9 : the world velocity vector contains the linear and angular velocities
+of the robot, which is 6 dimensions and if we append the command to this vector, thatâs 9 dimensions for the observation space in total. Next, we just need to do that appending when we get the observations. We also need to calculate our forward vectors for later use. The forward vector for the Jetbot is
+the x axis, so we apply the root_link_quat_w to [1,0,0] to get the forward vector in the world frame. Replace the _get_observations method with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) obs = torch . hstack (( self . velocity , self . commands )) observations = { "policy" : obs } return observations So now what should the reward be? When the robot is behaving as desired, it will be driving at full speed in the direction of the command. If we reward both
+âdriving forwardâ and âalignment to the commandâ, then maximizing that combined signal should result in driving to the commandâ¦ right? Letâs give it a try! Replace the _get_rewards method with the following: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward + alignment_reward return total_reward The forward_reward is the x component of the linear center of mass velocity of the robot in the body frame. We know that
+the x direction is the forward direction for the asset, so this should be equivalent to inner product between the forward vector and
+the linear velocity in the world frame. The alignment term is the inner product between the forward vector and the command vector: when they are
+pointing in the same direction this term will be 1, but in the opposite direction it will be -1. We add them together to get the combined reward and
+we can finally run training! Letâs see what happens! python scripts/skrl/train.py --task = Template-Isaac-Lab-Tutorial-Direct-v0 Surely we can do better! Reward and Observation Tuning # When tuning an environment for training, as a rule of thumb, you want to keep the observation space as small as possible. This is to
+reduce the number parameters in the model (the literal interpretation of Occamâs razor) and thus improve training time. In this case we
+need to somehow encode our alignment to the command and our forward speed. One way to do this is to exploit the dot and cross products
+from linear algebra! Replace the contents of _get_observations with the following: def _get_observations ( self ) -> dict : self . velocity = self . robot . data . root_com_vel_w self . forwards = math_utils . quat_apply ( self . robot . data . root_link_quat_w , self . robot . data . FORWARD_VEC_B ) dot = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) cross = torch . cross ( self . forwards , self . commands , dim =- 1 )[:, - 1 ] . reshape ( - 1 , 1 ) forward_speed = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) obs = torch . hstack (( dot , cross , forward_speed )) observations = { "policy" : obs } return observations We also need to edit the ``IsaacLabTutorialEnvCfg`` to set the observation space back to 3 which includes the dot product, the z component of the cross product, and the forward speed. The dot or inner product tells us how aligned two vectors are as a single scalar quantity. If they are very aligned and pointed in the same direction, then the inner
+product will be large and positive, but if they are aligned and in opposite directions, it will be large and negative. If two vectors are
+perpendicular, the inner product is zero. This means that the inner product between the forward vector and the command vector can tell us
+how much we are facing towards or away from the command, but not which direction we need to turn to improve alignment. The cross product also tells us how aligned two vectors are, but it expresses this relationship as a vector. The cross product between any
+two vectors defines an axis that is perpendicular to the plane containing the two argument vectors, where the direction of the result vector along this axis is
+determined by the chirality (dimension ordering, or handedness) of the coordinate system. In our case, we can exploit the fact that we are operating in 2D to only
+examine the z component of the result of \(\vec{forward} \times \vec{command}\) . This component will be zero if the vectors are colinear, positive if the
+command vector is to the left of forward, and negative if itâs to the right. Finally, the x component of the center of mass linear velocity tells us our forward speed, with positive being forward and negative being backwards. We stack these together
+âhorizontallyâ (along dim 1) to generate the observations for each Jetbot. This alone improves performance! It seems to qualitatively train better, and the Jetbots are somewhat inching forwardâ¦ Surely we can do better still! Another rule of thumb for training is to reduce and simplify the reward function as much as possible. Terms in the reward behave similarly to
+the logical âORâ operation. In our case, we are rewarding driving forward and being aligned to the command by adding them together, so our agent
+can be reward for driving forward OR being aligned to the command. To force the agent to learn to drive in the direction of the command, we should only
+reward the agent driving forward AND being aligned. Logical AND suggests multiplication and therefore the following reward function: def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * alignment_reward return total_reward Now we will only get rewarded for driving forward if our alignment reward is non zero. Letâs see what kind of result this produces! It definitely trains faster, but the Jetbots have learned to drive in reverse if the command is pointed behind them. This may be desirable in our
+case, but it shows just how dependent the policy behavior is on the reward function. In this case, there are degenerate solutions to our
+reward function: The reward is maximized for driving forward and aligned to the command, but if the Jetbot drives in reverse, then the forward
+term is negative, and if its driving in reverse towards the command, then the alignment term is also negative , meaning hat the reward is positive!
+When you design your own environments, you will run into degenerate solutions like this and a significant amount of reward engineering is devoted to
+suppressing or supporting these behaviors by modifying the reward function. Letâs say, in our case, we donât want this behavior. In our case, the alignment term has a domain of [-1, 1] , but we would much prefer it to be mapped
+only to positive values. We donât want to eliminate the sign on the alignment term, rather, we would like large negative values to be near zero, so if we
+are misaligned, we donât get rewarded. The exponential function accomplishes this! def _get_rewards ( self ) -> torch . Tensor : forward_reward = self . robot . data . root_com_lin_vel_b [:, 0 ] . reshape ( - 1 , 1 ) alignment_reward = torch . sum ( self . forwards * self . commands , dim =- 1 , keepdim = True ) total_reward = forward_reward * torch . exp ( alignment_reward ) return total_reward Now when we train, the Jetbots will turn to always drive towards the command in the forward direction! previous Training the Jetbot: Ground Truth next Tutorials
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue .rst .pdf
+Repository Suggest edit Open issue
+Repository
+Suggest edit
+Open issue
+.rst .pdf
+.rst
+.pdf
+Exploring the RL problem Contents Reward and Observation Tuning

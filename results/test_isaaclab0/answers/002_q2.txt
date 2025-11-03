@@ -1,0 +1,1117 @@
+ID: q2
+Question: How to access robot.data.dof_vel to get joint velocities?
+
+Answer:
+To access `robot.data.dof_vel` and retrieve the joint velocities in IsaacLab, you can follow the structure provided in the documentation to access the data associated with your robot's articulation. Here’s how you can do it:
+
+### Accessing Joint Velocities
+
+1. **Identify the Robot's Data Structure**: The robot's data structure typically contains several properties including joint positions and velocities. In the provided code snippets, joint velocities are accessed through attributes like `joint_vel`.
+
+2. **Retrieve Joint Velocities**: Assuming you have a robot object (e.g., `cartpole` as in the documentation), you can access the joint velocities using the `data` attribute.
+
+   ```python
+   joint_velocities = robot.data.joint_vel
+   ```
+
+   In the context of the documentation, it could look something like this:
+
+   ```python
+   self.joint_vel = self.cartpole.data.joint_vel
+   ```
+
+3. **Using the Joint Velocities**: Once you have accessed the joint velocities, you can utilize them in your application, such as for control purposes, monitoring, or logging.
+
+### Example in Context
+
+Let's say you have a `CartPole` environment and you want to get the joint velocities:
+
+```python
+class MyCartPoleEnv:
+    def __init__(self):
+        # Assume cartpole is initialized and available
+        self.cartpole = initialize_cartpole()
+
+    def get_joint_velocities(self):
+        # Access joint velocities
+        joint_velocities = self.cartpole.data.joint_vel
+        return joint_velocities
+
+# Usage
+env = MyCartPoleEnv()
+velocities = env.get_joint_velocities()
+print("Joint Velocities:", velocities)
+```
+
+This example assumes that your robot or environment class has a `data` attribute which holds the joint velocity information. Adjust the attribute names and structure according to your specific setup if it differs.
+
+### Note
+- Ensure that the `robot` object (like `cartpole` in the example) is properly initialized and contains the `data` attribute with `joint_vel`.
+- The actual attribute names (`joint_vel`, `dof_vel`, etc.) might differ based on how the robot is implemented in your specific project. Always refer to your specific robot class definitions and documentation for exact attribute names.
+
+If you encounter any discrepancies or need further customization, you may need to explore the robot's initialization and data handling methods specific to your setup.
+
+Sources:
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab]
+  - Adding a New Robot to Isaac Lab (tutorial) [rag_isaaclab]
+  - Quickstart Guide (reference) [rag_isaaclab]
+  - Tutorial Policy Deployment (tutorial) [rag_isaacsim]
+
+RAG Results:
+- [1] [merged] From OmniIsaacGymEnvs [rag_isaaclab] (type=reference, rel=0.6205633282661438)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html#dones-and-resets
+  Content:
+dof_vel
+ 
+=
+ 
+torch
+.
+zeros
+((
+num_resets
+,
+ 
+self
+.
+_cartpoles
+.
+num_dof
+),
+
+device
+=
+self
+.
+_device
+)
+
+dof_vel
+[:,
+ 
+self
+.
+_cart_dof_idx
+]
+ 
+=
+ 
+0.5
+ 
+*
+ 
+(
+
+1.0
+ 
+-
+ 
+2.0
+ 
+*
+ 
+torch
+.
+rand
+(
+num_resets
+,
+ 
+device
+=
+self
+.
+_device
+))
+
+dof_vel
+[:,
+ 
+self
+.
+_pole_dof_idx
+]
+ 
+=
+ 
+0.25
+ 
+*
+ 
+math
+.
+pi
+ 
+*
+ 
+(
+
+1.0
+ 
+-
+ 
+2.0
+ 
+*
+ 
+torch
+.
+rand
+(
+num_resets
+,
+ 
+device
+=
+self
+.
+_device
+))
+
+# apply resets
+
+indices
+ 
+=
+ 
+env_ids
+.
+to
+(
+dtype
+=
+torch
+.
+int32
+)
+
+self
+.
+_cartpoles
+.
+set_joint_positions
+(
+dof_pos
+,
+ 
+indices
+=
+indices
+)
+
+self
+.
+_cartpoles
+.
+set_joint_velocities
+(
+dof_vel
+,
+ 
+indices
+=
+indices
+)
+
+# bookkeeping
+
+self
+.
+reset_buf
+[
+env_ids
+]
+ 
+=
+ 
+0
+
+self
+.
+progress_buf
+[
+env_ids
+]
+ 
+=
+ 
+0
+
+```
+
+```
+def
+ 
+_get_dones
+(
+self
+)
+ 
+->
+ 
+tuple
+[
+torch
+.
+Tensor
+,
+ 
+torch
+.
+Tensor
+]:
+
+self
+.
+joint_pos
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+joint_pos
+
+self
+.
+joint_vel
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+joint_vel
+
+time_out
+ 
+=
+ 
+self
+.
+episode_length_buf
+ 
+>=
+ 
+self
+.
+max_episode_length
+ 
+-
+ 
+1
+
+out_of_bounds
+ 
+=
+ 
+torch
+.
+any
+(
+torch
+.
+abs
+(
+
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_cart_dof_idx
+])
+ 
+>
+ 
+self
+.
+cfg
+.
+max_cart_pos
+,
+
+dim
+=
+1
+)
+
+out_of_bounds
+ 
+=
+ 
+out_of_bounds
+ 
+|
+ 
+torch
+.
+any
+(
+
+torch
+.
+abs
+(
+self
+.
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+])
+ 
+>
+ 
+math
+.
+pi
+ 
+/
+ 
+2
+,
+
+dim
+=
+1
+)
+
+return
+ 
+out_of_bounds
+,
+ 
+time_out
+
+def
+ 
+_reset_idx
+(
+self
+,
+ 
+env_ids
+:
+ 
+Sequence
+[
+int
+]
+ 
+|
+ 
+None
+):
+
+if
+ 
+env_ids
+ 
+is
+ 
+None
+:
+
+env_ids
+ 
+=
+ 
+self
+.
+cartpole
+.
+_ALL_INDICES
+
+super
+()
+.
+_reset_idx
+(
+env_ids
+)
+
+joint_pos
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+default_joint_pos
+[
+env_ids
+]
+
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+]
+ 
++=
+ 
+sample_uniform
+(
+
+self
+.
+cfg
+.
+initial_pole_angle_range
+[
+0
+]
+ 
+*
+ 
+math
+.
+pi
+,
+
+self
+.
+cfg
+.
+initial_pole_angle_range
+[
+1
+]
+ 
+*
+ 
+math
+.
+pi
+,
+
+joint_pos
+[:,
+ 
+self
+.
+_pole_dof_idx
+]
+.
+shape
+,
+
+joint_pos
+.
+device
+,
+
+)
+
+joint_vel
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+default_joint_vel
+[
+env_ids
+]
+
+default_root_state
+ 
+=
+ 
+self
+.
+cartpole
+.
+data
+.
+default_root_state
+[
+env_ids
+]
+
+default_root_state
+[:,
+ 
+:
+3
+]
+ 
++=
+ 
+self
+.
+scene
+.
+env_origins
+[
+env_ids
+]
+
+self
+.
+joint_pos
+[
+env_ids
+]
+ 
+=
+ 
+joint_pos
+
+self
+.
+joint_vel
+[
+env_ids
+]
+ 
+=
+ 
+joint_vel
+
+self
+.
+cartpole
+.
+write_root_pose_to_sim
+(
+
+default_root_state
+[:,
+ 
+:
+7
+],
+ 
+env_ids
+)
+
+self
+.
+cartpole
+.
+write_root_velocity_to_sim
+(
+
+default_root_state
+[:,
+ 
+7
+:],
+ 
+env_ids
+)
+
+self
+.
+cartpole
+.
+write_joint_state_to_sim
+(
+
+joint_pos
+,
+ 
+joint_vel
+,
+ 
+None
+,
+ 
+env_ids
+)
+
+```
+- [2] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab] (type=tutorial, rel=0.6041496396064758)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html#the-code
+  Content:
+The tutorial corresponds to the add_new_robot script in the scripts/tutorials/01_assets directory.
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close ()
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close ()
+1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close ()
+- [3] [merged] Adding a New Robot to Isaac Lab [rag_isaaclab] (type=tutorial, rel=0.6032879948616028)
+  URL: http://localhost:8090/source/tutorials/01_assets/add_new_robot.html
+  Content:
+The Code
+The Code Explained
+Adding a New Robot to Isaac Lab # Simulating and training a new robot is a multi-step process that starts with importing the robot into Isaac Sim.
+This is covered in depth in the Isaac Sim documentation here .
+Once the robot is imported and tuned for simulation, we must define those interfaces necessary to clone the robot across multiple environments, drive its joints,
+and properly reset it, regardless of the chosen workflow or training framework. In this tutorial, we will examine how to add a new robot to Isaac Lab. The key step is creating an AssetBaseCfg that defines
+the interface between the USD articulation of the robot and the learning algorithms available through Isaac Lab. The Code # The tutorial corresponds to the add_new_robot script in the scripts/tutorials/01_assets directory. Code for add_new_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close () The Code Explained # Fundamentally, a robot is an articulation with joint drives. To move a robot around in the simulation, we must apply
+targets to its drives and step the sim forward in time. However, to control a robot strictly through joint drives is tedious, especially if
+you want to control anything complex, and doubly so if you want to clone the robot across multiple environments. To facilitate this, Isaac Lab provides a collection of configuration classes that define which parts of the USD need
+to be cloned, which parts are actuators to be controlled by an agent, how it should be reset, etcâ¦ There are many ways
+you can configure a single robot asset for Isaac Lab depending on how much fine tuning the asset requires. To demonstrate,
+the tutorial script imports two robots: The first robot, the Jetbot , is configured minimally while the second robot, the Dofbot , is configured with additional parameters. The Jetbot is a simple, two wheeled differential base with a camera on top. The asset is used for a number of demonstrations and
+tutorials in Isaac Sim, so we know itâs good to go! To bring it into Isaac lab, we must first define one of these configurations.
+Because a robot is an articulation with joint drives, we define an ArticulationCfg that describes the robot. import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets import AssetBaseCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.scene import InteractiveScene , InteractiveSceneCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR JETBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, ) This is the minimal configuration for a robot in Isaac Lab. There are only two required parameters: spawn and actuators . The spawn parameter is looking for a SpawnerCfg , and is used to specify the USD asset that defines the robot in the sim.
+The Isaac Lab simulation utilities, isaaclab.sim , provides us with a USDFileCfg class that consumes a path to our USD
+asset, and generates the SpawnerCfg we need. In this case, the jetbot.usd is located
+with the Isaac Assets under Robots/Jetbot/jetbot.usd . The actuators parameter is a dictionary of Actuator Configs and defines what parts of the robot we intend to control with an agent.
+There are many different ways to update the state of a joint in time towards some target. Isaac Lab provides a collection of actuator
+classes that can be used to match common actuator models or even implement your own! In this case, we are using the ImplicitActuatorCfg class to specify
+the actuators for the robot, because they are simple wheels and the defaults are fine. Specifying joint name keys for this dictionary can be done to varying levels of specificity.
+The jetbot only has a few joints, and we are just going to use the defaults specified in the USD asset, so we can use a simple regex, .* to specify all joints.
+Other regex can also be used to group joints and associated configurations. Note Both stiffness and damping must be specified in the implicit actuator, but a value of None will use the defaults defined in the USD asset. While this is the minimal configuration, there are a number of other parameters we could specify DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, ) This configuration can be used to add a Dofbot to the scene, and it contains some of those parameters.
+The Dofbot is a hobbiest robot arm with several joints, and so we have more options available for configuration.
+The two most notable differences though is the addition of configurations for physics properties, and the initial state of the robot, init_state . The USDFileCfg has special parameters for rigid bodies and robots, among others. The rigid_props parameter expects
+a RigidBodyPropertiesCfg that allows you to specify body link properties of the robot being spawned relating to its behavior
+as a âphysical objectâ in the simulation. The articulation_props meanwhile governs the properties relating to the solver
+being used to step the joints through time, and so it expects an ArticulationRootPropertiesCfg to be configured.
+There are many other physics properties and parameters that can be specified through configurations provided by isaaclab.sim.schemas . The ArticulationCfg can optionally include the init_state parameter, that defines the initial state of the articulation.
+The initial state of an articulation is a special, user defined state that is used when the robot is spawned or reset by Isaac Lab.
+The initial joint state, joint_pos , is specified by a dictionary of floats with the USD joint names as keys ( not the actuator names).
+Something else worth noting here is the coordinate system of the initial position, pos , which is that of the environment.
+In this case, by specifying a position of (0.25, -0.25, 0.0) we are offsetting the spawn position of the robot from the origin of the environment , and not the world. Armed with the configurations for these robots, we can now add them to the scene and interact with them in the usual way
+for the direct workflow: by defining an InteractiveSceneCfg containing the articulation configs for the robots â¦ class NewRobotsSceneCfg ( InteractiveSceneCfg ): """Designs the scene.""" # Ground-plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) â¦and then stepping the simulation while updating the scene entities appropriately. def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): sim_dt = sim . get_physics_dt () sim_time = 0.0 count = 0 while simulation_app . is_running (): # reset if count % 500 == 0 : # reset counters count = 0 # reset the scene entities to their initial positions offset by the environment origins root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () root_jetbot_state [:, : 3 ] += scene . env_origins root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () root_dofbot_state [:, : 3 ] += scene . env_origins # copy the default root state to the sim for the jetbot's orientation and velocity scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) # copy the default joint states to the sim joint_pos , joint_vel = ( scene [ "Jetbot" ] . data . default_joint_pos . clone (), scene [ "Jetbot" ] . data . default_joint_vel . clone (), ) scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) joint_pos , joint_vel = ( scene [ "Dofbot" ] . data . default_joint_pos . clone (), scene [ "Dofbot" ] . data . default_joint_vel . clone (), ) scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers scene . reset () print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) # drive around if count % 100 < 75 : # Drive straight by setting equal wheel velocities action = torch . Tensor ([[ 10.0 , 10.0 ]]) else : # Turn by applying different velocities action = torch . Tensor ([[ 5.0 , - 5.0 ]]) scene [ "Jetbot" ] . set_joint_velocity_target ( action ) # wave wave_action = scene [ "Dofbot" ] . data . default_joint_pos wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) scene . write_data_to_sim () sim . step () sim_time += sim_dt count += 1 scene . update ( sim_dt ) Note You may see a warning that not all actuators are configured! This is expected because we donât handle the gripper for this tutorial.
+Adding a New Robot to Isaac Lab # Simulating and training a new robot is a multi-step process that starts with importing the robot into Isaac Sim.
+This is covered in depth in the Isaac Sim documentation here .
+Once the robot is imported and tuned for simulation, we must define those interfaces necessary to clone the robot across multiple environments, drive its joints,
+and properly reset it, regardless of the chosen workflow or training framework. In this tutorial, we will examine how to add a new robot to Isaac Lab. The key step is creating an AssetBaseCfg that defines
+the interface between the USD articulation of the robot and the learning algorithms available through Isaac Lab. The Code # The tutorial corresponds to the add_new_robot script in the scripts/tutorials/01_assets directory. Code for add_new_robot.py 1 # Copyright (c) 2022-2025, The Isaac Lab Project Developers (https://github.com/isaac-sim/IsaacLab/blob/main/CONTRIBUTORS.md). 2 # All rights reserved. 3 # 4 # SPDX-License-Identifier: BSD-3-Clause 5 6 import argparse 7 8 from isaaclab.app import AppLauncher 9 10 # add argparse arguments 11 parser = argparse . ArgumentParser ( 12 description = "This script demonstrates adding a custom robot to an Isaac Lab environment." 13 ) 14 parser . add_argument ( "--num_envs" , type = int , default = 1 , help = "Number of environments to spawn." ) 15 # append AppLauncher cli args 16 AppLauncher . add_app_launcher_args ( parser ) 17 # parse the arguments 18 args_cli = parser . parse_args () 19 20 # launch omniverse app 21 app_launcher = AppLauncher ( args_cli ) 22 simulation_app = app_launcher . app 23 24 import numpy as np 25 import torch 26 27 import isaaclab.sim as sim_utils 28 from isaaclab.actuators import ImplicitActuatorCfg 29 from isaaclab.assets import AssetBaseCfg 30 from isaaclab.assets.articulation import ArticulationCfg 31 from isaaclab.scene import InteractiveScene , InteractiveSceneCfg 32 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR 33 34 JETBOT_CONFIG = ArticulationCfg ( 35 spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), 36 actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, 37 ) 38 39 DOFBOT_CONFIG = ArticulationCfg ( 40 spawn = sim_utils . UsdFileCfg ( 41 usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , 42 rigid_props = sim_utils . RigidBodyPropertiesCfg ( 43 disable_gravity = False , 44 max_depenetration_velocity = 5.0 , 45 ), 46 articulation_props = sim_utils . ArticulationRootPropertiesCfg ( 47 enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 48 ), 49 ), 50 init_state = ArticulationCfg . InitialStateCfg ( 51 joint_pos = { 52 "joint1" : 0.0 , 53 "joint2" : 0.0 , 54 "joint3" : 0.0 , 55 "joint4" : 0.0 , 56 }, 57 pos = ( 0.25 , - 0.25 , 0.0 ), 58 ), 59 actuators = { 60 "front_joints" : ImplicitActuatorCfg ( 61 joint_names_expr = [ "joint[1-2]" ], 62 effort_limit_sim = 100.0 , 63 velocity_limit_sim = 100.0 , 64 stiffness = 10000.0 , 65 damping = 100.0 , 66 ), 67 "joint3_act" : ImplicitActuatorCfg ( 68 joint_names_expr = [ "joint3" ], 69 effort_limit_sim = 100.0 , 70 velocity_limit_sim = 100.0 , 71 stiffness = 10000.0 , 72 damping = 100.0 , 73 ), 74 "joint4_act" : ImplicitActuatorCfg ( 75 joint_names_expr = [ "joint4" ], 76 effort_limit_sim = 100.0 , 77 velocity_limit_sim = 100.0 , 78 stiffness = 10000.0 , 79 damping = 100.0 , 80 ), 81 }, 82 ) 83 84 85 class NewRobotsSceneCfg ( InteractiveSceneCfg ): 86 """Designs the scene.""" 87 88 # Ground-plane 89 ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) 90 91 # lights 92 dome_light = AssetBaseCfg ( 93 prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) 94 ) 95 96 # robot 97 Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) 98 Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) 99 100 101 def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): 102 sim_dt = sim . get_physics_dt () 103 sim_time = 0.0 104 count = 0 105 106 while simulation_app . is_running (): 107 # reset 108 if count % 500 == 0 : 109 # reset counters 110 count = 0 111 # reset the scene entities to their initial positions offset by the environment origins 112 root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () 113 root_jetbot_state [:, : 3 ] += scene . env_origins 114 root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () 115 root_dofbot_state [:, : 3 ] += scene . env_origins 116 117 # copy the default root state to the sim for the jetbot's orientation and velocity 118 scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) 119 scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) 120 scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) 121 scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) 122 123 # copy the default joint states to the sim 124 joint_pos , joint_vel = ( 125 scene [ "Jetbot" ] . data . default_joint_pos . clone (), 126 scene [ "Jetbot" ] . data . default_joint_vel . clone (), 127 ) 128 scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 129 joint_pos , joint_vel = ( 130 scene [ "Dofbot" ] . data . default_joint_pos . clone (), 131 scene [ "Dofbot" ] . data . default_joint_vel . clone (), 132 ) 133 scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) 134 # clear internal buffers 135 scene . reset () 136 print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) 137 138 # drive around 139 if count % 100 < 75 : 140 # Drive straight by setting equal wheel velocities 141 action = torch . Tensor ([[ 10.0 , 10.0 ]]) 142 else : 143 # Turn by applying different velocities 144 action = torch . Tensor ([[ 5.0 , - 5.0 ]]) 145 146 scene [ "Jetbot" ] . set_joint_velocity_target ( action ) 147 148 # wave 149 wave_action = scene [ "Dofbot" ] . data . default_joint_pos 150 wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) 151 scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) 152 153 scene . write_data_to_sim () 154 sim . step () 155 sim_time += sim_dt 156 count += 1 157 scene . update ( sim_dt ) 158 159 160 def main (): 161 """Main function.""" 162 # Initialize the simulation context 163 sim_cfg = sim_utils . SimulationCfg ( device = args_cli . device ) 164 sim = sim_utils . SimulationContext ( sim_cfg ) 165 sim . set_camera_view ([ 3.5 , 0.0 , 3.2 ], [ 0.0 , 0.0 , 0.5 ]) 166 # Design scene 167 scene_cfg = NewRobotsSceneCfg ( args_cli . num_envs , env_spacing = 2.0 ) 168 scene = InteractiveScene ( scene_cfg ) 169 # Play the simulator 170 sim . reset () 171 # Now we are ready! 172 print ( "[INFO]: Setup complete..." ) 173 # Run the simulator 174 run_simulator ( sim , scene ) 175 176 177 if __name__ == "__main__" : 178 main () 179 simulation_app . close () The Code Explained # Fundamentally, a robot is an articulation with joint drives. To move a robot around in the simulation, we must apply
+targets to its drives and step the sim forward in time. However, to control a robot strictly through joint drives is tedious, especially if
+you want to control anything complex, and doubly so if you want to clone the robot across multiple environments. To facilitate this, Isaac Lab provides a collection of configuration classes that define which parts of the USD need
+to be cloned, which parts are actuators to be controlled by an agent, how it should be reset, etcâ¦ There are many ways
+you can configure a single robot asset for Isaac Lab depending on how much fine tuning the asset requires. To demonstrate,
+the tutorial script imports two robots: The first robot, the Jetbot , is configured minimally while the second robot, the Dofbot , is configured with additional parameters. The Jetbot is a simple, two wheeled differential base with a camera on top. The asset is used for a number of demonstrations and
+tutorials in Isaac Sim, so we know itâs good to go! To bring it into Isaac lab, we must first define one of these configurations.
+Because a robot is an articulation with joint drives, we define an ArticulationCfg that describes the robot. import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets import AssetBaseCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.scene import InteractiveScene , InteractiveSceneCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR JETBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/NVIDIA/Jetbot/jetbot.usd" ), actuators = { "wheel_acts" : ImplicitActuatorCfg ( joint_names_expr = [ ".*" ], damping = None , stiffness = None )}, ) This is the minimal configuration for a robot in Isaac Lab. There are only two required parameters: spawn and actuators . The spawn parameter is looking for a SpawnerCfg , and is used to specify the USD asset that defines the robot in the sim.
+The Isaac Lab simulation utilities, isaaclab.sim , provides us with a USDFileCfg class that consumes a path to our USD
+asset, and generates the SpawnerCfg we need. In this case, the jetbot.usd is located
+with the Isaac Assets under Robots/Jetbot/jetbot.usd . The actuators parameter is a dictionary of Actuator Configs and defines what parts of the robot we intend to control with an agent.
+There are many different ways to update the state of a joint in time towards some target. Isaac Lab provides a collection of actuator
+classes that can be used to match common actuator models or even implement your own! In this case, we are using the ImplicitActuatorCfg class to specify
+the actuators for the robot, because they are simple wheels and the defaults are fine. Specifying joint name keys for this dictionary can be done to varying levels of specificity.
+The jetbot only has a few joints, and we are just going to use the defaults specified in the USD asset, so we can use a simple regex, .* to specify all joints.
+Other regex can also be used to group joints and associated configurations. Note Both stiffness and damping must be specified in the implicit actuator, but a value of None will use the defaults defined in the USD asset. While this is the minimal configuration, there are a number of other parameters we could specify DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Yahboom/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, ) This configuration can be used to add a Dofbot to the scene, and it contains some of those parameters.
+The Dofbot is a hobbiest robot arm with several joints, and so we have more options available for configuration.
+The two most notable differences though is the addition of configurations for physics properties, and the initial state of the robot, init_state . The USDFileCfg has special parameters for rigid bodies and robots, among others. The rigid_props parameter expects
+a RigidBodyPropertiesCfg that allows you to specify body link properties of the robot being spawned relating to its behavior
+as a âphysical objectâ in the simulation. The articulation_props meanwhile governs the properties relating to the solver
+being used to step the joints through time, and so it expects an ArticulationRootPropertiesCfg to be configured.
+There are many other physics properties and parameters that can be specified through configurations provided by isaaclab.sim.schemas . The ArticulationCfg can optionally include the init_state parameter, that defines the initial state of the articulation.
+The initial state of an articulation is a special, user defined state that is used when the robot is spawned or reset by Isaac Lab.
+The initial joint state, joint_pos , is specified by a dictionary of floats with the USD joint names as keys ( not the actuator names).
+Something else worth noting here is the coordinate system of the initial position, pos , which is that of the environment.
+In this case, by specifying a position of (0.25, -0.25, 0.0) we are offsetting the spawn position of the robot from the origin of the environment , and not the world. Armed with the configurations for these robots, we can now add them to the scene and interact with them in the usual way
+for the direct workflow: by defining an InteractiveSceneCfg containing the articulation configs for the robots â¦ class NewRobotsSceneCfg ( InteractiveSceneCfg ): """Designs the scene.""" # Ground-plane ground = AssetBaseCfg ( prim_path = "/World/defaultGroundPlane" , spawn = sim_utils . GroundPlaneCfg ()) # lights dome_light = AssetBaseCfg ( prim_path = "/World/Light" , spawn = sim_utils . DomeLightCfg ( intensity = 3000.0 , color = ( 0.75 , 0.75 , 0.75 )) ) # robot Jetbot = JETBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Jetbot" ) Dofbot = DOFBOT_CONFIG . replace ( prim_path = " {ENV_REGEX_NS} /Dofbot" ) â¦and then stepping the simulation while updating the scene entities appropriately. def run_simulator ( sim : sim_utils . SimulationContext , scene : InteractiveScene ): sim_dt = sim . get_physics_dt () sim_time = 0.0 count = 0 while simulation_app . is_running (): # reset if count % 500 == 0 : # reset counters count = 0 # reset the scene entities to their initial positions offset by the environment origins root_jetbot_state = scene [ "Jetbot" ] . data . default_root_state . clone () root_jetbot_state [:, : 3 ] += scene . env_origins root_dofbot_state = scene [ "Dofbot" ] . data . default_root_state . clone () root_dofbot_state [:, : 3 ] += scene . env_origins # copy the default root state to the sim for the jetbot's orientation and velocity scene [ "Jetbot" ] . write_root_pose_to_sim ( root_jetbot_state [:, : 7 ]) scene [ "Jetbot" ] . write_root_velocity_to_sim ( root_jetbot_state [:, 7 :]) scene [ "Dofbot" ] . write_root_pose_to_sim ( root_dofbot_state [:, : 7 ]) scene [ "Dofbot" ] . write_root_velocity_to_sim ( root_dofbot_state [:, 7 :]) # copy the default joint states to the sim joint_pos , joint_vel = ( scene [ "Jetbot" ] . data . default_joint_pos . clone (), scene [ "Jetbot" ] . data . default_joint_vel . clone (), ) scene [ "Jetbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) joint_pos , joint_vel = ( scene [ "Dofbot" ] . data . default_joint_pos . clone (), scene [ "Dofbot" ] . data . default_joint_vel . clone (), ) scene [ "Dofbot" ] . write_joint_state_to_sim ( joint_pos , joint_vel ) # clear internal buffers scene . reset () print ( "[INFO]: Resetting Jetbot and Dofbot state..." ) # drive around if count % 100 < 75 : # Drive straight by setting equal wheel velocities action = torch . Tensor ([[ 10.0 , 10.0 ]]) else : # Turn by applying different velocities action = torch . Tensor ([[ 5.0 , - 5.0 ]]) scene [ "Jetbot" ] . set_joint_velocity_target ( action ) # wave wave_action = scene [ "Dofbot" ] . data . default_joint_pos wave_action [:, 0 : 4 ] = 0.25 * np . sin ( 2 * np . pi * 0.5 * sim_time ) scene [ "Dofbot" ] . set_joint_position_target ( wave_action ) scene . write_data_to_sim () sim . step () sim_time += sim_dt count += 1 scene . update ( sim_dt ) Note You may see a warning that not all actuators are configured! This is expected because we donât handle the gripper for this tutorial.
+- [4] [merged] Quickstart Guide [rag_isaaclab] (type=reference, rel=0.5869596004486084)
+  URL: http://localhost:8090/source/setup/quickstart.html#robots
+  Content:
+Robots are entirely defined as instances of configurations within Isaac Lab. If you examine source/isaaclab_assets/isaaclab_assets/robots , you will see a number of files, each of which
+contains configurations for the robot in question. The purpose of these individual files is to better define scope for all the different robots, but there is nothing preventing
+you from adding your own to your project or even to the isaaclab repository! For example, consider the following configuration for
+the Dofbot
+import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, )
+import isaaclab.sim as sim_utils from isaaclab.actuators import ImplicitActuatorCfg from isaaclab.assets.articulation import ArticulationCfg from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR DOFBOT_CONFIG = ArticulationCfg ( spawn = sim_utils . UsdFileCfg ( usd_path = f " { ISAAC_NUCLEUS_DIR } /Robots/Dofbot/dofbot.usd" , rigid_props = sim_utils . RigidBodyPropertiesCfg ( disable_gravity = False , max_depenetration_velocity = 5.0 , ), articulation_props = sim_utils . ArticulationRootPropertiesCfg ( enabled_self_collisions = True , solver_position_iteration_count = 8 , solver_velocity_iteration_count = 0 ), ), init_state = ArticulationCfg . InitialStateCfg ( joint_pos = { "joint1" : 0.0 , "joint2" : 0.0 , "joint3" : 0.0 , "joint4" : 0.0 , }, pos = ( 0.25 , - 0.25 , 0.0 ), ), actuators = { "front_joints" : ImplicitActuatorCfg ( joint_names_expr = [ "joint[1-2]" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint3_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint3" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), "joint4_act" : ImplicitActuatorCfg ( joint_names_expr = [ "joint4" ], effort_limit_sim = 100.0 , velocity_limit_sim = 100.0 , stiffness = 10000.0 , damping = 100.0 , ), }, )
+
+```
+import
+ 
+isaaclab.sim
+ 
+as
+ 
+sim_utils
+
+from
+ 
+isaaclab.actuators
+ 
+import
+ 
+ImplicitActuatorCfg
+
+from
+ 
+isaaclab.assets.articulation
+ 
+import
+ 
+ArticulationCfg
+
+from
+ 
+isaaclab.utils.assets
+ 
+import
+ 
+ISAAC_NUCLEUS_DIR
+
+DOFBOT_CONFIG
+ 
+=
+ 
+ArticulationCfg
+(
+
+spawn
+=
+sim_utils
+.
+UsdFileCfg
+(
+
+usd_path
+=
+f
+"
+{
+ISAAC_NUCLEUS_DIR
+}
+/Robots/Dofbot/dofbot.usd"
+,
+
+rigid_props
+=
+sim_utils
+.
+RigidBodyPropertiesCfg
+(
+
+disable_gravity
+=
+False
+,
+
+max_depenetration_velocity
+=
+5.0
+,
+
+),
+
+articulation_props
+=
+sim_utils
+.
+ArticulationRootPropertiesCfg
+(
+
+enabled_self_collisions
+=
+True
+,
+ 
+solver_position_iteration_count
+=
+8
+,
+ 
+solver_velocity_iteration_count
+=
+0
+
+),
+
+),
+
+init_state
+=
+ArticulationCfg
+.
+InitialStateCfg
+(
+
+joint_pos
+=
+{
+
+"joint1"
+:
+ 
+0.0
+,
+
+"joint2"
+:
+ 
+0.0
+,
+
+"joint3"
+:
+ 
+0.0
+,
+
+"joint4"
+:
+ 
+0.0
+,
+
+},
+
+pos
+=
+(
+0.25
+,
+ 
+-
+0.25
+,
+ 
+0.0
+),
+
+),
+
+actuators
+=
+{
+
+"front_joints"
+:
+ 
+ImplicitActuatorCfg
+(
+
+joint_names_expr
+=
+[
+"joint[1-2]"
+],
+
+effort_limit_sim
+=
+100.0
+,
+
+velocity_limit_sim
+=
+100.0
+,
+
+stiffness
+=
+10000.0
+,
+
+damping
+=
+100.0
+,
+
+),
+
+"joint3_act"
+:
+ 
+ImplicitActuatorCfg
+(
+
+joint_names_expr
+=
+[
+"joint3"
+],
+
+effort_limit_sim
+=
+100.0
+,
+
+velocity_limit_sim
+=
+100.0
+,
+
+stiffness
+=
+10000.0
+,
+
+damping
+=
+100.0
+,
+
+),
+
+"joint4_act"
+:
+ 
+ImplicitActuatorCfg
+(
+
+joint_names_expr
+=
+[
+"joint4"
+],
+
+effort_limit_sim
+=
+100.0
+,
+
+velocity_limit_sim
+=
+100.0
+,
+- [5] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.617785632610321)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#run-the-actuator-network
+  Content:
+In the advance function, insert the position outputs from the locomotion policy into the actuator network and apply the torque to the robot using the snippet below:
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+current_joint_pos = self . get_joint_positions () current_joint_vel = self . get_joint_velocities () joint_torques , _ = self . _actuator_network . compute_torques ( current_joint_pos , current_joint_vel , self . _action_scale * self . action ) self . set_joint_efforts ( joint_torques )
+
+```
+current_joint_pos
+ 
+=
+ 
+self
+.
+get_joint_positions
+()
+
+current_joint_vel
+ 
+=
+ 
+self
+.
+get_joint_velocities
+()
+
+joint_torques
+,
+ 
+_
+ 
+=
+ 
+self
+.
+_actuator_network
+.
+compute_torques
+(
+
+ 
+current_joint_pos
+,
+ 
+current_joint_vel
+,
+ 
+self
+.
+_action_scale
+ 
+*
+ 
+self
+.
+action
+
+)
+
+self
+.
+set_joint_efforts
+(
+joint_torques
+)
+
+```
+
+Debugging Tips # If your robot doesnât work right away, you can use the following tips to start debugging: Verify Your Policy # You can start by verifying that your policy is working properly by playing it in Isaac Lab. Remember to use the correct play.py for your workflow and select the correct task. Verify the Robot Joint Properties # Robot Joint Order # If the policy is working on Isaac Lab, then you should verify is the joint order of the robot, joint properties, and default joint positions. To see the joint order, open your asset USD, create an articulation with the robot prim, start the simulation, initialize articulation, and call the dof_names function. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_names )) Print out the dof_names for both the Isaac Sim asset and the asset you used to train in Isaac Lab, make sure that the names and orders match exactly. The ANYmal robot below has control commands in the wrong order, as a result the robot is falling over. Default Joint Position # After you have the joint positions, verify that your default joint positions are inserted correctly. If the joint positions are incorrect, the robot joints will not go to the correct position. For example, in the video below, the ankle joint was set incorrectly and the H1 humanoid was tip toeing, doing a âmoonwalkâ. Robot Joint Properties # If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly. # Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties )) Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs. For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement. For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement. Verify the Simulation Environment # If the robot matches exactly and the inference examples are still not working, then itâs time to check the simulation parameters. Physics Scene # Physics scene describes the time stepping with Time Steps Per Second (Hz) , so take the inverse of the dt parameter in the env.yaml and set this correctly.
+Also match the physics scene properties with the physx section of the env.yaml file. For example, in the video below, time step was set to 60Hz, instead of the 500Hz expected by the controller. Verify the Observation and Action Tensor # Finally, verify the observation and action tensors, and make sure your tensor structures are correct, the data passed in to the tensors are correct, and the correct scale factors are applied to the input and outputs. Also, make sure the actions output from the policy matches the expected type of inputs of articulation and are in the correct order to correctly power the robot.
+- [6] [merged] Joint Tuning [rag_isaacsim] (type=reference, rel=0.6109921336174011)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/robot_setup_tutorials/joint_tuning.html#joint_tuning.html#velocity-limit-and-industrial-robots
+  Content:
+Many robots, including the majority of Industrial robots, come with pre-tuned PD control for their joint drives and can be set up to have perfect position control response, always driving at the given joint velocity limit. To reproduce this behavior, we can increase the joint stiffness from the previous tuning heuristic by a factor of two and define the maximum joint velocity in the Joint > Advanced > Maximum Joint velocity in the Properties panel. Run the simulation to verify the joint velocity is meeting the specification and fine-tune the stiffness until the joint max velocity limit is within tolerance. If stiffness is too high, the max velocity may still be violated, so it is not advised to just add infinite stiffness to the joint, and instead operate with stiffness similar to the ones calibrated without a max joint velocity.
+Velocity Drive # For each joint of the robot: Start by setting the Stiffness to zero and only tuning the damping. Increase the damping until the joint is able to converge near the target velocity. If the robot may carry additional load, slightly increase the damping (for example, add 10% extra) to account for the extra load. You can limit the jointâs output by either setting the max joint velocity, or restrict the max joint force to impose a maximum joint load effort.
+- [7] [merged] Robot Schema [rag_isaacsim] (type=reference, rel=0.6108672022819519)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/omniverse_usd/robot_schema.html
+  Content:
+Omniverse and USD Robot Schema Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset. previous USD Tools next Commands On this page Robot Schema Robot API Link API Joint API Reference Point API Composing Robots Applying the Robot Schema Applying the Robot Schema through code Parsing Robot Structure Example Robot Schema Utility Functions Asset Structure
+Omniverse and USD Robot Schema Robot Schema # The Robot Schema extends OpenUSD definitions to define robotic structures. While currently experimental, it provides a standardized way to represent robots by building upon USD Common definitions and the Physics Schema for kinematic tree definitions. The schema defines four fundamental Structure Types: Robot API # The IsaacRobotAPI serves as the root definition for a robot, describing its complete composition. Applied to the robotâs root prim, it contains: Description: Metadata describing the robotâs purpose and capabilities Namespace: Unique identifier namespace for robot component messaging Robot Links: Ordered list of constituent links, starting with the base link Robot Joints: Ordered list of connecting joints Note The Links and Joints lists need only contain elements relevant for reporting. The full kinematic tree may contain additional unlisted elements. Link API # The Link API describes a single link in the robot and serve as a flag to indicate that the link should be included in the robot compostion. This schema should be applied to the bodies of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the link name when reporting the robot state. This attribute allows for a custom name to be used. Links Are not limited to Rigid bodies, and could be applied to other types of simulation types, such as deformable bodies. Care must be taken when using links on deformable bodies, as it would require an equivalent way to compute the robot state, if needed. All Links used by the robot must have a IsaacLinkAPI applied, regardless of wether they are included in the IsaacRobotAPI Links list or not. Joint API # The Joint API describes a single joint in the robot and serve as a flag to indicate that the joint should be included in the robot compostion. This schema should be applied to the joints of the robot. It contains the following attributes: Name Override: By default, Isaac sim will use the prim name as the joint name when reporting the robot state. This attribute allows for a custom name to be used. DOF (degree of Freedom) Offset: For each degree of freedom, we introduce an index offset to the reported state, so we can report all DOF stats as a single flat list. This is useful for composing robots that have multiple degrees of freedom, but share a common root joint. There is one attribute per degree of freedom axis. The default value is 0-6, depending on the axis. If the joint represents a single degree of freedom, this attribute can be ignored. All Joints used by the robot must have a IsaacJointAPI applied, regardless of wether they are included in the IsaacRobotAPI Joints list or not. Reference Point API # The IsaacReferencePointAPI describes Points of interest on the robot, for example attachment points for tools or sensors. This schema should be applied to the points of interest of the robot. It contains the following attributes: Description: A description of the reference point, for example âTool Attachment Pointâ or âSensor Locationâ. Forward Axis: The axis that is considered to be the forward direction of the reference point (X, Y, Z) Composing Robots # Robot compositions can be created by applying the Robot API to each sub-robotâs root prim. The final assembly is achieved by either:
+- Adding a sub-robotâs root prim to the parent robotâs joints and links lists.
+- Selecting specific links and joints from sub-robots Applying the Robot Schema # All robots in Isaac Simâs library and imported through URDF Importer Extension and MJCF Importer Extension will have the Robot Schema applied to them. For robots imported in prior versions of Isaac Sim, the schema will need to be applied manually. To do so, select the root prim of the robot, and in the right panel under the Properties tab, check the + Add button, and select Edit API Schema Then, Search for âRobotAPIâ and apply it to the root prim. Repeat for the other schemas at the appropriate Prims ( IsaacLinkAPI , IsaacJointAPI , IsaacReferencePointAPI ). Properties for the Robot Schema will be displayed in the right panel under the Properties tab, their appropriate API Section, in Purple. To Add new items to the Links and Joints list, click on the + Add Target button in the respective List, and on the selection menu, select the prim(s) to be added. Applying the Robot Schema through code # The following snippet shows how to apply the robot schema through code in existing assets that do not currently have it. Following the Asset Structure guidelines we recommend applying the schema through a Layer, so it remains separate from the robot base structure, and easier to be updated as the schema evolves. To use this script first open the asset you desire to add the schema to directly. from pxr import Usd , UsdGeom , Sdf import pxr import omni.usd import usd.schema.isaac.robot_schema as rs stage = omni . usd . get_context () . get_stage () robot_asset_path = "/" . join ( stage . GetRootLayer () . identifier . split ( "/" )[: - 1 ]) # Get the asset path from the stage robot_asset = "." . join ( stage . GetRootLayer () . identifier . split ( "/" )[ - 1 ] . split ( "." )[: - 1 ]) # Get the asset name from the stage schema_asset = f "configuration/ { robot_asset } _robot_schema.usda" edit_layer = Sdf . Layer . FindOrOpen ( f " { robot_asset_path } / { schema_asset } " ) if not edit_layer : edit_layer = Sdf . Layer . CreateNew ( f " { robot_asset_path } / { schema_asset } " ) # Add sublayer to the stage, but as a relative path stage . GetRootLayer () . subLayerPaths . append ( schema_asset ) # Make all edits in the edit layer with pxr . Usd . EditContext ( stage , edit_layer ): default_prim = stage . GetDefaultPrim () #Apply the Robot API to the default prim rs . ApplyRobotAPI ( default_prim ) #Get the relationships for the robot links and joints robot_links = default_prim . GetRelationship ( rs . Relations . ROBOT_LINKS . name ) robot_joints = default_prim . GetRelationship ( rs . Relations . ROBOT_JOINTS . name ) #Iterate over all the prims in the stage, and apply the Link API to the rigid body prims for prim in Usd . PrimRange ( default_prim ): #Apply the Link API to the rigid body prims if "PhysicsRigidBodyAPI" in prim . GetAppliedSchemas (): rs . ApplyLinkAPI ( prim ) #Add the prim to the robot links relationship robot_links . AddTarget ( prim . GetPath ()) #Apply the Joint API to the joints if prim . IsA ( pxr . UsdPhysics . Joint ): rs . ApplyJointAPI ( prim ) if not prim . IsA ( pxr . UsdPhysics . FixedJoint ): #Add the prim to the robot joints relationship robot_joints . AddTarget ( prim . GetPath ()) edit_layer . Save () stage . Save () Parsing Robot Structure # The robot structure relies on the Physics Schema to define the robot kinematic tree. The robot schema extends the Physics Schema to include the robot composition information. To parse the robot structure, we need to first collect the Links and Joints that make up the robot, and then from The Robot API we start to build the robot structure from the first link on the Links list, Iterating over the joints based on their connection to the next links. The robot structure should be always a tree. Loops in the hierarchy need to be flagged with the âExclude from Articulationâ attribute in the joints, otherwise they will be arbitrarily broken during the parsing, based on the depth first search of the hierarchy. In the extension isaacsim.robot.schema we provide a set of utility scripts that parse the robot structure and outputs the Robot Kinematic tree based on the USD data. Example # on the Content Browser, drag and drop a UR10e robot Robots/UniversalRobots/ur10e/ur10e.usd into the stage. On the Variant selection menu at the properties panel, select the Robotiq 2f-140 gripper variant. Open the Script Editor in Window > Script Editor , and run the following script: from pxr import Usd , UsdGeom import omni.usd #For Legacy reasons, we need to import the schema from the usd.schema.isaac package from usd.schema.isaac import robot_schema stage = omni . usd . get_context () . get_stage () prim = stage . GetPrimAtPath ( "/World/ur10e" ) robot_tree = robot_schema . utils . GenerateRobotLinkTree ( stage , prim ) robot_schema . utils . PrintRobotTree ( robot_tree ) On the console, you should see the following output: base_link shoulder_link upper_arm_link forearm_link wrist_1_link wrist_2_link wrist_3_link robotiq_base_link left_outer_knuckle left_outer_finger left_inner_finger left_inner_knuckle right_outer_knuckle right_outer_finger right_inner_finger right_inner_knuckle Note how the gripper is included in the robot structure, even though it is not part of the UR10e robot. Select the UR10e prim on the stage, and check how the Robot Lists have ee_link Robot Schema Utility Functions # GetAllRobotJoints(stage, robot_link_prim, parse_nested_robots) : Returns all joints of a robot. GetAllRobotLinks(stage, robot_link_prim, include_reference_points) : Returns all links of a robot. GetJointBodyRelationship(joint_prim, bodyIndex) : Gets the target link for jointâs body connection, by index. GetJointPose(robot_prim, joint_prim) : Returns joint pose in robotâs coordinate system. GetLinksFromJoint(root, joint_prim) : Returns lists of links before/after specified joint. GenerateRobotLinkTree(stage, robot_link_prim) : Generates tree structure of robot links. PrintRobotTree(root, indent) : Prints visual representation of robot link tree. Asset Structure # Following the guidelines for Asset Structure , the recommended is to apply the schema on a separate layer, and load it as a sublayer on the robot asset. previous USD Tools next Commands
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema
+Omniverse and USD Robot Schema
+- [8] [merged] Tutorial Policy Deployment [rag_isaacsim] (type=tutorial, rel=0.6093184947967529)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_policy_deployment.html#tutorial_policy_deployment.html#robot-joint-properties
+  Content:
+If you observe the joints are moving too much or not enough, then the joint properties may not be set up correctly.
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties ))
+# Open your USD and PLAY the simulation before running this snippet prim = Articulation ( prim_path =< your_robot_prim_path > ) prim . initialize () print ( str ( prim . dof_properties ))
+
+```
+# Open your USD and PLAY the simulation before running this snippet
+
+prim
+ 
+=
+ 
+Articulation
+(
+prim_path
+=<
+your_robot_prim_path
+>
+)
+
+prim
+.
+initialize
+()
+
+print
+(
+str
+(
+prim
+.
+dof_properties
+))
+
+```
+
+Then, you can compare the joint properties with the env YAML file generated by Isaac Lab. Check the articulation API documentation for the properties for the DOFs.
+For example, in the video below, the spot robotâs stiffness and dampening are set too high, resulting in underactuated movement.
+For example, in the video below, the H1 robotâs arm stiffness and dampening are set too low, resulting in over movement.
+Verify the Simulation Environment # If the robot matches exactly and the inference examples are still not working, then itâs time to check the simulation parameters. Physics Scene # Physics scene describes the time stepping with Time Steps Per Second (Hz) , so take the inverse of the dt parameter in the env.yaml and set this correctly.
+Also match the physics scene properties with the physx section of the env.yaml file. For example, in the video below, time step was set to 60Hz, instead of the 500Hz expected by the controller.
+- [9] [merged] Ext Isaacsim Asset Importer Urdf [rag_isaacsim] (type=reference, rel=0.6090310215950012)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/importer_exporter/ext_isaacsim_asset_importer_urdf.html#ext_isaacsim_asset_importer_urdf.html#importing-urdf-from-a-ros-2-node
+  Content:
+Enable the extension isaacsim.ros2.urdf to enable this feature. This will open a standalone URDF importer UI that allows to define a ROS 2 Node containing a robot description.
+To select the appropriate node, type in the name of the node in the Node text box. If changes were made to the import settings, or to the published node hit Refresh. If the node name is in
+Note This feature is only available when the ROS 2 bridge is enabled.
+Note
+This feature is only available when the ROS 2 bridge is enabled.
+For more on how to use the ROS 2 URDF Importer, refer to the Import from ROS 2 Node Tutorial.
+Robot Properties # There might be many properties you want to tune on your robot.
+These properties can be spread across many different schemas and APIs. The general steps of getting and setting a parameter are: Find which API is the parameter under. Most common ones can be found in the Pixar USD API . Get the prim handle that the API is applied to. For example, articulation and drive APIs are applied to joints, and MassAPIs are applied to the rigid bodies. Get the handle to the API. From there on, you can Get or Set the attributes associated with that API. For example, if you want to set the wheelâs drive velocity and the actuatorsâ stiffness, find the DriveAPI: 1 # get handle to the Drive API for both wheels 2 left_wheel_drive = UsdPhysics . DriveAPI . Get ( stage . GetPrimAtPath ( "/carter/chassis_link/left_wheel" ), "angular" ) 3 right_wheel_drive = UsdPhysics . DriveAPI . Get ( stage . GetPrimAtPath ( "/carter/chassis_link/right_wheel" ), "angular" ) 4 5 # Set the velocity drive target in degrees/second 6 left_wheel_drive . GetTargetVelocityAttr () . Set ( 150 ) 7 right_wheel_drive . GetTargetVelocityAttr () . Set ( 150 ) 8 9 # Set the drive damping, which controls the strength of the velocity drive 10 left_wheel_drive . GetDampingAttr () . Set ( 15000 ) 11 right_wheel_drive . GetDampingAttr () . Set ( 15000 ) 12 13 # Set the drive stiffness, which controls the strength of the position drive 14 # In this case because we want to do velocity control this should be set to zero 15 left_wheel_drive . GetStiffnessAttr () . Set ( 0 ) 16 right_wheel_drive . GetStiffnessAttr () . Set ( 0 ) Alternatively you can use the Omniverse Commands Tool Extension to change a value in the UI and get the associated Omniverse command that changes the property. Note The drive stiffness parameter should be set when using position control on a joint drive. The drive damping parameter should be set when using velocity control on a joint drive. A combination of setting stiffness and damping on a drive will result in both targets being applied, this can be useful in position control to reduce vibrations.

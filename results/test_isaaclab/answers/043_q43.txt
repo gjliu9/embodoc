@@ -1,0 +1,772 @@
+ID: q43
+Question: How to implement sparse rewards only at task completion or milestones?
+
+Answer:
+To implement sparse rewards that are provided only upon task completion or specific milestones in the IsaacLab framework, you can follow these steps. The documentation provides insights into defining reward functions and using the `_get_rewards` method. Here’s how you can structure your implementation:
+
+### Step-by-Step Guide to Implementing Sparse Rewards
+
+1. **Define the Reward Function:**
+   - The reward function should be defined in the `_get_rewards(self)` method.
+   - You should specify the conditions under which rewards are granted, such as task completion or reaching a milestone.
+
+2. **Implementing Task Completion Rewards:**
+   - Determine the condition for task completion. This could be a specific state or set of states in your environment.
+   - Within the `_get_rewards` method, check if the task completion condition is met.
+   - If the condition is met, assign a reward; otherwise, return zero.
+
+3. **Implementing Milestone Rewards:**
+   - Identify the milestones in your task. These could be intermediary goals or checkpoints.
+   - Use conditional statements within the `_get_rewards` method to check if a milestone is reached.
+   - Assign rewards when these milestones are reached.
+
+### Example Code
+
+Here is an example of a sparse reward implementation in the `_get_rewards` function:
+
+```python
+def _get_rewards(self) -> torch.Tensor:
+    # Initialize reward to zero
+    reward = torch.zeros(self.num_envs, dtype=torch.float32, device=self.device)
+
+    # Check for task completion
+    task_completed = self.check_task_completion()
+    reward = torch.where(task_completed, torch.tensor(100.0, device=self.device), reward)
+
+    # Check for milestone 1
+    milestone_1_reached = self.check_milestone_1()
+    reward = torch.where(milestone_1_reached, torch.tensor(10.0, device=self.device), reward)
+
+    # Check for milestone 2
+    milestone_2_reached = self.check_milestone_2()
+    reward = torch.where(milestone_2_reached, torch.tensor(20.0, device=self.device), reward)
+
+    return reward
+
+def check_task_completion(self) -> torch.Tensor:
+    # Define the logic to check if the task is completed
+    # Return a boolean tensor where True indicates task completion
+    pass
+
+def check_milestone_1(self) -> torch.Tensor:
+    # Define the logic to check if milestone 1 is reached
+    # Return a boolean tensor where True indicates milestone 1 completion
+    pass
+
+def check_milestone_2(self) -> torch.Tensor:
+    # Define the logic to check if milestone 2 is reached
+    # Return a boolean tensor where True indicates milestone 2 completion
+    pass
+```
+
+### Key Points
+
+- **Sparse Rewarding:** By returning rewards only when specific conditions are met, you effectively implement sparse rewards.
+- **Task and Milestone Conditions:** Custom methods (`check_task_completion`, `check_milestone_1`, etc.) should encapsulate the logic to determine if the task or milestones are reached.
+- **Reward Values:** The reward values (e.g., 100.0, 10.0, 20.0) can be adjusted based on the importance of the task completion or milestones.
+
+This approach ensures that the agent receives feedback only when it reaches significant points in its task, thus encouraging it to focus on achieving those goals.
+
+Sources:
+  - Extensions Changelog (reference) [rag_isaaclab3]
+  - Population Based Training (reference) [rag_isaaclab3]
+  - Creating a Direct Workflow RL Environment (tutorial) [rag_isaaclab3]
+  - From OmniIsaacGymEnvs (reference) [rag_isaaclab3]
+  - Function  Maths 8H 1Af737B7B5268906661Fa000E75Ad48E76 (api) [rag_isaacsim_api3]
+
+RAG Results:
+- [1] [merged] Extensions Changelog [rag_isaaclab3] (type=reference, rel=0.6498916149139404)
+  URL: http://localhost:8090/source/refs/changelog.html
+  Content:
+Changed #
+Updated the Isaac-Stack-Cube-Franka-IK-Rel-Visuomotor-v0 stacking environment to support visual domain randomization events during model evaluation.
+Made the task termination condition for the stacking task more strict.
+- [2] [merged] Population Based Training [rag_isaaclab3] (type=reference, rel=0.6489146947860718)
+  URL: http://localhost:8090/source/features/population_based_training.html
+  Content:
+Tips #
+Keep checkpoints fast: reduce interval_steps only if you really need tighter PBT cadence.
+It is recommended to run 6+ workers to see benefit of pbt
+- [3] [merged] Creating a Direct Workflow RL Environment [rag_isaaclab3] (type=tutorial, rel=0.642346978187561)
+  URL: http://localhost:8090/source/tutorials/03_envs/create_direct_rl_env.html
+  Content:
+Defining Rewards #
+Reward function should be defined in the _get_rewards(self) API, which returns the reward
+buffer as a return value. Within this function, the task is free to implement the logic of
+the reward function. In this example, we implement a Pytorch JIT function that computes
+the various components of the reward function.
+```
+def _get_rewards(self) -> torch.Tensor:
+     total_reward = compute_rewards(
+         self.cfg.rew_scale_alive,
+         self.cfg.rew_scale_terminated,
+         self.cfg.rew_scale_pole_pos,
+         self.cfg.rew_scale_cart_vel,
+         self.cfg.rew_scale_pole_vel,
+         self.joint_pos[:, self._pole_dof_idx[0]],
+         self.joint_vel[:, self._pole_dof_idx[0]],
+         self.joint_pos[:, self._cart_dof_idx[0]],
+         self.joint_vel[:, self._cart_dof_idx[0]],
+         self.reset_terminated,
+     )
+     return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(torch.abs(pole_vel), dim=-1)
+    total_reward = rew_alive + rew_termination + rew_pole_pos + rew_cart_vel + rew_pole_vel
+    return total_reward
+```
+- [4] [merged] From OmniIsaacGymEnvs [rag_isaaclab3] (type=reference, rel=0.6386659145355225)
+  URL: http://localhost:8090/source/migration/migrating_from_omniisaacgymenvs.html
+  Content:
+Rewards #
+In Isaac Lab, rewards are implemented in the _get_rewards API and should return the reward buffer instead of assigning
+it directly to self.rew_buf . Computation in the reward function can also be performed using pytorch jit
+through defining functions with the @torch.jit.script annotation.
+OmniIsaacGymEnvs
+Isaac Lab
+```
+def calculate_metrics(self) -> None:
+    reward = (1.0 - self.pole_pos * self.pole_pos
+        - 0.01 * torch.abs(self.cart_vel) - 0.005
+        * torch.abs(self.pole_vel))
+    reward = torch.where(
+        torch.abs(self.cart_pos) > self._reset_dist,
+        torch.ones_like(reward) * -2.0, reward)
+    reward = torch.where(
+        torch.abs(self.pole_pos) > np.pi / 2,
+        torch.ones_like(reward) * -2.0, reward)
+
+    self.rew_buf[:] = reward
+```
+```
+def _get_rewards(self) -> torch.Tensor:
+    total_reward = compute_rewards(
+        self.cfg.rew_scale_alive,
+        self.cfg.rew_scale_terminated,
+        self.cfg.rew_scale_pole_pos,
+        self.cfg.rew_scale_cart_vel,
+        self.cfg.rew_scale_pole_vel,
+        self.joint_pos[:, self._pole_dof_idx[0]],
+        self.joint_vel[:, self._pole_dof_idx[0]],
+        self.joint_pos[:, self._cart_dof_idx[0]],
+        self.joint_vel[:, self._cart_dof_idx[0]],
+        self.reset_terminated,
+    )
+    return total_reward
+
+@torch.jit.script
+def compute_rewards(
+    rew_scale_alive: float,
+    rew_scale_terminated: float,
+    rew_scale_pole_pos: float,
+    rew_scale_cart_vel: float,
+    rew_scale_pole_vel: float,
+    pole_pos: torch.Tensor,
+    pole_vel: torch.Tensor,
+    cart_pos: torch.Tensor,
+    cart_vel: torch.Tensor,
+    reset_terminated: torch.Tensor,
+):
+    rew_alive = rew_scale_alive * (1.0 - reset_terminated.float())
+    rew_termination = rew_scale_terminated * reset_terminated.float()
+    rew_pole_pos = rew_scale_pole_pos * torch.sum(
+        torch.square(pole_pos), dim=-1)
+    rew_cart_vel = rew_scale_cart_vel * torch.sum(
+        torch.abs(cart_vel), dim=-1)
+    rew_pole_vel = rew_scale_pole_vel * torch.sum(
+        torch.abs(pole_vel), dim=-1)
+    total_reward = (rew_alive + rew_termination
+        + rew_pole_pos + rew_cart_vel + rew_pole_vel)
+    return total_reward
+```
+- [5] [merged] Function  Maths 8H 1Af737B7B5268906661Fa000E75Ad48E76 [rag_isaacsim_api3] (type=api, rel=0.611694872379303)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/api/function__maths_8h_1af737b7b5268906661fa000e75ad48e76.html
+  Content:
+IntersectRayAABBFast #
+IntersectRayAABBFast
+- [6] [merged] Ogncheckgoal2D [rag_isaacsim_api3] (type=reference, rel=0.6107981204986572)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.robot.wheeled_robots/docs/ogn/OgnCheckGoal2D.html
+  Content:
+Check Goal 2D #
+Check if wheeled robot has reached goal
+- [7] [merged] Api [rag_isaacsim_api3] (type=reference, rel=0.6105859875679016)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/api.html
+  Content:
+Tasks #
+class BaseTask
+Bases: object
+This class provides a way to set up a task in a scene and modularize adding objects to stage,
+getting observations needed for the behavioral layer, calculating metrics needed about the task,
+calling certain things pre-stepping, creating multiple tasks at the same time and much more.
+Checkout the required tutorials at https://docs.isaacsim.omniverse.nvidia.com/latest/index.html
+name ( str ) â needs to be unique if added to the World.
+offset ( Optional [ np.ndarray ] , optional ) â offset applied to all assets of the task.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+Returns current observations from the objects needed for the behavioral layer.
+NotImplementedError â [description]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+Returns True of the task is done.
+NotImplementedError â [description]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+called before stepping the physics simulation.
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+set_up_scene
+to the task_objects happens here.
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class FollowTarget
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+add_obstacle
+[summary]
+position ( np.ndarray , optional ) â [description]. Defaults to np.array([0.1, 0.1, 1.0]).
+calculate_metrics
+[summary]
+cleanup
+[summary]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_obstacle_to_delete
+[summary]
+[description]
+[type]
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+obstacles_exist
+[summary]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+remove_obstacle
+[summary]
+name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+set_params
+[summary]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+target_reached
+[summary]
+[description]
+bool
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class PickPlace
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_initial_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+abstract set_robot
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class Stacking
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_positions ( np.ndarray ) â [description]
+cube_initial_orientations ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+[description]
+dict
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_cube_names
+[summary]
+[description]
+List[str]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+NotImplementedError â [description]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+[summary]
+cube_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_orientation ( Optional [ str ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+- [8] [merged] Index [rag_isaacsim_api3] (type=reference, rel=0.6105859875679016)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/py/source/extensions/isaacsim.core.api/docs/index.html
+  Content:
+Tasks #
+class BaseTask
+Bases: object
+This class provides a way to set up a task in a scene and modularize adding objects to stage,
+getting observations needed for the behavioral layer, calculating metrics needed about the task,
+calling certain things pre-stepping, creating multiple tasks at the same time and much more.
+Checkout the required tutorials at https://docs.isaacsim.omniverse.nvidia.com/latest/index.html
+name ( str ) â needs to be unique if added to the World.
+offset ( Optional [ np.ndarray ] , optional ) â offset applied to all assets of the task.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+Returns current observations from the objects needed for the behavioral layer.
+NotImplementedError â [description]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+Returns True of the task is done.
+NotImplementedError â [description]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+called before stepping the physics simulation.
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+set_up_scene
+to the task_objects happens here.
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class FollowTarget
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+add_obstacle
+[summary]
+position ( np.ndarray , optional ) â [description]. Defaults to np.array([0.1, 0.1, 1.0]).
+calculate_metrics
+[summary]
+cleanup
+[summary]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_obstacle_to_delete
+[summary]
+[description]
+[type]
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+obstacles_exist
+[summary]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+remove_obstacle
+[summary]
+name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+set_params
+[summary]
+target_prim_path ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+target_reached
+[summary]
+[description]
+bool
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class PickPlace
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_initial_orientation ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+This is defined differently for each task in order to access the taskâs objects and values.
+Note that this is different from get_observations.
+Things like the robot name, block name..etc can be defined here for faster retrieval.
+should have the form of params_representation[âparam_nameâ] = {âvalueâ: param_value, âmodifiableâ: bool}
+NotImplementedError â [description]
+defined parameters of the task.
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+post_reset
+Calls while doing a .reset() on the world.
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+Changes the modifiable parameters of the task
+NotImplementedError â [description]
+abstract set_robot
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+class Stacking
+Bases: ABC , BaseTask
+[summary]
+name ( str ) â [description]
+cube_initial_positions ( np.ndarray ) â [description]
+cube_initial_orientations ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+cube_size ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+offset ( Optional [ np.ndarray ] , optional ) â [description]. Defaults to None.
+calculate_metrics
+[summary]
+NotImplementedError â [description]
+[description]
+dict
+cleanup
+Called before calling a reset() on the world to removed temporary objects that were added during
+simulation for instance.
+get_cube_names
+[summary]
+[description]
+List[str]
+get_description
+[summary]
+[description]
+str
+get_observations
+[summary]
+[description]
+dict
+get_params
+[summary]
+[description]
+dict
+get_task_objects
+[summary]
+[description]
+dict
+is_done
+[summary]
+NotImplementedError â [description]
+[description]
+bool
+post_reset
+[summary]
+pre_step
+[summary]
+time_step_index ( int ) â [description]
+simulation_time ( float ) â [description]
+set_params
+[summary]
+cube_name ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+cube_orientation ( Optional [ str ] , optional ) â [description]. Defaults to None.
+stack_target_position ( Optional [ str ] , optional ) â [description]. Defaults to None.
+abstract set_robot
+[summary]
+NotImplementedError â [description]
+set_up_scene
+[summary]
+scene ( Scene ) â [description]
+property device
+property name
+[summary]
+[description]
+str
+property scene
+Scene of the world
+[description]
+Scene
+- [9] [merged] Index [rag_isaacsim3] (type=reference, rel=0.6332133412361145)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/utilities/debugging/index.html
+  Content:
+Profiling #
+Profiling Performance Using Tracy
+- [10] [merged] Tutorial Instanceable Assets [rag_isaacsim3] (type=tutorial, rel=0.6217362284660339)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_instanceable_assets.html
+  Content:
+Instanceable Assets #
+Reinforcement learning often requires training in large simulation scenes with multiple clones of the same robots. As we add more and more robots into the simulation environment, the memory consumption also increases for each additional set of robot and mesh assets added. To reduce memory consumption, we can take advantage of USDâs Scenegraph Instancing functionality to mark common meshes shared by different copies of the same robots as instanceable .
+By doing so, each copy of the robot will reference a single copy of meshes, avoiding the need to create multiple copies of the same meshes in the scene, thus reducing memory usage in the overall simulation environment.
+- [11] [merged] Tutorial Cloner [rag_isaacsim3] (type=tutorial, rel=0.6180135011672974)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/isaac_lab_tutorials/tutorial_cloner.html
+  Content:
+Next Steps #
+Continue on to the next tutorial in our Reinforcement Learning Tutorials series, Instanceable Assets , to learn about instanceable assets for improving memory efficiency.
+- [12] [merged] Tutorial Replicator Modular Scripting [rag_isaacsim3] (type=tutorial, rel=0.6160316467285156)
+  URL: http://localhost:8080/docs.isaacsim.omniverse.nvidia.com/latest/replicator_tutorials/tutorial_replicator_modular_scripting.html
+  Content:
+Learning Objectives #
+After completing this tutorial, you will understand how to:
+Use pre-built behavior scripts for common synthetic data generation tasks, including: Location Randomizer - randomizes prim positions within specified bounds for object placement variety Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets Look At Behavior - makes prims continuously face target locations or other prims for camera tracking Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions Texture Randomizer - applies random textures to materials for increased visual variety Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Location Randomizer - randomizes prim positions within specified bounds for object placement variety
+Rotation Randomizer - applies random rotations to enhance orientation diversity in datasets
+Look At Behavior - makes prims continuously face target locations or other prims for camera tracking
+Light Randomizer - randomizes light properties like color and intensity to simulate different lighting conditions
+Texture Randomizer - applies random textures to materials for increased visual variety
+Volume Stack Randomizer - uses physics simulation to randomly stack objects for realistic arrangements
+Understand behavior script architecture - how modular Python scripts attach to prims and can be customized through exposed USD attributes, with configurable parameters like update intervals and randomization ranges
+Control behavior execution - configure behaviors to run on timeline events (start, update, stop) or trigger them independently using custom events for advanced workflows
+Create custom behavior scripts - develop your own behaviors using the provided templates and base classes for specific synthetic data generation needs
+Build complex SDG pipelines - combine multiple behaviors, simulations, and events to create sophisticated data generation workflows, such as physics-based object stacking followed by automated data capture
